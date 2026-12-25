@@ -10,7 +10,7 @@ Every task finishes with `flutter analyze` (no issues) and `flutter test` (all p
 
 ## 2. Domain model and schema
 
-- [ ] 2.1 Add domain types: `WordEntry`, `Sense`, `Example`, `PartOfSpeech` enum, `Language` (`en`, `ru`), and the sealed `AnalysisResult` (`Analyzed`, `Misspelled`, `WrongLanguage`, `NotAWord`, `AlreadySaved`); verify unit tests for equality and JSON round-trip of `WordEntry`
+- [x] 2.1 Add domain types: `WordEntry`, `Sense`, `Example`, `PartOfSpeech` enum, `Language` (`en`, `ru`), and the sealed `AnalysisResult` (`Analyzed`, `Misspelled`, `WrongLanguage`, `NotAWord`, `AlreadySaved`); verify unit tests for equality and JSON round-trip of `WordEntry`
 - [ ] 2.2 Add the provider-neutral `JsonSchema` value type and the `LanguageModel` interface with the sealed `LanguageModelException` subtypes from design.md; verify a unit test serializes a sample `JsonSchema` to the expected map
 
 ## 3. Gemini adapter
