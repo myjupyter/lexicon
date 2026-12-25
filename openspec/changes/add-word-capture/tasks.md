@@ -43,7 +43,7 @@ Every task finishes with `flutter analyze` (no issues) and `flutter test` (all p
 
 ## 8. Word details
 
-- [ ] 8.1 Build `WordDetailsBloc` and the details screen: lemma, transcription, "entered as" line when it differs, one M3 card per sense with a part-of-speech chip, translations, meaning, grammar (hidden when empty), examples with secondary-colored translations (hidden when absent); verify widget tests for the ru/en and en/en cards and the "entered as" line
+- [x] 8.1 Build `WordDetailsBloc` and the details screen: lemma, transcription, "entered as" line when it differs, one M3 card per sense with a part-of-speech chip, translations, meaning, grammar (hidden when empty), examples with secondary-colored translations (hidden when absent); verify widget tests for the ru/en and en/en cards and the "entered as" line
 - [ ] 8.2 Add delete with a confirmation dialog that returns to the list; verify widget tests for confirm (word gone from list) and cancel (word kept)
 
 ## 9. Integration check

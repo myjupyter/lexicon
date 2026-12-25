@@ -3,12 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/word_entry.dart';
 
 class WordTile extends StatelessWidget {
-  const WordTile({super.key, required this.entry, this.onTap});
+  const WordTile({super.key, required this.entry, required this.onTap});
 
   static const _previewedSenses = 2;
 
   final WordEntry entry;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   String get _preview {
     final translations = entry.senses

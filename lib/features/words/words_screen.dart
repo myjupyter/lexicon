@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/word_entry.dart';
 import '../settings/settings_screen.dart';
+import '../word_details/word_details_screen.dart';
 import 'word_tile.dart';
 import 'words_bloc.dart';
 
@@ -12,6 +13,12 @@ class WordsScreen extends StatelessWidget {
   Future<void> _openSettings(BuildContext context) async {
     final bloc = context.read<WordsBloc>();
     await Navigator.push(context, SettingsScreen.route());
+    bloc.add(const WordsRequested());
+  }
+
+  Future<void> _openWord(BuildContext context, String wordId) async {
+    final bloc = context.read<WordsBloc>();
+    await Navigator.push(context, WordDetailsScreen.route(wordId));
     bloc.add(const WordsRequested());
   }
 
@@ -39,7 +46,10 @@ class WordsScreen extends StatelessWidget {
         body: switch (state) {
           WordsLoading() => const Center(child: CircularProgressIndicator()),
           WordsLoaded(words: []) => const _EmptyLibrary(),
-          WordsLoaded(:final words) => _WordList(words: words),
+          WordsLoaded(:final words) => _WordList(
+            words: words,
+            onWordTap: (entry) => _openWord(context, entry.id),
+          ),
         },
         floatingActionButton: switch (state) {
           WordsLoading() => null,
@@ -55,18 +65,20 @@ class WordsScreen extends StatelessWidget {
 }
 
 class _WordList extends StatelessWidget {
-  const _WordList({required this.words});
+  const _WordList({required this.words, required this.onWordTap});
 
   static const _spaceForAddButton = 88.0;
 
   final List<WordEntry> words;
+  final ValueChanged<WordEntry> onWordTap;
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: _spaceForAddButton),
       itemCount: words.length,
-      itemBuilder: (context, index) => WordTile(entry: words[index]),
+      itemBuilder: (context, index) =>
+          WordTile(entry: words[index], onTap: () => onWordTap(words[index])),
     );
   }
 }
