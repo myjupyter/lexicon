@@ -33,7 +33,7 @@ Every task finishes with `flutter analyze` (no issues) and `flutter test` (all p
 
 - [x] 6.1 Implement the prompt builder: system instruction with `{studied}`/`{native}` and the translations or no-translations block, the two schema variants, and the generation config; verify unit tests that the ru/en prompt contains the translations block and the en/en prompt and schema contain no translation fields
 - [x] 6.2 Implement response parsing and semantic validation per design.md; verify unit tests for a valid ok response, each non-ok status, missing suggestion, too few examples, unexpected translations, and malformed JSON
-- [ ] 6.3 Implement `WordService.analyze`: input limits (empty, more than 60 characters), pre-request duplicate check, model call, one automatic retry for retryable failures only, post-analysis lemma duplicate check, save on success; verify unit tests with a fake `LanguageModel` for auto-retry success, double failure (`InvalidModelOutput`), no retry for rate limit and server error, both duplicate paths, and no request without a key
+- [x] 6.3 Implement `WordService.analyze`: input limits (empty, more than 60 characters), pre-request duplicate check, model call, one automatic retry for retryable failures only, post-analysis lemma duplicate check, save on success; verify unit tests with a fake `LanguageModel` for auto-retry success, double failure (`InvalidModelOutput`), no retry for rate limit and server error, both duplicate paths, and no request without a key
 
 ## 7. Word list and add flow
 
