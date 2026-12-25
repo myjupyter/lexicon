@@ -21,7 +21,7 @@ Every task finishes with `flutter analyze` (no issues) and `flutter test` (all p
 
 ## 4. Settings
 
-- [ ] 4.1 Implement `KeyStore` over `flutter_secure_storage` and `SettingsService` (native language in `shared_preferences`, default `ru`; save key only after successful verification; remove key; masked key showing last 4 characters); verify unit tests with fakes for default language, persistence, rejected invalid key, and removal
+- [x] 4.1 Implement `KeyStore` over `flutter_secure_storage` and `SettingsService` (native language in `shared_preferences`, default `ru`; save key only after successful verification; remove key; masked key showing last 4 characters); verify unit tests with fakes for default language, persistence, rejected invalid key, and removal
 - [ ] 4.2 Build `SettingsBloc` and the settings screen: locked studied language, native language picker, API key tile with dialog (paste, save, remove, error messages), "How to get a key" link, free-tier notice; verify `bloc_test` cases and a widget test that saving an invalid key shows the error and keeps the tile unset
 
 ## 5. Local storage

@@ -1,0 +1,65 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/language.dart';
+import 'package:lexicon/domain/language_model.dart';
+import 'package:lexicon/services/settings_service.dart';
+
+import '../support/fakes.dart';
+
+void main() {
+  late FakePreferences preferences;
+  late FakeKeyStore keyStore;
+  late FakeKeyVerifier verifier;
+
+  SettingsService createService() => SettingsService(
+    preferences: preferences,
+    keyStore: keyStore,
+    keyVerifier: verifier,
+  );
+
+  setUp(() {
+    preferences = FakePreferences();
+    keyStore = FakeKeyStore();
+    verifier = FakeKeyVerifier();
+  });
+
+  test('native language defaults to Russian', () async {
+    expect(await createService().nativeLanguage(), Language.ru);
+  });
+
+  test('native language persists across service instances', () async {
+    await createService().setNativeLanguage(Language.en);
+
+    expect(await createService().nativeLanguage(), Language.en);
+  });
+
+  test('saves a verified key trimmed and shows only its end', () async {
+    final service = createService();
+
+    await service.saveApiKey(' secret-1234\n');
+
+    expect(keyStore.apiKey, 'secret-1234');
+    expect(await service.maskedApiKey(), '••••1234');
+  });
+
+  test('keeps the previous key when the new one is rejected', () async {
+    keyStore.apiKey = 'old-key';
+    verifier.failure = const InvalidKey();
+
+    await expectLater(
+      createService().saveApiKey('bad-key'),
+      throwsA(isA<InvalidKey>()),
+    );
+
+    expect(keyStore.apiKey, 'old-key');
+  });
+
+  test('removes the key', () async {
+    keyStore.apiKey = 'old-key';
+    final service = createService();
+
+    await service.removeApiKey();
+
+    expect(await service.hasApiKey(), isFalse);
+    expect(await service.maskedApiKey(), isNull);
+  });
+}
