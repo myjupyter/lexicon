@@ -49,7 +49,7 @@ Every task finishes with `flutter analyze` (no issues) and `flutter test` (all p
 ## 9. Integration check
 
 - [ ] 9.1 Run the app on an Android emulator or iOS simulator with a real Gemini key: add "ran" (opens "run"), add "run" again (duplicate notice), add "recieve" (suggestion), switch the native language to English and add a word (no translations), restart (words persist), delete a word; verify every step behaves as the specs describe
-- [ ] 9.2 Run `openspec validate add-word-capture --strict`; verify it reports the change as valid
+- [x] 9.2 Run `openspec validate add-word-capture --strict`; verify it reports the change as valid
 
 ## Workflow follow-up
 
