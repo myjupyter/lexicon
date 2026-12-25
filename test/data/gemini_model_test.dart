@@ -207,4 +207,49 @@ void main() {
       test(name, () => expect(generate(model), throwsA(matcher)));
     });
   });
+
+  group('key verification', () {
+    test('lists models with the key in the header', () async {
+      late http.Request sent;
+      final model = modelWith((request) async {
+        sent = request;
+        return http.Response('{}', 200);
+      });
+
+      await model.verifyKey('new-key');
+
+      expect(sent.method, 'GET');
+      expect(
+        sent.url.toString(),
+        'https://generativelanguage.googleapis.com/v1beta/models',
+      );
+      expect(sent.headers['x-goog-api-key'], 'new-key');
+    });
+
+    test('reports an invalid key', () {
+      final model = modelReturning(
+        400,
+        error('API key not valid.', 'INVALID_ARGUMENT', 'API_KEY_INVALID'),
+      );
+      expect(model.verifyKey(apiKey), throwsA(isA<InvalidKey>()));
+    });
+
+    test('rejects a key that cannot be sent in a header', () {
+      final model = modelReturning(200, <String, dynamic>{});
+      expect(model.verifyKey('ключ'), throwsA(isA<InvalidKey>()));
+    });
+
+    test('reports an unsupported region', () {
+      final model = modelReturning(
+        400,
+        error('User location is not supported', 'FAILED_PRECONDITION'),
+      );
+      expect(model.verifyKey(apiKey), throwsA(isA<RegionUnsupported>()));
+    });
+
+    test('reports being offline', () {
+      final model = modelWith((_) => throw const SocketException('offline'));
+      expect(model.verifyKey(apiKey), throwsA(isA<Network>()));
+    });
+  });
 }

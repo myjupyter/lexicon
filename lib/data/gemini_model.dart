@@ -8,7 +8,7 @@ import '../domain/json_schema.dart';
 import '../domain/language_model.dart';
 import 'key_store.dart';
 
-class GeminiModel implements LanguageModel {
+class GeminiModel implements LanguageModel, ApiKeyVerifier {
   GeminiModel({
     required this._client,
     required this._keyStore,
@@ -71,6 +71,10 @@ class GeminiModel implements LanguageModel {
     );
     return _extractText(_decodeBody(response));
   }
+
+  @override
+  Future<void> verifyKey(String apiKey) =>
+      _send(apiKey, (headers) => _client.get(_modelsUri, headers: headers));
 
   Future<http.Response> _send(
     String apiKey,
