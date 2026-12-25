@@ -15,7 +15,7 @@ Every task finishes with `flutter analyze` (no issues) and `flutter test` (all p
 
 ## 3. Gemini adapter
 
-- [ ] 3.1 Implement `GeminiModel.generateJson`: POST to `generateContent` with system instruction, user message, generation config, and the converted `responseSchema`; send the key in the `x-goog-api-key` header; verify with a mocked `http.Client` that the request body and headers match design.md and no key appears in the URL
+- [x] 3.1 Implement `GeminiModel.generateJson`: POST to `generateContent` with system instruction, user message, generation config, and the converted `responseSchema`; send the key in the `x-goog-api-key` header; verify with a mocked `http.Client` that the request body and headers match design.md and no key appears in the URL
 - [ ] 3.2 Map responses to exceptions per the design table (invalid key, region, 429, 5xx, network/timeout, safety, `MAX_TOKENS`, empty); verify one unit test per row
 - [ ] 3.3 Implement key verification (`GET /v1beta/models` with header key) returning success or the mapped exception; verify unit tests for 200, invalid key, region, and offline
 
