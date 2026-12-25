@@ -12,6 +12,10 @@ final class WordDetailsRequested extends WordDetailsEvent {
   const WordDetailsRequested();
 }
 
+final class WordDeletionConfirmed extends WordDetailsEvent {
+  const WordDeletionConfirmed();
+}
+
 @immutable
 sealed class WordDetailsState {
   const WordDetailsState();
@@ -43,10 +47,15 @@ final class WordDetailsMissing extends WordDetailsState {
   const WordDetailsMissing();
 }
 
+final class WordDetailsDeleted extends WordDetailsState {
+  const WordDetailsDeleted();
+}
+
 class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
   WordDetailsBloc({required this._words, required this._wordId})
     : super(const WordDetailsLoading()) {
     on<WordDetailsRequested>(_onRequested);
+    on<WordDeletionConfirmed>(_onDeletionConfirmed);
   }
 
   final WordService _words;
@@ -58,5 +67,13 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
   ) async {
     final entry = await _words.findWord(_wordId);
     emit(entry == null ? const WordDetailsMissing() : WordDetailsLoaded(entry));
+  }
+
+  Future<void> _onDeletionConfirmed(
+    WordDeletionConfirmed event,
+    Emitter<WordDetailsState> emit,
+  ) async {
+    await _words.deleteWord(_wordId);
+    emit(const WordDetailsDeleted());
   }
 }

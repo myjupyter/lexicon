@@ -65,4 +65,31 @@ void main() {
     expect(find.text('Grammar'), findsNothing);
     expect(find.textContaining('Entered as'), findsNothing);
   });
+
+  Future<void> answerDeletion(WidgetTester tester, String answer) async {
+    await openWord(tester, 'run');
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(answer));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('confirming deletion returns to the list without the word', (
+    tester,
+  ) async {
+    await answerDeletion(tester, 'Delete');
+
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.textContaining('run  /'), findsNothing);
+    expect(find.textContaining('receive  /'), findsOneWidget);
+  });
+
+  testWidgets('cancelling deletion keeps the word', (tester) async {
+    await answerDeletion(tester, 'Cancel');
+    expect(find.text('Entered as “ran”'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('run  /'), findsOneWidget);
+  });
 }
