@@ -39,7 +39,7 @@ Every task finishes with `flutter analyze` (no issues) and `flutter test` (all p
 
 - [x] 7.1 Build `WordsBloc` and the word list screen: newest first, lemma, transcription, preview (translations or meaning start), empty state, settings icon, FAB; FAB without a key prompts to open settings; verify `bloc_test` cases and widget tests for the empty state, ordering, and the no-key prompt
 - [x] 7.2 Build `AddWordBloc` and the add bottom sheet: autofocused field, submit on keyboard action or Analyze, locked non-dismissible sheet with progress during a request, inline messages for misspelled (accept suggestion), wrong language, not a word, invalid output (Retry), network (Retry), rate limit, invalid key and region (open settings), too long input; verify `bloc_test` for each outcome and a widget test that the sheet cannot be dismissed while loading
-- [ ] 7.3 On success or `AlreadySaved`, close the sheet and open the word details (with the "already in your dictionary" snackbar for duplicates), and refresh the list; verify a widget test of the full add path with a fake service
+- [x] 7.3 On success or `AlreadySaved`, close the sheet and open the word details (with the "already in your dictionary" snackbar for duplicates), and refresh the list; verify a widget test of the full add path with a fake service
 
 ## 8. Word details
 

@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/word_entry.dart';
+import '../add_word/add_word_sheet.dart';
 import '../settings/settings_screen.dart';
 import '../word_details/word_details_screen.dart';
 import 'word_tile.dart';
@@ -26,7 +27,21 @@ class WordsScreen extends StatelessWidget {
     if (!hasApiKey) {
       final shouldOpenSettings = await _MissingKeyDialog.show(context);
       if (shouldOpenSettings && context.mounted) await _openSettings(context);
+      return;
     }
+    final bloc = context.read<WordsBloc>();
+    final messenger = ScaffoldMessenger.of(context);
+    final completed = await AddWordSheet.show(context);
+    bloc.add(const WordsRequested());
+    if (completed == null || !context.mounted) return;
+    if (completed.wasAlreadySaved) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('This word is already in your dictionary.'),
+        ),
+      );
+    }
+    await _openWord(context, completed.wordId);
   }
 
   @override
