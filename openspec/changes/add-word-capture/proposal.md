@@ -31,7 +31,7 @@ None.
 ## Impact
 
 - **Code:** `lib/main.dart` is replaced by a new `lib/` structure; template widget test is replaced.
-- **Dependencies:** `flutter_bloc`, `drift`, `sqlite3_flutter_libs`, `path_provider`, `flutter_secure_storage`, `shared_preferences`, `http`; dev: `drift_dev`, `build_runner`, `mocktail`, `bloc_test`.
+- **Dependencies:** `flutter_bloc`, `drift`, `sqlite3_flutter_libs`, `path_provider`, `flutter_secure_storage`, `shared_preferences`, `http`, `uuid`, `url_launcher`; dev: `drift_dev`, `build_runner`, `mocktail`, `bloc_test`.
 - **External:** Gemini API, called directly from the device with the user's key.
 - **Platforms:** Android and iOS.
 

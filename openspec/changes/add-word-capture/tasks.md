@@ -5,7 +5,7 @@ Every task finishes with `flutter analyze` (no issues) and `flutter test` (all p
 ## 1. Setup
 
 - [x] 1.1 Initialize a git repository with the existing `.gitignore` and make an initial commit of the template project; verify `git log` shows one commit
-- [ ] 1.2 Add dependencies from design.md (`flutter_bloc`, `drift`, `sqlite3_flutter_libs`, `path_provider`, `flutter_secure_storage`, `shared_preferences`, `http`, `uuid`; dev `drift_dev`, `build_runner`, `mocktail`, `bloc_test`); verify `flutter pub get` succeeds
+- [x] 1.2 Add dependencies from design.md (`flutter_bloc`, `drift`, `sqlite3_flutter_libs`, `path_provider`, `flutter_secure_storage`, `shared_preferences`, `http`, `uuid`, `url_launcher`; dev `drift_dev`, `build_runner`, `mocktail`, `bloc_test`); verify `flutter pub get` succeeds
 - [ ] 1.3 Create the `lib/` folder layout (domain, data, services, features per screen, app) and replace the counter demo with an empty Material 3 `MaterialApp` showing a placeholder word list; replace the template widget test with one that finds the placeholder; verify both checks pass
 
 ## 2. Domain model and schema

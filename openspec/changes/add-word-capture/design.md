@@ -239,7 +239,7 @@ words
 
 ### Dependencies
 
-`flutter_bloc`, `drift`, `sqlite3_flutter_libs`, `path_provider`, `flutter_secure_storage`, `shared_preferences`, `http`, `uuid`. Dev: `drift_dev`, `build_runner`, `mocktail`, `bloc_test`.
+`flutter_bloc`, `drift`, `sqlite3_flutter_libs`, `path_provider`, `flutter_secure_storage`, `shared_preferences`, `http`, `uuid`, `url_launcher` (opens the "How to get a key" page). Dev: `drift_dev`, `build_runner`, `mocktail`, `bloc_test`.
 
 ## Risks / Trade-offs
 
