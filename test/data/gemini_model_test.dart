@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lexicon/data/gemini_model.dart';
 import 'package:lexicon/domain/json_schema.dart';
+import 'package:lexicon/domain/language_model.dart';
 
 import '../support/fakes.dart';
 
@@ -125,6 +128,83 @@ void main() {
         await generate(modelReturning(200, candidate('{"a":"бег"}'))),
         '{"a":"бег"}',
       );
+    });
+  });
+
+  group('error mapping', () {
+    final responses = <String, (GeminiModel, TypeMatcher<Object>)>{
+      '400 API_KEY_INVALID': (
+        modelReturning(
+          400,
+          error('API key not valid.', 'INVALID_ARGUMENT', 'API_KEY_INVALID'),
+        ),
+        isA<InvalidKey>(),
+      ),
+      '401': (
+        modelReturning(401, error('Denied', 'UNAUTHENTICATED')),
+        isA<InvalidKey>(),
+      ),
+      '403': (
+        modelReturning(403, error('Denied', 'PERMISSION_DENIED')),
+        isA<InvalidKey>(),
+      ),
+      'unsupported location': (
+        modelReturning(
+          400,
+          error(
+            'User location is not supported for the API use.',
+            'FAILED_PRECONDITION',
+          ),
+        ),
+        isA<RegionUnsupported>(),
+      ),
+      '429': (
+        modelReturning(429, error('Quota', 'RESOURCE_EXHAUSTED')),
+        isA<RateLimited>(),
+      ),
+      '503': (
+        modelReturning(503, error('Overloaded', 'UNAVAILABLE')),
+        isA<ServerError>(),
+      ),
+      'unknown error': (
+        modelReturning(404, error('No model', 'NOT_FOUND')),
+        isA<ServerError>(),
+      ),
+      'socket failure': (
+        modelWith((_) => throw const SocketException('offline')),
+        isA<Network>(),
+      ),
+      'timeout': (
+        modelWith(
+          (_) => Completer<http.Response>().future,
+          timeout: const Duration(milliseconds: 1),
+        ),
+        isA<Network>(),
+      ),
+      'blocked prompt': (
+        modelReturning(200, {
+          'promptFeedback': {'blockReason': 'SAFETY'},
+        }),
+        isA<Blocked>(),
+      ),
+      'SAFETY finish': (
+        modelReturning(200, candidate('', finishReason: 'SAFETY')),
+        isA<Blocked>(),
+      ),
+      'MAX_TOKENS finish': (
+        modelReturning(200, candidate('{"a', finishReason: 'MAX_TOKENS')),
+        isA<Truncated>(),
+      ),
+      'no candidates': (
+        modelReturning(200, <String, dynamic>{}),
+        isA<EmptyResponse>(),
+      ),
+      'empty text': (modelReturning(200, candidate(' ')), isA<EmptyResponse>()),
+    };
+
+    responses.forEach((name, expectation) {
+      final (model, matcher) = expectation;
+      test(name, () => expect(generate(model), throwsA(matcher)));
     });
   });
 }
