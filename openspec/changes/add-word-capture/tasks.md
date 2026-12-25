@@ -26,7 +26,7 @@ Every task finishes with `flutter analyze` (no issues) and `flutter test` (all p
 
 ## 5. Local storage
 
-- [ ] 5.1 Define the drift `words` table and database per design.md, with a unique `lemma_key`; run `build_runner`; verify the generated code compiles and an in-memory database test inserts and reads a row
+- [x] 5.1 Define the drift `words` table and database per design.md, with a unique `lemma_key`; run `build_runner`; verify the generated code compiles and an in-memory database test inserts and reads a row
 - [ ] 5.2 Implement `WordRepository` (insert, list newest first, get by id, find by lemma key, delete) mapping `senses_json` to domain types; verify in-memory tests for ordering, duplicate lookup, delete, and the unique constraint
 
 ## 6. Word service
