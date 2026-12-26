@@ -7,6 +7,7 @@ import '../../../domain/models/language.dart';
 import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../view_models/practice_bloc.dart';
+import 'schedule_screen.dart';
 
 String exerciseName(ExerciseType exercise) => switch (exercise) {
   ExerciseType.cards => 'Cards',
@@ -70,7 +71,14 @@ class _ExerciseCard extends StatelessWidget {
                 IconButton(
                   tooltip: 'Schedule',
                   icon: const Icon(Icons.calendar_month_outlined),
-                  onPressed: () {},
+                  onPressed: () => Navigator.push(
+                    context,
+                    ScheduleScreen.route(
+                      context,
+                      status.exercise,
+                      context.read<PracticeBloc>().language,
+                    ),
+                  ),
                 ),
               ],
             ),

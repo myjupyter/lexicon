@@ -1,0 +1,83 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/practice.dart';
+import 'package:lexicon/ui/practice/view_models/schedule_bloc.dart';
+import 'package:lexicon/ui/practice/widgets/schedule_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../testing/fakes.dart';
+
+void main() {
+  late FakePracticeRepository repository;
+
+  setUp(() => repository = FakePracticeRepository());
+
+  ScheduleBloc bloc(Language language) => ScheduleBloc(
+    practice: fakePractice(repository),
+    exercise: ExerciseType.cards,
+    language: language,
+  );
+
+  Future<PracticeSchedule> saved(Language language) =>
+      repository.schedule(ExerciseType.cards, language);
+
+  blocTest(
+    'saves a portion size for one language only',
+    build: () => bloc(Language.fr),
+    act: (bloc) async {
+      bloc.add(const ScheduleRequested());
+      await Future<void>.delayed(Duration.zero);
+      bloc
+        ..add(const BatchSizeSelected(20))
+        ..add(const WeekdayToggled(DateTime.sunday));
+    },
+    verify: (_) async {
+      final french = await saved(Language.fr);
+      expect(french.batchSize, 20);
+      expect(french.weekdays, {1, 2, 3, 4, 5, 6});
+      expect((await saved(Language.en)).batchSize, 10);
+    },
+  );
+
+  Future<void> open(WidgetTester tester, Language language) async {
+    await tester.pumpWidget(
+      RepositoryProvider<Practice>.value(
+        value: fakePractice(repository),
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                ScheduleScreen.route(context, ExerciseType.cards, language),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('keeps the chosen values per language', (tester) async {
+    await open(tester, Language.fr);
+    expect(find.text('After 30 days'), findsNothing);
+
+    await tester.tap(find.text('20'));
+    await tester.tap(find.text('Mon'));
+    await tester.tap(find.text('Check learned words'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('After 60 days'));
+    await tester.pumpAndSettle();
+
+    final french = await saved(Language.fr);
+    expect(french.batchSize, 20);
+    expect(french.weekdays, isNot(contains(DateTime.monday)));
+    expect(french.checkLearnedDays, 60);
+    expect((await saved(Language.en)).checkLearnedDays, isNull);
+  });
+}
