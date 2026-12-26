@@ -17,6 +17,13 @@ The card SHALL offer conjugation for a verb group that has its forms, and SHALL 
 - **WHEN** the user opens "must"
 - **THEN** no conjugation action is shown
 
+### Requirement: Person and transcription
+Each table SHALL name the person in its first column and SHALL show the IPA of each form as said with its pronoun. English transcriptions SHALL be built from the saved forms without a request.
+
+#### Scenario: Elided pronoun
+- **WHEN** the user opens the present of "aimer"
+- **THEN** the row "je" shows "j'aime" with its IPA
+
 ### Requirement: French tenses
 The system SHALL show the indicative, conditional, subjunctive, and imperative tenses, simple and compound, with subject pronouns. Persons that do not exist SHALL be left out.
 

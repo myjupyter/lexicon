@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/conjugation.dart';
+import '../../../domain/models/word_group.dart';
 
 class TenseTabs extends StatefulWidget {
   const TenseTabs({super.key, required this.lemma, required this.tenses});
@@ -63,6 +64,7 @@ class _TenseTabsState extends State<TenseTabs> {
               children: [
                 for (final group in groups)
                   ChoiceChip(
+                    visualDensity: VisualDensity.compact,
                     label: Text(group),
                     selected: group == selected,
                     onSelected: (_) =>
@@ -83,7 +85,9 @@ class _TenseTabsState extends State<TenseTabs> {
 class _TenseTable extends StatelessWidget {
   const _TenseTable(this.tenses);
 
-  static const _absent = '—';
+  static const _absent = WordForm(text: '—');
+
+  static const _cellPadding = EdgeInsets.symmetric(horizontal: 8, vertical: 6);
 
   final List<Tense> tenses;
 
@@ -92,12 +96,13 @@ class _TenseTable extends StatelessWidget {
     final theme = Theme.of(context);
     final rows = [
       for (var person = 0; person < tenses.first.cells.length; person++)
-        if (tenses.any((tense) => tense.cells[person].isNotEmpty)) person,
+        if (tenses.any((tense) => tense.cells[person].text.isNotEmpty)) person,
     ];
     return Card.outlined(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Table(
+        columnWidths: const {0: IntrinsicColumnWidth()},
         border: TableBorder.symmetric(
           inside: BorderSide(color: theme.colorScheme.outlineVariant),
         ),
@@ -107,6 +112,7 @@ class _TenseTable extends StatelessWidget {
               color: theme.colorScheme.secondaryContainer,
             ),
             children: [
+              const SizedBox.shrink(),
               for (final tense in tenses)
                 _cell(
                   tense.name,
@@ -119,10 +125,18 @@ class _TenseTable extends StatelessWidget {
           for (final person in rows)
             TableRow(
               children: [
+                _cell(
+                  tenses.first.persons[person],
+                  theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
                 for (final tense in tenses)
-                  _cell(
-                    tense.cells[person].isEmpty ? _absent : tense.cells[person],
-                    theme.textTheme.bodyLarge,
+                  _form(
+                    tense.cells[person].text.isEmpty
+                        ? _absent
+                        : tense.cells[person],
+                    theme,
                   ),
               ],
             ),
@@ -132,7 +146,24 @@ class _TenseTable extends StatelessWidget {
   }
 
   Widget _cell(String text, TextStyle? style) => Padding(
-    padding: const EdgeInsets.all(10),
+    padding: _cellPadding,
     child: Text(text, style: style),
+  );
+
+  Widget _form(WordForm form, ThemeData theme) => Padding(
+    padding: _cellPadding,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(form.text, style: theme.textTheme.bodyLarge),
+        if (form.transcription case final transcription?)
+          Text(
+            transcription,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+      ],
+    ),
   );
 }

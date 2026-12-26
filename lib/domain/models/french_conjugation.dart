@@ -105,6 +105,45 @@ const _auxiliaryForms = {
   },
 };
 
+const _auxiliaryTranscriptions = {
+  'avoir': {
+    'present': ['e', 'a', 'a', 'a.vɔ̃', 'a.ve', 'ɔ̃'],
+    'imparfait': ['a.vɛ', 'a.vɛ', 'a.vɛ', 'a.vjɔ̃', 'a.vje', 'a.vɛ'],
+    'passe_simple': ['y', 'y', 'y', 'ym', 'yt', 'yʁ'],
+    'futur': ['o.ʁe', 'o.ʁa', 'o.ʁa', 'o.ʁɔ̃', 'o.ʁe', 'o.ʁɔ̃'],
+    'conditionnel': ['o.ʁɛ', 'o.ʁɛ', 'o.ʁɛ', 'o.ʁjɔ̃', 'o.ʁje', 'o.ʁɛ'],
+    'subjonctif_present': ['ɛ', 'ɛ', 'ɛ', 'ɛ.jɔ̃', 'ɛ.je', 'ɛ'],
+    'subjonctif_imparfait': ['ys', 'ys', 'y', 'y.sjɔ̃', 'y.sje', 'ys'],
+    _imperative: ['ɛ', 'ɛ.jɔ̃', 'ɛ.je'],
+  },
+  'être': {
+    'present': ['sɥi', 'ɛ', 'ɛ', 'sɔm', 'ɛt', 'sɔ̃'],
+    'imparfait': ['e.tɛ', 'e.tɛ', 'e.tɛ', 'e.tjɔ̃', 'e.tje', 'e.tɛ'],
+    'passe_simple': ['fy', 'fy', 'fy', 'fym', 'fyt', 'fyʁ'],
+    'futur': ['sə.ʁe', 'sə.ʁa', 'sə.ʁa', 'sə.ʁɔ̃', 'sə.ʁe', 'sə.ʁɔ̃'],
+    'conditionnel': [
+      'sə.ʁɛ', 'sə.ʁɛ', 'sə.ʁɛ', 'sə.ʁjɔ̃', 'sə.ʁje', 'sə.ʁɛ', //
+    ],
+    'subjonctif_present': ['swa', 'swa', 'swa', 'swa.jɔ̃', 'swa.je', 'swa'],
+    'subjonctif_imparfait': ['fys', 'fys', 'fy', 'fy.sjɔ̃', 'fy.sje', 'fys'],
+    _imperative: ['swa', 'swa.jɔ̃', 'swa.je'],
+  },
+};
+
+const _pronounTranscriptions = {
+  'je': 'ʒə',
+  'tu': 'ty',
+  'il': 'il',
+  'nous': 'nu',
+  'vous': 'vu',
+  'ils': 'il',
+  'me': 'mə',
+  'te': 'tə',
+  'se': 'sə',
+};
+
+const _liaisonPronouns = {'nous', 'vous', 'ils'};
+
 const _reflexivePronouns = {
   'je': 'me',
   'tu': 'te',
@@ -144,12 +183,19 @@ class FrenchConjugation extends ConjugationBuilder {
   List<Tense> build({
     required String lemma,
     required GroupDetails details,
+    String? transcription,
     ConjugationTables fetched = const {},
   }) {
-    final participle = details.forms['past_participle']?.text
-        .split('/')
-        .first
-        .trim();
+    final saved = details.forms['past_participle'];
+    final participle = saved == null
+        ? null
+        : WordForm(
+            text: saved.text.split('/').first.trim(),
+            transcription: switch (saved.transcription) {
+              final transcription? => bareTranscription(transcription),
+              null => null,
+            },
+          );
     final isPronominal = details.attributes['pronominal'] == 'yes';
     final auxiliaries = switch (details.attributes['auxiliary']) {
       _ when isPronominal => const ['être'],
@@ -161,7 +207,7 @@ class FrenchConjugation extends ConjugationBuilder {
       for (final table in _tables)
         if (table.key != _imperative)
           for (final (index, cell) in (fetched[table.key] ?? const []).indexed)
-            if (cell.isNotEmpty) table.persons[index],
+            if (cell.text.isNotEmpty) table.persons[index],
     };
     return [
       for (final table in _tables) ...[
@@ -192,58 +238,131 @@ class FrenchConjugation extends ConjugationBuilder {
     ];
   }
 
-  Tense? _tense(_Table table, String name, List<String> cells) =>
-      cells.every((cell) => cell.isEmpty)
+  Tense? _tense(_Table table, String name, List<WordForm> cells) =>
+      cells.every((cell) => cell.text.isEmpty)
       ? null
-      : Tense(tab: table.tab, group: table.label, name: name, cells: cells);
+      : Tense(
+          tab: table.tab,
+          group: table.label,
+          name: name,
+          persons: table.persons,
+          cells: [
+            for (final (index, cell) in cells.indexed)
+              _withoutSubject(table.persons[index], cell),
+          ],
+        );
 
-  List<String> _compound(
+  WordForm _withoutSubject(String person, WordForm cell) =>
+      cell.text.startsWith('$person ')
+      ? WordForm(
+          text: cell.text.substring(person.length + 1),
+          transcription: cell.transcription,
+        )
+      : cell;
+
+  List<WordForm> _compound(
     _Table table,
     String auxiliary,
-    String participle,
+    WordForm participle,
     Set<String> existingPersons, {
     required bool isPronominal,
   }) => [
     for (final (index, person) in table.persons.indexed)
       if (existingPersons.contains(person))
-        _withSubject(
+        _compoundCell(
           person,
-          [
-            if (isPronominal)
-              _elided(
-                _reflexivePronouns[person]!,
-                _auxiliaryForms[auxiliary]![table.key]![index],
-              )
-            else
-              _auxiliaryForms[auxiliary]![table.key]![index],
-            _agreed(participle, person, auxiliary),
-          ].join(' '),
+          auxiliary,
+          table.key,
+          index,
+          participle,
+          isPronominal: isPronominal,
         )
       else
-        '',
+        absentForm,
   ];
 
-  List<String> _compoundImperative(
+  WordForm _compoundCell(
+    String person,
     String auxiliary,
-    String participle,
-    List<String> simpleCells, {
+    String tense,
+    int index,
+    WordForm participle, {
+    required bool isPronominal,
+  }) {
+    var phrase = _auxiliaryForm(auxiliary, tense, index);
+    if (isPronominal) {
+      phrase = _preceded(_reflexivePronouns[person]!, phrase);
+    }
+    phrase = _followed(
+      phrase,
+      _agreed(participle.text, person, auxiliary),
+      participle.transcription,
+    );
+    final spoken = _preceded(person, phrase);
+    return WordForm(
+      text: person == 'je' ? spoken.text : '$person ${phrase.text}',
+      transcription: _slashed(spoken.transcription),
+    );
+  }
+
+  List<WordForm> _compoundImperative(
+    String auxiliary,
+    WordForm participle,
+    List<WordForm> simpleCells, {
     required bool isPronominal,
   }) => [
     if (!isPronominal)
       for (final (index, cell) in simpleCells.indexed)
-        cell.isEmpty
-            ? ''
-            : '${_auxiliaryForms[auxiliary]![_imperative]![index]} '
-                  '${_agreed(participle, _imperativePersons[index], auxiliary)}',
+        if (cell.text.isEmpty)
+          absentForm
+        else
+          _spoken(
+            _followed(
+              _auxiliaryForm(auxiliary, _imperative, index),
+              _agreed(participle.text, _imperativePersons[index], auxiliary),
+              participle.transcription,
+            ),
+          ),
   ];
 
-  String _withSubject(String person, String rest) =>
-      person == 'je' ? _elided(person, rest) : '$person $rest';
+  WordForm _auxiliaryForm(String auxiliary, String tense, int index) =>
+      WordForm(
+        text: _auxiliaryForms[auxiliary]![tense]![index],
+        transcription: _auxiliaryTranscriptions[auxiliary]![tense]![index],
+      );
 
-  String _elided(String pronoun, String next) =>
-      pronoun.endsWith('e') && _startsWithVowel.hasMatch(next)
-      ? '${pronoun.substring(0, pronoun.length - 1)}\'$next'
-      : '$pronoun $next';
+  WordForm _followed(WordForm first, String text, String? transcription) =>
+      WordForm(
+        text: '${first.text} $text',
+        transcription: transcription == null || first.transcription == null
+            ? null
+            : '${first.transcription} $transcription',
+      );
+
+  WordForm _preceded(String pronoun, WordForm next) {
+    final beforeVowel = _startsWithVowel.hasMatch(next.text);
+    final isElided = beforeVowel && pronoun.endsWith('e');
+    final spoken = _pronounTranscriptions[pronoun]!;
+    final sound = switch (next.transcription) {
+      null => null,
+      final rest when isElided => '${spoken.replaceAll('ə', '')}$rest',
+      final rest when beforeVowel && _liaisonPronouns.contains(pronoun) =>
+        '$spoken.z‿$rest',
+      final rest => '$spoken $rest',
+    };
+    return WordForm(
+      text: isElided
+          ? '${pronoun.substring(0, pronoun.length - 1)}\'${next.text}'
+          : '$pronoun ${next.text}',
+      transcription: sound,
+    );
+  }
+
+  WordForm _spoken(WordForm form) =>
+      WordForm(text: form.text, transcription: _slashed(form.transcription));
+
+  String? _slashed(String? transcription) =>
+      transcription == null ? null : '/$transcription/';
 
   String _agreed(String participle, String person, String auxiliary) {
     if (auxiliary != 'être') return participle;

@@ -21,7 +21,9 @@ Builds on details from `add-word-details` (verb type, auxiliary, participles, pr
 - French requests présent, imparfait, passé simple, futur simple, conditionnel présent, subjonctif présent and imparfait, impératif. The model includes subject and reflexive pronouns, which covers elision and aspirated h. The builder makes compound tenses from fixed avoir and être tables plus the participle.
 - English requests nothing. It builds from the lemma and saved forms, with a fixed table for "be".
 
-**Storage.** Only fetched tables are saved, as `WordGroup.conjugation` (`{tense: [cells]}`) in `groupsJson`. Built tenses are computed on display.
+**Transcriptions.** The French request returns IPA for each cell. Compound tenses combine fixed auxiliary IPA with the saved participle IPA, applying elision and pronoun liaison. English combines fixed IPA for pronouns and auxiliaries with the saved forms. Subject pronouns move to the first column unless elided.
+
+**Storage.** Only fetched tables are saved, as `WordGroup.conjugation` (`{tense: [{text, transcription}]}`) in `groupsJson`. Built tenses are computed on display.
 
 **Screen.** A separate screen has a tab per mood (French) or time (English). Each tab shows one table with persons as rows and related tenses as columns, such as a simple tense and its compound; chips switch the table when a tab has more than one.
 

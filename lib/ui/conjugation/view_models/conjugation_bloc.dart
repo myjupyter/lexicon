@@ -112,6 +112,7 @@ class ConjugationBloc extends Bloc<ConjugationEvent, ConjugationState> {
       builder.build(
         lemma: word.headword,
         details: group.details!,
+        transcription: group.transcription,
         fetched: fetched ?? const {},
       ),
     );

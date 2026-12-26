@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/conjugation.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
@@ -14,7 +15,7 @@ SavedWord verb(
   String lemma, {
   Language language = Language.en,
   GroupDetails? details,
-  Map<String, List<String>>? conjugation,
+  Map<String, List<WordForm>>? conjugation,
   PipelineRun? run,
 }) => SavedWord(
   word: Word(
@@ -52,6 +53,17 @@ const frenchDetails = GroupDetails(
   attributes: {'auxiliary': 'avoir', 'pronominal': 'no'},
   forms: {'past_participle': WordForm(text: 'aimé')},
 );
+
+const presentOfAimer = {
+  'present': [
+    WordForm(text: 'j\'aime', transcription: '/ʒɛm/'),
+    WordForm(text: 'tu aimes', transcription: '/ty ɛm/'),
+    absentForm,
+    absentForm,
+    absentForm,
+    absentForm,
+  ],
+};
 
 void main() {
   late FakeWordRepository words;
@@ -114,16 +126,16 @@ void main() {
     await openConjugation(tester, verb('go', details: englishDetails()));
 
     expectShown(['Present', 'Past', 'Future', 'Conditional']);
-    expectShown(['she goes', 'she is going']);
-    expect(find.text('she has gone'), findsNothing);
+    expectShown(['goes', 'is going']);
+    expect(find.text('has gone'), findsNothing);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Perfect'));
     await tester.pumpAndSettle();
-    expectShown(['she has gone', 'she has been going']);
+    expectShown(['has gone', 'has been going']);
 
     await tester.tap(find.widgetWithText(Tab, 'Past'));
     await tester.pumpAndSettle();
-    expectShown(['she went', 'she was going']);
+    expectShown(['went', 'was going']);
   });
 
   testWidgets('fits a tense table on a phone without scrolling', (
@@ -155,9 +167,7 @@ void main() {
         'aimer',
         language: Language.fr,
         details: frenchDetails,
-        conjugation: const {
-          'present': ['j\'aime', '', '', '', '', ''],
-        },
+        conjugation: presentOfAimer,
       ),
     );
 
@@ -168,6 +178,11 @@ void main() {
       'j\'aime',
       'Passé composé',
       'j\'ai aimé',
+      'je',
+      'tu',
+      'aimes',
+      '/ʒɛm/',
+      '/ty ɛm/',
     ]);
   });
 
@@ -192,9 +207,7 @@ void main() {
         'aimer',
         language: Language.fr,
         details: frenchDetails,
-        conjugation: const {
-          'present': ['j\'aime', '', '', '', '', ''],
-        },
+        conjugation: presentOfAimer,
       ),
     );
     await tester.pump();

@@ -14,6 +14,43 @@ const _have = {
   'past': ['had', 'had', 'had', 'had', 'had'],
 };
 
+const _transcriptions = {
+  'I': 'aɪ',
+  'you': 'ju',
+  'she': 'ʃi',
+  'we': 'wi',
+  'they': 'ðeɪ',
+  'am': 'æm',
+  'are': 'ɑr',
+  'is': 'ɪz',
+  'was': 'wʌz',
+  'were': 'wɜr',
+  'have': 'hæv',
+  'has': 'hæz',
+  'had': 'hæd',
+  'been': 'bɪn',
+  'be': 'bi',
+  'will': 'wɪl',
+  'would': 'wʊd',
+};
+
+WordForm _word(String text) =>
+    WordForm(text: text, transcription: _transcriptions[text]);
+
+WordForm _phrase(List<WordForm> words) {
+  final sounds = [
+    for (final word in words)
+      if (word.transcription case final transcription?)
+        bareTranscription(transcription),
+  ];
+  return WordForm(
+    text: words.map((word) => word.text).join(' '),
+    transcription: sounds.length == words.length
+        ? '/${sounds.join(' ')}/'
+        : null,
+  );
+}
+
 class EnglishConjugation extends ConjugationBuilder {
   const EnglishConjugation();
 
@@ -29,69 +66,84 @@ class EnglishConjugation extends ConjugationBuilder {
   List<Tense> build({
     required String lemma,
     required GroupDetails details,
+    String? transcription,
     ConjugationTables fetched = const {},
   }) {
     if (!covers(details)) return const [];
-    String form(String key) => details.forms[key]!.text;
+    WordForm form(String key) => details.forms[key]!;
+    final base = WordForm(text: lemma, transcription: transcription);
     final ing = form('ing');
     final participle = form('past_participle');
+    final been = _word('been');
+    List<WordForm> every(WordForm verb) => [for (final _ in _persons) verb];
+    List<WordForm> words(List<String> verbs) => verbs.map(_word).toList();
+    final be = words(_be['present']!);
+    final was = words(_be['past']!);
+    final have = words(_have['present']!);
+    final had = words(_have['past']!);
     final present = lemma == 'be'
-        ? _be['present']!
+        ? be
         : [
             for (final person in _persons)
-              person == 'she' ? form('third_person') : lemma,
+              person == 'she' ? form('third_person') : base,
           ];
-    final past = lemma == 'be'
-        ? _be['past']!
-        : [for (final _ in _persons) form('past')];
+    final past = lemma == 'be' ? was : every(form('past'));
 
-    List<String> every(String verb) => [for (final _ in _persons) verb];
     List<Tense> tenses(
       String tab,
       String group,
-      List<(String, List<String>, String)> columns,
+      List<(String, List<WordForm>, List<WordForm>)> columns,
     ) => [
       for (final (name, verbs, rest) in columns)
         Tense(
           tab: tab,
           group: group,
           name: name,
+          persons: _persons,
           cells: [
             for (final (index, person) in _persons.indexed)
-              '$person ${verbs[index]}$rest',
+              _withPronoun(person, [verbs[index], ...rest]),
           ],
         ),
     ];
-    List<Tense> modal(String tab, String auxiliary) => [
-      ...tenses(tab, 'Simple', [
-        ('Simple', every(auxiliary), ' $lemma'),
-        ('Continuous', every(auxiliary), ' be $ing'),
-      ]),
-      ...tenses(tab, 'Perfect', [
-        ('Perfect', every(auxiliary), ' have $participle'),
-        ('Perfect continuous', every(auxiliary), ' have been $ing'),
-      ]),
-    ];
+    List<Tense> modal(String tab, String auxiliary) {
+      final verbs = every(_word(auxiliary));
+      return [
+        ...tenses(tab, 'Simple', [
+          ('Simple', verbs, [base]),
+          ('Continuous', verbs, [_word('be'), ing]),
+        ]),
+        ...tenses(tab, 'Perfect', [
+          ('Perfect', verbs, [_word('have'), participle]),
+          ('Perfect continuous', verbs, [_word('have'), been, ing]),
+        ]),
+      ];
+    }
 
     return [
       ...tenses('Present', 'Simple', [
-        ('Simple', present, ''),
-        ('Continuous', _be['present']!, ' $ing'),
+        ('Simple', present, []),
+        ('Continuous', be, [ing]),
       ]),
       ...tenses('Present', 'Perfect', [
-        ('Perfect', _have['present']!, ' $participle'),
-        ('Perfect continuous', _have['present']!, ' been $ing'),
+        ('Perfect', have, [participle]),
+        ('Perfect continuous', have, [been, ing]),
       ]),
       ...tenses('Past', 'Simple', [
-        ('Simple', past, ''),
-        ('Continuous', _be['past']!, ' $ing'),
+        ('Simple', past, []),
+        ('Continuous', was, [ing]),
       ]),
       ...tenses('Past', 'Perfect', [
-        ('Perfect', _have['past']!, ' $participle'),
-        ('Perfect continuous', _have['past']!, ' been $ing'),
+        ('Perfect', had, [participle]),
+        ('Perfect continuous', had, [been, ing]),
       ]),
       ...modal('Future', 'will'),
       ...modal('Conditional', 'would'),
     ];
   }
+
+  WordForm _withPronoun(String person, List<WordForm> words) => WordForm(
+    text: _phrase(words).text,
+    transcription: _phrase([_word(person), ...words]).transcription,
+  );
 }

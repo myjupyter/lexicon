@@ -784,7 +784,7 @@ void main() {
       await request();
 
       final group = (await words.findWord(verbId))!.groups.single;
-      expect(group.conjugation!['present']!.first, 'je present');
+      expect(group.conjugation!['present']!.first.text, 'je present');
       expect((await conjugationRunOf(verbId))!.status, PipelineStatus.done);
 
       await request();

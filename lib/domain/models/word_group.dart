@@ -189,7 +189,8 @@ class WordGroup {
     },
     expectsDetails: json['expectsDetails'] as bool? ?? false,
     conjugation: (json['conjugation'] as Map<String, dynamic>?)?.map(
-      (tense, cells) => MapEntry(tense, (cells as List).cast<String>()),
+      (tense, cells) =>
+          MapEntry(tense, (cells as List).map(WordForm.fromJson).toList()),
     ),
   );
 
@@ -200,7 +201,7 @@ class WordGroup {
   final List<WordSense>? senses;
   final GroupDetails? details;
   final bool expectsDetails;
-  final Map<String, List<String>>? conjugation;
+  final Map<String, List<WordForm>>? conjugation;
 
   WordGroup withSenses(List<WordSense> senses) => _copyWith(senses: senses);
 
@@ -208,7 +209,7 @@ class WordGroup {
 
   WordGroup withDetails(GroupDetails details) => _copyWith(details: details);
 
-  WordGroup withConjugation(Map<String, List<String>> conjugation) =>
+  WordGroup withConjugation(Map<String, List<WordForm>> conjugation) =>
       _copyWith(conjugation: conjugation);
 
   WordGroup awaitingDetails() => _copyWith(expectsDetails: true);
@@ -218,7 +219,7 @@ class WordGroup {
     List<WordSense>? senses,
     GroupDetails? details,
     bool? expectsDetails,
-    Map<String, List<String>>? conjugation,
+    Map<String, List<WordForm>>? conjugation,
   }) => WordGroup(
     partOfSpeech: partOfSpeech,
     transcription: transcription,
@@ -238,7 +239,10 @@ class WordGroup {
     'senses': ?senses?.map((sense) => sense.toJson()).toList(),
     'details': ?details?.toJson(),
     if (expectsDetails) 'expectsDetails': true,
-    'conjugation': ?conjugation,
+    'conjugation': ?conjugation?.map(
+      (tense, cells) =>
+          MapEntry(tense, [for (final cell in cells) cell.toJson()]),
+    ),
   };
 
   @override
@@ -272,8 +276,8 @@ class WordGroup {
   );
 
   static bool _sameTables(
-    Map<String, List<String>>? first,
-    Map<String, List<String>>? second,
+    Map<String, List<WordForm>>? first,
+    Map<String, List<WordForm>>? second,
   ) {
     if (first == null || second == null) return first == second;
     return first.length == second.length &&

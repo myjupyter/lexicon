@@ -11,7 +11,13 @@ class TableSpec {
   final List<String> persons;
 }
 
-typedef ConjugationTables = Map<String, List<String>>;
+typedef ConjugationTables = Map<String, List<WordForm>>;
+
+const absentForm = WordForm(text: '');
+
+String bareTranscription(String transcription) =>
+    RegExp('/([^/]+)/').firstMatch(transcription)?.group(1) ??
+    transcription.replaceAll('/', '').trim();
 
 @immutable
 class Tense {
@@ -19,13 +25,15 @@ class Tense {
     required this.tab,
     required this.group,
     required this.name,
+    required this.persons,
     required this.cells,
   });
 
   final String tab;
   final String group;
   final String name;
-  final List<String> cells;
+  final List<String> persons;
+  final List<WordForm> cells;
 
   @override
   bool operator ==(Object other) =>
@@ -33,10 +41,17 @@ class Tense {
       other.tab == tab &&
       other.group == group &&
       other.name == name &&
+      listEquals(other.persons, persons) &&
       listEquals(other.cells, cells);
 
   @override
-  int get hashCode => Object.hash(tab, group, name, Object.hashAll(cells));
+  int get hashCode => Object.hash(
+    tab,
+    group,
+    name,
+    Object.hashAll(persons),
+    Object.hashAll(cells),
+  );
 }
 
 abstract class ConjugationBuilder {
@@ -49,6 +64,7 @@ abstract class ConjugationBuilder {
   List<Tense> build({
     required String lemma,
     required GroupDetails details,
+    String? transcription,
     ConjugationTables fetched = const {},
   });
 }

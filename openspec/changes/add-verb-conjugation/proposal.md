@@ -32,7 +32,7 @@ A second pipeline, run priority in the pipeline tables, per-language tense build
 - Conjugating phrasal verbs and expressions.
 - Passive voice.
 - Verbs saved without details (no action is shown).
-- Pronunciation of conjugated forms.
+- Audio pronunciation of conjugated forms.
 
 ## Depends On
 

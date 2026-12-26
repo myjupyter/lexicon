@@ -94,6 +94,8 @@ Map<String, dynamic> conjugationResponse(
   for (final MapEntry(key: tense, value: table) in schema.properties!.entries)
     tense: <String, dynamic>{
       for (final person in table.properties!.keys)
-        person: only == null || only.contains(person) ? '$person $tense' : '',
+        person: only == null || only.contains(person)
+            ? {'text': '$person $tense', 'transcription': '/$person/'}
+            : {'text': '', 'transcription': ''},
     },
 };

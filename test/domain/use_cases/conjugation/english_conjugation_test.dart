@@ -23,7 +23,9 @@ void main() {
 
   Map<String, List<String>> build(String lemma, GroupDetails details) => {
     for (final tense in builder.build(lemma: lemma, details: details))
-      '${tense.tab} ${tense.name}': tense.cells,
+      '${tense.tab} ${tense.name}': tense.cells
+          .map((cell) => cell.text)
+          .toList(),
   };
 
   test('builds every tense of a regular verb without a request', () {
@@ -39,20 +41,14 @@ void main() {
 
     expect(builder.requestedTables, isEmpty);
     expect(tenses, hasLength(16));
-    expect(tenses['Present Simple'], [
-      'I walk',
-      'you walk',
-      'she walks',
-      'we walk',
-      'they walk',
-    ]);
-    expect(tenses['Present Continuous']!.first, 'I am walking');
-    expect(tenses['Past Perfect continuous']!.first, 'I had been walking');
-    expect(tenses['Future Simple']!.first, 'I will walk');
-    expect(tenses['Future Perfect']![2], 'she will have walked');
+    expect(tenses['Present Simple'], ['walk', 'walk', 'walks', 'walk', 'walk']);
+    expect(tenses['Present Continuous']!.first, 'am walking');
+    expect(tenses['Past Perfect continuous']!.first, 'had been walking');
+    expect(tenses['Future Simple']!.first, 'will walk');
+    expect(tenses['Future Perfect']![2], 'will have walked');
     expect(
       tenses['Conditional Perfect continuous']!.first,
-      'I would have been walking',
+      'would have been walking',
     );
   });
 
@@ -68,8 +64,8 @@ void main() {
       ),
     );
 
-    expect(tenses['Past Simple']![2], 'she went');
-    expect(tenses['Present Perfect']![2], 'she has gone');
+    expect(tenses['Past Simple']![2], 'went');
+    expect(tenses['Present Perfect']![2], 'has gone');
   });
 
   test('conjugates be', () {
@@ -84,9 +80,29 @@ void main() {
       ),
     );
 
-    expect(tenses['Present Simple']!.take(3), ['I am', 'you are', 'she is']);
-    expect(tenses['Past Simple']!.take(3), ['I was', 'you were', 'she was']);
-    expect(tenses['Future Simple']!.first, 'I will be');
+    expect(tenses['Present Simple']!.take(3), ['am', 'are', 'is']);
+    expect(tenses['Past Simple']!.take(3), ['was', 'were', 'was']);
+    expect(tenses['Future Simple']!.first, 'will be');
+  });
+
+  test('transcribes a form with its pronoun from the saved forms', () {
+    final tenses = builder.build(
+      lemma: 'go',
+      transcription: '/ɡoʊ/',
+      details: const GroupDetails(
+        attributes: {'type': 'irregular'},
+        forms: {
+          'past': WordForm(text: 'went', transcription: '/wɛnt/'),
+          'past_participle': WordForm(text: 'gone', transcription: '/ɡɔn/'),
+          'third_person': WordForm(text: 'goes', transcription: '/ɡoʊz/'),
+          'ing': WordForm(text: 'going', transcription: '/ˈɡoʊɪŋ/'),
+        },
+      ),
+    );
+
+    expect(tenses.first.persons, ['I', 'you', 'she', 'we', 'they']);
+    expect(tenses.first.cells[2].transcription, '/ʃi ɡoʊz/');
+    expect(tenses.last.cells.first.transcription, '/aɪ wʊd hæv bɪn ˈɡoʊɪŋ/');
   });
 
   test('does not cover a modal verb', () {

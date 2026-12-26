@@ -38,7 +38,8 @@ void main() {
       jsonEncode(conjugationResponse(prompt.responseSchema)),
     );
 
-    expect(parsed['present'], [
+    expect(parsed['present']!.first.transcription, '/je/');
+    expect(parsed['present']!.map((cell) => cell.text), [
       'je present',
       'tu present',
       'il present',
@@ -54,12 +55,22 @@ void main() {
       prompt.responseSchema,
       only: const {'il'},
     );
-    (response['present'] as Map<String, dynamic>)['tu'] = '—';
+    (response['present'] as Map<String, dynamic>)['tu'] = {
+      'text': '—',
+      'transcription': '',
+    };
 
     final parsed = parser.parse(jsonEncode(response));
 
-    expect(parsed['present'], ['', '', 'il present', '', '', '']);
-    expect(parsed['imperatif'], ['', '', '']);
+    expect(parsed['present']!.map((cell) => cell.text), [
+      '',
+      '',
+      'il present',
+      '',
+      '',
+      '',
+    ]);
+    expect(parsed['imperatif']!.map((cell) => cell.text), ['', '', '']);
   });
 
   final invalid = <String, void Function(Map<String, dynamic>)>{
@@ -69,6 +80,8 @@ void main() {
     'a person left out': (response) => (response['futur'] as Map).remove('je'),
     'a cell that is not text': (response) =>
         (response['futur'] as Map)['je'] = 1,
+    'a form without transcription': (response) =>
+        (response['futur'] as Map)['je'] = {'text': 'je ferai'},
   };
   for (final MapEntry(:key, :value) in invalid.entries) {
     test('rejects $key', () {

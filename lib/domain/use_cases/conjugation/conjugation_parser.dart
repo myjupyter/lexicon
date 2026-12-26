@@ -1,4 +1,5 @@
 import '../../models/conjugation.dart';
+import '../../models/word_group.dart';
 import '../enrichment/response_json.dart';
 
 class ConjugationParser {
@@ -14,19 +15,27 @@ class ConjugationParser {
       for (final table in tables)
         table.key: _parseTable(asObject(json[table.key], table.key), table),
     };
-    if (parsed.values.every((cells) => cells.every((cell) => cell.isEmpty))) {
+    if (parsed.values.every(
+      (cells) => cells.every((cell) => cell.text.isEmpty),
+    )) {
       throw const FormatException('No forms');
     }
     return parsed;
   }
 
-  List<String> _parseTable(Map<String, dynamic> json, TableSpec table) => [
+  List<WordForm> _parseTable(Map<String, dynamic> json, TableSpec table) => [
     for (final person in table.persons) _parseCell(json[person], person),
   ];
 
-  String _parseCell(Object? value, String person) {
-    if (value is! String) throw FormatException('Missing person: $person');
-    final cell = value.trim();
-    return _absentMarks.contains(cell) ? '' : cell;
+  WordForm _parseCell(Object? value, String person) {
+    final json = asObject(value, person);
+    final text = json['text'];
+    if (text is! String) throw FormatException('Missing person: $person');
+    final form = text.trim();
+    if (form.isEmpty || _absentMarks.contains(form)) return absentForm;
+    return WordForm(
+      text: form,
+      transcription: asText(json['transcription'], 'transcription'),
+    );
   }
 }
