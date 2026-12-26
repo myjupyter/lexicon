@@ -7,7 +7,7 @@ Lets the user organise saved words with their own tags and narrow the word list 
 ## Requirements
 
 ### Requirement: Create a category
-The system SHALL let the user create a category with a name of 1 to 30 characters and an optional icon of one emoji. Names SHALL be unique regardless of letter case and surrounding spaces.
+The system SHALL let the user create a category with a name of 1 to 30 characters and an optional icon of one emoji. Names SHALL be unique within a studied language regardless of letter case and surrounding spaces.
 
 #### Scenario: With an icon
 - **WHEN** the user saves the name "Food" with the icon "🍎"
@@ -20,6 +20,10 @@ The system SHALL let the user create a category with a name of 1 to 30 character
 #### Scenario: Taken name
 - **WHEN** "Еда" exists and the user enters "еда"
 - **THEN** it is not saved and the user is told the name is taken
+
+#### Scenario: Same name in another language
+- **WHEN** "Food" exists for English and the user creates "Food" while French is active
+- **THEN** a separate French category is created
 
 ### Requirement: Assign categories to a word
 The system SHALL let the user add and remove any number of categories on a saved word from its card, whatever its enrichment state, and SHALL show all of them on the card.
@@ -112,3 +116,10 @@ Categories and their assignments SHALL survive app restarts and SHALL be usable 
 #### Scenario: Offline after restart
 - **WHEN** the app is restarted with no network
 - **THEN** categories and assignments are shown and can be changed
+
+### Requirement: Categories belong to a language
+The system SHALL give each studied language its own categories and SHALL list, count, and assign only the categories of the active language or of the word being viewed.
+
+#### Scenario: Other language
+- **WHEN** "Travel" was created for English and French is active
+- **THEN** "Travel" is not listed in the filter, the category screen, or a French word's category sheet

@@ -7,18 +7,11 @@ Lets the user configure the language pair used for explanations and manage the G
 ## Requirements
 
 ### Requirement: Settings access
-The system SHALL provide a settings screen reachable from the word list.
+The system SHALL provide a settings screen reachable from the drawer of the word list.
 
 #### Scenario: Open settings
-- **WHEN** the user taps the settings icon on the word list
+- **WHEN** the user taps "Settings" in the drawer
 - **THEN** the settings screen opens
-
-### Requirement: Studied language
-The system SHALL show English as the studied language and SHALL NOT allow changing it.
-
-#### Scenario: Locked studied language
-- **WHEN** the user views settings
-- **THEN** the studied language shows English and cannot be changed
 
 ### Requirement: Native language
 The system SHALL let the user choose Russian or English as the native language, with Russian as the default, and SHALL persist the choice.

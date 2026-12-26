@@ -29,7 +29,7 @@ The system SHALL reject empty input and input longer than 60 characters before a
 - **THEN** no request is sent and the user is told the input is too long
 
 ### Requirement: Input classification
-The system SHALL classify the input as ok, misspelled, wrong language, or not a word, and SHALL produce entry content only for ok. Other results SHALL be shown on the saved word as needing the user.
+The system SHALL classify the input as ok, misspelled, wrong language, or not a word against the word's studied language, and SHALL produce entry content only for ok. Other results SHALL be shown on the saved word as needing the user.
 
 #### Scenario: Misspelled word
 - **WHEN** the user submits "recieve"
@@ -42,6 +42,18 @@ The system SHALL classify the input as ok, misspelled, wrong language, or not a 
 #### Scenario: Wrong language
 - **WHEN** the user submits "привет" while studying English
 - **THEN** the word is marked as not an English word and gets no entry content
+
+#### Scenario: Wrong language while studying French
+- **WHEN** the user submits "through" while studying French
+- **THEN** the word is marked as not a French word and gets no entry content
+
+#### Scenario: Missing French accents
+- **WHEN** the user submits "ecole" while studying French
+- **THEN** the word is marked with the suggestion "école"
+
+#### Scenario: French elided article
+- **WHEN** the user submits "l'école" while studying French
+- **THEN** the input is classified as ok with lemma "école"
 
 #### Scenario: Not a word
 - **WHEN** the user submits "asdfg"
@@ -143,3 +155,10 @@ The system SHALL send analysis requests directly from the device to the provider
 #### Scenario: Key transport
 - **WHEN** any provider request is sent
 - **THEN** the key is sent in a request header, not in the URL
+
+### Requirement: Pronunciation per studied language
+The system SHALL request transcriptions in General American for English words and in standard French for French words.
+
+#### Scenario: French transcription
+- **WHEN** a French word is analysed
+- **THEN** its groups carry the standard French pronunciation in slashes
