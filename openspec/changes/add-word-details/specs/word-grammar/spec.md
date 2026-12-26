@@ -1,0 +1,58 @@
+# Spec Delta
+
+## Purpose
+
+Collects and shows how a word changes and behaves grammatically, according to its studied language and part of speech.
+
+## ADDED Requirements
+
+### Requirement: Details per language and part of speech
+The system SHALL collect the attributes and forms defined for the word's language and part of speech: for verbs, nouns, and adjectives in English and French. Other parts of speech SHALL get none, and no request SHALL be sent for them.
+
+#### Scenario: English irregular verb
+- **WHEN** "go" is filled
+- **THEN** its verb group is irregular with past "went" and past participle "gone"
+
+#### Scenario: French noun
+- **WHEN** "cheval" is filled
+- **THEN** its noun group has plural "chevaux"
+
+#### Scenario: French adjective
+- **WHEN** "beau" is filled
+- **THEN** its adjective group has the masculine and feminine forms, singular and plural
+
+#### Scenario: Adverb
+- **WHEN** a word has only an adverb group
+- **THEN** no details request is sent
+
+### Requirement: Missing forms
+A form that does not exist for the word SHALL be left out and SHALL NOT make the response invalid.
+
+#### Scenario: Uncountable noun
+- **WHEN** "advice" is filled
+- **THEN** it is uncountable and no plural is shown
+
+### Requirement: Details validation
+The system SHALL treat a details response as invalid when an attribute is missing or has a value outside its defined list.
+
+#### Scenario: Unknown value
+- **WHEN** the model returns an auxiliary other than the defined values
+- **THEN** nothing from the response is saved and the step is retried once
+
+### Requirement: Details are filled after meanings
+The system SHALL request details only after the meanings of all groups are saved.
+
+#### Scenario: Details fail
+- **WHEN** a details step fails
+- **THEN** every meaning is still shown and the word is marked unfinished with a Retry action
+
+### Requirement: Details on the card
+The card SHALL show the selected group's attributes and labelled forms above its meanings, and SHALL show nothing for a group without them.
+
+#### Scenario: Switching groups
+- **WHEN** the user switches from the verb tab to the noun tab
+- **THEN** noun details replace verb details
+
+#### Scenario: Word saved earlier
+- **WHEN** the user opens a word filled before details existed
+- **THEN** the card shows its meanings without a details block
