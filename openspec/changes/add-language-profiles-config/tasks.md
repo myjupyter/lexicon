@@ -22,4 +22,4 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 5. Real model check
 
-- [ ] 5.1 Add "penser à", "se souvenir de", "avoir faim", and English "give up" with a real key, open their conjugations, and record the results in the change folder; commit
+- [x] 5.1 Add "penser à", "se souvenir de", "avoir faim", and English "give up" with a real key, open their conjugations, and record the results in the change folder; commit
