@@ -1,7 +1,33 @@
 import 'package:flutter/foundation.dart';
 
 import 'part_of_speech.dart';
-import 'word_entry.dart';
+
+@immutable
+class Example {
+  const Example({required this.sentence, this.translation});
+
+  factory Example.fromJson(Map<String, dynamic> json) => Example(
+    sentence: json['sentence'] as String,
+    translation: json['translation'] as String?,
+  );
+
+  final String sentence;
+  final String? translation;
+
+  Map<String, dynamic> toJson() => {
+    'sentence': sentence,
+    'translation': ?translation,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is Example &&
+      other.sentence == sentence &&
+      other.translation == translation;
+
+  @override
+  int get hashCode => Object.hash(sentence, translation);
+}
 
 @immutable
 class WordSense {

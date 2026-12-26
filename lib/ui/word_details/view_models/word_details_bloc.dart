@@ -2,7 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/repositories/word_repository.dart';
-import '../../../domain/models/word_entry.dart';
+import '../../../domain/models/word.dart';
+import '../../../domain/use_cases/word_queue.dart';
 
 sealed class WordDetailsEvent {
   const WordDetailsEvent();
@@ -35,12 +36,12 @@ final class WordDetailsLoading extends WordDetailsState {
 }
 
 final class WordDetailsLoaded extends WordDetailsState {
-  const WordDetailsLoaded(this.entry);
+  const WordDetailsLoaded(this.saved);
 
-  final WordEntry entry;
+  final SavedWord saved;
 
   @override
-  Object? get _fields => entry;
+  Object? get _fields => saved;
 }
 
 final class WordDetailsMissing extends WordDetailsState {
@@ -52,28 +53,39 @@ final class WordDetailsDeleted extends WordDetailsState {
 }
 
 class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
-  WordDetailsBloc({required this._words, required this._wordId})
-    : super(const WordDetailsLoading()) {
+  WordDetailsBloc({
+    required this._words,
+    required this._queue,
+    required this._wordId,
+  }) : super(const WordDetailsLoading()) {
     on<WordDetailsRequested>(_onRequested);
     on<WordDeletionConfirmed>(_onDeletionConfirmed);
   }
 
   final WordRepository _words;
+  final WordQueue _queue;
   final String _wordId;
+  bool _isDeleting = false;
 
   Future<void> _onRequested(
     WordDetailsRequested event,
     Emitter<WordDetailsState> emit,
-  ) async {
-    final entry = await _words.findById(_wordId);
-    emit(entry == null ? const WordDetailsMissing() : WordDetailsLoaded(entry));
-  }
+  ) => emit.forEach(
+    _words.watchWord(_wordId),
+    onData: (saved) {
+      if (saved != null) return WordDetailsLoaded(saved);
+      return _isDeleting
+          ? const WordDetailsDeleted()
+          : const WordDetailsMissing();
+    },
+  );
 
   Future<void> _onDeletionConfirmed(
     WordDeletionConfirmed event,
     Emitter<WordDetailsState> emit,
   ) async {
-    await _words.delete(_wordId);
+    _isDeleting = true;
+    await _queue.delete(_wordId);
     emit(const WordDetailsDeleted());
   }
 }

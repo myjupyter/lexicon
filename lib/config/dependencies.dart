@@ -1,13 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/repositories/pipeline_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
 import '../data/services/app_database.dart';
 import '../data/services/gemini_model.dart';
 import '../data/services/key_store.dart';
-import '../domain/use_cases/analyze_word.dart';
+import '../domain/use_cases/enrichment/enrichment.dart';
+import '../domain/use_cases/pipeline/pipeline_worker.dart';
+import '../domain/use_cases/word_queue.dart';
 import '../ui/lexicon_app.dart';
 
 LexiconApp buildApp() {
@@ -22,15 +27,30 @@ LexiconApp buildApp() {
     keyStore: keyStore,
     keyVerifier: gemini,
   );
-  final wordRepository = WordRepository(AppDatabase.onDevice());
+  final database = AppDatabase.onDevice();
+  final wordRepository = WordRepository(database);
+  final pipelineRepository = PipelineRepository(database);
+  final duplicates = StreamController<String>.broadcast();
+  final worker = PipelineWorker(
+    store: pipelineRepository,
+    handlers: enrichmentHandlers(
+      model: gemini,
+      settings: settingsRepository,
+      words: wordRepository,
+      onDuplicate: duplicates.add,
+    ),
+  );
+  unawaited(worker.start());
   return LexiconApp(
     settingsRepository: settingsRepository,
     wordRepository: wordRepository,
-    analyzeWord: AnalyzeWord(
-      model: gemini,
-      modelId: GeminiModel.modelId,
-      repository: wordRepository,
+    wordQueue: WordQueue(
+      words: wordRepository,
+      pipeline: pipelineRepository,
       settings: settingsRepository,
+      worker: worker,
+      modelId: GeminiModel.modelId,
+      duplicates: duplicates.stream,
     ),
   );
 }

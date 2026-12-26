@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/word_entry.dart';
+import '../../../domain/models/word.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
 import '../../settings/widgets/settings_screen.dart';
 import '../../word_details/widgets/word_details_screen.dart';
@@ -11,28 +11,15 @@ import 'word_tile.dart';
 class WordsScreen extends StatelessWidget {
   const WordsScreen({super.key});
 
-  Future<void> _openSettings(BuildContext context) async {
-    final bloc = context.read<WordsBloc>();
-    await Navigator.push(context, SettingsScreen.route());
-    bloc.add(const WordsRequested());
-  }
+  Future<void> _openSettings(BuildContext context) =>
+      Navigator.push(context, SettingsScreen.route());
 
-  Future<void> _openWord(BuildContext context, String wordId) async {
-    final bloc = context.read<WordsBloc>();
-    await Navigator.push(context, WordDetailsScreen.route(wordId));
-    bloc.add(const WordsRequested());
-  }
+  Future<void> _openWord(BuildContext context, String wordId) =>
+      Navigator.push(context, WordDetailsScreen.route(wordId));
 
-  Future<void> _addWord(BuildContext context, {required bool hasApiKey}) async {
-    if (!hasApiKey) {
-      final shouldOpenSettings = await _MissingKeyDialog.show(context);
-      if (shouldOpenSettings && context.mounted) await _openSettings(context);
-      return;
-    }
-    final bloc = context.read<WordsBloc>();
+  Future<void> _addWord(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final completed = await AddWordSheet.show(context);
-    bloc.add(const WordsRequested());
     if (completed == null || !context.mounted) return;
     if (completed.wasAlreadySaved) {
       messenger.showSnackBar(
@@ -40,8 +27,11 @@ class WordsScreen extends StatelessWidget {
           content: Text('This word is already in your dictionary.'),
         ),
       );
+      await _openWord(context, completed.wordId);
+    } else if (completed.needsApiKey) {
+      final shouldOpenSettings = await _MissingKeyDialog.show(context);
+      if (shouldOpenSettings && context.mounted) await _openSettings(context);
     }
-    await _openWord(context, completed.wordId);
   }
 
   @override
@@ -63,14 +53,14 @@ class WordsScreen extends StatelessWidget {
           WordsLoaded(words: []) => const _EmptyLibrary(),
           WordsLoaded(:final words) => _WordList(
             words: words,
-            onWordTap: (entry) => _openWord(context, entry.id),
+            onWordTap: (saved) => _openWord(context, saved.word.id),
           ),
         },
         floatingActionButton: switch (state) {
           WordsLoading() => null,
-          WordsLoaded(:final hasApiKey) => FloatingActionButton(
+          WordsLoaded() => FloatingActionButton(
             tooltip: 'Add word',
-            onPressed: () => _addWord(context, hasApiKey: hasApiKey),
+            onPressed: () => _addWord(context),
             child: const Icon(Icons.add),
           ),
         },
@@ -84,8 +74,8 @@ class _WordList extends StatelessWidget {
 
   static const _spaceForAddButton = 88.0;
 
-  final List<WordEntry> words;
-  final ValueChanged<WordEntry> onWordTap;
+  final List<SavedWord> words;
+  final ValueChanged<SavedWord> onWordTap;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +83,7 @@ class _WordList extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: _spaceForAddButton),
       itemCount: words.length,
       itemBuilder: (context, index) =>
-          WordTile(entry: words[index], onTap: () => onWordTap(words[index])),
+          WordTile(saved: words[index], onTap: () => onWordTap(words[index])),
     );
   }
 }
@@ -144,7 +134,7 @@ class _MissingKeyDialog extends StatelessWidget {
       title: const Text('Add a Gemini API key'),
       content: const Text(
         'Lexicon uses your own Gemini API key to explain words. '
-        'Add it in settings first.',
+        'Your word is saved and will be filled once you add a key.',
       ),
       actions: [
         TextButton(

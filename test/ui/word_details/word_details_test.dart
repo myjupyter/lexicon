@@ -10,27 +10,36 @@ import '../../../testing/sample_words.dart';
 void main() {
   blocTest(
     'WordDetailsBloc loads the word',
-    build: () => WordDetailsBloc(
-      words: FakeWordRepository([russianRun()]),
-      wordId: 'run-id',
-    ),
+    build: () {
+      final words = FakeWordRepository([russianRun()]);
+      return WordDetailsBloc(
+        words: words,
+        queue: FakeWordQueue(words),
+        wordId: 'run-id',
+      );
+    },
     act: (bloc) => bloc.add(const WordDetailsRequested()),
     expect: () => [WordDetailsLoaded(russianRun())],
   );
 
   blocTest(
     'WordDetailsBloc reports a missing word',
-    build: () => WordDetailsBloc(words: FakeWordRepository(), wordId: 'run-id'),
+    build: () => WordDetailsBloc(
+      words: FakeWordRepository(),
+      queue: FakeWordQueue(),
+      wordId: 'run-id',
+    ),
     act: (bloc) => bloc.add(const WordDetailsRequested()),
     expect: () => [const WordDetailsMissing()],
   );
 
   Future<void> openWord(WidgetTester tester, String lemma) async {
+    final words = FakeWordRepository([englishReceive(), russianRun()]);
     await tester.pumpWidget(
       LexiconApp(
         settingsRepository: fakeSettings(),
-        wordRepository: FakeWordRepository([englishReceive(), russianRun()]),
-        analyzeWord: FakeAnalyzeWord(),
+        wordRepository: words,
+        wordQueue: FakeWordQueue(words),
       ),
     );
     await tester.pumpAndSettle();

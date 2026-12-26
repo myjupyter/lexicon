@@ -1,43 +1,51 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/word_entry.dart';
+import '../../../domain/models/word.dart';
+import '../../../domain/models/word_group.dart';
 
 class WordTile extends StatelessWidget {
-  const WordTile({super.key, required this.entry, required this.onTap});
+  const WordTile({super.key, required this.saved, required this.onTap});
 
   static const _previewedSenses = 2;
 
-  final WordEntry entry;
+  final SavedWord saved;
   final VoidCallback onTap;
 
-  String get _preview {
-    final translations = entry.senses
+  String? get _preview {
+    final senses = saved.word.groups
+        .expand((group) => group.senses ?? const <WordSense>[])
         .take(_previewedSenses)
-        .expand((sense) => sense.translations)
-        .toSet();
+        .toList();
+    if (senses.isEmpty) return null;
+    final translations = senses.expand((sense) => sense.translations).toSet();
     return translations.isEmpty
-        ? entry.senses.first.meaning
+        ? senses.first.meaning
         : translations.join(', ');
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final word = saved.word;
+    final preview = _preview;
     return ListTile(
       title: Text.rich(
         TextSpan(
-          text: entry.lemma,
+          text: word.headword,
           children: [
-            TextSpan(
-              text: '  ${entry.transcription}',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            if (word.groups.firstOrNull case final group?)
+              TextSpan(
+                text: '  ${group.transcription}',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
           ],
         ),
       ),
-      subtitle: Text(_preview, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: preview == null
+          ? null
+          : Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis),
       onTap: onTap,
     );
   }

@@ -1,10 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/use_cases/analyze_word.dart';
-import '../../settings/widgets/settings_screen.dart';
+import '../../../domain/use_cases/word_queue.dart';
 import '../view_models/add_word_bloc.dart';
-import 'add_word_message.dart';
 
 class AddWordSheet extends StatefulWidget {
   const AddWordSheet({super.key});
@@ -14,9 +12,8 @@ class AddWordSheet extends StatefulWidget {
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
-        enableDrag: false,
         builder: (context) => BlocProvider(
-          create: (context) => AddWordBloc(context.read<AnalyzeWord>()),
+          create: (context) => AddWordBloc(context.read<WordQueue>()),
           child: const AddWordSheet(),
         ),
       );
@@ -37,70 +34,60 @@ class _AddWordSheetState extends State<AddWordSheet> {
   void _submit() =>
       context.read<AddWordBloc>().add(AddWordSubmitted(_controller.text));
 
-  void _acceptSuggestion(String suggestion) {
-    _controller.text = suggestion;
-    _submit();
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<AddWordBloc, AddWordState>(
       listenWhen: (_, state) => state is AddWordCompleted,
       listener: (context, state) => Navigator.pop(context, state),
-      builder: (context, state) {
-        final isAnalyzing = state is AddWordAnalyzing;
-        return PopScope(
-          canPop: !isAnalyzing,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              24,
-              16,
-              16 + MediaQuery.viewInsetsOf(context).bottom,
+      builder: (context, state) => SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          24,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: [
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              autocorrect: false,
+              textInputAction: TextInputAction.done,
+              onChanged: (_) =>
+                  context.read<AddWordBloc>().add(const AddWordInputChanged()),
+              onEditingComplete: () {},
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                labelText: 'Word or expression',
+                border: const OutlineInputBorder(),
+                errorText: _errorText(state),
+                errorMaxLines: 2,
+              ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
-              children: [
-                TextField(
-                  controller: _controller,
-                  autofocus: true,
-                  readOnly: isAnalyzing,
-                  autocorrect: false,
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) => context.read<AddWordBloc>().add(
-                    const AddWordInputChanged(),
-                  ),
-                  onEditingComplete: () {},
-                  onSubmitted: (_) => _submit(),
-                  decoration: const InputDecoration(
-                    labelText: 'Word or expression',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                if (isAnalyzing) const LinearProgressIndicator(),
-                AddWordMessage(
-                  state: state,
-                  onAcceptSuggestion: _acceptSuggestion,
-                  onRetry: _submit,
-                  onOpenSettings: () =>
-                      Navigator.push(context, SettingsScreen.route()),
-                ),
-                ValueListenableBuilder(
-                  valueListenable: _controller,
-                  builder: (context, value, _) => FilledButton(
-                    onPressed: isAnalyzing || value.text.trim().isEmpty
-                        ? null
-                        : _submit,
-                    child: Text(isAnalyzing ? 'Analyzing…' : 'Analyze'),
-                  ),
-                ),
-              ],
+            ValueListenableBuilder(
+              valueListenable: _controller,
+              builder: (context, value, _) => FilledButton(
+                onPressed: state is AddWordSaving || value.text.trim().isEmpty
+                    ? null
+                    : _submit,
+                child: const Text('Analyze'),
+              ),
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
   }
+
+  String? _errorText(AddWordState state) => switch (state) {
+    AddWordFailed(failure: AddWordFailure.tooLong) =>
+      'The input is too long. '
+          'Use up to ${WordQueue.maxInputLength} characters.',
+    AddWordFailed(failure: AddWordFailure.unexpected) =>
+      'Something went wrong.',
+    _ => null,
+  };
 }

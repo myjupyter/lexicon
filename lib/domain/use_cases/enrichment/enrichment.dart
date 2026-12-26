@@ -1,0 +1,89 @@
+import 'dart:async';
+
+import '../../../data/repositories/settings_repository.dart';
+import '../../../data/repositories/word_repository.dart';
+import '../../models/json_schema.dart';
+import '../../models/language_model.dart';
+import '../../models/pipeline.dart';
+import '../../models/retry_policy.dart';
+import '../pipeline/step_handler.dart';
+import 'classify_handler.dart';
+import 'group_handler.dart';
+
+const enrichPipeline = 'enrich';
+const classifyStep = 'classify';
+const groupStep = 'group';
+
+Map<String, StepHandler> enrichmentHandlers({
+  required LanguageModel model,
+  required SettingsRepository settings,
+  required WordRepository words,
+  required void Function(String lemma) onDuplicate,
+}) {
+  final requests = ModelRequests(model: model, settings: settings);
+  return {
+    classifyStep: ClassifyHandler(
+      requests: requests,
+      words: words,
+      onDuplicate: onDuplicate,
+    ),
+    groupStep: GroupHandler(requests: requests, words: words),
+  };
+}
+
+class ModelRequests {
+  const ModelRequests({required this._model, required this._settings});
+
+  final LanguageModel _model;
+  final SettingsRepository _settings;
+
+  Future<StepResult> send({
+    required String systemInstruction,
+    required String userMessage,
+    required JsonSchema responseSchema,
+    required FutureOr<StepResult> Function(String response) onResponse,
+  }) async {
+    if (!await _settings.hasApiKey()) {
+      return const QueueFailure(StepError.missingKey);
+    }
+    try {
+      return await onResponse(
+        await _model.generateJson(
+          systemInstruction: systemInstruction,
+          userMessage: userMessage,
+          responseSchema: responseSchema,
+        ),
+      );
+    } on LanguageModelException catch (error) {
+      return _failureFor(error);
+    } on FormatException {
+      return const WordFailure(StepError.invalidOutput);
+    }
+  }
+
+  StepResult _failureFor(LanguageModelException error) => switch (error) {
+    Truncated() ||
+    EmptyResponse() => const WordFailure(StepError.invalidOutput),
+    Blocked() => const WordFailure(StepError.blocked),
+    Network() => const QueueFailure(StepError.network),
+    RateLimited() => const QueueFailure(StepError.rateLimited),
+    InvalidKey() => const QueueFailure(StepError.invalidKey),
+    RegionUnsupported() => const QueueFailure(StepError.regionUnsupported),
+    ServerError() => const QueueFailure(StepError.serverError),
+  };
+}
+
+RetryPolicy enrichmentRetryPolicy(StepError error) => switch (error) {
+  StepError.invalidOutput => const RetryPolicy(maxAttempts: 2),
+  StepError.serverError => const RetryPolicy(
+    maxAttempts: 4,
+    backoff: Backoff.exponential,
+    baseDelay: Duration(seconds: 5),
+  ),
+  StepError.rateLimited => const RetryPolicy(
+    maxAttempts: 4,
+    backoff: Backoff.linear,
+    baseDelay: Duration(seconds: 60),
+  ),
+  _ => const RetryPolicy(),
+};

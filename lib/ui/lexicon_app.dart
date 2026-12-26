@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
-import '../domain/use_cases/analyze_word.dart';
+import '../domain/use_cases/word_queue.dart';
 import 'core/theme.dart';
 import 'words/view_models/words_bloc.dart';
 import 'words/widgets/words_screen.dart';
@@ -13,12 +13,12 @@ class LexiconApp extends StatelessWidget {
     super.key,
     required this.settingsRepository,
     required this.wordRepository,
-    required this.analyzeWord,
+    required this.wordQueue,
   });
 
   final SettingsRepository settingsRepository;
   final WordRepository wordRepository;
-  final AnalyzeWord analyzeWord;
+  final WordQueue wordQueue;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class LexiconApp extends StatelessWidget {
       providers: [
         RepositoryProvider.value(value: settingsRepository),
         RepositoryProvider.value(value: wordRepository),
-        RepositoryProvider.value(value: analyzeWord),
+        RepositoryProvider.value(value: wordQueue),
       ],
       child: MaterialApp(
         title: 'Lexicon',
@@ -34,8 +34,7 @@ class LexiconApp extends StatelessWidget {
         darkTheme: appTheme(Brightness.dark),
         home: BlocProvider(
           create: (_) =>
-              WordsBloc(words: wordRepository, settings: settingsRepository)
-                ..add(const WordsRequested()),
+              WordsBloc(words: wordRepository)..add(const WordsRequested()),
           child: const WordsScreen(),
         ),
       ),

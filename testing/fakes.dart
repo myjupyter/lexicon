@@ -1,11 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/data/services/key_store.dart';
-import 'package:lexicon/domain/models/analysis_result.dart';
 import 'package:lexicon/domain/models/language_model.dart';
-import 'package:lexicon/domain/models/word_entry.dart';
-import 'package:lexicon/domain/use_cases/analyze_word.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeKeyStore implements KeyStore {
@@ -50,35 +51,56 @@ SettingsRepository fakeSettings({String? apiKey = 'secret-1234'}) =>
     );
 
 class FakeWordRepository extends Fake implements WordRepository {
-  FakeWordRepository([List<WordEntry> words = const []]) : words = [...words];
+  FakeWordRepository([List<SavedWord> words = const []]) : words = [...words];
 
-  final List<WordEntry> words;
+  final List<SavedWord> words;
+  final _changes = StreamController<void>.broadcast();
+
+  void add(SavedWord saved) {
+    words.insert(0, saved);
+    _changes.add(null);
+  }
+
+  void replace(SavedWord saved) {
+    final index = words.indexWhere((old) => old.word.id == saved.word.id);
+    words[index] = saved;
+    _changes.add(null);
+  }
 
   @override
-  Future<List<WordEntry>> listNewestFirst() async => [...words];
+  Stream<List<SavedWord>> watchNewestFirst() => _watch(() => [...words]);
 
   @override
-  Future<WordEntry?> findById(String id) async =>
-      words.where((word) => word.id == id).firstOrNull;
+  Stream<SavedWord?> watchWord(String id) =>
+      _watch(() => words.where((saved) => saved.word.id == id).firstOrNull);
 
   @override
-  Future<void> delete(String id) async =>
-      words.removeWhere((word) => word.id == id);
+  Future<void> delete(String id) async {
+    words.removeWhere((saved) => saved.word.id == id);
+    _changes.add(null);
+  }
+
+  Stream<T> _watch<T>(T Function() read) => Stream.multi((controller) {
+    controller.add(read());
+    final subscription = _changes.stream.listen((_) => controller.add(read()));
+    controller.onCancel = subscription.cancel;
+  });
 }
 
-class FakeAnalyzeWord extends Fake implements AnalyzeWord {
-  FakeAnalyzeWord([FakeWordRepository? repository])
+class FakeWordQueue extends Fake implements WordQueue {
+  FakeWordQueue([FakeWordRepository? repository])
     : repository = repository ?? FakeWordRepository();
 
   final FakeWordRepository repository;
-  final analyzedInputs = <String>[];
-  Future<AnalysisResult> Function(String input)? onAnalyze;
+  final addedInputs = <String>[];
+  Future<AddedWord> Function(String input)? onAdd;
 
   @override
-  Future<AnalysisResult> call(String input) async {
-    analyzedInputs.add(input);
-    final result = await onAnalyze!(input);
-    if (result is Analyzed) repository.words.insert(0, result.entry);
-    return result;
+  Future<AddedWord> add(String input) {
+    addedInputs.add(input);
+    return onAdd!(input);
   }
+
+  @override
+  Future<void> delete(String wordId) => repository.delete(wordId);
 }

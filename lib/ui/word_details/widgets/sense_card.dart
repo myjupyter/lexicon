@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/part_of_speech.dart';
-import '../../../domain/models/word_entry.dart';
+import '../../../domain/models/word_group.dart';
 
 class SenseCard extends StatelessWidget {
   const SenseCard({super.key, required this.sense});
 
-  final Sense sense;
+  final WordSense sense;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +18,6 @@ class SenseCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 12,
           children: [
-            Chip(label: Text(_labelFor(sense.partOfSpeech))),
             if (sense.translations.isNotEmpty)
               Text(
                 sense.translations.join(', '),
@@ -33,21 +31,6 @@ class SenseCard extends StatelessWidget {
       ),
     );
   }
-
-  String _labelFor(PartOfSpeech partOfSpeech) => switch (partOfSpeech) {
-    PartOfSpeech.noun => 'Noun',
-    PartOfSpeech.verb => 'Verb',
-    PartOfSpeech.adjective => 'Adjective',
-    PartOfSpeech.adverb => 'Adverb',
-    PartOfSpeech.pronoun => 'Pronoun',
-    PartOfSpeech.preposition => 'Preposition',
-    PartOfSpeech.conjunction => 'Conjunction',
-    PartOfSpeech.interjection => 'Interjection',
-    PartOfSpeech.determiner => 'Determiner',
-    PartOfSpeech.phrasalVerb => 'Phrasal verb',
-    PartOfSpeech.idiom => 'Idiom',
-    PartOfSpeech.phrase => 'Phrase',
-  };
 }
 
 class _GrammarNotes extends StatelessWidget {

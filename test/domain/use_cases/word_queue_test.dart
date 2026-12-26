@@ -1,0 +1,258 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/pipeline_repository.dart';
+import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/data/services/app_database.dart';
+import 'package:lexicon/domain/models/json_schema.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
+
+import '../../../testing/fakes.dart';
+import '../../../testing/model_responses.dart';
+
+class ScriptedModel implements LanguageModel {
+  final requests = <String>[];
+  final instructions = <String>[];
+  FutureOr<Map<String, dynamic>> Function(String message) respond = (message) =>
+      message.startsWith('Word:') ? groupResponse() : classifyResponse();
+
+  @override
+  Future<String> generateJson({
+    required String systemInstruction,
+    required String userMessage,
+    required JsonSchema responseSchema,
+  }) async {
+    requests.add(userMessage.split('\n').take(2).join(', '));
+    instructions.add(systemInstruction);
+    return jsonEncode(await respond(userMessage));
+  }
+}
+
+void main() {
+  late ScriptedModel model;
+  late WordRepository words;
+  late PipelineRepository pipeline;
+  late SettingsRepository settings;
+  late PipelineWorker worker;
+  late WordQueue queue;
+  late List<String> duplicates;
+
+  void build({String? apiKey = 'secret-1234'}) {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    model = ScriptedModel();
+    words = WordRepository(database);
+    pipeline = PipelineRepository(database);
+    settings = fakeSettings(apiKey: apiKey);
+    duplicates = [];
+    worker = PipelineWorker(
+      store: pipeline,
+      handlers: enrichmentHandlers(
+        model: model,
+        settings: settings,
+        words: words,
+        onDuplicate: duplicates.add,
+      ),
+    );
+    addTearDown(worker.dispose);
+    var added = 0;
+    queue = WordQueue(
+      words: words,
+      pipeline: pipeline,
+      settings: settings,
+      worker: worker,
+      modelId: 'test-model',
+      duplicates: const Stream.empty(),
+      now: () => DateTime(2026, 1, 1, 0, added++),
+    );
+  }
+
+  setUp(build);
+
+  Future<String> addAndFinish(String input) async {
+    final added = await queue.add(input);
+    await queue.wake();
+    return added.wordId;
+  }
+
+  Future<PipelineRun?> runOf(String wordId) => pipeline.findRunForWord(wordId);
+
+  Future<Word> wordOf(String wordId) async => (await words.findWord(wordId))!;
+
+  test('saves the word at once and fills it group by group', () async {
+    model.respond = (message) => message.startsWith('Word:')
+        ? groupResponse()
+        : classifyResponse(
+            lemma: 'record',
+            groups: [('noun', '/ˈrɛkərd/'), ('verb', '/rɪˈkɔrd/')],
+          );
+
+    final id = await addAndFinish('  record ');
+
+    expect(model.requests, [
+      'record',
+      'Word: record, Part of speech: noun',
+      'Word: record, Part of speech: verb',
+    ]);
+    final word = await wordOf(id);
+    expect(word.enteredWord, 'record');
+    expect(word.groups.map((group) => group.senses!.length), [1, 1]);
+    expect((await runOf(id))!.status, PipelineStatus.done);
+  });
+
+  test('rejects blank and too long input', () async {
+    await expectLater(queue.add('  '), throwsA(isA<EmptyInput>()));
+    await expectLater(queue.add('a' * 61), throwsA(isA<InputTooLong>()));
+  });
+
+  test('opens a saved word without a request', () async {
+    final id = await addAndFinish('run');
+    model.requests.clear();
+
+    final added = await queue.add('RUN');
+
+    expect(added.wordId, id);
+    expect(added.wasAlreadySaved, isTrue);
+    expect(model.requests, isEmpty);
+  });
+
+  test('removes a new word whose lemma is already saved', () async {
+    await addAndFinish('run');
+    model.requests.clear();
+
+    final id = await addAndFinish('ran');
+
+    expect(model.requests, ['ran']);
+    expect(await words.findWord(id), isNull);
+    expect(await runOf(id), isNull);
+    expect(duplicates, ['run']);
+  });
+
+  test('keeps a word waiting while there is no key', () async {
+    build(apiKey: null);
+
+    final added = await queue.add('run');
+    await queue.wake();
+
+    expect(added.needsApiKey, isTrue);
+    expect(model.requests, isEmpty);
+    expect((await runOf(added.wordId))!.status, PipelineStatus.pending);
+    expect(queue.pause, StepError.missingKey);
+  });
+
+  test('keeps a word waiting while offline', () async {
+    model.respond = (_) => throw const Network();
+
+    final id = await addAndFinish('run');
+
+    expect((await runOf(id))!.error, StepError.network);
+    expect((await runOf(id))!.status, PipelineStatus.pending);
+  });
+
+  test('marks a blocked word failed', () async {
+    model.respond = (_) => throw const Blocked();
+
+    final id = await addAndFinish('run');
+
+    expect((await runOf(id))!.status, PipelineStatus.failed);
+    expect((await runOf(id))!.error, StepError.blocked);
+  });
+
+  test('asks twice for a valid answer and then fails the word', () async {
+    model.respond = (_) => {'status': 'maybe'};
+
+    final id = await addAndFinish('run');
+
+    expect(model.requests, ['run', 'run']);
+    expect((await runOf(id))!.error, StepError.invalidOutput);
+  });
+
+  test('retry sends only what is missing', () async {
+    var verbAttempts = 0;
+    model.respond = (message) {
+      if (!message.startsWith('Word:')) {
+        return classifyResponse(groups: [('noun', '/rʌn/'), ('verb', '/rʌn/')]);
+      }
+      if (message.contains('verb') && verbAttempts++ == 0) {
+        throw const Blocked();
+      }
+      return groupResponse();
+    };
+    final id = await addAndFinish('run');
+    expect((await wordOf(id)).groups.first.senses, isNotNull);
+    expect((await wordOf(id)).groups.last.senses, isNull);
+    model.requests.clear();
+
+    await queue.retry(id);
+    await queue.wake();
+
+    expect(model.requests, ['Word: run, Part of speech: verb']);
+    expect((await runOf(id))!.status, PipelineStatus.done);
+  });
+
+  test('keeps a rejected word until the suggestion is accepted', () async {
+    model.respond = (message) => switch (message) {
+      'recieve' => {'status': 'misspelled', 'suggestion': 'receive'},
+      'receive' => classifyResponse(lemma: 'receive'),
+      _ => groupResponse(),
+    };
+    final id = await addAndFinish('recieve');
+    expect((await runOf(id))!.status, PipelineStatus.needsInput);
+    expect((await runOf(id))!.suggestion, 'receive');
+    expect((await wordOf(id)).groups, isEmpty);
+
+    expect(await queue.acceptSuggestion(id), id);
+    await queue.wake();
+
+    expect((await wordOf(id)).enteredWord, 'receive');
+    expect((await runOf(id))!.status, PipelineStatus.done);
+  });
+
+  test('accepting an already saved suggestion opens that word', () async {
+    model.respond = (message) => switch (message) {
+      'recieve' => {'status': 'misspelled', 'suggestion': 'receive'},
+      'receive' => classifyResponse(lemma: 'receive'),
+      _ => groupResponse(),
+    };
+    final saved = await addAndFinish('receive');
+    final misspelled = await addAndFinish('recieve');
+
+    expect(await queue.acceptSuggestion(misspelled), saved);
+    expect(await words.findWord(misspelled), isNull);
+  });
+
+  test('a word deleted during its request does not reappear', () async {
+    final gate = Completer<Map<String, dynamic>>();
+    model.respond = (_) => gate.future;
+    final added = await queue.add('run');
+    await pumpEventQueue();
+
+    await queue.delete(added.wordId);
+    gate.complete(classifyResponse());
+    await queue.wake();
+
+    expect(await words.findWord(added.wordId), isNull);
+    expect(model.requests, ['run']);
+  });
+
+  test('an unfinished word keeps the language it was added in', () async {
+    model.respond = (_) => throw const Network();
+    await addAndFinish('run');
+    await settings.setNativeLanguage(Language.en);
+    model.respond = (message) =>
+        message.startsWith('Word:') ? groupResponse() : classifyResponse();
+
+    await queue.wake();
+
+    expect(model.instructions.last, contains('Russian-speaking person'));
+  });
+}

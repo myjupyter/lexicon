@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexicon/domain/models/analysis_result.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/add_word/widgets/add_word_sheet.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,14 +12,14 @@ void main() {
 
   Future<void> addWord(
     WidgetTester tester,
-    FakeAnalyzeWord analyzeWord,
+    FakeWordQueue queue,
     String input,
   ) async {
     await tester.pumpWidget(
       LexiconApp(
         settingsRepository: fakeSettings(),
-        wordRepository: analyzeWord.repository,
-        analyzeWord: analyzeWord,
+        wordRepository: queue.repository,
+        wordQueue: queue,
       ),
     );
     await tester.pumpAndSettle();
@@ -31,31 +31,44 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a new word opens its details and joins the list', (
-    tester,
-  ) async {
-    final analyzeWord = FakeAnalyzeWord()
-      ..onAnalyze = (_) async => Analyzed(russianRun());
+  testWidgets('a new word closes the sheet and joins the list', (tester) async {
+    final queue = FakeWordQueue();
+    queue.onAdd = (_) async {
+      queue.repository.add(russianRun());
+      return const AddedWord('run-id');
+    };
 
-    await addWord(tester, analyzeWord, 'ran');
+    await addWord(tester, queue, 'ran');
 
     expect(find.byType(AddWordSheet), findsNothing);
-    expect(find.text('Entered as “ran”'), findsOneWidget);
-    expect(find.text(duplicateNotice), findsNothing);
-
-    await tester.pageBack();
-    await tester.pumpAndSettle();
     expect(find.textContaining('run  /rʌn/'), findsOneWidget);
+    expect(find.text(duplicateNotice), findsNothing);
   });
 
   testWidgets('a duplicate opens the saved word with a notice', (tester) async {
-    final analyzeWord = FakeAnalyzeWord(FakeWordRepository([russianRun()]))
-      ..onAnalyze = (_) async => const AlreadySaved('run-id');
+    final queue = FakeWordQueue(FakeWordRepository([russianRun()]))
+      ..onAdd = (_) async => const AddedWord('run-id', wasAlreadySaved: true);
 
-    await addWord(tester, analyzeWord, 'run');
+    await addWord(tester, queue, 'run');
 
     expect(find.text('Entered as “ran”'), findsOneWidget);
     expect(find.text(duplicateNotice), findsOneWidget);
-    expect(analyzeWord.repository.words, hasLength(1));
+    expect(queue.repository.words, hasLength(1));
+  });
+
+  testWidgets('adding without a key saves and offers settings', (tester) async {
+    final queue = FakeWordQueue();
+    queue.onAdd = (_) async {
+      queue.repository.add(russianRun());
+      return const AddedWord('run-id', needsApiKey: true);
+    };
+
+    await addWord(tester, queue, 'ran');
+    expect(find.text('Add a Gemini API key'), findsOneWidget);
+
+    await tester.tap(find.text('Open settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Studied language'), findsOneWidget);
+    expect(queue.repository.words, hasLength(1));
   });
 }

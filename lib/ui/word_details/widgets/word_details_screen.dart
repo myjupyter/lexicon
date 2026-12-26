@@ -2,18 +2,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/word_repository.dart';
-import '../../../domain/models/word_entry.dart';
+import '../../../domain/models/word.dart';
+import '../../../domain/use_cases/word_queue.dart';
 import '../view_models/word_details_bloc.dart';
-import 'sense_card.dart';
+import 'word_group_section.dart';
 
 class WordDetailsScreen extends StatelessWidget {
   const WordDetailsScreen({super.key});
 
   static Route<void> route(String wordId) => MaterialPageRoute(
     builder: (context) => BlocProvider(
-      create: (context) =>
-          WordDetailsBloc(words: context.read<WordRepository>(), wordId: wordId)
-            ..add(const WordDetailsRequested()),
+      create: (context) => WordDetailsBloc(
+        words: context.read<WordRepository>(),
+        queue: context.read<WordQueue>(),
+        wordId: wordId,
+      )..add(const WordDetailsRequested()),
       child: const WordDetailsScreen(),
     ),
   );
@@ -37,11 +40,11 @@ class WordDetailsScreen extends StatelessWidget {
       builder: (context, state) => Scaffold(
         appBar: AppBar(
           actions: [
-            if (state case WordDetailsLoaded(:final entry))
+            if (state case WordDetailsLoaded(:final saved))
               IconButton(
                 tooltip: 'Delete',
                 icon: const Icon(Icons.delete_outline),
-                onPressed: () => _confirmDeletion(context, entry.lemma),
+                onPressed: () => _confirmDeletion(context, saved.word.headword),
               ),
           ],
         ),
@@ -53,7 +56,7 @@ class WordDetailsScreen extends StatelessWidget {
             child: Text('This word is no longer saved.'),
           ),
           WordDetailsDeleted() => const SizedBox.shrink(),
-          WordDetailsLoaded(:final entry) => _WordCard(entry: entry),
+          WordDetailsLoaded(:final saved) => _WordCard(saved: saved),
         },
       ),
     );
@@ -61,9 +64,9 @@ class WordDetailsScreen extends StatelessWidget {
 }
 
 class _WordCard extends StatelessWidget {
-  const _WordCard({required this.entry});
+  const _WordCard({required this.saved});
 
-  final WordEntry entry;
+  final SavedWord saved;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +74,7 @@ class _WordCard extends StatelessWidget {
     final secondaryText = theme.textTheme.bodyLarge?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
+    final word = saved.word;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         16,
@@ -82,11 +86,10 @@ class _WordCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text(entry.lemma, style: theme.textTheme.headlineMedium),
-          Text(entry.transcription, style: secondaryText),
-          if (entry.wasEnteredDifferently)
-            Text('Entered as “${entry.enteredWord}”', style: secondaryText),
-          for (final sense in entry.senses) SenseCard(sense: sense),
+          Text(word.headword, style: theme.textTheme.headlineMedium),
+          if (word.wasEnteredDifferently)
+            Text('Entered as “${word.enteredWord}”', style: secondaryText),
+          for (final group in word.groups) WordGroupSection(group: group),
         ],
       ),
     );

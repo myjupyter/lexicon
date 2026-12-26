@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
-import 'package:lexicon/domain/models/word_entry.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 
 void main() {

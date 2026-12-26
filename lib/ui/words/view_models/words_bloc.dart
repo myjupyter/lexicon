@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
-import '../../../domain/models/word_entry.dart';
+import '../../../domain/models/word.dart';
 
 final class WordsRequested {
   const WordsRequested();
@@ -25,39 +24,28 @@ final class WordsLoading extends WordsState {
 }
 
 final class WordsLoaded extends WordsState {
-  const WordsLoaded({required this.words, required this.hasApiKey});
+  const WordsLoaded({required this.words});
 
-  final List<WordEntry> words;
-  final bool hasApiKey;
+  final List<SavedWord> words;
 
   @override
   bool operator ==(Object other) =>
-      other is WordsLoaded &&
-      listEquals(other.words, words) &&
-      other.hasApiKey == hasApiKey;
+      other is WordsLoaded && listEquals(other.words, words);
 
   @override
-  int get hashCode => Object.hash(Object.hashAll(words), hasApiKey);
+  int get hashCode => Object.hashAll(words);
 }
 
 class WordsBloc extends Bloc<WordsRequested, WordsState> {
-  WordsBloc({required this._words, required this._settings})
-    : super(const WordsLoading()) {
+  WordsBloc({required this._words}) : super(const WordsLoading()) {
     on<WordsRequested>(_onRequested);
   }
 
   final WordRepository _words;
-  final SettingsRepository _settings;
 
-  Future<void> _onRequested(
-    WordsRequested event,
-    Emitter<WordsState> emit,
-  ) async {
-    emit(
-      WordsLoaded(
-        words: await _words.listNewestFirst(),
-        hasApiKey: await _settings.hasApiKey(),
-      ),
-    );
-  }
+  Future<void> _onRequested(WordsRequested event, Emitter<WordsState> emit) =>
+      emit.forEach(
+        _words.watchNewestFirst(),
+        onData: (words) => WordsLoaded(words: words),
+      );
 }

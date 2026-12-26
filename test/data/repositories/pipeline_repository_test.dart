@@ -76,6 +76,13 @@ void main() {
     expect(await words.findIdByLemma('record', excludingId: 'a'), isNull);
   });
 
+  test('prefers a lemma match over an entered word match', () async {
+    await words.insertWord(word('see', entered: 'saw', lemma: 'see'));
+    await words.insertWord(word('saw', entered: 'sawing', lemma: 'saw'));
+
+    expect(await words.findIdByInput('saw'), 'saw');
+  });
+
   test('returns the oldest pending run and its steps in order', () async {
     await add('b', minute: 2);
     await add('a', minute: 1);
@@ -149,6 +156,15 @@ void main() {
 
     expect(listed.last.map((saved) => saved.word.id), ['b', 'a']);
     expect(listed.last.last.run!.status, PipelineStatus.failed);
+  });
+
+  test('rejects a second word with the same lemma', () async {
+    await words.insertWord(word('a', lemma: 'run'));
+
+    await expectLater(
+      words.insertWord(word('b', lemma: 'RUN')),
+      throwsA(isA<SqliteException>()),
+    );
   });
 
   test('watching a deleted word reports nothing', () async {

@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../domain/models/analysis_result.dart';
-import '../../../domain/models/language_model.dart';
-import '../../../domain/use_cases/analyze_word.dart';
+import '../../../domain/use_cases/word_queue.dart';
 
 sealed class AddWordEvent {
   const AddWordEvent();
@@ -19,20 +17,7 @@ final class AddWordInputChanged extends AddWordEvent {
   const AddWordInputChanged();
 }
 
-enum AddWordFailure {
-  wrongLanguage,
-  notAWord,
-  tooLong,
-  invalidOutput,
-  network,
-  rateLimited,
-  invalidKey,
-  missingKey,
-  regionUnsupported,
-  blocked,
-  serverError,
-  unexpected,
-}
+enum AddWordFailure { tooLong, unexpected }
 
 @immutable
 sealed class AddWordState {
@@ -52,17 +37,8 @@ final class AddWordEditing extends AddWordState {
   const AddWordEditing();
 }
 
-final class AddWordAnalyzing extends AddWordState {
-  const AddWordAnalyzing();
-}
-
-final class AddWordMisspelled extends AddWordState {
-  const AddWordMisspelled(this.suggestion);
-
-  final String suggestion;
-
-  @override
-  Object get _fields => (runtimeType, suggestion);
+final class AddWordSaving extends AddWordState {
+  const AddWordSaving();
 }
 
 final class AddWordFailed extends AddWordState {
@@ -75,24 +51,29 @@ final class AddWordFailed extends AddWordState {
 }
 
 final class AddWordCompleted extends AddWordState {
-  const AddWordCompleted({required this.wordId, required this.wasAlreadySaved});
+  const AddWordCompleted({
+    required this.wordId,
+    this.wasAlreadySaved = false,
+    this.needsApiKey = false,
+  });
 
   final String wordId;
   final bool wasAlreadySaved;
+  final bool needsApiKey;
 
   @override
-  Object get _fields => (runtimeType, wordId, wasAlreadySaved);
+  Object get _fields => (runtimeType, wordId, wasAlreadySaved, needsApiKey);
 }
 
 class AddWordBloc extends Bloc<AddWordEvent, AddWordState> {
-  AddWordBloc(this._analyzeWord) : super(const AddWordEditing()) {
+  AddWordBloc(this._queue) : super(const AddWordEditing()) {
     on<AddWordSubmitted>(_onSubmitted);
     on<AddWordInputChanged>(_onInputChanged);
   }
 
-  final AnalyzeWord _analyzeWord;
+  final WordQueue _queue;
 
-  bool get _isLocked => state is AddWordAnalyzing || state is AddWordCompleted;
+  bool get _isLocked => state is AddWordSaving || state is AddWordCompleted;
 
   void _onInputChanged(AddWordInputChanged event, Emitter<AddWordState> emit) {
     if (!_isLocked) emit(const AddWordEditing());
@@ -103,51 +84,24 @@ class AddWordBloc extends Bloc<AddWordEvent, AddWordState> {
     Emitter<AddWordState> emit,
   ) async {
     if (_isLocked || event.input.trim().isEmpty) return;
-    emit(const AddWordAnalyzing());
+    emit(const AddWordSaving());
     try {
-      emit(_stateForResult(await _analyzeWord(event.input)));
-    } on LanguageModelException catch (error) {
-      emit(AddWordFailed(_failureForModel(error)));
-    } on AnalyzeWordException catch (error) {
-      emit(_stateForAnalysisError(error));
+      final added = await _queue.add(event.input);
+      emit(
+        AddWordCompleted(
+          wordId: added.wordId,
+          wasAlreadySaved: added.wasAlreadySaved,
+          needsApiKey: added.needsApiKey,
+        ),
+      );
+    } on AddWordException catch (error) {
+      emit(switch (error) {
+        EmptyInput() => const AddWordEditing(),
+        InputTooLong() => const AddWordFailed(AddWordFailure.tooLong),
+      });
     } catch (error, stackTrace) {
       addError(error, stackTrace);
       emit(const AddWordFailed(AddWordFailure.unexpected));
     }
   }
-
-  AddWordState _stateForResult(AnalysisResult result) => switch (result) {
-    Analyzed(:final entry) => AddWordCompleted(
-      wordId: entry.id,
-      wasAlreadySaved: false,
-    ),
-    AlreadySaved(:final wordId) => AddWordCompleted(
-      wordId: wordId,
-      wasAlreadySaved: true,
-    ),
-    Misspelled(:final suggestion) => AddWordMisspelled(suggestion),
-    WrongLanguage() => const AddWordFailed(AddWordFailure.wrongLanguage),
-    NotAWord() => const AddWordFailed(AddWordFailure.notAWord),
-  };
-
-  AddWordFailure _failureForModel(LanguageModelException error) =>
-      switch (error) {
-        InvalidKey() => AddWordFailure.invalidKey,
-        RateLimited() => AddWordFailure.rateLimited,
-        RegionUnsupported() => AddWordFailure.regionUnsupported,
-        Network() => AddWordFailure.network,
-        Blocked() => AddWordFailure.blocked,
-        Truncated() || EmptyResponse() => AddWordFailure.invalidOutput,
-        ServerError() => AddWordFailure.serverError,
-      };
-
-  AddWordState _stateForAnalysisError(AnalyzeWordException error) =>
-      switch (error) {
-        EmptyInput() => const AddWordEditing(),
-        InputTooLong() => const AddWordFailed(AddWordFailure.tooLong),
-        MissingApiKey() => const AddWordFailed(AddWordFailure.missingKey),
-        InvalidModelOutput() => const AddWordFailed(
-          AddWordFailure.invalidOutput,
-        ),
-      };
 }
