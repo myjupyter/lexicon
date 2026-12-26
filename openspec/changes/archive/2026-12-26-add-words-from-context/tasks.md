@@ -29,4 +29,4 @@ Every task ends with `flutter analyze` and `flutter test` clean and a short comm
 
 ## 5. Integration
 
-- [ ] 5.1 On a device with a real key, update over an existing database, add words from an English and a French text, and repeat offline; verify saved words remain, translations arrive and senses are marked
+- [x] 5.1 On a device with a real key, update over an existing database, add words from an English and a French text, and repeat offline; verify saved words remain, translations arrive and senses are marked
