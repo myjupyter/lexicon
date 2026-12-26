@@ -20,7 +20,7 @@ Commit each numbered task with a short message after `flutter analyze` and `flut
 
 ## 4. Cards
 
-- [ ] 4.1 Implement question selection and answer checking, including French articles and diacritics; verify with unit tests
+- [x] 4.1 Implement question selection and answer checking, including French articles and diacritics; verify with unit tests
 - [ ] 4.2 Implement hints and option selection; verify with unit tests for short words, shared first letters and fewer than four words
 - [ ] 4.3 Build the card session bloc with saving, second look and summary; verify with bloc tests
 - [ ] 4.4 Build the card screen and connect the start actions; verify with widget tests for typing, hint, choice and reveal
