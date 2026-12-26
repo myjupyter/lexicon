@@ -67,6 +67,21 @@ void main() {
     expect(schemaFor(Language.en), isNot(contains('gender')));
   });
 
+  test('only English is offered phrasal verbs', () {
+    String requestFor(Language studied) {
+      final prompt = ClassifyPrompt(
+        studied: profileFor(studied),
+        native: Language.ru,
+      );
+      return '${prompt.systemInstruction}'
+          '${jsonEncode(prompt.responseSchema.toMap())}';
+    }
+
+    expect(requestFor(Language.en), contains('phrasal_verb'));
+    expect(requestFor(Language.fr), isNot(contains('phrasal')));
+    expect(requestFor(Language.fr), contains('("penser à") is a "verb"'));
+  });
+
   test('a group request names the word, part of speech and sound', () {
     const group = WordGroup(
       partOfSpeech: PartOfSpeech.noun,

@@ -13,6 +13,7 @@ class LanguageProfile {
     required this.endonym,
     required this.wrongLanguageMessage,
     required this.partsOfSpeech,
+    required this.partOfSpeechRule,
     required this.genders,
     required this.acceptedExamples,
     required this.acceptedVariants,
@@ -30,6 +31,7 @@ class LanguageProfile {
   final String endonym;
   final String wrongLanguageMessage;
   final List<PartOfSpeech> partsOfSpeech;
+  final String partOfSpeechRule;
   final List<Gender> genders;
   final String acceptedExamples;
   final String acceptedVariants;

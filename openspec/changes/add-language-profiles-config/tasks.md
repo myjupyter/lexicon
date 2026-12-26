@@ -17,7 +17,7 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 4. French
 
-- [ ] 4.1 Drop phrasal verbs from French and add the preposition rule; verify tests that the schema omits them, the parser rejects one, and a word saved as one still opens; commit
+- [x] 4.1 Drop phrasal verbs from French and add the preposition rule; verify tests that the schema omits them, the parser rejects one, and a word saved as one still opens; commit
 - [ ] 4.2 Keep the preposition in compound tenses and ask for it in simple ones; verify builder tests for "penser à" and "se souvenir de"; commit
 
 ## 5. Real model check

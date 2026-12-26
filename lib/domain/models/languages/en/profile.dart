@@ -36,6 +36,7 @@ const englishProfile = LanguageProfile(
     PartOfSpeech.idiom,
     PartOfSpeech.phrase,
   ],
+  partOfSpeechRule: '',
   genders: [],
   acceptedExamples: 'e.g. "ran", "give up", "break a leg"',
   acceptedVariants: 'British and American spellings are both "ok".',

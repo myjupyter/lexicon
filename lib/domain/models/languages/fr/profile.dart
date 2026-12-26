@@ -18,10 +18,12 @@ const frenchProfile = LanguageProfile(
     PartOfSpeech.conjunction,
     PartOfSpeech.interjection,
     PartOfSpeech.determiner,
-    PartOfSpeech.phrasalVerb,
     PartOfSpeech.idiom,
     PartOfSpeech.phrase,
   ],
+  partOfSpeechRule:
+      '\n  A verb with its preposition ("penser à") is a "verb"; keep the\n'
+      '  preposition in the lemma.',
   genders: [Gender.masculine, Gender.feminine, Gender.masculineOrFeminine],
   acceptedExamples: 'e.g. "allais", "se souvenir", "avoir faim"',
   acceptedVariants:

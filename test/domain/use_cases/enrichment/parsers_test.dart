@@ -26,6 +26,18 @@ void main() {
           .parse(jsonEncode(response));
 
   group('ClassifyParser', () {
+    test('rejects a phrasal verb for a French word', () {
+      final response = classifyResponse(
+        lemma: 'penser à',
+        groups: const [('phrasal_verb', '/pɑ̃.se a/')],
+      );
+
+      expect(
+        () => classify(response, studied: Language.fr),
+        throwsFormatException,
+      );
+    });
+
     test('parses one variant with its lemma and groups in order', () {
       final variant = variantOf(
         classifyResponse(

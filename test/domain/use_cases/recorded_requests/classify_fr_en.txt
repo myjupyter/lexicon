@@ -5,7 +5,7 @@ The user sends one French word or short expression. Classify
 it and, only if it is valid, list the words behind that spelling.
 
 CLASSIFY the input into "status":
-- "ok": a real French word, inflected form, phrasal verb,
+- "ok": a real French word, inflected form,
   or common fixed expression (e.g. "allais", "se souvenir", "avoir faim").
   A word typed with its article, elided or not ("l'école",
   "la maison"), is "ok"; leave the article out of the lemma
@@ -41,6 +41,8 @@ DESCRIBE each variant:
 - "groups": 1 to 6 commonly used part-of-speech groups of the
   variant, most common first. Each group:
   - "partOfSpeech": one of the allowed values.
+  A verb with its preposition ("penser à") is a "verb"; keep the
+  preposition in the lemma.
   - "transcription": IPA of the lemma as this part of speech, in
     slashes. Use standard French as spoken in France.
   - "gender": required for every noun, the gender of this word.
@@ -92,7 +94,6 @@ Do not write meanings or examples. Be accurate.
                     "conjunction",
                     "interjection",
                     "determiner",
-                    "phrasal_verb",
                     "idiom",
                     "phrase"
                   ]

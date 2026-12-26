@@ -137,6 +137,28 @@ void main() {
     expect(find.text('This is not a French word'), findsOneWidget);
   });
 
+  testWidgets('opens a French word saved as a phrasal verb', (tester) async {
+    final saved = frenchWord();
+    final group = saved.word.groups.single;
+    await openFrench(
+      tester,
+      SavedWord(
+        word: saved.word.copyWith(
+          groups: [
+            WordGroup(
+              partOfSpeech: PartOfSpeech.phrasalVerb,
+              transcription: group.transcription,
+              senses: group.senses,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('Phrasal verb'), findsOneWidget);
+    expect(find.text('бежать, бегать'), findsOneWidget);
+  });
+
   testWidgets('collapses each of several senses', (tester) async {
     await openUnfinished(tester, twoSenseRun());
 

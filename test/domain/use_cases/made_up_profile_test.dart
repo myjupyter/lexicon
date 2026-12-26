@@ -52,6 +52,7 @@ const _madeUp = LanguageProfile(
   endonym: 'Zorg',
   wrongLanguageMessage: 'This is not a Zorgish word',
   partsOfSpeech: [PartOfSpeech.noun, PartOfSpeech.verb],
+  partOfSpeechRule: '',
   genders: [],
   acceptedExamples: 'e.g. "zug"',
   acceptedVariants: 'Both spellings are "ok".',

@@ -61,7 +61,7 @@ DESCRIBE each variant:
   from the others.
 - "groups": 1 to $maxGroups commonly used part-of-speech groups of the
   variant, most common first. Each group:
-  - "partOfSpeech": one of the allowed values.
+  - "partOfSpeech": one of the allowed values.${studied.partOfSpeechRule}
   - "transcription": IPA of the lemma as this part of speech, in
     slashes. Use ${studied.accent}.$_genderRule
   Two groups may share a part of speech only when they are
