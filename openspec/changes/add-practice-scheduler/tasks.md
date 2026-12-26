@@ -14,7 +14,7 @@ Commit each numbered task with a short message after `flutter analyze` and `flut
 
 ## 3. Practice screen and schedule
 
-- [ ] 3.1 Add the "Practice" drawer item, screen and bloc with today's progress and extra practice actions; verify with widget tests per active language
+- [x] 3.1 Add the "Practice" drawer item, screen and bloc with today's progress and extra practice actions; verify with widget tests per active language
 - [ ] 3.2 Add the schedule editor (weekdays, portion size, control check) with its bloc; verify with widget and bloc tests that values persist per language
 - [ ] 3.3 Add "Forgot" with confirmation to word details; verify with a widget test that the word becomes due with 0 points
 

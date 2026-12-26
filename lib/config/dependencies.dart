@@ -9,6 +9,7 @@ import '../data/repositories/category_repository.dart';
 import '../data/repositories/context_repository.dart';
 import '../data/repositories/language_repository.dart';
 import '../data/repositories/pipeline_repository.dart';
+import '../data/repositories/practice_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
 import '../data/services/local_storage/app_database.dart';
@@ -21,6 +22,7 @@ import '../domain/use_cases/context/text_translator.dart';
 import '../domain/use_cases/context/translation_pipeline.dart';
 import '../domain/use_cases/enrichment/enrichment.dart';
 import '../domain/use_cases/pipeline/pipeline_worker.dart';
+import '../domain/use_cases/practice/practice.dart';
 import '../domain/use_cases/resume_triggers.dart';
 import '../domain/use_cases/word_queue.dart';
 import '../ui/lexicon_app.dart';
@@ -86,6 +88,7 @@ LexiconApp buildApp() {
   return LexiconApp(
     textTranslator: translator,
     contextRepository: contextRepository,
+    practice: Practice(repository: PracticeRepository(database)),
     settingsRepository: settingsRepository,
     languageRepository: languageRepository,
     wordRepository: wordRepository,

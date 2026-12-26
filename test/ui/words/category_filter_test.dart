@@ -29,6 +29,7 @@ void main() {
     queue = FakeWordQueue(words);
     await tester.pumpWidget(
       LexiconApp(
+        practice: fakePractice(),
         textTranslator: FakeTextTranslator(),
         contextRepository: FakeContextRepository(),
         settingsRepository: fakeSettings(),
@@ -161,6 +162,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       LexiconApp(
+        practice: fakePractice(),
         textTranslator: FakeTextTranslator(),
         contextRepository: FakeContextRepository(),
         settingsRepository: fakeSettings(),

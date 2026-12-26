@@ -1,0 +1,106 @@
+import 'dart:math';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../domain/models/language.dart';
+import '../../../domain/models/practice.dart';
+import '../../../domain/use_cases/practice/practice.dart';
+import '../view_models/practice_bloc.dart';
+
+String exerciseName(ExerciseType exercise) => switch (exercise) {
+  ExerciseType.cards => 'Cards',
+};
+
+class PracticeScreen extends StatelessWidget {
+  const PracticeScreen({super.key});
+
+  static Route<void> route(Language language) => MaterialPageRoute(
+    builder: (context) => BlocProvider(
+      create: (context) =>
+          PracticeBloc(practice: context.read<Practice>(), language: language)
+            ..add(const PracticeRequested()),
+      child: const PracticeScreen(),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Practice')),
+      body: BlocBuilder<PracticeBloc, PracticeState>(
+        builder: (context, state) => switch (state.exercises) {
+          null => const Center(child: CircularProgressIndicator()),
+          final exercises => ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              for (final status in exercises) _ExerciseCard(status: status),
+            ],
+          ),
+        },
+      ),
+    );
+  }
+}
+
+class _ExerciseCard extends StatelessWidget {
+  const _ExerciseCard({required this.status});
+
+  final ExerciseStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final answered = min(status.answered, status.size);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    exerciseName(status.exercise),
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Schedule',
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  onPressed: () {},
+                ),
+              ],
+            ),
+            if (status.isPracticeDay) ...[
+              Text('$answered of ${status.size}'),
+              LinearProgressIndicator(value: answered / status.size),
+              FilledButton(
+                onPressed: status.canStart ? () {} : null,
+                child: const Text('Start'),
+              ),
+            ] else
+              const Text('No practice planned today'),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton(
+                  onPressed: status.canExtra ? () {} : null,
+                  child: const Text('Another portion'),
+                ),
+                OutlinedButton(
+                  onPressed: status.canRepeat ? () {} : null,
+                  child: const Text('Repeat practised'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

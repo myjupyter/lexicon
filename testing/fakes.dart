@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/category_repository.dart';
 import 'package:lexicon/data/repositories/context_repository.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
+import 'package:lexicon/data/repositories/practice_repository.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/data/services/connectivity/connectivity_source.dart';
@@ -12,12 +13,14 @@ import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/models/text_tokens.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_cursor.dart';
 import 'package:lexicon/domain/models/word_variant.dart';
 import 'package:lexicon/domain/use_cases/context/text_translator.dart';
+import 'package:lexicon/domain/use_cases/practice/practice.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -416,4 +419,115 @@ class FakeConnectivity implements ConnectivitySource {
 
   @override
   Stream<bool> get isOnline => changes.stream;
+}
+
+Practice fakePractice([
+  FakePracticeRepository? repository,
+  DateTime Function() now = DateTime.now,
+]) => Practice(repository: repository ?? FakePracticeRepository(), now: now);
+
+class FakePracticeRepository extends Fake implements PracticeRepository {
+  FakePracticeRepository([FakeWordRepository? words])
+    : words = words ?? FakeWordRepository();
+
+  final FakeWordRepository words;
+  final progress = <(String, ExerciseType), WordProgress>{};
+  final events = <ReviewEvent>[];
+  final schedules = <(ExerciseType, Language), PracticeSchedule>{};
+  final _changes = StreamController<void>.broadcast();
+  final _scheduleChanges = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get scheduleChanges => _scheduleChanges.stream;
+
+  @override
+  Stream<void> watchChanges() => _watchValue<void>(_changes.stream, () {});
+
+  @override
+  Future<PracticeSchedule> schedule(
+    ExerciseType exercise,
+    Language language,
+  ) async =>
+      schedules[(exercise, language)] ??
+      PracticeSchedule(exercise: exercise, language: language);
+
+  @override
+  Future<List<PracticeSchedule>> savedSchedules() async => [
+    ...schedules.values,
+  ];
+
+  @override
+  Future<void> saveSchedule(PracticeSchedule schedule) async {
+    schedules[(schedule.exercise, schedule.language)] = schedule;
+    _scheduleChanges.add(null);
+    _changes.add(null);
+  }
+
+  @override
+  Future<List<PracticeCandidate>> candidates(
+    ExerciseType exercise,
+    Language language,
+  ) async => [
+    for (final saved in words.words.reversed)
+      if (saved.word.studiedLanguage == language &&
+          saved.isFinished &&
+          saved.word.groups.any((group) => group.senses != null))
+        PracticeCandidate(
+          wordId: saved.word.id,
+          createdAt: saved.word.createdAt,
+          progress: progress[(saved.word.id, exercise)],
+        ),
+  ];
+
+  @override
+  Future<AnsweredCounts> answeredInPortion(
+    ExerciseType exercise,
+    Language language, {
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final ofLanguage = {
+      for (final saved in words.words)
+        if (saved.word.studiedLanguage == language) saved.word.id,
+    };
+    final answered = events.where(
+      (event) =>
+          event.exercise == exercise &&
+          event.mode == PracticeMode.portion &&
+          ofLanguage.contains(event.wordId) &&
+          !event.createdAt.isBefore(from) &&
+          event.createdAt.isBefore(to),
+    );
+    return AnsweredCounts(
+      words: {for (final event in answered) event.wordId}.length,
+      checks: {
+        for (final event in answered)
+          if (event.isCheck) event.wordId,
+      }.length,
+    );
+  }
+
+  @override
+  Future<WordProgress?> progressOf(
+    String wordId,
+    ExerciseType exercise,
+  ) async => progress[(wordId, exercise)];
+
+  @override
+  Stream<bool> watchIsPractised(String wordId) => _watchValue(
+    _changes.stream,
+    () => progress.keys.any((key) => key.$1 == wordId),
+  ).distinct();
+
+  @override
+  Future<void> update(
+    String wordId,
+    ExerciseType exercise,
+    PracticeUpdate Function(WordProgress? current) change,
+  ) async {
+    final (progress: next, :event) = change(progress[(wordId, exercise)]);
+    if (next != null) progress[(wordId, exercise)] = next;
+    events.add(event);
+    _changes.add(null);
+  }
 }

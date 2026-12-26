@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/language.dart';
 import '../../core/language_flag.dart';
+import '../../practice/widgets/practice_screen.dart';
 import '../../settings/widgets/settings_screen.dart';
 import '../view_models/languages_bloc.dart';
 import 'language_selection_screen.dart';
@@ -41,6 +42,14 @@ class LanguageDrawer extends StatelessWidget {
                   child: ListView(
                     padding: EdgeInsets.zero,
                     children: [
+                      ListTile(
+                        leading: const Icon(Icons.fitness_center),
+                        title: const Text('Practice'),
+                        onTap: () => _open(
+                          context,
+                          PracticeScreen.route(selection.active!),
+                        ),
+                      ),
                       ExpansionTile(
                         leading: const Icon(Icons.school_outlined),
                         title: const Text('Languages'),

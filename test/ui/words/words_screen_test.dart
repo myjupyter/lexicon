@@ -80,6 +80,7 @@ void main() {
   Future<void> openApp(WidgetTester tester, FakeWordRepository words) async {
     await tester.pumpWidget(
       LexiconApp(
+        practice: fakePractice(),
         textTranslator: FakeTextTranslator(),
         contextRepository: FakeContextRepository(),
         settingsRepository: fakeSettings(),
@@ -169,6 +170,7 @@ void main() {
     final queue = FakeWordQueue(words);
     await tester.pumpWidget(
       LexiconApp(
+        practice: fakePractice(),
         textTranslator: FakeTextTranslator(),
         contextRepository: FakeContextRepository(),
         settingsRepository: fakeSettings(),

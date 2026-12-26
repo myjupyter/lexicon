@@ -17,6 +17,7 @@ void main() {
   Future<void> openApp(WidgetTester tester) async {
     await tester.pumpWidget(
       LexiconApp(
+        practice: fakePractice(),
         textTranslator: FakeTextTranslator(),
         contextRepository: FakeContextRepository(),
         key: UniqueKey(),
