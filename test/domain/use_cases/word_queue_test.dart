@@ -22,17 +22,20 @@ import '../../../testing/model_responses.dart';
 class ScriptedModel implements LanguageModel {
   final requests = <String>[];
   final instructions = <String>[];
+  final modelIds = <String>[];
   FutureOr<Map<String, dynamic>> Function(String message) respond = (message) =>
       message.startsWith('Word:') ? groupResponse() : classifyResponse();
 
   @override
   Future<String> generateJson({
+    required String modelId,
     required String systemInstruction,
     required String userMessage,
     required JsonSchema responseSchema,
   }) async {
     requests.add(userMessage.split('\n').take(2).join(', '));
     instructions.add(systemInstruction);
+    modelIds.add(modelId);
     return jsonEncode(await respond(userMessage));
   }
 }
@@ -70,7 +73,6 @@ void main() {
       pipeline: pipeline,
       settings: settings,
       worker: worker,
-      modelId: 'test-model',
       duplicates: const Stream.empty(),
       now: () => DateTime(2026, 1, 1, 0, added++),
     );
@@ -242,6 +244,25 @@ void main() {
 
     expect(await words.findWord(added.wordId), isNull);
     expect(model.requests, ['run']);
+  });
+
+  test('a model chosen between steps is used and recorded', () async {
+    var recordedBefore = '';
+    model.respond = (message) async {
+      if (!message.startsWith('Word:')) {
+        await settings.setModelId('gemini-next');
+        return classifyResponse();
+      }
+      final savedId = await words.findIdByLemma('run', excludingId: '');
+      recordedBefore = (await wordOf(savedId!)).modelId;
+      return groupResponse();
+    };
+
+    final id = await addAndFinish('run');
+
+    expect(model.modelIds, [SettingsRepository.defaultModelId, 'gemini-next']);
+    expect(recordedBefore, SettingsRepository.defaultModelId);
+    expect((await wordOf(id)).modelId, 'gemini-next');
   });
 
   test('an unfinished word keeps the language it was added in', () async {

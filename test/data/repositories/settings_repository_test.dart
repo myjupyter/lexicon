@@ -32,6 +32,16 @@ void main() {
     expect(await createService().nativeLanguage(), Language.en);
   });
 
+  test('uses the default model until another is chosen', () async {
+    expect(await createService().modelId(), 'gemini-3.5-flash-lite');
+  });
+
+  test('chosen model persists across service instances', () async {
+    await createService().setModelId('gemini-next');
+
+    expect(await createService().modelId(), 'gemini-next');
+  });
+
   test('saves a verified key trimmed and shows only its end', () async {
     final service = createService();
 

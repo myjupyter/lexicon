@@ -41,18 +41,22 @@ class ModelRequests {
     required String systemInstruction,
     required String userMessage,
     required JsonSchema responseSchema,
-    required FutureOr<StepResult> Function(String response) onResponse,
+    required FutureOr<StepResult> Function(String response, String modelId)
+    onResponse,
   }) async {
     if (!await _settings.hasApiKey()) {
       return const QueueFailure(StepError.missingKey);
     }
+    final modelId = await _settings.modelId();
     try {
       return await onResponse(
         await _model.generateJson(
+          modelId: modelId,
           systemInstruction: systemInstruction,
           userMessage: userMessage,
           responseSchema: responseSchema,
         ),
+        modelId,
       );
     } on LanguageModelException catch (error) {
       return _failureFor(error);

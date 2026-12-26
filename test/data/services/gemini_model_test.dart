@@ -50,6 +50,7 @@ Map<String, dynamic> error(String message, String status, [String? reason]) => {
 };
 
 Future<String> generate(GeminiModel model) => model.generateJson(
+  modelId: 'gemini-test',
   systemInstruction: 'system',
   userMessage: 'ran',
   responseSchema: const JsonSchema.object(
@@ -80,7 +81,7 @@ void main() {
       expect(
         sent.url.toString(),
         'https://generativelanguage.googleapis.com/v1beta/models/'
-        '${GeminiModel.modelId}:generateContent',
+        'gemini-test:generateContent',
       );
       expect(sent.url.toString(), isNot(contains(apiKey)));
       expect(sent.headers['x-goog-api-key'], apiKey);

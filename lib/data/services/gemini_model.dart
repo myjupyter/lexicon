@@ -15,8 +15,6 @@ class GeminiModel implements LanguageModel, ApiKeyVerifier {
     this._timeout = const Duration(seconds: 45),
   });
 
-  static const modelId = 'gemini-3.5-flash-lite';
-
   static final _modelsUri = Uri.https(
     'generativelanguage.googleapis.com',
     '/v1beta/models',
@@ -35,6 +33,7 @@ class GeminiModel implements LanguageModel, ApiKeyVerifier {
 
   @override
   Future<String> generateJson({
+    required String modelId,
     required String systemInstruction,
     required String userMessage,
     required JsonSchema responseSchema,

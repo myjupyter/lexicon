@@ -40,7 +40,6 @@ class WordQueue {
     required this._pipeline,
     required this._settings,
     required this._worker,
-    required this._modelId,
     required this.duplicates,
     this._now = DateTime.now,
   });
@@ -51,7 +50,6 @@ class WordQueue {
   final PipelineStore _pipeline;
   final SettingsRepository _settings;
   final PipelineWorker _worker;
-  final String _modelId;
   final DateTime Function() _now;
   final Stream<String> duplicates;
 
@@ -76,7 +74,7 @@ class WordQueue {
       enteredWord: entered,
       studiedLanguage: SettingsRepository.studiedLanguage,
       nativeLanguage: await _settings.nativeLanguage(),
-      modelId: _modelId,
+      modelId: await _settings.modelId(),
       createdAt: _now(),
     );
     await _pipeline.transaction(() async {

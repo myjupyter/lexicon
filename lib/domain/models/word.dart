@@ -35,6 +35,7 @@ class Word {
     String? enteredWord,
     String? lemma,
     List<WordGroup>? groups,
+    String? modelId,
   }) => Word(
     id: id,
     enteredWord: enteredWord ?? this.enteredWord,
@@ -42,7 +43,7 @@ class Word {
     studiedLanguage: studiedLanguage,
     nativeLanguage: nativeLanguage,
     groups: groups ?? this.groups,
-    modelId: modelId,
+    modelId: modelId ?? this.modelId,
     createdAt: createdAt,
   );
 

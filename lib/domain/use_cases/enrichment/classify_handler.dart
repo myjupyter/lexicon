@@ -33,18 +33,18 @@ class ClassifyHandler implements StepHandler {
       systemInstruction: prompt.systemInstruction,
       userMessage: word.enteredWord,
       responseSchema: prompt.responseSchema,
-      onResponse: (response) =>
+      onResponse: (response, modelId) =>
           switch (const ClassifyParser().parse(response)) {
             RejectedInput(:final reason, :final suggestion) => StepNeedsInput(
               reason,
               suggestion: suggestion,
             ),
-            final ValidWord valid => _accept(word, valid),
+            final ValidWord valid => _accept(word, valid, modelId),
           },
     );
   }
 
-  Future<StepResult> _accept(Word word, ValidWord valid) async {
+  Future<StepResult> _accept(Word word, ValidWord valid, String modelId) async {
     final savedId = await _words.findIdByLemma(
       valid.lemma,
       excludingId: word.id,
@@ -59,7 +59,11 @@ class ClassifyHandler implements StepHandler {
     }
     return StepSucceeded(
       write: () => _words.updateWord(
-        word.copyWith(lemma: valid.lemma, groups: valid.groups),
+        word.copyWith(
+          lemma: valid.lemma,
+          groups: valid.groups,
+          modelId: modelId,
+        ),
       ),
       newSteps: [
         for (var index = 0; index < valid.groups.length; index++)

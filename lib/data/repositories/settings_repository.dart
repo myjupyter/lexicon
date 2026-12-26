@@ -14,6 +14,8 @@ class SettingsRepository {
   });
 
   static const studiedLanguage = Language.en;
+  static const defaultModelId = 'gemini-3.5-flash-lite';
+  static const _modelEntry = 'model_id';
   static const _nativeLanguageEntry = 'native_lang';
   static const _visibleKeyCharacters = 4;
 
@@ -31,6 +33,12 @@ class SettingsRepository {
 
   Future<void> setNativeLanguage(Language language) =>
       _preferences.setString(_nativeLanguageEntry, language.code);
+
+  Future<String> modelId() async =>
+      await _preferences.getString(_modelEntry) ?? defaultModelId;
+
+  Future<void> setModelId(String modelId) =>
+      _preferences.setString(_modelEntry, modelId);
 
   Future<bool> hasApiKey() async => await _keyStore.read() != null;
 

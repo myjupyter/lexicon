@@ -29,10 +29,12 @@ class GroupHandler implements StepHandler {
       systemInstruction: prompt.systemInstruction,
       userMessage: prompt.userMessage(word.headword, word.groups[index]),
       responseSchema: prompt.responseSchema,
-      onResponse: (response) {
+      onResponse: (response, modelId) {
         final senses = GroupParser(expectsTranslations: prompt.withTranslations)
             .parse(response);
-        return StepSucceeded(write: () => _saveSenses(word.id, index, senses));
+        return StepSucceeded(
+          write: () => _saveSenses(word.id, index, senses, modelId),
+        );
       },
     );
   }
@@ -41,10 +43,11 @@ class GroupHandler implements StepHandler {
     String wordId,
     int index,
     List<WordSense> senses,
+    String modelId,
   ) async {
     final word = (await _words.findWord(wordId))!;
     final groups = [...word.groups];
     groups[index] = groups[index].withSenses(senses);
-    await _words.updateWord(word.copyWith(groups: groups));
+    await _words.updateWord(word.copyWith(groups: groups, modelId: modelId));
   }
 }

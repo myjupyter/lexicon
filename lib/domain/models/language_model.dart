@@ -2,6 +2,7 @@ import 'json_schema.dart';
 
 abstract interface class LanguageModel {
   Future<String> generateJson({
+    required String modelId,
     required String systemInstruction,
     required String userMessage,
     required JsonSchema responseSchema,

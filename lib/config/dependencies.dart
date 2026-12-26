@@ -57,7 +57,6 @@ LexiconApp buildApp() {
       pipeline: pipelineRepository,
       settings: settingsRepository,
       worker: worker,
-      modelId: GeminiModel.modelId,
       duplicates: duplicates.stream,
     ),
   );
