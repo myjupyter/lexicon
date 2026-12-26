@@ -4,8 +4,8 @@ Read `docs/arch_guide.md` first. Each group ends with `flutter analyze` and `flu
 
 ## 1. Language selection storage
 
-- [ ] 1.1 Add `Language.fr`, the studiable set, and `LanguageRepository` (selected, active, stream); verify with repository tests for defaults, persistence, and hiding the active language
-- [ ] 1.2 Commit
+- [x] 1.1 Add `Language.fr`, the studiable set, and `LanguageRepository` (selected, active, stream); verify with repository tests for defaults, persistence, and hiding the active language
+- [x] 1.2 Commit
 
 ## 2. Separate word and category pools
 

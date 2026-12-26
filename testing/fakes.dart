@@ -60,10 +60,18 @@ class FakeModelCatalog implements ModelCatalog {
 }
 
 class FakePreferences extends Fake implements SharedPreferencesAsync {
-  final values = <String, String>{};
+  final values = <String, Object>{};
 
   @override
-  Future<String?> getString(String key) async => values[key];
+  Future<String?> getString(String key) async => values[key] as String?;
+
+  @override
+  Future<List<String>?> getStringList(String key) async =>
+      values[key] as List<String>?;
+
+  @override
+  Future<void> setStringList(String key, List<String> value) async =>
+      values[key] = value;
 
   @override
   Future<void> setString(String key, String value) async => values[key] = value;

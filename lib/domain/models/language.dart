@@ -1,8 +1,11 @@
 enum Language {
   en('English'),
+  fr('French'),
   ru('Russian');
 
   const Language(this.englishName);
+
+  static const studiable = [en, fr];
 
   final String englishName;
 
