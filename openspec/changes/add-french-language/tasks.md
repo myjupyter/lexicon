@@ -17,9 +17,9 @@ Read `docs/arch_guide.md` first. Each group ends with `flutter analyze` and `flu
 
 ## 3. Holding hidden languages
 
-- [ ] 3.1 Make the store and worker skip held lanes; verify worker and repository tests for hidden words, hiding during a step, and keeping delays
-- [ ] 3.2 Wake the queue when a language is added back; verify with a queue test
-- [ ] 3.3 Commit
+- [x] 3.1 Make the store and worker skip held lanes; verify worker and repository tests for hidden words, hiding during a step, and keeping delays
+- [x] 3.2 Wake the queue when a language is added back; verify with a queue test
+- [x] 3.3 Commit
 
 ## 4. Language selection screen
 

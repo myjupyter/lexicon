@@ -47,11 +47,15 @@ LexiconApp buildApp() {
   final worker = PipelineWorker(
     store: pipelineRepository,
     pipelines: [enrichment],
+    heldLanes: () async => {
+      for (final language in await languageRepository.hidden()) language.code,
+    },
   );
   final resumeTriggers = ResumeTriggers(
     worker: worker,
     connectivity: DeviceConnectivity(Connectivity()),
     providerChanges: settingsRepository.providerChanges,
+    languageChanges: languageRepository.studiedChanges,
   );
   unawaited(resumeTriggers.start());
   return LexiconApp(

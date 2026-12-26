@@ -13,9 +13,13 @@ class PipelineWorker {
     required this._store,
     required List<PipelineDefinition> pipelines,
     this._now = DateTime.now,
+    this._heldLanes = _holdNothing,
   }) : _pipelines = {for (final pipeline in pipelines) pipeline.type: pipeline};
 
+  static Future<Set<String>> _holdNothing() async => const {};
+
   final PipelineStore _store;
+  final Future<Set<String>> Function() _heldLanes;
   final Map<String, PipelineDefinition> _pipelines;
   final DateTime Function() _now;
   final _pauseChanges = StreamController<StepError?>.broadcast();
@@ -68,7 +72,7 @@ class PipelineWorker {
   Future<void> _drain() async {
     _timer?.cancel();
     while (!_isDisposed) {
-      final run = await _store.nextPendingRun();
+      final run = await _store.nextPendingRun(heldLanes: await _heldLanes());
       if (run == null) return _setPause(null);
       final step = await _firstUnfinishedStep(run.id);
       if (step == null) {

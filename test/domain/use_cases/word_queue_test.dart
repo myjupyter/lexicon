@@ -15,6 +15,7 @@ import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
 import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
+import 'package:lexicon/domain/use_cases/resume_triggers.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 
 import '../../../testing/fakes.dart';
@@ -66,7 +67,13 @@ void main() {
       words: words,
       onDuplicate: duplicates.add,
     );
-    worker = PipelineWorker(store: pipeline, pipelines: [enrichment]);
+    worker = PipelineWorker(
+      store: pipeline,
+      pipelines: [enrichment],
+      heldLanes: () async => {
+        for (final language in await languages.hidden()) language.code,
+      },
+    );
     addTearDown(worker.dispose);
     var added = 0;
     queue = WordQueue(
@@ -81,7 +88,10 @@ void main() {
     );
   }
 
-  setUp(build);
+  setUp(() async {
+    build();
+    await languages.choose({Language.en});
+  });
 
   Future<String> addAndFinish(String input) async {
     final added = await queue.add(input);
@@ -108,6 +118,36 @@ void main() {
     expect((await wordOf(english)).studiedLanguage, Language.en);
     expect((await wordOf(french.wordId)).studiedLanguage, Language.fr);
     expect((await runOf(french.wordId))!.lane, 'fr');
+  });
+
+  test('fills the words of a language once it is added back', () async {
+    await languages.choose({Language.en, Language.fr});
+    await languages.activate(Language.fr);
+    final triggers = ResumeTriggers(
+      worker: worker,
+      connectivity: FakeConnectivity(),
+      providerChanges: const Stream.empty(),
+      languageChanges: languages.studiedChanges,
+    );
+    addTearDown(triggers.dispose);
+    await triggers.start();
+    model.respond = (_) => throw const Network();
+    final french = await queue.add('pain');
+    await queue.wake();
+    await languages.choose({Language.en});
+    await queue.wake();
+    model.requests.clear();
+    model.respond = (message) =>
+        message.startsWith('Word:') ? groupResponse() : classifyResponse();
+
+    await queue.wake();
+    expect(model.requests, isEmpty);
+
+    await languages.choose({Language.en, Language.fr});
+    await pumpEventQueue();
+    await queue.wake();
+
+    expect((await runOf(french.wordId))!.status, PipelineStatus.done);
   });
 
   test('saves the word at once and fills it group by group', () async {
@@ -161,6 +201,7 @@ void main() {
 
   test('keeps a word waiting while there is no key', () async {
     build(apiKey: null);
+    await languages.choose({Language.en});
 
     final added = await queue.add('run');
     await queue.wake();

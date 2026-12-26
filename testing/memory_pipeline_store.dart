@@ -21,9 +21,15 @@ class MemoryPipelineStore implements PipelineStore {
   }
 
   @override
-  Future<PipelineRun?> nextPendingRun() async {
+  Future<PipelineRun?> nextPendingRun({
+    Set<String> heldLanes = const {},
+  }) async {
     final pending = runs.values
-        .where((run) => run.status == PipelineStatus.pending)
+        .where(
+          (run) =>
+              run.status == PipelineStatus.pending &&
+              !heldLanes.contains(run.lane),
+        )
         .toList();
     pending.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return pending.firstOrNull;

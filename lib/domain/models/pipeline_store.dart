@@ -3,7 +3,7 @@ import 'pipeline.dart';
 abstract interface class PipelineStore {
   Future<T> transaction<T>(Future<T> Function() action);
   Future<void> insertRun(PipelineRun run, List<NewStep> steps);
-  Future<PipelineRun?> nextPendingRun();
+  Future<PipelineRun?> nextPendingRun({Set<String> heldLanes = const {}});
   Future<PipelineRun?> findRun(String runId);
   Future<PipelineRun?> findRunForSubject(Subject subject, String type);
   Future<List<PipelineStep>> stepsOf(String runId);

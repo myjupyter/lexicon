@@ -51,8 +51,10 @@ void main() {
   late PipelineWorker worker;
   late DateTime Function() now;
   var added = 0;
+  var heldLanes = <String>{};
 
   setUp(() {
+    heldLanes = {};
     store = MemoryPipelineStore();
     handler = FakeHandler();
     otherHandler = FakeHandler();
@@ -64,13 +66,15 @@ void main() {
         definition('other', 'category', {'first': otherHandler}),
       ],
       now: () => now(),
+      heldLanes: () async => heldLanes,
     );
     addTearDown(worker.dispose);
   });
 
-  Future<void> add(String id) => store.insertRun(
+  Future<void> add(String id, {String? lane}) => store.insertRun(
     PipelineRun(
       id: id,
+      lane: lane,
       subject: Subject('word', id),
       type: 'test',
       createdAt: DateTime(2026).add(Duration(seconds: added++)),
@@ -83,6 +87,69 @@ void main() {
   void withFakeTime(void Function(FakeAsync async) body) => fakeAsync((async) {
     now = () => DateTime(2026).add(async.elapsed);
     body(async);
+  });
+
+  group('held lanes', () {
+    test('runs other lanes and leaves held runs waiting', () async {
+      await add('french', lane: 'fr');
+      await add('english', lane: 'en');
+      await add('unlaned');
+      heldLanes = {'fr'};
+
+      await worker.wake();
+
+      expect(handler.calls, ['english:first', 'unlaned:first']);
+      expect(statusOf('french'), PipelineStatus.pending);
+
+      heldLanes = {};
+      await worker.wake();
+
+      expect(handler.calls.last, 'french:first');
+      expect(statusOf('french'), PipelineStatus.done);
+    });
+
+    test('saves the running step when its lane is held', () async {
+      await add('french', lane: 'fr');
+      handler.onExecute = (_, _) {
+        heldLanes = {'fr'};
+        return const StepSucceeded(newSteps: [NewStep('next')]);
+      };
+
+      await worker.wake();
+
+      expect(handler.calls, ['french:first']);
+      expect(store.steps['french']!.map((step) => step.status), [
+        PipelineStatus.done,
+        PipelineStatus.pending,
+      ]);
+      expect(statusOf('french'), PipelineStatus.pending);
+      expect(store.runs['french']!.lane, 'fr');
+    });
+
+    test('keeps attempts and delays of a held run', () {
+      withFakeTime((async) {
+        handler.policy = serverDelays;
+        handler.onExecute = (_, _) => const QueueFailure(StepError.serverError);
+        add('french', lane: 'fr');
+        worker.wake();
+        async.flushMicrotasks();
+
+        heldLanes = {'fr'};
+        worker.wake();
+        async.elapse(const Duration(minutes: 1));
+        expect(handler.calls, hasLength(1));
+        final held = store.steps['french']!.single;
+        expect(held.attempts, 1);
+        expect(held.nextAttemptAt, isNotNull);
+
+        heldLanes = {};
+        handler.onExecute = (_, _) => const StepSucceeded();
+        worker.wake();
+        async.flushMicrotasks();
+
+        expect(statusOf('french'), PipelineStatus.done);
+      });
+    });
   });
 
   group('order', () {

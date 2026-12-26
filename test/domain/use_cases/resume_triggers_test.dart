@@ -11,27 +11,34 @@ import '../../../testing/fakes.dart';
 class SpyWorker extends Fake implements PipelineWorker {
   var starts = 0;
   var resumes = 0;
+  var wakes = 0;
 
   @override
   Future<void> start() async => starts++;
 
   @override
   Future<void> resume() async => resumes++;
+
+  @override
+  Future<void> wake() async => wakes++;
 }
 
 void main() {
   late SpyWorker worker;
   late FakeConnectivity connectivity;
   late StreamController<void> providerChanges;
+  late StreamController<void> languageChanges;
 
   setUp(() async {
     worker = SpyWorker();
     connectivity = FakeConnectivity();
     providerChanges = StreamController<void>.broadcast();
+    languageChanges = StreamController<void>.broadcast();
     final triggers = ResumeTriggers(
       worker: worker,
       connectivity: connectivity,
       providerChanges: providerChanges.stream,
+      languageChanges: languageChanges.stream,
     );
     addTearDown(triggers.dispose);
     await triggers.start();
@@ -64,6 +71,14 @@ void main() {
     await pumpEventQueue();
 
     expect(worker.resumes, 1);
+  });
+
+  test('wakes without resuming when the studied languages change', () async {
+    languageChanges.add(null);
+    await pumpEventQueue();
+
+    expect(worker.wakes, 1);
+    expect(worker.resumes, 0);
   });
 
   final announcements = <String, Future<void> Function(SettingsRepository)>{

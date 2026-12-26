@@ -158,6 +158,28 @@ void main() {
     );
   });
 
+  test('skips runs of held lanes', () async {
+    await add('english', minute: 2);
+    await words.insertWord(word('french'));
+    await pipeline.insertRun(
+      PipelineRun(
+        id: 'run-french',
+        subject: const Subject('word', 'french'),
+        type: 'enrich',
+        createdAt: DateTime(2026),
+        lane: 'fr',
+      ),
+      const [NewStep('classify')],
+    );
+
+    expect((await pipeline.nextPendingRun())!.id, 'run-french');
+    expect(
+      (await pipeline.nextPendingRun(heldLanes: {'fr'}))!.id,
+      'run-english',
+    );
+    expect((await pipeline.findRun('run-french'))!.lane, 'fr');
+  });
+
   test('recovers interrupted work and resets attempts', () async {
     await add('a');
     final step = (await pipeline.stepsOf('run-a')).single;

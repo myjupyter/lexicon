@@ -25,9 +25,15 @@ class PipelineRepository implements PipelineStore {
       });
 
   @override
-  Future<PipelineRun?> nextPendingRun() async {
+  Future<PipelineRun?> nextPendingRun({
+    Set<String> heldLanes = const {},
+  }) async {
     final query = _database.select(_database.pipelineRuns)
-      ..where((runs) => runs.status.equals(PipelineStatus.pending.name))
+      ..where(
+        (runs) =>
+            runs.status.equals(PipelineStatus.pending.name) &
+            (runs.lane.isNull() | runs.lane.isNotIn(heldLanes)),
+      )
       ..orderBy([
         (runs) => OrderingTerm.asc(runs.createdAt),
         (runs) => OrderingTerm.asc(runs.rowId),
