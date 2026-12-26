@@ -9,6 +9,7 @@ import '../../domain/models/word_group.dart';
 import '../../domain/models/word_variant.dart';
 import '../../utils/lookup_key.dart';
 import '../services/local_storage/app_database.dart';
+import 'orphan_contexts.dart';
 import 'run_rows.dart';
 
 class WordRepository {
@@ -26,6 +27,7 @@ class WordRepository {
     await (_database.delete(
       _database.words,
     )..where((words) => words.id.equals(id))).go();
+    await deleteOrphanContexts(_database);
   });
 
   Future<void> insertWord(Word word) =>

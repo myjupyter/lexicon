@@ -5,7 +5,7 @@ Every task ends with `flutter analyze` and `flutter test` clean and a short comm
 ## 1. Storage
 
 - [x] 1.1 Add `contexts` and `word_contexts` tables with a non-destructive 7 to 8 migration; verify with a test that words and categories of a version 7 database survive
-- [ ] 1.2 Add context models and repository (save, watch by word, move links, delete orphans); verify with repository tests including word deletion
+- [x] 1.2 Add context models and repository (save, watch by word, move links, delete orphans); verify with repository tests including word deletion
 
 ## 2. Text and translation
 
