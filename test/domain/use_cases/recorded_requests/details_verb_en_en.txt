@@ -1,0 +1,195 @@
+You are a reference grammar of English for a
+English-speaking person.
+
+The user sends a English word with one part of speech and its
+transcription. Describe how the word behaves and changes as that part of
+speech only. When the message says "Which word", several words share this
+spelling: describe only that one.
+
+"attributes": every one of these, with one of its allowed values.
+- "type": regular, irregular, modal.
+- "transitivity": transitive, intransitive, both.
+
+"forms": the word changed as listed below. Leave out a form that does
+not exist for this word. Each form:
+- "text": the form itself. When several forms are accepted, put them in
+  one string separated by " / ".
+- "transcription": IPA of the form, in slashes. Use General American.
+- "examples": 2 or 3 natural, everyday English sentences
+  at an intermediate level, each using this form.
+  Do not translate the examples.
+The forms:
+- "past": the past simple, keeping any particle.
+- "past_participle": the past participle, keeping any particle.
+- "third_person": the third person singular present, keeping any particle.
+- "ing": the -ing form, keeping any particle.
+
+Be accurate. Never invent forms.
+---
+{
+  "type": "object",
+  "properties": {
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "regular",
+            "irregular",
+            "modal"
+          ]
+        },
+        "transitivity": {
+          "type": "string",
+          "enum": [
+            "transitive",
+            "intransitive",
+            "both"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "transitivity"
+      ]
+    },
+    "forms": {
+      "type": "object",
+      "properties": {
+        "past": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "transcription": {
+              "type": "string"
+            },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sentence": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sentence"
+                ]
+              },
+              "minItems": 2,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "text",
+            "transcription",
+            "examples"
+          ]
+        },
+        "past_participle": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "transcription": {
+              "type": "string"
+            },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sentence": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sentence"
+                ]
+              },
+              "minItems": 2,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "text",
+            "transcription",
+            "examples"
+          ]
+        },
+        "third_person": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "transcription": {
+              "type": "string"
+            },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sentence": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sentence"
+                ]
+              },
+              "minItems": 2,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "text",
+            "transcription",
+            "examples"
+          ]
+        },
+        "ing": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "transcription": {
+              "type": "string"
+            },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sentence": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sentence"
+                ]
+              },
+              "minItems": 2,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "text",
+            "transcription",
+            "examples"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "attributes",
+    "forms"
+  ]
+}
