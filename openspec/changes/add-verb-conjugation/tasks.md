@@ -5,7 +5,7 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 ## 1. French request
 
 - [x] 1.1 Add the French prompt, schema, and parser for the simple tenses; verify tests for missing persons and invalid shape
-- [ ] 1.2 Send it for "aimer", "se souvenir", "haïr", and "falloir" with a real key and record whether one request is enough; commit
+- [x] 1.2 Send it for "aimer", "se souvenir", "haïr", and "falloir" with a real key and record whether one request is enough; commit
 
 ## 2. Tense builders
 
