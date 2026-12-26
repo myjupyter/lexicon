@@ -9,6 +9,8 @@ import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/data/services/connectivity/connectivity_source.dart';
 import 'package:lexicon/data/services/local_storage/key_store.dart';
+import 'package:lexicon/data/services/notifications/notification_gateway.dart';
+import 'package:lexicon/data/services/notifications/reminder_service.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
@@ -544,4 +546,60 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
     events.add(event);
     _changes.add(null);
   }
+}
+
+ReminderService fakeReminders({
+  FakeNotificationGateway? gateway,
+  FakePracticeRepository? practice,
+  LanguageRepository? languages,
+}) {
+  final repository = practice ?? FakePracticeRepository();
+  final studied = languages ?? fakeLanguages();
+  return ReminderService(
+    gateway: gateway ?? FakeNotificationGateway(),
+    schedules: repository.savedSchedules,
+    hiddenLanguages: studied.hidden,
+    changes: [repository.scheduleChanges, studied.studiedChanges],
+  );
+}
+
+typedef ScheduledReminder = ({int weekday, int minutes, String payload});
+
+class FakeNotificationGateway implements NotificationGateway {
+  bool isAllowed = true;
+  String? launchedBy;
+  final scheduled = <int, ScheduledReminder>{};
+  int permissionRequests = 0;
+  final _taps = StreamController<String>.broadcast();
+
+  void tap(String payload) => _taps.add(payload);
+
+  @override
+  bool get isSupported => true;
+
+  @override
+  Stream<String> get taps => _taps.stream;
+
+  @override
+  Future<String?> initialize() async => launchedBy;
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    return isAllowed;
+  }
+
+  @override
+  Future<void> cancelAll() async => scheduled.clear();
+
+  @override
+  Future<void> scheduleWeekly({
+    required int id,
+    required int weekday,
+    required int minutes,
+    required String title,
+    required String body,
+    required String payload,
+  }) async =>
+      scheduled[id] = (weekday: weekday, minutes: minutes, payload: payload);
 }

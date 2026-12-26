@@ -15,6 +15,8 @@ import '../data/repositories/word_repository.dart';
 import '../data/services/local_storage/app_database.dart';
 import '../data/services/connectivity/connectivity_source.dart';
 import '../data/services/ai/gemini_model.dart';
+import '../data/services/notifications/notification_gateway.dart';
+import '../data/services/notifications/reminder_service.dart';
 import '../data/services/local_storage/key_store.dart';
 import '../domain/use_cases/conjugation/conjugation_pipeline.dart';
 import '../domain/use_cases/context/text_links.dart';
@@ -85,10 +87,22 @@ LexiconApp buildApp() {
     languageChanges: languageRepository.studiedChanges,
   );
   unawaited(resumeTriggers.start());
+  final practiceRepository = PracticeRepository(database);
+  final reminders = ReminderService(
+    gateway: LocalNotificationGateway(),
+    schedules: practiceRepository.savedSchedules,
+    hiddenLanguages: languageRepository.hidden,
+    changes: [
+      practiceRepository.scheduleChanges,
+      languageRepository.studiedChanges,
+    ],
+  );
+  unawaited(reminders.start());
   return LexiconApp(
     textTranslator: translator,
     contextRepository: contextRepository,
-    practice: Practice(repository: PracticeRepository(database)),
+    practice: Practice(repository: practiceRepository),
+    reminders: reminders,
     settingsRepository: settingsRepository,
     languageRepository: languageRepository,
     wordRepository: wordRepository,
