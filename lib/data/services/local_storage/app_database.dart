@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../model/category_tables.dart';
 import '../../model/context_tables.dart';
 import '../../model/pipeline_tables.dart';
+import '../../model/practice_tables.dart';
 import '../../model/words_table.dart';
 
 part 'app_database.g.dart';
@@ -20,6 +21,9 @@ part 'app_database.g.dart';
     WordCategories,
     Contexts,
     WordContexts,
+    WordProgressEntries,
+    ReviewEvents,
+    PracticeSchedules,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -28,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onDevice() : super(LazyDatabase(_openFile));
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   static const _oldestKeptVersion = 7;
 
@@ -36,9 +40,20 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) => from < _oldestKeptVersion
         ? _recreate(migrator)
-        : _addContexts(migrator),
+        : _upgrade(migrator, from),
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
+
+  Future<void> _upgrade(Migrator migrator, int from) async {
+    if (from < 8) await _addContexts(migrator);
+    if (from < 9) await _addPractice(migrator);
+  }
+
+  Future<void> _addPractice(Migrator migrator) async {
+    await migrator.createTable(wordProgressEntries);
+    await migrator.createTable(reviewEvents);
+    await migrator.createTable(practiceSchedules);
+  }
 
   Future<void> _addContexts(Migrator migrator) async {
     await migrator.createTable(contexts);
@@ -47,6 +62,9 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> _recreate(Migrator migrator) async {
     final dependentsFirst = <TableInfo>[
+      practiceSchedules,
+      reviewEvents,
+      wordProgressEntries,
       wordContexts,
       contexts,
       wordCategories,

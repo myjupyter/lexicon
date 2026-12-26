@@ -21,7 +21,7 @@ No practice feature exists. Data is local in Drift (schema 8), settings in share
 | Table | Columns | Key |
 |---|---|---|
 | `word_progress` | word_id, exercise_type, half_points, full_streak, due_day, last_scored_day, learned_at | (word_id, exercise_type) |
-| `review_events` | id, word_id, exercise_type, created_at, result, score_halves, half_points_before, half_points_after, mode | id |
+| `review_events` | id, word_id, exercise_type, created_at, result, score_halves, half_points_before, half_points_after, mode (null for "Forgot"), is_check | id |
 | `practice_schedules` | exercise_type, studied_lang, weekdays, batch_size, reminder_enabled, reminder_minutes, check_learned_days (null = off) | (exercise_type, studied_lang) |
 
 Both word tables reference `words` with cascade delete.
@@ -31,6 +31,7 @@ Both word tables reference `words` with cascade delete.
 - A word without a progress row is new; nothing is backfilled.
 - Check due dates are derived from `last_scored_day` and the schedule, not stored.
 - The portion count for today is the number of distinct words with a `portion` event today.
+- `is_check` marks answers to learned words, so the check limit holds when a portion is resumed.
 - `review_events` is append-only with UUID ids, so a later sync can merge it. Deriving progress from events only was rejected: every queue query would replay history.
 
 **Fixed ladder over FSRS.** Easy to explain and test. The history allows moving to FSRS later.

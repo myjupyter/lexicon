@@ -134,6 +134,31 @@ CREATE TABLE categories (
   UNIQUE (language, name_key)
 )''';
 
+const versionEightContexts = [
+  '''
+CREATE TABLE contexts (
+  id TEXT NOT NULL,
+  studied_lang TEXT NOT NULL,
+  native_lang TEXT NOT NULL,
+  text TEXT NOT NULL,
+  translation TEXT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (id)
+)''',
+  '''
+CREATE TABLE word_contexts (
+  id TEXT NOT NULL,
+  word_id TEXT NOT NULL REFERENCES words (id) ON DELETE CASCADE,
+  context_id TEXT NOT NULL REFERENCES contexts (id) ON DELETE CASCADE,
+  ranges_json TEXT NOT NULL,
+  group_index INTEGER NULL,
+  sense_index INTEGER NULL,
+  matched INTEGER NOT NULL CHECK (matched IN (0, 1)),
+  PRIMARY KEY (id),
+  UNIQUE (word_id, context_id)
+)''',
+];
+
 const step = StepRow(
   runId: 'run',
   position: 0,
@@ -195,6 +220,12 @@ void main() {
     expect(await database.select(database.words).get(), [row]);
   });
 
+  Future<void> expectEmptyPracticeTables(AppDatabase database) async {
+    expect(await database.select(database.wordProgressEntries).get(), isEmpty);
+    expect(await database.select(database.reviewEvents).get(), isEmpty);
+    expect(await database.select(database.practiceSchedules).get(), isEmpty);
+  }
+
   Future<void> expectRecreated(AppDatabase database) async {
     expect(await database.select(database.words).get(), isEmpty);
     expect(await database.select(database.pipelineRuns).get(), isEmpty);
@@ -203,6 +234,7 @@ void main() {
     expect(await database.select(database.wordCategories).get(), isEmpty);
     expect(await database.select(database.contexts).get(), isEmpty);
     expect(await database.select(database.wordContexts).get(), isEmpty);
+    await expectEmptyPracticeTables(database);
 
     await database.into(database.words).insert(row);
     await database.into(database.pipelineRuns).insert(run);
@@ -325,6 +357,42 @@ void main() {
     expect(await database.select(database.wordCategories).get(), hasLength(1));
     expect(await database.select(database.contexts).get(), isEmpty);
     expect(await database.select(database.wordContexts).get(), isEmpty);
+    await expectEmptyPracticeTables(database);
+  });
+
+  test('upgrading from version 8 keeps words and texts', () async {
+    final database = open(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw
+            ..execute(versionSevenWords)
+            ..execute(versionSevenPipelineRuns)
+            ..execute(versionTwoSchema[2])
+            ..execute(versionSevenCategories)
+            ..execute(versionFourCategorySchema[1]);
+          versionEightContexts.forEach(raw.execute);
+          raw
+            ..execute(
+              "INSERT INTO words VALUES ('id', 'ran', NULL, NULL, 'ran', "
+              "'en', 'ru', NULL, NULL, 'test-model', 1)",
+            )
+            ..execute(
+              "INSERT INTO contexts VALUES "
+              "('text', 'en', 'ru', 'I ran.', NULL, 1)",
+            )
+            ..execute(
+              "INSERT INTO word_contexts VALUES "
+              "('link', 'id', 'text', '[[2,5]]', NULL, NULL, 0)",
+            )
+            ..execute('PRAGMA user_version = 8');
+        },
+      ),
+    );
+
+    expect(await database.select(database.words).get(), [row]);
+    expect(await database.select(database.contexts).get(), hasLength(1));
+    expect(await database.select(database.wordContexts).get(), hasLength(1));
+    await expectEmptyPracticeTables(database);
   });
 
   test('stores the variants of a word', () async {
