@@ -1,0 +1,227 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../data/repositories/settings_repository.dart';
+import '../../../domain/models/language_model.dart';
+import '../../../domain/models/pipeline.dart';
+import '../../core/run_state_text.dart';
+import '../../core/section_title.dart';
+import '../view_models/ai_model_bloc.dart';
+import 'api_key_dialog.dart';
+import 'model_picker_sheet.dart';
+
+class AiModelScreen extends StatelessWidget {
+  const AiModelScreen({super.key});
+
+  static Route<void> route() => MaterialPageRoute(
+    builder: (context) => BlocProvider(
+      create: (context) =>
+          AiModelBloc(context.read<SettingsRepository>())
+            ..add(const AiModelOpened()),
+      child: const AiModelScreen(),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('AI model')),
+      body: BlocBuilder<AiModelBloc, AiModelState>(
+        builder: (context, state) => state.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.paddingOf(context).bottom,
+                ),
+                children: [
+                  const SectionTitle('Provider'),
+                  const ListTile(
+                    leading: Icon(Icons.auto_awesome_outlined),
+                    title: Text('Google Gemini'),
+                  ),
+                  _ApiKeyTile(maskedApiKey: state.maskedApiKey),
+                  const _KeyGuideLink(),
+                  const _FreeTierNotice(),
+                  const Divider(),
+                  const SectionTitle('Model'),
+                  _ModelTile(state: state),
+                  if (state.models case ModelListFailed(:final error))
+                    _ModelListFailure(error: error),
+                  const Divider(),
+                  const SectionTitle('Connection'),
+                  _ConnectionCheckSection(state: state),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+String _providerErrorText(LanguageModelException error) =>
+    stepErrorText(switch (error) {
+      InvalidKey() => StepError.invalidKey,
+      ModelUnavailable() => StepError.modelUnavailable,
+      RateLimited() => StepError.rateLimited,
+      RegionUnsupported() => StepError.regionUnsupported,
+      Network() => StepError.network,
+      Blocked() => StepError.blocked,
+      Truncated() || EmptyResponse() || ServerError() => StepError.serverError,
+    });
+
+class _ApiKeyTile extends StatelessWidget {
+  const _ApiKeyTile({required this.maskedApiKey});
+
+  final String? maskedApiKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final maskedApiKey = this.maskedApiKey;
+    return ListTile(
+      leading: const Icon(Icons.key),
+      title: Text(maskedApiKey ?? 'Not set'),
+      subtitle: Text(maskedApiKey == null ? 'Tap to add a key' : 'Verified'),
+      trailing: Icon(maskedApiKey == null ? Icons.add : Icons.edit_outlined),
+      onTap: () => ApiKeyDialog.show(context),
+    );
+  }
+}
+
+class _KeyGuideLink extends StatelessWidget {
+  const _KeyGuideLink();
+
+  static final _guideUri = Uri.https(
+    'ai.google.dev',
+    '/gemini-api/docs/api-key',
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(Icons.help_outline),
+      title: const Text('How to get a key'),
+      trailing: const Icon(Icons.open_in_new),
+      onTap: () => launchUrl(_guideUri, mode: LaunchMode.externalApplication),
+    );
+  }
+}
+
+class _FreeTierNotice extends StatelessWidget {
+  const _FreeTierNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ListTile(
+      leading: Icon(Icons.info_outline),
+      subtitle: Text(
+        'On the free tier, Google may use your requests to improve its models.',
+      ),
+    );
+  }
+}
+
+class _ModelTile extends StatelessWidget {
+  const _ModelTile({required this.state});
+
+  final AiModelState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final models = state.models;
+    return ListTile(
+      leading: const Icon(Icons.memory),
+      title: Text(state.modelId!),
+      subtitle: state.isModelUnlisted
+          ? Text(
+              'Not available for this key',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            )
+          : null,
+      trailing: models is ModelListLoading
+          ? const SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.arrow_drop_down),
+      enabled: models is ModelListLoaded,
+      onTap: models is ModelListLoaded
+          ? () => ModelPickerSheet.show(context, models.modelIds)
+          : null,
+    );
+  }
+}
+
+class _ModelListFailure extends StatelessWidget {
+  const _ModelListFailure({required this.error});
+
+  final LanguageModelException error;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.error;
+    return ListTile(
+      leading: Icon(Icons.error_outline, color: color),
+      title: Text(_providerErrorText(error), style: TextStyle(color: color)),
+      trailing: TextButton(
+        onPressed: () =>
+            context.read<AiModelBloc>().add(const ModelListRequested()),
+        child: const Text('Try again'),
+      ),
+    );
+  }
+}
+
+class _ConnectionCheckSection extends StatelessWidget {
+  const _ConnectionCheckSection({required this.state});
+
+  final AiModelState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isRunning = state.check is CheckRunning;
+    final result = switch (state.check) {
+      CheckNotRun() || CheckRunning() => null,
+      CheckSucceeded() => (
+        Icons.check_circle_outline,
+        colors.primary,
+        'The connection works',
+      ),
+      CheckFailed(:final error) => (
+        Icons.error_outline,
+        colors.error,
+        _providerErrorText(error),
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          FilledButton.tonal(
+            onPressed: !state.hasApiKey || isRunning
+                ? null
+                : () => context.read<AiModelBloc>().add(
+                    const ConnectionCheckRequested(),
+                  ),
+            child: Text(isRunning ? 'Checking…' : 'Check'),
+          ),
+          if (result case (final icon, final color, final text))
+            Semantics(
+              liveRegion: true,
+              child: Row(
+                spacing: 8,
+                children: [
+                  Icon(icon, color: color),
+                  Expanded(
+                    child: Text(text, style: TextStyle(color: color)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -3,13 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language_model.dart';
-import '../view_models/settings_bloc.dart';
+import '../view_models/ai_model_bloc.dart';
 
 class ApiKeyDialog extends StatefulWidget {
   const ApiKeyDialog({super.key});
 
   static Future<void> show(BuildContext context) {
-    final bloc = context.read<SettingsBloc>()..add(const ApiKeyDialogOpened());
+    final bloc = context.read<AiModelBloc>()..add(const ApiKeyDialogOpened());
     return showDialog<void>(
       context: context,
       builder: (_) =>
@@ -38,17 +38,17 @@ class _ApiKeyDialogState extends State<ApiKeyDialog> {
 
   void _save() {
     if (_controller.text.trim().isEmpty) return;
-    context.read<SettingsBloc>().add(ApiKeySubmitted(_controller.text));
+    context.read<AiModelBloc>().add(ApiKeySubmitted(_controller.text));
   }
 
   void _remove() {
-    context.read<SettingsBloc>().add(const ApiKeyRemoved());
+    context.read<AiModelBloc>().add(const ApiKeyRemoved());
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<SettingsBloc, SettingsState>(
+    return BlocConsumer<AiModelBloc, AiModelState>(
       listenWhen: (previous, current) =>
           previous.apiKeyStatus == ApiKeyStatus.verifying &&
           current.apiKeyStatus == ApiKeyStatus.saved,

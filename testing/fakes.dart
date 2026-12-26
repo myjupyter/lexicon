@@ -35,6 +35,27 @@ class FakeKeyVerifier implements ApiKeyVerifier {
   }
 }
 
+class FakeModelCatalog implements ModelCatalog {
+  List<String> modelIds = [SettingsRepository.defaultModelId, 'gemini-next'];
+  LanguageModelException? listFailure;
+  LanguageModelException? checkFailure;
+  Completer<void>? checkGate;
+  final checkedModelIds = <String>[];
+
+  @override
+  Future<List<String>> listTextModels() async {
+    if (listFailure case final failure?) throw failure;
+    return modelIds;
+  }
+
+  @override
+  Future<void> checkModel(String modelId) async {
+    checkedModelIds.add(modelId);
+    await checkGate?.future;
+    if (checkFailure case final failure?) throw failure;
+  }
+}
+
 class FakePreferences extends Fake implements SharedPreferencesAsync {
   final values = <String, String>{};
 
@@ -50,6 +71,7 @@ SettingsRepository fakeSettings({String? apiKey = 'secret-1234'}) =>
       preferences: FakePreferences(),
       keyStore: FakeKeyStore(apiKey),
       keyVerifier: FakeKeyVerifier(),
+      modelCatalog: FakeModelCatalog(),
     );
 
 class FakeWordRepository extends Fake implements WordRepository {

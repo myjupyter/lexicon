@@ -14,6 +14,7 @@ void main() {
     preferences: preferences,
     keyStore: keyStore,
     keyVerifier: verifier,
+    modelCatalog: FakeModelCatalog(),
   );
 
   setUp(() {

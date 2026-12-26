@@ -7,19 +7,19 @@ class ResumeTriggers {
   ResumeTriggers({
     required this._worker,
     required this._connectivity,
-    required this._keySaves,
+    required this._providerChanges,
   });
 
   final PipelineWorker _worker;
   final ConnectivitySource _connectivity;
-  final Stream<void> _keySaves;
+  final Stream<void> _providerChanges;
   final _subscriptions = <StreamSubscription<void>>[];
   bool _wasOffline = false;
 
   Future<void> start() {
     _subscriptions
       ..add(_connectivity.isOnline.listen(_onConnectivity))
-      ..add(_keySaves.listen((_) => unawaited(_worker.resume())));
+      ..add(_providerChanges.listen((_) => unawaited(_worker.resume())));
     return _worker.start();
   }
 

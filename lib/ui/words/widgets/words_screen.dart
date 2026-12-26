@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
+import '../../settings/widgets/ai_model_screen.dart';
 import '../../settings/widgets/settings_screen.dart';
 import '../../word_details/widgets/word_details_screen.dart';
 import '../view_models/words_bloc.dart';
@@ -15,6 +16,9 @@ class WordsScreen extends StatelessWidget {
 
   Future<void> _openSettings(BuildContext context) =>
       Navigator.push(context, SettingsScreen.route());
+
+  Future<void> _openAiModel(BuildContext context) =>
+      Navigator.push(context, AiModelScreen.route());
 
   Future<void> _openWord(BuildContext context, String wordId) =>
       Navigator.push(context, WordDetailsScreen.route(wordId));
@@ -32,7 +36,7 @@ class WordsScreen extends StatelessWidget {
       await _openWord(context, completed.wordId);
     } else if (completed.needsApiKey) {
       final shouldOpenSettings = await _MissingKeyDialog.show(context);
-      if (shouldOpenSettings && context.mounted) await _openSettings(context);
+      if (shouldOpenSettings && context.mounted) await _openAiModel(context);
     }
   }
 
@@ -68,7 +72,7 @@ class WordsScreen extends StatelessWidget {
                 PauseBanner(
                   reason: pause,
                   onRetry: () => context.read<WordQueue>().resume(),
-                  onOpenSettings: () => _openSettings(context),
+                  onOpenSettings: () => _openAiModel(context),
                 ),
               Expanded(
                 child: words.isEmpty

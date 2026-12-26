@@ -1,0 +1,304 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../data/repositories/settings_repository.dart';
+import '../../../domain/models/language_model.dart';
+
+sealed class AiModelEvent {
+  const AiModelEvent();
+}
+
+final class AiModelOpened extends AiModelEvent {
+  const AiModelOpened();
+}
+
+final class ApiKeyDialogOpened extends AiModelEvent {
+  const ApiKeyDialogOpened();
+}
+
+final class ApiKeySubmitted extends AiModelEvent {
+  const ApiKeySubmitted(this.apiKey);
+
+  final String apiKey;
+}
+
+final class ApiKeyRemoved extends AiModelEvent {
+  const ApiKeyRemoved();
+}
+
+final class ModelListRequested extends AiModelEvent {
+  const ModelListRequested();
+}
+
+final class ModelSelected extends AiModelEvent {
+  const ModelSelected(this.modelId);
+
+  final String modelId;
+}
+
+final class ConnectionCheckRequested extends AiModelEvent {
+  const ConnectionCheckRequested();
+}
+
+enum ApiKeyStatus { idle, verifying, saved }
+
+@immutable
+sealed class ModelList {
+  const ModelList();
+}
+
+final class ModelListNotLoaded extends ModelList {
+  const ModelListNotLoaded();
+}
+
+final class ModelListLoading extends ModelList {
+  const ModelListLoading();
+}
+
+final class ModelListLoaded extends ModelList {
+  const ModelListLoaded(this.modelIds);
+
+  final List<String> modelIds;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ModelListLoaded && listEquals(other.modelIds, modelIds);
+
+  @override
+  int get hashCode => Object.hashAll(modelIds);
+}
+
+final class ModelListFailed extends ModelList {
+  const ModelListFailed(this.error);
+
+  final LanguageModelException error;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ModelListFailed && other.error == error;
+
+  @override
+  int get hashCode => error.hashCode;
+}
+
+@immutable
+sealed class ConnectionCheck {
+  const ConnectionCheck();
+}
+
+final class CheckNotRun extends ConnectionCheck {
+  const CheckNotRun();
+}
+
+final class CheckRunning extends ConnectionCheck {
+  const CheckRunning();
+}
+
+final class CheckSucceeded extends ConnectionCheck {
+  const CheckSucceeded();
+}
+
+final class CheckFailed extends ConnectionCheck {
+  const CheckFailed(this.error);
+
+  final LanguageModelException error;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CheckFailed && other.error == error;
+
+  @override
+  int get hashCode => error.hashCode;
+}
+
+@immutable
+class AiModelState {
+  const AiModelState({
+    this.modelId,
+    this.maskedApiKey,
+    this.apiKeyStatus = ApiKeyStatus.idle,
+    this.apiKeyError,
+    this.models = const ModelListNotLoaded(),
+    this.check = const CheckNotRun(),
+  });
+
+  final String? modelId;
+  final String? maskedApiKey;
+  final ApiKeyStatus apiKeyStatus;
+  final LanguageModelException? apiKeyError;
+  final ModelList models;
+  final ConnectionCheck check;
+
+  bool get isLoading => modelId == null;
+
+  bool get hasApiKey => maskedApiKey != null;
+
+  bool get isModelUnlisted => switch (models) {
+    ModelListLoaded(:final modelIds) => !modelIds.contains(modelId),
+    _ => false,
+  };
+
+  AiModelState copyWith({
+    String? modelId,
+    ModelList? models,
+    ConnectionCheck? check,
+  }) => AiModelState(
+    modelId: modelId ?? this.modelId,
+    maskedApiKey: maskedApiKey,
+    apiKeyStatus: apiKeyStatus,
+    apiKeyError: apiKeyError,
+    models: models ?? this.models,
+    check: check ?? this.check,
+  );
+
+  AiModelState withApiKey(
+    String? maskedApiKey, {
+    ApiKeyStatus status = ApiKeyStatus.idle,
+    LanguageModelException? error,
+  }) => AiModelState(
+    modelId: modelId,
+    maskedApiKey: maskedApiKey,
+    apiKeyStatus: status,
+    apiKeyError: error,
+    models: models,
+    check: check,
+  );
+
+  Object get _fields =>
+      (modelId, maskedApiKey, apiKeyStatus, apiKeyError, models, check);
+
+  @override
+  bool operator ==(Object other) =>
+      other is AiModelState && other._fields == _fields;
+
+  @override
+  int get hashCode => _fields.hashCode;
+}
+
+class AiModelBloc extends Bloc<AiModelEvent, AiModelState> {
+  AiModelBloc(this._settings) : super(const AiModelState()) {
+    on<AiModelOpened>(_onOpened);
+    on<ApiKeyDialogOpened>(
+      (event, emit) => emit(state.withApiKey(state.maskedApiKey)),
+    );
+    on<ApiKeySubmitted>(_onApiKeySubmitted);
+    on<ApiKeyRemoved>(_onApiKeyRemoved);
+    on<ModelListRequested>(_onModelListRequested);
+    on<ModelSelected>(_onModelSelected);
+    on<ConnectionCheckRequested>(_onConnectionCheckRequested);
+  }
+
+  final SettingsRepository _settings;
+  int _listRevision = 0;
+  int _checkRevision = 0;
+
+  Future<void> _onOpened(
+    AiModelOpened event,
+    Emitter<AiModelState> emit,
+  ) async {
+    emit(
+      AiModelState(
+        modelId: await _settings.modelId(),
+        maskedApiKey: await _settings.maskedApiKey(),
+      ),
+    );
+    add(const ModelListRequested());
+  }
+
+  Future<void> _onApiKeySubmitted(
+    ApiKeySubmitted event,
+    Emitter<AiModelState> emit,
+  ) async {
+    if (state.apiKeyStatus == ApiKeyStatus.verifying) return;
+    emit(state.withApiKey(state.maskedApiKey, status: ApiKeyStatus.verifying));
+    try {
+      await _settings.saveApiKey(event.apiKey);
+      final maskedApiKey = await _settings.maskedApiKey();
+      _discardPendingResults();
+      emit(
+        state
+            .withApiKey(maskedApiKey, status: ApiKeyStatus.saved)
+            .copyWith(
+              models: const ModelListNotLoaded(),
+              check: const CheckNotRun(),
+            ),
+      );
+      add(const ModelListRequested());
+    } on LanguageModelException catch (error) {
+      emit(state.withApiKey(state.maskedApiKey, error: error));
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+      emit(state.withApiKey(state.maskedApiKey, error: const ServerError()));
+    }
+  }
+
+  Future<void> _onApiKeyRemoved(
+    ApiKeyRemoved event,
+    Emitter<AiModelState> emit,
+  ) async {
+    await _settings.removeApiKey();
+    _discardPendingResults();
+    emit(
+      state
+          .withApiKey(null)
+          .copyWith(
+            models: const ModelListNotLoaded(),
+            check: const CheckNotRun(),
+          ),
+    );
+  }
+
+  Future<void> _onModelListRequested(
+    ModelListRequested event,
+    Emitter<AiModelState> emit,
+  ) async {
+    if (!state.hasApiKey) return;
+    final revision = ++_listRevision;
+    emit(state.copyWith(models: const ModelListLoading()));
+    ModelList models;
+    try {
+      models = ModelListLoaded(await _settings.listTextModels());
+    } on LanguageModelException catch (error) {
+      models = ModelListFailed(error);
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+      models = const ModelListFailed(ServerError());
+    }
+    if (revision == _listRevision) emit(state.copyWith(models: models));
+  }
+
+  Future<void> _onModelSelected(
+    ModelSelected event,
+    Emitter<AiModelState> emit,
+  ) async {
+    await _settings.setModelId(event.modelId);
+    if (event.modelId == state.modelId) return;
+    _checkRevision++;
+    emit(state.copyWith(modelId: event.modelId, check: const CheckNotRun()));
+  }
+
+  Future<void> _onConnectionCheckRequested(
+    ConnectionCheckRequested event,
+    Emitter<AiModelState> emit,
+  ) async {
+    if (!state.hasApiKey || state.check is CheckRunning) return;
+    final revision = ++_checkRevision;
+    emit(state.copyWith(check: const CheckRunning()));
+    ConnectionCheck check;
+    try {
+      await _settings.checkConnection();
+      check = const CheckSucceeded();
+    } on LanguageModelException catch (error) {
+      check = CheckFailed(error);
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+      check = const CheckFailed(ServerError());
+    }
+    if (revision == _checkRevision) emit(state.copyWith(check: check));
+  }
+
+  void _discardPendingResults() {
+    _listRevision++;
+    _checkRevision++;
+  }
+}

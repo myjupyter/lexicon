@@ -11,6 +11,7 @@ class SettingsRepository {
     required this._preferences,
     required this._keyStore,
     required this._keyVerifier,
+    required this._modelCatalog,
   });
 
   static const studiedLanguage = Language.en;
@@ -22,9 +23,10 @@ class SettingsRepository {
   final SharedPreferencesAsync _preferences;
   final KeyStore _keyStore;
   final ApiKeyVerifier _keyVerifier;
-  final _keySaves = StreamController<void>.broadcast();
+  final ModelCatalog _modelCatalog;
+  final _providerChanges = StreamController<void>.broadcast();
 
-  Stream<void> get keySaves => _keySaves.stream;
+  Stream<void> get providerChanges => _providerChanges.stream;
 
   Future<Language> nativeLanguage() async {
     final code = await _preferences.getString(_nativeLanguageEntry);
@@ -37,8 +39,17 @@ class SettingsRepository {
   Future<String> modelId() async =>
       await _preferences.getString(_modelEntry) ?? defaultModelId;
 
-  Future<void> setModelId(String modelId) =>
-      _preferences.setString(_modelEntry, modelId);
+  Future<void> setModelId(String modelId) async {
+    await _preferences.setString(_modelEntry, modelId);
+    _providerChanges.add(null);
+  }
+
+  Future<List<String>> listTextModels() => _modelCatalog.listTextModels();
+
+  Future<void> checkConnection() async {
+    await _modelCatalog.checkModel(await modelId());
+    _providerChanges.add(null);
+  }
 
   Future<bool> hasApiKey() async => await _keyStore.read() != null;
 
@@ -56,7 +67,7 @@ class SettingsRepository {
     final trimmedKey = apiKey.trim();
     await _keyVerifier.verifyKey(trimmedKey);
     await _keyStore.write(trimmedKey);
-    _keySaves.add(null);
+    _providerChanges.add(null);
   }
 
   Future<void> removeApiKey() => _keyStore.delete();

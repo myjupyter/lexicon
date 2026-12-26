@@ -153,7 +153,7 @@ void main() {
 
     await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Studied language'), findsOneWidget);
+    expect(find.text('Google Gemini'), findsOneWidget);
   });
 
   testWidgets('tells that a removed word was already saved', (tester) async {

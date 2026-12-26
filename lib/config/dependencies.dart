@@ -29,6 +29,7 @@ LexiconApp buildApp() {
     preferences: SharedPreferencesAsync(),
     keyStore: keyStore,
     keyVerifier: gemini,
+    modelCatalog: gemini,
   );
   final database = AppDatabase.onDevice();
   final wordRepository = WordRepository(database);
@@ -46,7 +47,7 @@ LexiconApp buildApp() {
   final resumeTriggers = ResumeTriggers(
     worker: worker,
     connectivity: DeviceConnectivity(Connectivity()),
-    keySaves: settingsRepository.keySaves,
+    providerChanges: settingsRepository.providerChanges,
   );
   unawaited(resumeTriggers.start());
   return LexiconApp(

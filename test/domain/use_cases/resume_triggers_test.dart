@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
 import 'package:lexicon/domain/use_cases/resume_triggers.dart';
 
@@ -20,16 +22,16 @@ class SpyWorker extends Fake implements PipelineWorker {
 void main() {
   late SpyWorker worker;
   late FakeConnectivity connectivity;
-  late StreamController<void> keySaves;
+  late StreamController<void> providerChanges;
 
   setUp(() async {
     worker = SpyWorker();
     connectivity = FakeConnectivity();
-    keySaves = StreamController<void>.broadcast();
+    providerChanges = StreamController<void>.broadcast();
     final triggers = ResumeTriggers(
       worker: worker,
       connectivity: connectivity,
-      keySaves: keySaves.stream,
+      providerChanges: providerChanges.stream,
     );
     addTearDown(triggers.dispose);
     await triggers.start();
@@ -57,22 +59,48 @@ void main() {
     expect(worker.resumes, 0);
   });
 
-  test('resumes when a key is saved', () async {
-    keySaves.add(null);
+  test('resumes when the provider setup changes', () async {
+    providerChanges.add(null);
     await pumpEventQueue();
 
     expect(worker.resumes, 1);
   });
 
-  test('saving a valid key announces it', () async {
-    final settings = fakeSettings(apiKey: null);
+  final announcements = <String, Future<void> Function(SettingsRepository)>{
+    'saving a valid key': (settings) => settings.saveApiKey('secret-1234'),
+    'choosing a model': (settings) => settings.setModelId('gemini-next'),
+    'a successful check': (settings) => settings.checkConnection(),
+  };
+
+  announcements.forEach((name, change) {
+    test('$name is announced', () async {
+      final settings = fakeSettings();
+      var announced = 0;
+      final subscription = settings.providerChanges.listen((_) => announced++);
+      addTearDown(subscription.cancel);
+
+      await change(settings);
+      await pumpEventQueue();
+
+      expect(announced, 1);
+    });
+  });
+
+  test('a failed check is not announced', () async {
+    final catalog = FakeModelCatalog()..checkFailure = const InvalidKey();
+    final settings = SettingsRepository(
+      preferences: FakePreferences(),
+      keyStore: FakeKeyStore('secret-1234'),
+      keyVerifier: FakeKeyVerifier(),
+      modelCatalog: catalog,
+    );
     var announced = 0;
-    final subscription = settings.keySaves.listen((_) => announced++);
+    final subscription = settings.providerChanges.listen((_) => announced++);
     addTearDown(subscription.cancel);
 
-    await settings.saveApiKey('secret-1234');
+    await expectLater(settings.checkConnection(), throwsA(isA<InvalidKey>()));
     await pumpEventQueue();
 
-    expect(announced, 1);
+    expect(announced, 0);
   });
 }

@@ -6,7 +6,7 @@ import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../core/run_state_text.dart';
-import '../../settings/widgets/settings_screen.dart';
+import '../../settings/widgets/ai_model_screen.dart';
 import '../view_models/word_details_bloc.dart';
 import 'run_state_card.dart';
 import 'word_group_section.dart';
@@ -126,7 +126,7 @@ class _WordCard extends StatelessWidget {
                 const WordSuggestionAccepted(),
               ),
               onOpenSettings: () =>
-                  Navigator.push(context, SettingsScreen.route()),
+                  Navigator.push(context, AiModelScreen.route()),
             ),
           for (final (index, group) in word.groups.indexed)
             WordGroupSection(group: group, stateText: _stateTextFor(index)),
