@@ -19,5 +19,5 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 4. Screen
 
-- [ ] 4.1 Add the "Conjugation" action on verb groups; verify widget tests that it is hidden for modal verbs and groups without details
-- [ ] 4.2 Add the conjugation screen with loading, error, and offline states; verify widget tests for both languages; commit
+- [x] 4.1 Add the "Conjugation" action on verb groups; verify widget tests that it is hidden for modal verbs and groups without details
+- [x] 4.2 Add the conjugation screen with loading, error, and offline states; verify widget tests for both languages; commit

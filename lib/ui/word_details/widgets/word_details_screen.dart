@@ -8,6 +8,7 @@ import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/models/word_group.dart';
 import '../../../domain/use_cases/word_queue.dart';
+import '../../conjugation/widgets/conjugation_screen.dart';
 import '../../core/run_state_text.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../view_models/word_categories_bloc.dart';
@@ -208,6 +209,10 @@ class _WordCard extends StatelessWidget {
                 for (var index = 0; index < word.groups.length; index++)
                   _detailsStateTextFor(index),
               ],
+              onConjugate: (groupIndex) => Navigator.push(
+                context,
+                ConjugationScreen.route(word.id, groupIndex),
+              ),
             ),
           if (word.lemma != null && word.variants.isNotEmpty)
             OtherVariants(

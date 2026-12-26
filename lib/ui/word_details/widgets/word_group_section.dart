@@ -20,6 +20,7 @@ class WordGroupSection extends StatelessWidget {
     this.label,
     this.stateText,
     this.detailsStateText,
+    this.onConjugate,
   });
 
   final Language language;
@@ -32,6 +33,7 @@ class WordGroupSection extends StatelessWidget {
   final String? label;
   final String? stateText;
   final String? detailsStateText;
+  final VoidCallback? onConjugate;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +65,16 @@ class WordGroupSection extends StatelessWidget {
               ),
           ],
         ),
+        if (onConjugate case final onConjugate?
+            when conjugationFor(language, group) != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton.tonalIcon(
+              onPressed: onConjugate,
+              icon: const Icon(Icons.table_chart_outlined),
+              label: const Text('Conjugation'),
+            ),
+          ),
         if (hasDetails)
           SegmentedButton<bool>(
             showSelectedIcon: false,

@@ -290,6 +290,8 @@ class FakeWordQueue extends Fake implements WordQueue {
   final FakeWordRepository repository;
   final addedInputs = <String>[];
   final retriedIds = <String>[];
+  final requestedConjugations = <(String, int)>[];
+  final retriedConjugationIds = <String>[];
   final acceptedIds = <String>[];
   Future<AddedWord> Function(String input)? onAdd;
   Future<String> Function(String wordId)? onAccept;
@@ -318,6 +320,14 @@ class FakeWordQueue extends Fake implements WordQueue {
 
   @override
   Future<void> retry(String wordId) async => retriedIds.add(wordId);
+
+  @override
+  Future<void> requestConjugation(String wordId, int groupIndex) async =>
+      requestedConjugations.add((wordId, groupIndex));
+
+  @override
+  Future<void> retryConjugation(String wordId) async =>
+      retriedConjugationIds.add(wordId);
 
   @override
   Future<String> acceptSuggestion(String wordId) {
