@@ -10,8 +10,6 @@ import '../../domain/models/practice.dart';
 import '../../domain/models/word.dart';
 import '../services/local_storage/app_database.dart';
 
-typedef PracticeUpdate = ({WordProgress? progress, ReviewEvent event});
-
 class PracticeRepository {
   PracticeRepository(this._database);
 

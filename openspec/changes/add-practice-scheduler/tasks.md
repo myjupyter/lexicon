@@ -9,7 +9,7 @@ Commit each numbered task with a short message after `flutter analyze` and `flut
 
 ## 2. Scheduler
 
-- [ ] 2.1 Implement scoring, intervals, learned state and control checks as pure functions; verify with unit tests for each scenario of those requirements
+- [x] 2.1 Implement scoring, intervals, learned state and control checks as pure functions; verify with unit tests for each scenario of those requirements
 - [ ] 2.2 Implement portion composition, today's count, second look and extra and repeat modes; verify with unit tests for backlog, check limit, interrupted portion and cramming
 
 ## 3. Practice screen and schedule

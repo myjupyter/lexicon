@@ -111,6 +111,8 @@ class ReviewEvent {
   String toString() => 'ReviewEvent$_fields';
 }
 
+typedef PracticeUpdate = ({WordProgress? progress, ReviewEvent event});
+
 @immutable
 class PracticeSchedule {
   const PracticeSchedule({
