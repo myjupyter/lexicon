@@ -39,6 +39,7 @@ void main() {
     final words = FakeWordRepository([twoSenseRun()]);
     await tester.pumpWidget(
       LexiconApp(
+        reviews: fakeReviews(),
         reminders: fakeReminders(),
         practice: fakePractice(),
         textTranslator: FakeTextTranslator(),

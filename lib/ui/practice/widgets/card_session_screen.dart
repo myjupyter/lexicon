@@ -6,6 +6,7 @@ import '../../../data/repositories/word_repository.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
+import '../../../domain/use_cases/practice/review/reviews.dart';
 import '../../core/adaptive_modal.dart';
 import '../../core/word_labels.dart';
 import '../view_models/card_session_bloc.dart';
@@ -22,6 +23,7 @@ class CardSessionScreen extends StatelessWidget {
     builder: (context) => BlocProvider(
       create: (context) => CardSessionBloc(
         practice: context.read<Practice>(),
+        reviews: context.read<Reviews>(),
         words: context.read<WordRepository>(),
         contexts: context.read<ContextRepository>(),
         language: language,
@@ -127,6 +129,12 @@ class _CardViewState extends State<_CardView> {
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineSmall,
           ),
+          if (card.isFailed)
+            Text(
+              'Could not save the answer, try again',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
           if (card.result case final result?)
             ..._answer(theme, result)
           else if (card.options case final options?)

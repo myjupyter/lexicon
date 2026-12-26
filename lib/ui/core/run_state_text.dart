@@ -35,6 +35,7 @@ String stepErrorText(StepError error, {Language? language}) => switch (error) {
   },
   StepError.notAWord => 'This does not look like a word',
   StepError.ambiguous => 'Choose which word you meant',
+  StepError.awaitingAnswer => 'Waiting for your answer',
   StepError.unexpected => 'Something went wrong',
 };
 

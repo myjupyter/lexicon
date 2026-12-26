@@ -1,0 +1,61 @@
+import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../../models/pipeline.dart';
+import '../../../models/pipeline_store.dart';
+import '../../../models/practice.dart';
+import '../../../models/word.dart';
+import '../../pipeline/pipeline_worker.dart';
+import 'review_pipeline.dart';
+
+@immutable
+sealed class ReviewOutcome {
+  const ReviewOutcome();
+}
+
+final class ReviewScored extends ReviewOutcome {
+  const ReviewScored(this.result);
+
+  final ReviewResult result;
+}
+
+final class ReviewRejected extends ReviewOutcome {
+  const ReviewRejected();
+}
+
+final class ReviewLost extends ReviewOutcome {
+  const ReviewLost();
+}
+
+class Reviews {
+  Reviews({required this._store, required this._worker});
+
+  final PipelineStore _store;
+  final PipelineWorker _worker;
+
+  Future<String> open(String wordId, ExerciseType exercise) async {
+    final run = PipelineRun(
+      id: const Uuid().v4(),
+      subject: Subject(wordSubjectType, wordId),
+      type: reviewType(exercise),
+      createdAt: DateTime.now(),
+    );
+    await _store.insertRun(run, const [NewStep(answerStep)]);
+    await _worker.wake();
+    return run.id;
+  }
+
+  Future<ReviewOutcome> answer(String runId, String input) async {
+    await _worker.provide(runId, input);
+    final run = await _store.findRun(runId);
+    switch (run?.status) {
+      case PipelineStatus.needsInput:
+        return const ReviewRejected();
+      case PipelineStatus.done:
+        final score = (await _store.stepsOf(runId)).last;
+        return ReviewScored(readScore(score.argument!).result);
+      default:
+        return const ReviewLost();
+    }
+  }
+}

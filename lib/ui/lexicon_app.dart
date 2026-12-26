@@ -12,6 +12,7 @@ import '../data/services/notifications/reminder_service.dart';
 import '../domain/models/language.dart';
 import '../domain/use_cases/context/text_translator.dart';
 import '../domain/use_cases/practice/practice.dart';
+import '../domain/use_cases/practice/review/reviews.dart';
 import '../domain/use_cases/word_queue.dart';
 import 'core/theme.dart';
 import 'languages/view_models/languages_bloc.dart';
@@ -31,6 +32,7 @@ class LexiconApp extends StatefulWidget {
     required this.textTranslator,
     required this.contextRepository,
     required this.practice,
+    required this.reviews,
     required this.reminders,
   });
 
@@ -42,6 +44,7 @@ class LexiconApp extends StatefulWidget {
   final TextTranslator textTranslator;
   final ContextRepository contextRepository;
   final Practice practice;
+  final Reviews reviews;
   final ReminderService reminders;
 
   @override
@@ -89,6 +92,7 @@ class _LexiconAppState extends State<LexiconApp> {
         RepositoryProvider.value(value: widget.textTranslator),
         RepositoryProvider.value(value: widget.contextRepository),
         RepositoryProvider.value(value: widget.practice),
+        RepositoryProvider.value(value: widget.reviews),
         RepositoryProvider.value(value: widget.reminders),
       ],
       child: BlocProvider(

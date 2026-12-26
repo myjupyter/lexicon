@@ -16,6 +16,7 @@ enum StepError {
   wrongLanguage,
   notAWord,
   ambiguous,
+  awaitingAnswer,
   unexpected,
 }
 
@@ -121,6 +122,14 @@ class PipelineStep {
   final StepError? error;
   final int attempts;
   final DateTime? nextAttemptAt;
+
+  PipelineStep withArgument(String argument) => PipelineStep(
+    runId: runId,
+    position: position,
+    kind: kind,
+    argument: argument,
+    attempts: attempts,
+  );
 
   PipelineStep withOutcome(
     PipelineStatus status, {

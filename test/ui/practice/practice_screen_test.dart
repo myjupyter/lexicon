@@ -33,6 +33,7 @@ void main() {
     }
     await tester.pumpWidget(
       LexiconApp(
+        reviews: fakeReviews(),
         reminders: fakeReminders(),
         practice: fakePractice(repository, () => DateTime(2026, 3, 10)),
         textTranslator: FakeTextTranslator(),

@@ -29,6 +29,7 @@ void main() {
     );
     final bloc = CardSessionBloc(
       practice: fakePractice(repository),
+      reviews: fakeReviews(saved, repository),
       words: saved,
       contexts: FakeContextRepository(),
       language: Language.en,

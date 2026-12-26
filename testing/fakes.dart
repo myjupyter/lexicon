@@ -16,15 +16,22 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/models/run_scope.dart';
 import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/models/text_tokens.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_cursor.dart';
 import 'package:lexicon/domain/models/word_variant.dart';
 import 'package:lexicon/domain/use_cases/context/text_translator.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
+import 'package:lexicon/domain/use_cases/practice/cards/card_check.dart';
 import 'package:lexicon/domain/use_cases/practice/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/review/review_pipeline.dart';
+import 'package:lexicon/domain/use_cases/practice/review/reviews.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'memory_pipeline_store.dart';
 
 class FakeKeyStore implements KeyStore {
   FakeKeyStore([this.apiKey]);
@@ -602,4 +609,27 @@ class FakeNotificationGateway implements NotificationGateway {
     required String payload,
   }) async =>
       scheduled[id] = (weekday: weekday, minutes: minutes, payload: payload);
+}
+
+Reviews fakeReviews([
+  FakeWordRepository? words,
+  FakePracticeRepository? practice,
+  MemoryPipelineStore? store,
+]) {
+  final saved = words ?? FakeWordRepository();
+  final runs = store ?? MemoryPipelineStore();
+  return Reviews(
+    store: runs,
+    worker: PipelineWorker(
+      store: runs,
+      pipelines: [
+        reviewPipeline(
+          exercise: ExerciseType.cards,
+          check: CardCheckHandler(saved),
+          practice: fakePractice(practice),
+        ),
+      ],
+      scope: RunScope.only(reviewTypes),
+    ),
+  );
 }

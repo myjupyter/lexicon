@@ -17,6 +17,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       LexiconApp(
+        reviews: fakeReviews(),
         reminders: fakeReminders(),
         practice: fakePractice(),
         textTranslator: FakeTextTranslator(),

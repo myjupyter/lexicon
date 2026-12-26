@@ -47,6 +47,18 @@ class PipelineWorker {
     await wake();
   }
 
+  Future<void> provide(String runId, String input) async {
+    await _store.transaction(() async {
+      final run = await _store.findRun(runId);
+      if (run == null || run.status != PipelineStatus.needsInput) return;
+      final step = await _firstUnfinishedStep(runId);
+      if (step == null) return;
+      await _store.updateStep(step.withArgument(input));
+      await _store.updateRun(run.withStatus(PipelineStatus.pending));
+    });
+    await wake();
+  }
+
   Future<void> wake() {
     if (_draining case final draining?) {
       _wasWokenWhileBusy = true;

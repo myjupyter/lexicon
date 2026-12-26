@@ -43,4 +43,4 @@ Commit each numbered task with a short message after `flutter analyze` and `flut
 ## 8. Answers as pipelines
 
 - [x] 8.1 Make each worker take, recover and reset only its own run types; verify with repository and worker tests
-- [ ] 8.2 Process card answers as `check` and `score` steps on a practice worker and move the session flow into `PracticeSession`; verify with pipeline, bloc and widget tests
+- [x] 8.2 Process card answers as manual `answer`, `check` and `score` steps on a practice worker and move the session flow into `PracticeSession`; verify with pipeline, bloc and widget tests

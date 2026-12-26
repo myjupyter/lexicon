@@ -18,13 +18,18 @@ import '../data/services/ai/gemini_model.dart';
 import '../data/services/notifications/notification_gateway.dart';
 import '../data/services/notifications/reminder_service.dart';
 import '../data/services/local_storage/key_store.dart';
+import '../domain/models/practice.dart';
+import '../domain/models/run_scope.dart';
 import '../domain/use_cases/conjugation/conjugation_pipeline.dart';
 import '../domain/use_cases/context/text_links.dart';
 import '../domain/use_cases/context/text_translator.dart';
 import '../domain/use_cases/context/translation_pipeline.dart';
 import '../domain/use_cases/enrichment/enrichment.dart';
 import '../domain/use_cases/pipeline/pipeline_worker.dart';
+import '../domain/use_cases/practice/cards/card_check.dart';
 import '../domain/use_cases/practice/practice.dart';
+import '../domain/use_cases/practice/review/review_pipeline.dart';
+import '../domain/use_cases/practice/review/reviews.dart';
 import '../domain/use_cases/resume_triggers.dart';
 import '../domain/use_cases/word_queue.dart';
 import '../ui/lexicon_app.dart';
@@ -79,6 +84,7 @@ LexiconApp buildApp() {
     heldLanes: () async => {
       for (final language in await languageRepository.hidden()) language.code,
     },
+    scope: RunScope.except(reviewTypes),
   );
   final resumeTriggers = ResumeTriggers(
     worker: worker,
@@ -88,6 +94,19 @@ LexiconApp buildApp() {
   );
   unawaited(resumeTriggers.start());
   final practiceRepository = PracticeRepository(database);
+  final practice = Practice(repository: practiceRepository);
+  final practiceWorker = PipelineWorker(
+    store: pipelineRepository,
+    pipelines: [
+      reviewPipeline(
+        exercise: ExerciseType.cards,
+        check: CardCheckHandler(wordRepository),
+        practice: practice,
+      ),
+    ],
+    scope: RunScope.only(reviewTypes),
+  );
+  unawaited(practiceWorker.start());
   final reminders = ReminderService(
     gateway: LocalNotificationGateway(),
     schedules: practiceRepository.savedSchedules,
@@ -101,7 +120,8 @@ LexiconApp buildApp() {
   return LexiconApp(
     textTranslator: translator,
     contextRepository: contextRepository,
-    practice: Practice(repository: practiceRepository),
+    practice: practice,
+    reviews: Reviews(store: pipelineRepository, worker: practiceWorker),
     reminders: reminders,
     settingsRepository: settingsRepository,
     languageRepository: languageRepository,

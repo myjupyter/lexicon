@@ -1,4 +1,3 @@
-import 'dart:collection';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -9,12 +8,13 @@ import '../../../data/repositories/word_repository.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/practice.dart';
 import '../../../domain/models/word.dart';
-import '../../../domain/use_cases/practice/cards/answer_check.dart';
+import '../../../domain/use_cases/practice/cards/card_check.dart';
 import '../../../domain/use_cases/practice/cards/card_question.dart';
 import '../../../domain/use_cases/practice/cards/hints.dart';
 import '../../../domain/use_cases/practice/cards/word_options.dart';
-import '../../../domain/use_cases/practice/portion.dart';
 import '../../../domain/use_cases/practice/practice.dart';
+import '../../../domain/use_cases/practice/practice_session.dart';
+import '../../../domain/use_cases/practice/review/reviews.dart';
 
 sealed class CardSessionEvent {
   const CardSessionEvent();
@@ -83,6 +83,7 @@ final class CardSessionCard extends CardSessionState {
     this.hint = '',
     this.options,
     this.isWrong = false,
+    this.isFailed = false,
     this.result,
   });
 
@@ -95,6 +96,7 @@ final class CardSessionCard extends CardSessionState {
   final String hint;
   final List<String>? options;
   final bool isWrong;
+  final bool isFailed;
   final ReviewResult? result;
 
   CardSessionCard copyWith({
@@ -102,6 +104,7 @@ final class CardSessionCard extends CardSessionState {
     String? hint,
     List<String>? options,
     bool? isWrong,
+    bool? isFailed,
     ReviewResult? result,
   }) => CardSessionCard(
     question: question,
@@ -113,6 +116,7 @@ final class CardSessionCard extends CardSessionState {
     hint: hint ?? this.hint,
     options: options ?? this.options,
     isWrong: isWrong ?? this.isWrong,
+    isFailed: isFailed ?? this.isFailed,
     result: result ?? this.result,
   );
 
@@ -127,6 +131,7 @@ final class CardSessionCard extends CardSessionState {
     hint,
     options?.join('\n'),
     isWrong,
+    isFailed,
     result,
   );
 }
@@ -144,11 +149,10 @@ final class CardSessionSummary extends CardSessionState {
   Object get _fields => (full, helped, failed);
 }
 
-typedef _Turn = ({String wordId, bool isSecondLook});
-
 class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
   CardSessionBloc({
     required this._practice,
+    required this._reviews,
     required this._words,
     required this._contexts,
     required this.language,
@@ -160,25 +164,27 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
     on<AnswerChecked>(_onChecked);
     on<HintRequested>(_onHintRequested);
     on<ChoiceRequested>(_onChoiceRequested);
-    on<OptionChosen>(_onOptionChosen);
-    on<AnswerRevealed>((event, emit) => _score(ReviewResult.revealed, emit));
+    on<OptionChosen>(
+      (event, emit) => _submit(CardAction.chosen, emit, text: event.option),
+    );
+    on<AnswerRevealed>((event, emit) => _submit(CardAction.revealed, emit));
     on<NextCardRequested>(_onNextRequested);
   }
 
   static const _exercise = ExerciseType.cards;
 
   final Practice _practice;
+  final Reviews _reviews;
   final WordRepository _words;
   final ContextRepository _contexts;
   final Language language;
   final SessionKind _kind;
   final Random _random;
-  final _turns = Queue<_Turn>();
-  final _firstScores = <int>[];
+  late final PracticeSession _session;
+  late SessionTurn _turn;
+  late String _runId;
   List<Word> _saved = const [];
-  int _number = 0;
-  int _total = 0;
-  bool _isAdvancing = false;
+  bool _isBusy = false;
 
   Future<void> _onRequested(
     CardSessionRequested event,
@@ -186,8 +192,7 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
   ) async {
     final ids = await _practice.compose(_exercise, language, _kind);
     _saved = await _words.findByLanguage(language);
-    _turns.addAll([for (final id in ids) (wordId: id, isSecondLook: false)]);
-    _total = ids.length;
+    _session = PracticeSession(ids, kind: _kind);
     await _advance(emit);
   }
 
@@ -195,24 +200,8 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
     AnswerChecked event,
     Emitter<CardSessionState> emit,
   ) async {
-    final card = _unanswered;
-    if (card == null || event.input.trim().isEmpty) return;
-    final check = checkAnswer(
-      event.input,
-      answer: card.question.answer,
-      language: language,
-    );
-    switch (check) {
-      case AnswerCheck.wrong:
-        emit(card.copyWith(isWrong: true));
-      case AnswerCheck.accentOnly:
-        await _score(ReviewResult.accent, emit);
-      case AnswerCheck.correct:
-        await _score(
-          card.hint.isEmpty ? ReviewResult.typed : ReviewResult.hinted,
-          emit,
-        );
-    }
+    if (event.input.trim().isEmpty) return;
+    await _submit(CardAction.typed, emit, text: event.input);
   }
 
   void _onHintRequested(HintRequested event, Emitter<CardSessionState> emit) {
@@ -240,42 +229,20 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
     emit(card.copyWith(options: _optionsFor(card.question, card.hint)));
   }
 
-  Future<void> _onOptionChosen(
-    OptionChosen event,
-    Emitter<CardSessionState> emit,
-  ) async {
-    final card = _unanswered;
-    if (card == null) return;
-    await _score(
-      event.option == card.question.answer
-          ? ReviewResult.chosen
-          : ReviewResult.wrongChoice,
-      emit,
-    );
-  }
-
   Future<void> _onNextRequested(
     NextCardRequested event,
     Emitter<CardSessionState> emit,
   ) async {
     final card = state;
-    if (_isAdvancing || card is! CardSessionCard || card.result == null) {
-      return;
-    }
-    _isAdvancing = true;
+    if (_isBusy || card is! CardSessionCard || card.result == null) return;
+    _isBusy = true;
     await _advance(emit);
-    _isAdvancing = false;
+    _isBusy = false;
   }
 
   CardSessionCard? get _unanswered => switch (state) {
     final CardSessionCard card when card.result == null => card,
     _ => null,
-  };
-
-  PracticeMode get _mode => switch (_kind) {
-    SessionKind.today => PracticeMode.portion,
-    SessionKind.extra => PracticeMode.extra,
-    SessionKind.repeat => PracticeMode.repeat,
   };
 
   List<String>? _optionsFor(CardQuestion question, String revealed) =>
@@ -287,30 +254,42 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
         random: _random,
       );
 
-  Future<void> _score(
-    ReviewResult result,
-    Emitter<CardSessionState> emit,
-  ) async {
+  Future<void> _submit(
+    CardAction action,
+    Emitter<CardSessionState> emit, {
+    String text = '',
+  }) async {
     final card = _unanswered;
-    if (card == null) return;
-    final wordId = card.question.wordId;
-    final mode = card.isSecondLook ? PracticeMode.secondLook : _mode;
-    if (!card.isSecondLook) _firstScores.add(result.scoreHalves);
-    if (needsSecondLook(result, mode)) {
-      _turns.add((wordId: wordId, isSecondLook: true));
-    }
-    emit(card.copyWith(result: result, isWrong: false));
-    await _practice.answer(
-      wordId,
-      exercise: _exercise,
-      result: result,
-      mode: mode,
+    if (card == null || _isBusy) return;
+    _isBusy = true;
+    final outcome = await _reviews.answer(
+      _runId,
+      CardInput(
+        action,
+        mode: _session.modeOf(_turn),
+        text: text,
+        isHinted: card.hint.isNotEmpty,
+      ).encode(),
     );
+    final latest = _unanswered!;
+    switch (outcome) {
+      case ReviewScored(:final result):
+        _session.record(_turn, result);
+        emit(latest.copyWith(result: result, isWrong: false, isFailed: false));
+      case ReviewRejected():
+        emit(latest.copyWith(isWrong: true, isFailed: false));
+      case ReviewLost():
+        if (await _words.findWord(card.question.wordId) == null) {
+          await _advance(emit);
+        } else {
+          emit(latest.copyWith(isFailed: true));
+        }
+    }
+    _isBusy = false;
   }
 
   Future<void> _advance(Emitter<CardSessionState> emit) async {
-    while (_turns.isNotEmpty) {
-      final turn = _turns.removeFirst();
+    for (var turn = _session.next(); turn != null; turn = _session.next()) {
       final word = await _words.findWord(turn.wordId);
       final question = word == null
           ? null
@@ -318,12 +297,13 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
               for (final met in await _contexts.findByWord(word.id)) met.link,
             ]);
       if (question == null) continue;
-      if (!turn.isSecondLook) _number++;
+      _turn = turn;
+      _runId = await _reviews.open(turn.wordId, _exercise);
       emit(
         CardSessionCard(
           question: question,
-          number: _number,
-          total: _total,
+          number: _session.show(turn),
+          total: _session.total,
           hintsLeft: hintLimit(question.answer),
           canChoose: _optionsFor(question, '') != null,
           isSecondLook: turn.isSecondLook,
@@ -331,10 +311,7 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
       );
       return;
     }
-    int count(int scoreHalves) =>
-        _firstScores.where((score) => score == scoreHalves).length;
-    emit(
-      CardSessionSummary(full: count(2), helped: count(1), failed: count(0)),
-    );
+    final (:full, :helped, :failed) = _session.summary;
+    emit(CardSessionSummary(full: full, helped: helped, failed: failed));
   }
 }

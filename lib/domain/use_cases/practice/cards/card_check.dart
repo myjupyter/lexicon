@@ -1,0 +1,90 @@
+import 'dart:convert';
+
+import '../../../../data/repositories/word_repository.dart';
+import '../../../models/pipeline.dart';
+import '../../../models/practice.dart';
+import '../../../models/retry_policy.dart';
+import '../../../models/word.dart';
+import '../../pipeline/step_handler.dart';
+import '../review/review_pipeline.dart';
+import 'answer_check.dart';
+
+enum CardAction { typed, chosen, revealed }
+
+class CardInput {
+  const CardInput(
+    this.action, {
+    required this.mode,
+    this.text = '',
+    this.isHinted = false,
+  });
+
+  factory CardInput.decode(String argument) {
+    final json = jsonDecode(argument) as Map<String, dynamic>;
+    return CardInput(
+      CardAction.values.byName(json['action'] as String),
+      mode: PracticeMode.values.byName(json['mode'] as String),
+      text: json['text'] as String,
+      isHinted: json['hinted'] as bool,
+    );
+  }
+
+  final CardAction action;
+  final PracticeMode mode;
+  final String text;
+  final bool isHinted;
+
+  String encode() => jsonEncode({
+    'action': action.name,
+    'mode': mode.name,
+    'text': text,
+    'hinted': isHinted,
+  });
+}
+
+class CardCheckHandler implements StepHandler {
+  const CardCheckHandler(this._words);
+
+  final WordRepository _words;
+
+  @override
+  RetryPolicy retryPolicyFor(StepError error) => const RetryPolicy();
+
+  @override
+  Future<StepResult> execute(PipelineRun run, PipelineStep step) async {
+    final word = await _words.findWord(run.subject.id);
+    if (word == null) return const StepDiscarded();
+    final input = CardInput.decode(step.argument!);
+    final result = _resultOf(input, word);
+    return StepSucceeded(
+      newSteps: [
+        if (result == null)
+          const NewStep(answerStep)
+        else
+          NewStep(scoreStep, argument: scoreArgument(result, input.mode)),
+      ],
+    );
+  }
+
+  ReviewResult? _resultOf(CardInput input, Word word) {
+    switch (input.action) {
+      case CardAction.revealed:
+        return ReviewResult.revealed;
+      case CardAction.chosen:
+        return input.text == word.headword
+            ? ReviewResult.chosen
+            : ReviewResult.wrongChoice;
+      case CardAction.typed:
+        return switch (checkAnswer(
+          input.text,
+          answer: word.headword,
+          language: word.studiedLanguage,
+        )) {
+          AnswerCheck.wrong => null,
+          AnswerCheck.accentOnly => ReviewResult.accent,
+          AnswerCheck.correct =>
+            input.isHinted ? ReviewResult.hinted : ReviewResult.typed,
+        };
+    }
+  }
+}
