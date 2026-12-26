@@ -1,4 +1,7 @@
+import 'conjugation.dart';
 import 'details_spec.dart';
+import 'english_conjugation.dart';
+import 'french_conjugation.dart';
 import 'language.dart';
 import 'part_of_speech.dart';
 
@@ -12,6 +15,7 @@ class LanguageProfile {
     required this.accent,
     required this.accentLabel,
     required this.hasNounGender,
+    required this.conjugation,
     required this._details,
   });
 
@@ -23,6 +27,7 @@ class LanguageProfile {
   final String accent;
   final String accentLabel;
   final bool hasNounGender;
+  final ConjugationBuilder? conjugation;
   final Map<PartOfSpeech, DetailsSpec> _details;
 
   DetailsSpec? detailsFor(PartOfSpeech partOfSpeech) => _details[partOfSpeech];
@@ -47,6 +52,7 @@ const _english = LanguageProfile(
   accent: 'General American',
   accentLabel: 'US',
   hasNounGender: false,
+  conjugation: EnglishConjugation(),
   details: {
     PartOfSpeech.verb: DetailsSpec(
       attributes: [
@@ -95,6 +101,7 @@ const _french = LanguageProfile(
   accent: 'standard French as spoken in France',
   accentLabel: 'FR',
   hasNounGender: true,
+  conjugation: FrenchConjugation(),
   details: {
     PartOfSpeech.verb: DetailsSpec(
       attributes: [

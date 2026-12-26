@@ -1,0 +1,62 @@
+# Spec Delta
+
+## Purpose
+
+Shows the full conjugation of a saved verb when the user asks for it, in every tense of its studied language.
+
+## ADDED Requirements
+
+### Requirement: Conjugation on demand
+The card SHALL offer conjugation for a verb group that has its forms, and SHALL show all tenses together. No conjugation SHALL be requested before the user asks. Modal verbs and groups without forms SHALL NOT offer it.
+
+#### Scenario: Not requested automatically
+- **WHEN** a French verb is added and filled
+- **THEN** no conjugation request is sent
+
+#### Scenario: Modal verb
+- **WHEN** the user opens "must"
+- **THEN** no conjugation action is shown
+
+### Requirement: French tenses
+The system SHALL show the indicative, conditional, subjunctive, and imperative tenses, simple and compound, with subject pronouns. Persons that do not exist SHALL be left out.
+
+#### Scenario: Avoir verb
+- **WHEN** the user opens the conjugation of "aimer"
+- **THEN** the present starts with "j'aime" and the passé composé with "j'ai aimé"
+
+#### Scenario: Être verb
+- **WHEN** the user opens the conjugation of "aller"
+- **THEN** compound tenses use être and show agreement, such as "je suis allé(e)"
+
+#### Scenario: Either auxiliary
+- **WHEN** a verb takes avoir or être
+- **THEN** compound tenses are shown for each, labelled
+
+#### Scenario: Impersonal verb
+- **WHEN** the user opens the conjugation of "falloir"
+- **THEN** only the existing persons are shown
+
+### Requirement: English tenses
+The system SHALL show the present, past, future, and conditional in simple, continuous, perfect, and perfect continuous forms without any request.
+
+#### Scenario: Offline
+- **WHEN** the device is offline and the user opens the conjugation of "go"
+- **THEN** all tenses are shown, including "she has gone"
+
+#### Scenario: To be
+- **WHEN** the user opens the conjugation of "be"
+- **THEN** the present shows "I am", "you are", and "she is"
+
+### Requirement: Saved conjugation
+A fetched conjugation SHALL be saved and shown later without a request.
+
+#### Scenario: Open again offline
+- **WHEN** the conjugation was fetched and the user opens it offline
+- **THEN** it is shown
+
+### Requirement: Conjugation state
+While a conjugation is waiting or has failed, the system SHALL show why and offer Retry after a failure, and SHALL NOT change the state of the word.
+
+#### Scenario: Invalid response
+- **WHEN** both attempts return invalid output
+- **THEN** the conjugation shows the error with Retry and the word stays finished

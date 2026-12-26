@@ -86,3 +86,14 @@ Map<String, dynamic> groupResponse({
       },
   ],
 };
+
+Map<String, dynamic> conjugationResponse(
+  JsonSchema schema, {
+  Set<String>? only,
+}) => {
+  for (final MapEntry(key: tense, value: table) in schema.properties!.entries)
+    tense: <String, dynamic>{
+      for (final person in table.properties!.keys)
+        person: only == null || only.contains(person) ? '$person $tense' : '',
+    },
+};
