@@ -8,29 +8,6 @@ Lexicon is a Flutter app for capturing words in a language the user is learning.
 
 Before adding or changing code in `lib/`, read `docs/arch_guide.md` and follow it.
 
-## Layout
-
-```
-lib/
-├── config/            # dependency wiring
-├── data/
-│   ├── services/      # API, database, device plugins
-│   ├── repositories/  # source of truth
-│   └── model/         # raw API/database models
-├── domain/
-│   ├── models/        # app models
-│   └── use_cases/     # only for complex logic
-└── ui/
-    ├── core/          # theme and shared widgets
-    └── <feature>/
-        ├── view_models/  # blocs
-        └── widgets/      # screens and their widgets
-test/                  # mirrors lib/
-testing/               # fakes and sample data shared by tests
-```
-
-Add `routing/` or `utils/` under `lib/` only when there is something to put there.
-
 ## OpenSpec
 
 Use OpenSpec (`openspec` CLI, `openspec/` folder, OpenSpec skills) **only when the user explicitly asks for it**. Do not start proposals, specs, or apply workflows on your own initiative. Otherwise, work directly on the request.

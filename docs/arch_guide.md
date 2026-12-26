@@ -27,6 +27,8 @@ test/                        # mirrors lib/
 testing/                     # fakes and mocks shared by tests
 ```
 
+Add `routing/` or `utils/` under `lib/` only when there is something to put there.
+
 ## Stack
 
 | Need             | Choice              |
