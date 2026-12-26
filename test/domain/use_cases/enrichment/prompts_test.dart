@@ -111,11 +111,15 @@ void main() {
     expect(russian.systemInstruction, contains('prepositions or patterns'));
   });
 
-  DetailsPrompt details(Language studied, PartOfSpeech partOfSpeech) =>
-      DetailsPrompt(
-        studied: studied,
-        spec: profileFor(studied).detailsFor(partOfSpeech)!,
-      );
+  DetailsPrompt details(
+    Language studied,
+    PartOfSpeech partOfSpeech, {
+    Language native = Language.ru,
+  }) => DetailsPrompt(
+    studied: studied,
+    native: native,
+    spec: profileFor(studied).detailsFor(partOfSpeech)!,
+  );
 
   test('a details request is built from the spec', () {
     final prompt = details(Language.fr, PartOfSpeech.verb);
@@ -143,6 +147,29 @@ void main() {
     expect(
       jsonEncode(prompt.responseSchema.toMap()),
       isNot(contains('attrib')),
+    );
+  });
+
+  test('every form is asked with its sound and examples', () {
+    final prompt = details(Language.en, PartOfSpeech.verb);
+    final schema = jsonEncode(prompt.responseSchema.toMap());
+
+    expect(prompt.systemInstruction, contains('IPA of the form'));
+    expect(prompt.systemInstruction, contains('General American'));
+    expect(prompt.systemInstruction, contains('natural Russian translation'));
+    expect(
+      schema,
+      allOf(contains('"transcription"'), contains('"translation"')),
+    );
+  });
+
+  test('examples of forms are not translated into the same language', () {
+    final prompt = details(Language.en, PartOfSpeech.verb, native: Language.en);
+
+    expect(prompt.systemInstruction, contains('Do not translate'));
+    expect(
+      jsonEncode(prompt.responseSchema.toMap()),
+      isNot(contains('translation')),
     );
   });
 }

@@ -20,4 +20,11 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 4. Real model check
 
+Run after section 5.
+
 - [ ] 4.1 Fill "go", "advice", "can", "cheval", "beau", and "sortir" with a real key and record wrong or missing values in the change folder; commit
+
+## 5. Form transcriptions and examples
+
+- [x] 5.1 Ask for, parse, and store each form's transcription and examples; verify prompt, parser, round-trip, and pipeline tests, including details saved as bare text
+- [x] 5.2 Switch the card between meanings and details, with the table followed by each form; verify widget tests; commit

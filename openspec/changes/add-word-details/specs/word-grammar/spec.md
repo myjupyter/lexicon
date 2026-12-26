@@ -46,8 +46,19 @@ The system SHALL request details only after the meanings of all groups are saved
 - **WHEN** a details step fails
 - **THEN** every meaning is still shown and the word is marked unfinished with a Retry action
 
+### Requirement: Transcription and examples per form
+Each collected form SHALL have a transcription and 2 or 3 example sentences using it, translated when the native language differs from the studied one.
+
+#### Scenario: Past of an irregular verb
+- **WHEN** "go" is filled
+- **THEN** "went" has its transcription and examples that use it
+
 ### Requirement: Details on the card
-The card SHALL show the selected group's attributes and labelled forms above its meanings, and SHALL show nothing for a group without them.
+The card SHALL let the user switch the selected group between its meanings and its details. The details SHALL show a table of attributes and labelled forms, followed by each form with its transcription and examples. A group without details SHALL offer no switch.
+
+#### Scenario: Opening a card
+- **WHEN** the user opens a word
+- **THEN** its meanings are shown and the details are one tap away
 
 #### Scenario: Switching groups
 - **WHEN** the user switches from the verb tab to the noun tab
@@ -55,4 +66,4 @@ The card SHALL show the selected group's attributes and labelled forms above its
 
 #### Scenario: Word saved earlier
 - **WHEN** the user opens a word filled before details existed
-- **THEN** the card shows its meanings without a details block
+- **THEN** the card shows its meanings without a details switch

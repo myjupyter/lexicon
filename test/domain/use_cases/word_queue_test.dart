@@ -656,11 +656,19 @@ void main() {
       details('run', 'verb'),
     ]);
     final groups = (await wordOf(id)).groups;
-    expect(groups.map((group) => group.details?.forms), [
-      {'plural': 'runs'},
-      null,
-      {'past': 'ran'},
-    ]);
+    expect(
+      groups.map(
+        (group) => group.details?.forms.values.map((form) => form.text),
+      ),
+      [
+        ['runs'],
+        null,
+        ['ran'],
+      ],
+    );
+    final past = groups.last.details!.forms['past']!;
+    expect(past.transcription, '/ran/');
+    expect(past.examples.first.translation, 'Пример.');
     expect((await runOf(id))!.status, PipelineStatus.done);
   });
 

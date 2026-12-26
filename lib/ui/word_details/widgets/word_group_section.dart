@@ -14,6 +14,9 @@ class WordGroupSection extends StatelessWidget {
     required this.group,
     required this.isToggled,
     required this.onToggle,
+    required this.hasTranslations,
+    required this.showsDetails,
+    required this.onViewChanged,
     this.label,
     this.stateText,
     this.detailsStateText,
@@ -23,6 +26,9 @@ class WordGroupSection extends StatelessWidget {
   final WordGroup group;
   final bool Function(int senseIndex) isToggled;
   final ValueChanged<int> onToggle;
+  final bool hasTranslations;
+  final bool showsDetails;
+  final ValueChanged<bool> onViewChanged;
   final String? label;
   final String? stateText;
   final String? detailsStateText;
@@ -32,6 +38,7 @@ class WordGroupSection extends StatelessWidget {
     final theme = Theme.of(context);
     final secondaryColor = theme.colorScheme.onSurfaceVariant;
     final senses = group.senses ?? const <WordSense>[];
+    final hasDetails = group.details != null || detailsStateText != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -56,19 +63,36 @@ class WordGroupSection extends StatelessWidget {
               ),
           ],
         ),
-        if (group.details != null || detailsStateText != null)
-          DetailsBlock(details: group.details, stateText: detailsStateText),
-        for (final (index, sense) in senses.indexed)
-          SenseCard(
-            sense: sense,
-            isExpanded: (senses.length == 1) != isToggled(index),
-            onToggle: () => onToggle(index),
+        if (hasDetails)
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: false,
+                label: Text(hasTranslations ? 'Translations' : 'Meanings'),
+              ),
+              const ButtonSegment(value: true, label: Text('Details')),
+            ],
+            selected: {showsDetails},
+            onSelectionChanged: (selection) => onViewChanged(selection.single),
           ),
-        if (stateText case final stateText?)
-          Text(
-            stateText,
-            style: theme.textTheme.bodyMedium?.copyWith(color: secondaryColor),
-          ),
+        if (hasDetails && showsDetails)
+          DetailsBlock(details: group.details, stateText: detailsStateText)
+        else ...[
+          for (final (index, sense) in senses.indexed)
+            SenseCard(
+              sense: sense,
+              isExpanded: (senses.length == 1) != isToggled(index),
+              onToggle: () => onToggle(index),
+            ),
+          if (stateText case final stateText?)
+            Text(
+              stateText,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: secondaryColor,
+              ),
+            ),
+        ],
       ],
     );
   }

@@ -1,4 +1,5 @@
 import '../../models/word_group.dart';
+import 'examples.dart';
 import 'group_prompt.dart';
 import 'response_json.dart';
 
@@ -19,15 +20,10 @@ class GroupParser {
     translations: _parseTranslations(json['translations']),
     meaning: asText(json['meaning'], 'meaning'),
     grammar: _parseGrammar(json['grammar']),
-    examples: [
-      for (final example in asList(
-        json['examples'],
-        'examples',
-        min: 2,
-        max: 3,
-      ))
-        _parseExample(asObject(example, 'example')),
-    ],
+    examples: parseExamples(
+      json['examples'],
+      withTranslations: expectsTranslations,
+    ),
   );
 
   List<String> _parseTranslations(Object? value) {
@@ -44,17 +40,4 @@ class GroupParser {
   String _parseGrammar(Object? value) => value is String
       ? value.trim()
       : throw const FormatException('Missing grammar');
-
-  Example _parseExample(Map<String, dynamic> json) {
-    final translation = json['translation'];
-    if (!expectsTranslations && translation != null && translation != '') {
-      throw const FormatException('Unexpected example translation');
-    }
-    return Example(
-      sentence: asText(json['sentence'], 'sentence'),
-      translation: expectsTranslations
-          ? asText(translation, 'example translation')
-          : null,
-    );
-  }
 }

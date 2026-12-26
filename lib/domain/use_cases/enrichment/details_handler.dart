@@ -26,13 +26,20 @@ class DetailsHandler implements StepHandler {
     final group = word.groups[index];
     final spec = profileFor(word.studiedLanguage)
         .detailsFor(group.partOfSpeech)!;
-    final prompt = DetailsPrompt(studied: word.studiedLanguage, spec: spec);
+    final prompt = DetailsPrompt(
+      studied: word.studiedLanguage,
+      native: word.nativeLanguage,
+      spec: spec,
+    );
     return _requests.send(
       systemInstruction: prompt.systemInstruction,
       userMessage: groupMessage(word.headword, group),
       responseSchema: prompt.responseSchema,
       onResponse: (response, modelId) {
-        final details = DetailsParser(spec).parse(response);
+        final details = DetailsParser(
+          spec,
+          expectsTranslations: prompt.withTranslations,
+        ).parse(response);
         return StepSucceeded(
           write: () => _saveDetails(word.id, index, details, modelId),
         );

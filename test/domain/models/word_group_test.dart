@@ -39,7 +39,13 @@ void main() {
     final detailed = unfilled.withDetails(
       const GroupDetails(
         attributes: {'countability': 'countable'},
-        forms: {'plural': 'records'},
+        forms: {
+          'plural': WordForm(
+            text: 'records',
+            transcription: '/ˈrɛkərdz/',
+            examples: [Example(sentence: 'Old records.')],
+          ),
+        },
       ),
     );
 
@@ -55,5 +61,14 @@ void main() {
 
     expect(saved.details, isNull);
     expect(saved, unfilled);
+  });
+
+  test('reads details saved with forms as bare text', () {
+    final saved = GroupDetails.fromJson(const {
+      'attributes': <String, dynamic>{},
+      'forms': {'plural': 'records'},
+    });
+
+    expect(saved.forms, const {'plural': WordForm(text: 'records')});
   });
 }

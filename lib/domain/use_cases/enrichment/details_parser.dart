@@ -1,11 +1,13 @@
 import '../../models/details_spec.dart';
 import '../../models/word_group.dart';
+import 'examples.dart';
 import 'response_json.dart';
 
 class DetailsParser {
-  const DetailsParser(this.spec);
+  const DetailsParser(this.spec, {required this.expectsTranslations});
 
   final DetailsSpec spec;
+  final bool expectsTranslations;
 
   GroupDetails parse(String responseText) {
     final json = decodeResponse(responseText);
@@ -29,7 +31,7 @@ class DetailsParser {
       ? value
       : throw FormatException('Unexpected value: ${attribute.key}');
 
-  Map<String, String> _parseForms(Object? value) {
+  Map<String, WordForm> _parseForms(Object? value) {
     final json = value == null
         ? const <String, dynamic>{}
         : asObject(value, 'forms');
@@ -39,9 +41,18 @@ class DetailsParser {
     };
   }
 
-  String? _parseForm(Object? value, FormSpec form) => switch (value) {
-    null => null,
-    final String text => text.trim().isEmpty ? null : text.trim(),
-    _ => throw FormatException('Expected text: ${form.key}'),
-  };
+  WordForm? _parseForm(Object? value, FormSpec form) {
+    if (value == null) return null;
+    final json = asObject(value, form.key);
+    final text = json['text'];
+    if (text == null || text is String && text.trim().isEmpty) return null;
+    return WordForm(
+      text: asText(text, form.key),
+      transcription: asText(json['transcription'], 'transcription'),
+      examples: parseExamples(
+        json['examples'],
+        withTranslations: expectsTranslations,
+      ),
+    );
+  }
 }

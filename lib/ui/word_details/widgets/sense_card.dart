@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/word_group.dart';
+import 'example_text.dart';
 
 class SenseCard extends StatelessWidget {
   const SenseCard({
@@ -51,12 +52,12 @@ class SenseCard extends StatelessWidget {
                   ],
                 ),
                 if (sense.examples.firstOrNull case final example?)
-                  _ExampleText(example, showsTranslation: isExpanded),
+                  ExampleText(example, showsTranslation: isExpanded),
                 if (isExpanded) ...[
                   if (hasTranslations) meaning,
                   if (sense.grammar.isNotEmpty) _GrammarNotes(sense.grammar),
                   for (final example in sense.examples.skip(1))
-                    _ExampleText(example, showsTranslation: true),
+                    ExampleText(example),
                 ],
               ],
             ),
@@ -80,36 +81,6 @@ class _GrammarNotes extends StatelessWidget {
       children: [
         Text('Grammar', style: theme.textTheme.labelMedium),
         Text(text, style: theme.textTheme.bodyMedium),
-      ],
-    );
-  }
-}
-
-class _ExampleText extends StatelessWidget {
-  const _ExampleText(this.example, {required this.showsTranslation});
-
-  final Example example;
-  final bool showsTranslation;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          example.sentence,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-        if (example.translation case final translation? when showsTranslation)
-          Text(
-            translation,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.secondary,
-            ),
-          ),
       ],
     );
   }

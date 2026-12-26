@@ -9,12 +9,14 @@ class WordGroups extends StatefulWidget {
   const WordGroups({
     super.key,
     required this.language,
+    required this.hasTranslations,
     required this.groups,
     required this.stateTexts,
     required this.detailsStateTexts,
   });
 
   final Language language;
+  final bool hasTranslations;
   final List<WordGroup> groups;
   final List<String?> stateTexts;
   final List<String?> detailsStateTexts;
@@ -25,6 +27,7 @@ class WordGroups extends StatefulWidget {
 
 class _WordGroupsState extends State<WordGroups> {
   final _toggledSenses = <(int, int)>{};
+  bool _showsDetails = false;
 
   void _toggle((int, int) sense) => setState(() {
     if (!_toggledSenses.remove(sense)) _toggledSenses.add(sense);
@@ -57,6 +60,10 @@ class _WordGroupsState extends State<WordGroups> {
     isToggled: (senseIndex) =>
         _toggledSenses.contains((groupIndex, senseIndex)),
     onToggle: (senseIndex) => _toggle((groupIndex, senseIndex)),
+    hasTranslations: widget.hasTranslations,
+    showsDetails: _showsDetails,
+    onViewChanged: (showsDetails) =>
+        setState(() => _showsDetails = showsDetails),
   );
 
   @override

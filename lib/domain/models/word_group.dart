@@ -79,18 +79,71 @@ class WordSense {
 }
 
 @immutable
+class WordForm {
+  const WordForm({
+    required this.text,
+    this.transcription,
+    this.examples = const [],
+  });
+
+  factory WordForm.fromJson(Object? json) => switch (json) {
+    final String text => WordForm(text: text),
+    _ => WordForm._fromMap(json as Map<String, dynamic>),
+  };
+
+  factory WordForm._fromMap(Map<String, dynamic> json) => WordForm(
+    text: json['text'] as String,
+    transcription: json['transcription'] as String?,
+    examples: [
+      for (final example in json['examples'] as List? ?? const [])
+        Example.fromJson(example as Map<String, dynamic>),
+    ],
+  );
+
+  final String text;
+  final String? transcription;
+  final List<Example> examples;
+
+  Map<String, dynamic> toJson() => {
+    'text': text,
+    'transcription': ?transcription,
+    if (examples.isNotEmpty)
+      'examples': [for (final example in examples) example.toJson()],
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is WordForm &&
+      other.text == text &&
+      other.transcription == transcription &&
+      listEquals(other.examples, examples);
+
+  @override
+  int get hashCode =>
+      Object.hash(text, transcription, Object.hashAll(examples));
+}
+
+@immutable
 class GroupDetails {
   const GroupDetails({this.attributes = const {}, this.forms = const {}});
 
   factory GroupDetails.fromJson(Map<String, dynamic> json) => GroupDetails(
     attributes: (json['attributes'] as Map).cast<String, String>(),
-    forms: (json['forms'] as Map).cast<String, String>(),
+    forms: {
+      for (final MapEntry(:key, :value) in (json['forms'] as Map).entries)
+        key as String: WordForm.fromJson(value),
+    },
   );
 
   final Map<String, String> attributes;
-  final Map<String, String> forms;
+  final Map<String, WordForm> forms;
 
-  Map<String, dynamic> toJson() => {'attributes': attributes, 'forms': forms};
+  Map<String, dynamic> toJson() => {
+    'attributes': attributes,
+    'forms': {
+      for (final MapEntry(:key, :value) in forms.entries) key: value.toJson(),
+    },
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -101,7 +154,7 @@ class GroupDetails {
   @override
   int get hashCode => Object.hash(_hashOf(attributes), _hashOf(forms));
 
-  static int _hashOf(Map<String, String> map) => Object.hashAllUnordered(
+  static int _hashOf(Map<String, Object> map) => Object.hashAllUnordered(
     map.entries.map((entry) => Object.hash(entry.key, entry.value)),
   );
 }

@@ -217,25 +217,35 @@ void main() {
     GroupDetails details(
       Object? response, {
       PartOfSpeech partOfSpeech = PartOfSpeech.noun,
-    }) =>
-        DetailsParser(profileFor(Language.en).detailsFor(partOfSpeech)!)
-            .parse(jsonEncode(response));
+    }) => DetailsParser(
+      profileFor(Language.en).detailsFor(partOfSpeech)!,
+      expectsTranslations: true,
+    ).parse(jsonEncode(response));
 
     test('reads attributes and forms in the order of the spec', () {
       final result = details({
         'attributes': {'countability': 'countable'},
-        'forms': {'counterpart': ' actress ', 'plural': 'actors'},
+        'forms': {
+          'counterpart': formResponse(' actress '),
+          'plural': formResponse('actors'),
+        },
       });
 
       expect(result.attributes, {'countability': 'countable'});
       expect(result.forms.keys, ['plural', 'counterpart']);
-      expect(result.forms['counterpart'], 'actress');
+      final counterpart = result.forms['counterpart']!;
+      expect(counterpart.text, 'actress');
+      expect(counterpart.transcription, '/ actress /');
+      expect(counterpart.examples, hasLength(2));
     });
 
     final missing = <String, Map<String, dynamic>>{
       'absent': {'forms': <String, dynamic>{}},
       'blank': {
-        'forms': {'plural': ' ', 'counterpart': null},
+        'forms': {
+          'plural': {'text': ' '},
+          'counterpart': null,
+        },
       },
       'without a forms object': {},
     };
@@ -259,7 +269,19 @@ void main() {
       'no attributes': {'forms': <String, dynamic>{}},
       'a form that is not text': {
         'attributes': {'countability': 'countable'},
-        'forms': {'plural': 2},
+        'forms': {'plural': 'actors'},
+      },
+      'a form without a transcription': {
+        'attributes': {'countability': 'countable'},
+        'forms': {
+          'plural': {...formResponse('actors'), 'transcription': ''},
+        },
+      },
+      'a form without examples': {
+        'attributes': {'countability': 'countable'},
+        'forms': {
+          'plural': {...formResponse('actors'), 'examples': <Object>[]},
+        },
       },
     };
 

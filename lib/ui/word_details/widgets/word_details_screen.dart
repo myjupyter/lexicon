@@ -198,6 +198,7 @@ class _WordCard extends StatelessWidget {
           if (word.groups.isNotEmpty)
             WordGroups(
               language: word.studiedLanguage,
+              hasTranslations: word.studiedLanguage != word.nativeLanguage,
               groups: word.groups,
               stateTexts: [
                 for (var index = 0; index < word.groups.length; index++)

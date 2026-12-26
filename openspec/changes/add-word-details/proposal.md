@@ -10,7 +10,8 @@ A card gives meanings but not how the word changes: irregular past forms, plural
 - A new step after the meanings fills them for each group, using one generic handler, prompt, and parser.
 - English: verbs (type, transitivity, past, past participle, third person, -ing), nouns (countability, plural, gender counterpart), adjectives (comparative, superlative).
 - French: verbs (group, auxiliary, pronominal, participles), nouns (plural, gender counterpart), adjectives (masculine and feminine, singular and plural).
-- The card shows them above the meanings.
+- Each form comes with its transcription and example sentences.
+- The card switches between the meanings and the details; the details show a table of attributes and forms, then each form with its transcription and examples.
 - Sense grammar notes stop repeating irregular forms and countability.
 
 ## Capabilities

@@ -578,36 +578,53 @@ void main() {
     expect(queue.addedVariants, [towerVariant]);
   });
 
-  testWidgets('shows the details of the selected group', (tester) async {
+  Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('switches between translations and details', (tester) async {
     await openUnfinished(tester, detailedRun());
+
+    expect(find.text('бежать, бегать'), findsOneWidget);
+    expect(find.byType(DetailsBlock), findsNothing);
+
+    await tapAndSettle(tester, find.text('Details'));
 
     for (final text in [
       'irregular · transitive and intransitive',
-      'Past',
-      'ran',
-      'Past participle',
+      '/ræn/',
+      'He ran home.',
+      'Он побежал домой.',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
-    expect(
-      tester.getTopLeft(find.text('Past')).dy,
-      lessThan(tester.getTopLeft(find.text('бежать, бегать')).dy),
-    );
+    expect(find.text('ran'), findsNWidgets(2));
+    expect(find.text('бежать, бегать'), findsNothing);
 
-    await tester.tap(find.widgetWithText(Tab, 'Noun'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Translations'));
+
+    expect(find.text('бежать, бегать'), findsOneWidget);
+  });
+
+  testWidgets('keeps the details view for the next group', (tester) async {
+    await openUnfinished(tester, detailedRun());
+    await tapAndSettle(tester, find.text('Details'));
+
+    await tapAndSettle(tester, find.widgetWithText(Tab, 'Noun'));
 
     expect(find.text('countable'), findsOneWidget);
     expect(find.text('runs'), findsOneWidget);
-    expect(find.text('Past'), findsNothing);
+    expect(find.text('ran'), findsNothing);
   });
 
-  testWidgets('shows no details block for a word saved without them', (
+  testWidgets('offers no switch for a word saved without details', (
     tester,
   ) async {
     await openUnfinished(tester, verbAndNounRun());
 
-    expect(find.byType(DetailsBlock), findsNothing);
+    expect(find.byType(SegmentedButton<bool>), findsNothing);
   });
 
   testWidgets('shows that details are waiting', (tester) async {
@@ -619,14 +636,14 @@ void main() {
         run: runState(PipelineStatus.pending, error: StepError.network),
       ),
     );
+    await tapAndSettle(tester, find.text('Details'));
 
     expect(
       find.text('Forms · Waiting · Needs an internet connection'),
       findsOneWidget,
     );
 
-    await tester.tap(find.widgetWithText(Tab, 'Noun'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.widgetWithText(Tab, 'Noun'));
 
     expect(find.text('Forms · Waiting'), findsOneWidget);
   });
@@ -640,14 +657,15 @@ void main() {
       ),
     );
 
+    expect(find.text('бежать, бегать'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('Retry'));
+    await tapAndSettle(tester, find.text('Details'));
+
+    expect(queue.retriedIds, ['run-id']);
     expect(
       find.text('Forms · Failed · The model returned an invalid response'),
       findsOneWidget,
     );
-    expect(find.text('бежать, бегать'), findsOneWidget);
-
-    await tester.tap(find.text('Retry'));
-
-    expect(queue.retriedIds, ['run-id']);
   });
 }

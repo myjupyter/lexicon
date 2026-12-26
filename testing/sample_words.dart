@@ -234,12 +234,21 @@ SavedWord ambiguousTour() => SavedWord(
 
 const verbDetails = GroupDetails(
   attributes: {'type': 'irregular', 'transitivity': 'both'},
-  forms: {'past': 'ran', 'past_participle': 'run'},
+  forms: {
+    'past': WordForm(
+      text: 'ran',
+      transcription: '/ræn/',
+      examples: [
+        Example(sentence: 'He ran home.', translation: 'Он побежал домой.'),
+      ],
+    ),
+    'past_participle': WordForm(text: 'run'),
+  },
 );
 
 const nounDetails = GroupDetails(
   attributes: {'countability': 'countable'},
-  forms: {'plural': 'runs'},
+  forms: {'plural': WordForm(text: 'runs')},
 );
 
 SavedWord detailedRun({

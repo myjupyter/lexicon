@@ -39,7 +39,30 @@ Map<String, dynamic> detailsResponse(
       for (final MapEntry(:key, :value) in attributes.properties!.entries)
         key: value.enumValues!.first,
     },
-  'forms': forms,
+  'forms': {
+    for (final MapEntry(:key, :value) in forms.entries)
+      if (schema.properties!['forms']!.properties![key] case final form?)
+        key: formResponse(
+          value,
+          withTranslations: form.properties!['examples']!.items!.required
+              .contains('translation'),
+        ),
+  },
+};
+
+Map<String, dynamic> formResponse(
+  String text, {
+  bool withTranslations = true,
+}) => {
+  'text': text,
+  'transcription': '/$text/',
+  'examples': [
+    for (var example = 0; example < 2; example++)
+      {
+        'sentence': 'Example with $text.',
+        if (withTranslations) 'translation': 'Пример.',
+      },
+  ],
 };
 
 Map<String, dynamic> groupResponse({

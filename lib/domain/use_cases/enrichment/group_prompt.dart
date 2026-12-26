@@ -1,5 +1,6 @@
 import '../../models/json_schema.dart';
 import '../../models/language.dart';
+import 'examples.dart';
 
 class GroupPrompt {
   const GroupPrompt({required this.studied, required this.native});
@@ -79,17 +80,7 @@ word", several words share this spelling: describe only that one.
         ),
       'meaning': const JsonSchema.string(),
       'grammar': const JsonSchema.string(),
-      'examples': JsonSchema.array(
-        minItems: 2,
-        maxItems: 3,
-        items: JsonSchema.object(
-          required: ['sentence', if (withTranslations) 'translation'],
-          properties: {
-            'sentence': const JsonSchema.string(),
-            if (withTranslations) 'translation': const JsonSchema.string(),
-          },
-        ),
-      ),
+      'examples': examplesSchema(withTranslations: withTranslations),
     },
   );
 }
