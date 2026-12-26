@@ -6,6 +6,7 @@ import 'package:lexicon/data/services/local_storage/app_database.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/run_scope.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 
@@ -222,6 +223,35 @@ void main() {
     expect(recovered.error, StepError.network);
     expect(recovered.attempts, 0);
     expect(recovered.nextAttemptAt, isNull);
+  });
+
+  test('takes, recovers and resets only the asked run types', () async {
+    await add('a');
+    await pipeline.insertRun(
+      PipelineRun(
+        id: 'review',
+        subject: const Subject('word', 'a'),
+        type: 'review_cards',
+        createdAt: DateTime(2027),
+      ),
+      const [NewStep('check')],
+    );
+    for (final runId in ['run-a', 'review']) {
+      final step = (await pipeline.stepsOf(runId)).single;
+      await pipeline.updateStep(
+        step.withOutcome(PipelineStatus.running, attempts: 2),
+      );
+    }
+
+    const reviews = RunScope.only({'review_cards'});
+    expect((await pipeline.nextPendingRun(scope: reviews))!.id, 'review');
+    await pipeline.recoverInterrupted(scope: reviews);
+    await pipeline.resetAttempts(scope: reviews);
+
+    final review = (await pipeline.stepsOf('review')).single;
+    expect((review.status, review.attempts), (PipelineStatus.pending, 0));
+    final other = (await pipeline.stepsOf('run-a')).single;
+    expect((other.status, other.attempts), (PipelineStatus.running, 2));
   });
 
   test('rolls a failed step completion back as a whole', () async {

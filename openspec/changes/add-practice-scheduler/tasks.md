@@ -39,3 +39,8 @@ Commit each numbered task with a short message after `flutter analyze` and `flut
 
 - [x] 7.1 Add the reminder count and end time with schema 10, and schedule a notification per time; verify with a migration test from version 9, unit tests for the spread times and reminder service tests
 - [x] 7.2 Add the count, start and end controls with a summary of the times to the schedule editor; verify with widget tests
+
+## 8. Answers as pipelines
+
+- [x] 8.1 Make each worker take, recover and reset only its own run types; verify with repository and worker tests
+- [ ] 8.2 Process card answers as `check` and `score` steps on a practice worker and move the session flow into `PracticeSession`; verify with pipeline, bloc and widget tests

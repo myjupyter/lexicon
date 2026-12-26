@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../models/pipeline.dart';
 import '../../models/pipeline_store.dart';
 import '../../models/retry_policy.dart';
+import '../../models/run_scope.dart';
 import 'pipeline_definition.dart';
 import 'step_handler.dart';
 
@@ -14,12 +15,14 @@ class PipelineWorker {
     required List<PipelineDefinition> pipelines,
     this._now = DateTime.now,
     this._heldLanes = _holdNothing,
+    this._scope = RunScope.all,
   }) : _pipelines = {for (final pipeline in pipelines) pipeline.type: pipeline};
 
   static Future<Set<String>> _holdNothing() async => const {};
 
   final PipelineStore _store;
   final Future<Set<String>> Function() _heldLanes;
+  final RunScope _scope;
   final Map<String, PipelineDefinition> _pipelines;
   final DateTime Function() _now;
   final _pauseChanges = StreamController<StepError?>.broadcast();
@@ -35,12 +38,12 @@ class PipelineWorker {
   Stream<StepError?> get pauseChanges => _pauseChanges.stream;
 
   Future<void> start() async {
-    await _store.recoverInterrupted();
+    await _store.recoverInterrupted(scope: _scope);
     await resume();
   }
 
   Future<void> resume() async {
-    await _store.resetAttempts();
+    await _store.resetAttempts(scope: _scope);
     await wake();
   }
 
@@ -72,7 +75,10 @@ class PipelineWorker {
   Future<void> _drain() async {
     _timer?.cancel();
     while (!_isDisposed) {
-      final run = await _store.nextPendingRun(heldLanes: await _heldLanes());
+      final run = await _store.nextPendingRun(
+        heldLanes: await _heldLanes(),
+        scope: _scope,
+      );
       if (run == null) return _setPause(null);
       final step = await _firstUnfinishedStep(run.id);
       if (step == null) {

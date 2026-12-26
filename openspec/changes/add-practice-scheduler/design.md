@@ -16,6 +16,8 @@ No practice feature exists. Data is local in Drift (schema 8), settings in share
 
 **Pure scheduler.** `lib/domain/use_cases/practice` holds scoring, intervals and portion composition as pure functions with an injected clock. A new exercise type adds an `ExerciseType` value and its UI.
 
+**Answers run through pipelines.** Each answer is a run on the existing engine (`check` then `score`), so a model check can later be one more step between them. A second `PipelineWorker` owns the review types and the store filters by run type, so an answer never waits for a model request made for adding words, and offline pauses there do not reach practice. The score and its write are one step, committed with the step status. A rejected typed answer leaves the run waiting for input, and the next attempt replaces it. Portions stay a query and waiting for the user is not a step. The session order, second look and summary live in `PracticeSession`, independent of the exercise.
+
 **Tables** (progress is separate from `words`):
 
 | Table | Columns | Key |

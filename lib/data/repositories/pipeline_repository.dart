@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../domain/models/pipeline.dart';
 import '../../domain/models/pipeline_store.dart';
+import '../../domain/models/run_scope.dart';
 import '../services/local_storage/app_database.dart';
 import 'run_rows.dart';
 
@@ -27,6 +28,7 @@ class PipelineRepository implements PipelineStore {
   @override
   Future<PipelineRun?> nextPendingRun({
     Set<String> heldLanes = const {},
+    RunScope scope = RunScope.all,
   }) async {
     final query = _database.select(_database.pipelineRuns)
       ..where(
@@ -40,6 +42,7 @@ class PipelineRepository implements PipelineStore {
         (runs) => OrderingTerm.asc(runs.rowId),
       ])
       ..limit(1);
+    query.where((runs) => _isIn(runs, scope));
     final row = await query.getSingleOrNull();
     return row == null ? null : toRun(row);
   }
@@ -101,24 +104,29 @@ class PipelineRepository implements PipelineStore {
   )..where((runs) => runs.id.equals(runId))).go();
 
   @override
-  Future<void> recoverInterrupted() => transaction(() async {
-    final running = PipelineStatus.running.name;
-    final pending = Value(PipelineStatus.pending.name);
-    await (_database.update(_database.pipelineRuns)
-          ..where((runs) => runs.status.equals(running)))
-        .write(PipelineRunsCompanion(status: pending));
-    await (_database.update(_database.pipelineSteps)
-          ..where((steps) => steps.status.equals(running)))
-        .write(PipelineStepsCompanion(status: pending));
-  });
+  Future<void> recoverInterrupted({RunScope scope = RunScope.all}) =>
+      transaction(() async {
+        final running = PipelineStatus.running.name;
+        final pending = Value(PipelineStatus.pending.name);
+        await (_database.update(_database.pipelineSteps)..where(
+              (steps) => steps.status.equals(running) & _isStepIn(steps, scope),
+            ))
+            .write(PipelineStepsCompanion(status: pending));
+        await (_database.update(_database.pipelineRuns)..where(
+              (runs) => runs.status.equals(running) & _isIn(runs, scope),
+            ))
+            .write(PipelineRunsCompanion(status: pending));
+      });
 
   @override
-  Future<void> resetAttempts() =>
+  Future<void> resetAttempts({RunScope scope = RunScope.all}) =>
       (_database.update(_database.pipelineSteps)..where(
-            (steps) => steps.status.isIn([
-              PipelineStatus.pending.name,
-              PipelineStatus.running.name,
-            ]),
+            (steps) =>
+                steps.status.isIn([
+                  PipelineStatus.pending.name,
+                  PipelineStatus.running.name,
+                ]) &
+                _isStepIn(steps, scope),
           ))
           .write(
             const PipelineStepsCompanion(
@@ -126,6 +134,20 @@ class PipelineRepository implements PipelineStore {
               nextAttemptAt: Value(null),
             ),
           );
+
+  Expression<bool> _isIn($PipelineRunsTable runs, RunScope scope) =>
+      scope.isExclusion
+      ? runs.type.isNotIn(scope.types)
+      : runs.type.isIn(scope.types);
+
+  Expression<bool> _isStepIn($PipelineStepsTable steps, RunScope scope) {
+    final runs = _database.pipelineRuns;
+    return steps.runId.isInQuery(
+      _database.selectOnly(runs)
+        ..addColumns([runs.id])
+        ..where(_isIn(runs, scope)),
+    );
+  }
 
   Expression<bool> _targets(
     $PipelineRunsTable runs,

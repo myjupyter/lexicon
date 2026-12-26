@@ -1,5 +1,6 @@
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/pipeline_store.dart';
+import 'package:lexicon/domain/models/run_scope.dart';
 
 class MemoryPipelineStore implements PipelineStore {
   final runs = <String, PipelineRun>{};
@@ -23,12 +24,14 @@ class MemoryPipelineStore implements PipelineStore {
   @override
   Future<PipelineRun?> nextPendingRun({
     Set<String> heldLanes = const {},
+    RunScope scope = RunScope.all,
   }) async {
     final pending = runs.values
         .where(
           (run) =>
               run.status == PipelineStatus.pending &&
-              !heldLanes.contains(run.lane),
+              !heldLanes.contains(run.lane) &&
+              _isIn(run.id, scope),
         )
         .toList();
     pending.sort(
@@ -82,13 +85,13 @@ class MemoryPipelineStore implements PipelineStore {
   }
 
   @override
-  Future<void> recoverInterrupted() async {
+  Future<void> recoverInterrupted({RunScope scope = RunScope.all}) async {
     for (final run in [...runs.values]) {
-      if (run.status == PipelineStatus.running) {
+      if (run.status == PipelineStatus.running && _isIn(run.id, scope)) {
         runs[run.id] = run.withStatus(PipelineStatus.pending, error: run.error);
       }
     }
-    for (final saved in steps.values) {
+    for (final saved in _stepsIn(scope)) {
       for (final step in [...saved]) {
         if (step.status == PipelineStatus.running) {
           saved[step.position] = step.withOutcome(
@@ -101,8 +104,8 @@ class MemoryPipelineStore implements PipelineStore {
   }
 
   @override
-  Future<void> resetAttempts() async {
-    for (final saved in steps.values) {
+  Future<void> resetAttempts({RunScope scope = RunScope.all}) async {
+    for (final saved in _stepsIn(scope)) {
       for (final step in [...saved]) {
         if (step.status == PipelineStatus.pending ||
             step.status == PipelineStatus.running) {
@@ -115,4 +118,11 @@ class MemoryPipelineStore implements PipelineStore {
       }
     }
   }
+
+  bool _isIn(String runId, RunScope scope) => scope.includes(runs[runId]!.type);
+
+  Iterable<List<PipelineStep>> _stepsIn(RunScope scope) => [
+    for (final MapEntry(:key, :value) in steps.entries)
+      if (_isIn(key, scope)) value,
+  ];
 }
