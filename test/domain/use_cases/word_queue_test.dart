@@ -44,6 +44,8 @@ class ScriptedModel implements LanguageModel {
     'translation': 'Перевод.',
   };
 
+  FutureOr<String> Function(String message) match = (_) => '1.1';
+
   @override
   Future<String> generateJson({
     required String modelId,
@@ -54,9 +56,11 @@ class ScriptedModel implements LanguageModel {
     final isDetails = responseSchema.properties!.containsKey('forms');
     final isConjugation = responseSchema.properties!.containsKey('present');
     final isTranslation = responseSchema.properties!.containsKey('translation');
+    final isMatch = responseSchema.properties!.containsKey('sense');
     final request = userMessage.split('\n').take(2).join(', ');
     requests.add(switch (null) {
       _ when isTranslation => 'Translation of $request',
+      _ when isMatch => 'Match of ${userMessage.split('\n')[2]}',
       _ when isDetails => 'Details of $request',
       _ when isConjugation => 'Conjugation of $request',
       _ => request,
@@ -65,6 +69,7 @@ class ScriptedModel implements LanguageModel {
     modelIds.add(modelId);
     return jsonEncode(switch (null) {
       _ when isTranslation => await translate(userMessage),
+      _ when isMatch => {'sense': await match(userMessage)},
       _ when isDetails => await describe(userMessage, responseSchema),
       _ when isConjugation => await conjugate(userMessage, responseSchema),
       _ => await respond(userMessage),
@@ -93,12 +98,17 @@ void main() {
     settings = fakeSettings(apiKey: apiKey);
     languages = LanguageRepository(FakePreferences());
     duplicates = [];
+    final links = TextLinks(
+      contexts: contexts,
+      words: words,
+      pipeline: pipeline,
+    );
     final enrichment = enrichmentPipeline(
       model: model,
       settings: settings,
       words: words,
       contexts: contexts,
-      links: TextLinks(contexts: contexts),
+      links: links,
       onDuplicate: duplicates.add,
     );
     worker = PipelineWorker(
@@ -122,7 +132,7 @@ void main() {
     queue = WordQueue(
       words: words,
       contexts: contexts,
-      links: TextLinks(contexts: contexts),
+      links: links,
       pipeline: pipeline,
       settings: settings,
       languages: languages,
@@ -386,6 +396,123 @@ void main() {
       await queue.wake();
 
       await expectTextOnRun();
+    });
+  });
+
+  group('matching the sense used in a text', () {
+    const text = 'She runs a small shop.';
+
+    setUp(
+      () => model.respond = (message) => message.startsWith('Word:')
+          ? groupResponse(senseCount: 2)
+          : classifyResponse(groups: [('verb', '/rʌn/'), ('noun', '/rʌn/')]),
+    );
+
+    Future<ContextLink> linkOf(String wordId) async =>
+        (await contexts.findByWord(wordId)).single.link;
+
+    Future<String> saveAndFinish() async {
+      await saveFrom(text, ['runs'], translation: 'Перевод.');
+      await queue.wake();
+      return idOf('run');
+    }
+
+    int matchRequests() => model.requests
+        .where((request) => request.startsWith('Match of'))
+        .length;
+
+    test('sends the text, the picked words and the senses', () async {
+      final sent = <String>[];
+      model.match = (message) {
+        sent.add(message);
+        return '2.2';
+      };
+
+      final id = await saveAndFinish();
+
+      expect(
+        sent.single,
+        startsWith(
+          'Text: $text\nPicked words: runs\nDictionary form: run\n'
+          'Senses:\n1.1 [verb] ',
+        ),
+      );
+      final link = await linkOf(id);
+      expect((link.groupIndex, link.senseIndex, link.matched), (1, 1, true));
+      expect((await runOf(id))!.status, PipelineStatus.done);
+    });
+
+    test('runs after the groups and before the details', () async {
+      await saveAndFinish();
+
+      final kinds = [
+        for (final request in model.requests) request.split(' ').first,
+      ];
+      expect(kinds, ['runs,', 'Word:', 'Word:', 'Match', 'Details', 'Details']);
+    });
+
+    test('marks no sense when none fits', () async {
+      model.match = (_) => 'none';
+
+      final id = await saveAndFinish();
+
+      final link = await linkOf(id);
+      expect(
+        (link.groupIndex, link.senseIndex, link.matched),
+        (null, null, true),
+      );
+    });
+
+    test('fails on a sense that was not offered', () async {
+      model.match = (_) => '9.9';
+
+      final id = await saveAndFinish();
+
+      expect((await runOf(id))!.error, StepError.invalidOutput);
+    });
+
+    test('matches a text attached to a finished word', () async {
+      final id = await addAndFinish('run');
+
+      await saveFrom(text, ['runs', 'runs']);
+      await queue.wake();
+      await queue.wake();
+
+      expect((await linkOf(id)).matched, isTrue);
+      expect(matchRequests(), 1);
+    });
+
+    test('matches after the word is chosen', () async {
+      model.respond = (message) => message.startsWith('Word:')
+          ? groupResponse()
+          : variantsResponse([
+              variantResponse(),
+              variantResponse(lemma: 'ren'),
+            ]);
+      await saveFrom(text, ['runs']);
+      await queue.wake();
+      final word = await wordOf(await idOf('runs'));
+      expect(matchRequests(), 0);
+
+      await queue.choose(word.id, [word.variants.first]);
+      await queue.wake();
+
+      expect((await linkOf(word.id)).matched, isTrue);
+    });
+
+    test('matches again after a variant is added', () async {
+      model.respond = (message) => message.startsWith('Word:')
+          ? groupResponse()
+          : variantsResponse([
+              {...variantResponse(), 'usedInText': true},
+              {...variantResponse(), 'usedInText': false},
+            ]);
+      final id = await saveAndFinish();
+
+      await queue.addVariant(id, (await wordOf(id)).variants.single);
+      await queue.wake();
+
+      expect(matchRequests(), 2);
     });
   });
 

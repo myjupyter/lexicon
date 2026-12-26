@@ -102,6 +102,7 @@ class ClassifyHandler implements StepHandler {
       word.studiedLanguage,
       others.isEmpty ? chosen.groups : chosen.hintedGroups,
     );
+    final matches = await _links.matchStepsFor(word.id);
     return StepSucceeded(
       write: () => _words.updateWord(
         word.copyWith(
@@ -111,7 +112,7 @@ class ClassifyHandler implements StepHandler {
           modelId: modelId,
         ),
       ),
-      newSteps: [...groupSteps(groups), ...detailsSteps(groups)],
+      newSteps: [...groupSteps(groups), ...matches, ...detailsSteps(groups)],
     );
   }
 }

@@ -22,6 +22,7 @@ import 'context/translation_pipeline.dart';
 import 'enrichment/enrichment.dart';
 import 'pipeline/pipeline_definition.dart';
 import 'pipeline/pipeline_worker.dart';
+import 'pipeline/run_edits.dart';
 
 sealed class AddWordException implements Exception {
   const AddWordException();
@@ -161,7 +162,9 @@ class WordQueue {
   Future<void> retry(String wordId) async {
     await _pipeline.transaction(() async {
       final run = await _enrichmentRunOf(wordId);
-      if (run?.status == PipelineStatus.failed) await _requeue(run!);
+      if (run?.status == PipelineStatus.failed) {
+        await requeueRun(_pipeline, run!);
+      }
     });
     unawaited(resume());
   }
@@ -187,7 +190,7 @@ class WordQueue {
     }
     await _pipeline.transaction(() async {
       await _words.updateWord(word.copyWith(enteredWord: suggestion));
-      await _requeue(run!);
+      await requeueRun(_pipeline, run!);
     });
     unawaited(wake());
     return wordId;
@@ -220,7 +223,9 @@ class WordQueue {
         Subject(wordSubjectType, wordId),
         conjugatePipeline,
       );
-      if (run?.status == PipelineStatus.failed) await _requeue(run!);
+      if (run?.status == PipelineStatus.failed) {
+        await requeueRun(_pipeline, run!);
+      }
     });
     unawaited(resume());
   }
@@ -371,15 +376,16 @@ class WordQueue {
         variants: [...word.variants]..remove(variant),
       ),
     );
-    final postponed = await _postponeDetails(run);
+    final postponed = await postponeSteps(_pipeline, run, kind: detailsStep);
     await _pipeline.appendSteps(run.id, [
       ...groupSteps(added, from: word.groups.length),
+      ...await _links.matchStepsFor(wordId),
       ...postponed,
       ...detailsSteps(added, from: word.groups.length),
     ]);
     if (run.status == PipelineStatus.done ||
         run.status == PipelineStatus.failed) {
-      await _requeue(run);
+      await requeueRun(_pipeline, run);
     }
   }
 
@@ -405,19 +411,6 @@ class WordQueue {
     );
   }
 
-  Future<List<NewStep>> _postponeDetails(PipelineRun run) async {
-    final postponed = <NewStep>[];
-    for (final step in await _pipeline.stepsOf(run.id)) {
-      if (step.kind == detailsStep &&
-          step.status != PipelineStatus.done &&
-          step.status != PipelineStatus.running) {
-        await _pipeline.updateStep(step.withOutcome(PipelineStatus.done));
-        postponed.add(NewStep(detailsStep, argument: step.argument));
-      }
-    }
-    return postponed;
-  }
-
   Future<void> _appendGroups(PipelineRun run, List<WordGroup> groups) async {
     for (final step in await _pipeline.stepsOf(run.id)) {
       if (step.kind == chooseStep) {
@@ -426,6 +419,7 @@ class WordQueue {
     }
     await _pipeline.appendSteps(run.id, [
       ...groupSteps(groups),
+      ...await _links.matchStepsFor(run.subject.id),
       ...detailsSteps(groups),
     ]);
     await _pipeline.updateRun(run.withStatus(PipelineStatus.pending));
@@ -449,15 +443,4 @@ class WordQueue {
       _pipeline.findRunForSubject(_subjectOf(wordId), _enrichment.type);
 
   Subject _subjectOf(String wordId) => Subject(_enrichment.subjectType, wordId);
-
-  Future<void> _requeue(PipelineRun run) async {
-    for (final step in await _pipeline.stepsOf(run.id)) {
-      if (step.status != PipelineStatus.done) {
-        await _pipeline.updateStep(
-          step.withOutcome(PipelineStatus.pending, attempts: 0),
-        );
-      }
-    }
-    await _pipeline.updateRun(run.withStatus(PipelineStatus.pending));
-  }
 }

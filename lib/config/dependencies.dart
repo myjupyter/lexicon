@@ -47,7 +47,11 @@ LexiconApp buildApp() {
     ModelRequests(model: gemini, settings: settingsRepository),
   );
   final duplicates = StreamController<String>.broadcast();
-  final textLinks = TextLinks(contexts: contextRepository);
+  final textLinks = TextLinks(
+    contexts: contextRepository,
+    words: wordRepository,
+    pipeline: pipelineRepository,
+  );
   final enrichment = enrichmentPipeline(
     model: gemini,
     settings: settingsRepository,

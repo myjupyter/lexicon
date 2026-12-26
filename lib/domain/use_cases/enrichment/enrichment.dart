@@ -9,8 +9,10 @@ import '../../models/language_profile.dart';
 import '../../models/language_model.dart';
 import '../../models/pipeline.dart';
 import '../../models/retry_policy.dart';
+import '../../models/source_context.dart';
 import '../../models/word.dart';
 import '../../models/word_group.dart';
+import '../context/match_handler.dart';
 import '../context/text_links.dart';
 import '../pipeline/pipeline_definition.dart';
 import 'choose_handler.dart';
@@ -22,6 +24,7 @@ const classifyStep = 'classify';
 const chooseStep = 'choose';
 const groupStep = 'group';
 const detailsStep = 'details';
+const matchStep = 'match';
 
 List<WordGroup> expectingDetails(Language language, List<WordGroup> groups) {
   final profile = profileFor(language);
@@ -36,6 +39,10 @@ List<WordGroup> expectingDetails(Language language, List<WordGroup> groups) {
 List<NewStep> groupSteps(List<WordGroup> groups, {int from = 0}) => [
   for (var offset = 0; offset < groups.length; offset++)
     NewStep(groupStep, argument: '${from + offset}'),
+];
+
+List<NewStep> matchSteps(List<ContextLink> links) => [
+  for (final link in links) NewStep(matchStep, argument: link.id),
 ];
 
 List<NewStep> detailsSteps(List<WordGroup> groups, {int from = 0}) => [
@@ -68,6 +75,11 @@ PipelineDefinition enrichmentPipeline({
       chooseStep: const ChooseHandler(),
       groupStep: GroupHandler(requests: requests, words: words),
       detailsStep: DetailsHandler(requests: requests, words: words),
+      matchStep: MatchHandler(
+        requests: requests,
+        words: words,
+        contexts: contexts,
+      ),
     },
   );
 }
