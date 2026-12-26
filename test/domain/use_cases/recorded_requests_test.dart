@@ -33,7 +33,10 @@ void main() {
       final languages = '${studied.code}_${native.code}';
 
       test('classification request for $languages', () {
-        final prompt = ClassifyPrompt(studied: studied, native: native);
+        final prompt = ClassifyPrompt(
+          studied: profileFor(studied),
+          native: native,
+        );
 
         expectRecorded(
           'classify_$languages',
@@ -48,7 +51,7 @@ void main() {
 
         test('${partOfSpeech.code} details request for $languages', () {
           final prompt = DetailsPrompt(
-            studied: studied,
+            studied: profileFor(studied),
             native: native,
             spec: spec,
           );
@@ -64,10 +67,7 @@ void main() {
   }
 
   test('French conjugation request', () {
-    final prompt = ConjugationPrompt(
-      studied: Language.fr,
-      tables: profileFor(Language.fr).conjugation!.requestedTables,
-    );
+    final prompt = ConjugationPrompt(studied: profileFor(Language.fr));
 
     expectRecorded(
       'conjugation_fr',

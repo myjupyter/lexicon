@@ -9,6 +9,7 @@ import 'word_group.dart';
 
 class LanguageProfile {
   const LanguageProfile({
+    required this.name,
     required this.endonym,
     required this.wrongLanguageMessage,
     required this.partsOfSpeech,
@@ -18,12 +19,14 @@ class LanguageProfile {
     required this.typoRule,
     required this.lemmaExamples,
     required this.variantExamples,
+    required this.singleVariantExamples,
     required this.accent,
     required this.accentLabel,
     required this.conjugation,
     required this._details,
   });
 
+  final String name;
   final String endonym;
   final String wrongLanguageMessage;
   final List<PartOfSpeech> partsOfSpeech;
@@ -33,6 +36,7 @@ class LanguageProfile {
   final String typoRule;
   final String lemmaExamples;
   final String variantExamples;
+  final String singleVariantExamples;
   final String accent;
   final String accentLabel;
   final ConjugationBuilder? conjugation;

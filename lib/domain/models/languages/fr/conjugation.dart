@@ -177,6 +177,17 @@ class FrenchConjugation extends ConjugationBuilder {
   List<TableSpec> get requestedTables => _tables;
 
   @override
+  String get formRules => '''
+- with the subject pronoun, elided where required ("j'aime", "je hais");
+- with the reflexive pronoun of a pronominal verb ("tu te souviens");
+- in the imperative, without a subject pronoun ("aime", "souviens-toi");
+- in the subjunctive, without "que".
+Use "il" for the third person singular and "ils" for the plural.''';
+
+  @override
+  String get transcriptionRule => 'pronouns and\nobligatory liaisons included';
+
+  @override
   bool covers(GroupDetails details) => details.forms.isNotEmpty;
 
   @override

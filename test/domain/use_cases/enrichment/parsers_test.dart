@@ -15,8 +15,8 @@ import 'package:lexicon/domain/use_cases/enrichment/group_parser.dart';
 import '../../../../testing/model_responses.dart';
 
 void main() {
-  Classification classify(Object? response, {bool hasNounGender = false}) =>
-      ClassifyParser(hasNounGender: hasNounGender).parse(jsonEncode(response));
+  Classification classify(Object? response, {Language studied = Language.en}) =>
+      ClassifyParser(profileFor(studied)).parse(jsonEncode(response));
 
   WordVariant variantOf(Object? response) =>
       (classify(response) as ValidWord).variants.single;
@@ -78,7 +78,7 @@ void main() {
             groups: [('noun', '/tuʁ/')],
           ),
         ]),
-        hasNounGender: true,
+        studied: Language.fr,
       ) as ValidWord;
 
       expect(word.variants.single.groups.single.gender, Gender.feminine);
@@ -102,7 +102,7 @@ void main() {
         ]);
 
         expect(
-          () => classify(response, hasNounGender: true),
+          () => classify(response, studied: Language.fr),
           throwsFormatException,
         );
       });

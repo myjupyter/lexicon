@@ -27,23 +27,23 @@ class ClassifyHandler implements StepHandler {
   Future<StepResult> execute(PipelineRun run, PipelineStep step) async {
     final word = await _words.findWord(run.subject.id);
     if (word == null) return const StepDiscarded();
+    final studied = profileFor(word.studiedLanguage);
     final prompt = ClassifyPrompt(
-      studied: word.studiedLanguage,
+      studied: studied,
       native: word.nativeLanguage,
     );
     return _requests.send(
       systemInstruction: prompt.systemInstruction,
       userMessage: word.enteredWord,
       responseSchema: prompt.responseSchema,
-      onResponse: (response, modelId) => switch (ClassifyParser(
-        hasNounGender: profileFor(word.studiedLanguage).hasNounGender,
-      ).parse(response)) {
-        RejectedInput(:final reason, :final suggestion) => StepNeedsInput(
-          reason,
-          suggestion: suggestion,
-        ),
-        final ValidWord valid => _accept(word, valid, modelId),
-      },
+      onResponse: (response, modelId) =>
+          switch (ClassifyParser(studied).parse(response)) {
+            RejectedInput(:final reason, :final suggestion) => StepNeedsInput(
+              reason,
+              suggestion: suggestion,
+            ),
+            final ValidWord valid => _accept(word, valid, modelId),
+          },
     );
   }
 

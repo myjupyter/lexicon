@@ -23,19 +23,13 @@ class ConjugateHandler implements StepHandler {
     final word = await _words.findWord(run.subject.id);
     if (word == null) return const StepDiscarded();
     final index = int.parse(step.argument!);
-    final tables = profileFor(word.studiedLanguage)
-        .conjugation!
-        .requestedTables;
-    final prompt = ConjugationPrompt(
-      studied: word.studiedLanguage,
-      tables: tables,
-    );
+    final prompt = ConjugationPrompt(studied: profileFor(word.studiedLanguage));
     return _requests.send(
       systemInstruction: prompt.systemInstruction,
       userMessage: groupMessage(word.headword, word.groups[index]),
       responseSchema: prompt.responseSchema,
       onResponse: (response, _) {
-        final conjugation = ConjugationParser(tables).parse(response);
+        final conjugation = ConjugationParser(prompt.tables).parse(response);
         return StepSucceeded(
           write: () => _saveConjugation(word.id, index, conjugation),
         );

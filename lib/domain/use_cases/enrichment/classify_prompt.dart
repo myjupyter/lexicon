@@ -1,4 +1,3 @@
-import '../../models/gender.dart';
 import '../../models/json_schema.dart';
 import '../../models/language.dart';
 import '../../models/language_profile.dart';
@@ -10,14 +9,17 @@ class ClassifyPrompt {
   static const maxVariants = 4;
   static const maxGroups = 6;
 
-  final Language studied;
+  final LanguageProfile studied;
   final Language native;
 
-  String get _studied => studied.englishName;
+  String get _studied => studied.name;
 
-  LanguageProfile get _profile => profileFor(studied);
+  String get _phrasalVerbKind =>
+      studied.partsOfSpeech.contains(PartOfSpeech.phrasalVerb)
+      ? ' phrasal verb,'
+      : '';
 
-  String get _genderRule => _profile.hasNounGender
+  String get _genderRule => studied.hasNounGender
       ? '\n  - "gender": required for every noun, the gender of this word.'
       : '';
 
@@ -30,12 +32,12 @@ The user sends one $_studied word or short expression. Classify
 it and, only if it is valid, list the words behind that spelling.
 
 CLASSIFY the input into "status":
-- "ok": a real $_studied word, inflected form, phrasal verb,
-  or common fixed expression (${_profile.acceptedExamples}).
-  ${_profile.acceptedVariants}
+- "ok": a real $_studied word, inflected form,$_phrasalVerbKind
+  or common fixed expression (${studied.acceptedExamples}).
+  ${studied.acceptedVariants}
 - "misspelled": a likely typo of a real $_studied word. Put the
   corrected word into "suggestion". Use this only when the
-  intended word is clear.${_profile.typoRule}
+  intended word is clear.${studied.typoRule}
 - "wrong_language": a real word, but not in $_studied.
 - "not_a_word": anything else (random letters, numbers, a
   sentence, a personal name).
@@ -46,14 +48,14 @@ FIND the words (status "ok" only):
 "variants": 1 to $maxVariants distinct, commonly used words written
 exactly like the input, most common first. Two variants are
 different words: they differ in dictionary form, inflection,
-${_profile.hasNounGender ? 'noun gender, ' : ''}or origin. Different meanings or parts of speech of one word
-are ONE variant ("run" and "record" each have one variant). Most
+${studied.hasNounGender ? 'noun gender, ' : ''}or origin. Different meanings or parts of speech of one word
+are ONE variant (${studied.singleVariantExamples}). Most
 inputs have exactly one.
-${_profile.variantExamples}
+${studied.variantExamples}
 
 DESCRIBE each variant:
 - "lemma": the dictionary form. For an inflected form, give its
-  base (${_profile.lemmaExamples}). For an expression,
+  base (${studied.lemmaExamples}). For an expression,
   the expression itself.
 - "hint": a few words in ${native.englishName} that tell this word apart
   from the others.
@@ -61,7 +63,7 @@ DESCRIBE each variant:
   variant, most common first. Each group:
   - "partOfSpeech": one of the allowed values.
   - "transcription": IPA of the lemma as this part of speech, in
-    slashes. Use ${_profile.accent}.$_genderRule
+    slashes. Use ${studied.accent}.$_genderRule
   Two groups may share a part of speech only when they are
   pronounced differently. Skip rare, archaic, and slang uses.
 
@@ -97,12 +99,12 @@ Do not write meanings or examples. Be accurate.''';
     required: const ['partOfSpeech', 'transcription'],
     properties: {
       'partOfSpeech': JsonSchema.string(
-        enumValues: [for (final value in PartOfSpeech.values) value.code],
+        enumValues: [for (final value in studied.partsOfSpeech) value.code],
       ),
       'transcription': const JsonSchema.string(),
-      if (_profile.hasNounGender)
+      if (studied.hasNounGender)
         'gender': JsonSchema.string(
-          enumValues: [for (final value in Gender.values) value.code],
+          enumValues: [for (final value in studied.genders) value.code],
         ),
     },
   );

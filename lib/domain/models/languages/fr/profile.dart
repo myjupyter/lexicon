@@ -5,6 +5,7 @@ import '../../part_of_speech.dart';
 import 'conjugation.dart';
 
 const frenchProfile = LanguageProfile(
+  name: 'French',
   endonym: 'Français',
   wrongLanguageMessage: 'This is not a French word',
   partsOfSpeech: [
@@ -35,6 +36,7 @@ const frenchProfile = LanguageProfile(
       '  "tour" is two words: "le tour" (masculine) and "la tour"\n'
       '  (feminine). "suis" is two words: a form of "être" and a form\n'
       '  of "suivre".',
+  singleVariantExamples: '"run" and "record" each have one variant',
   accent: 'standard French as spoken in France',
   accentLabel: 'FR',
   conjugation: FrenchConjugation(),

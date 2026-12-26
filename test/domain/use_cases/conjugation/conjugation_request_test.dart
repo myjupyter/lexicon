@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/languages/fr/conjugation.dart';
 import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
 import 'package:lexicon/domain/use_cases/conjugation/conjugation_parser.dart';
 import 'package:lexicon/domain/use_cases/conjugation/conjugation_prompt.dart';
 
@@ -10,7 +11,7 @@ import '../../../../testing/model_responses.dart';
 
 void main() {
   final tables = const FrenchConjugation().requestedTables;
-  final prompt = ConjugationPrompt(studied: Language.fr, tables: tables);
+  final prompt = ConjugationPrompt(studied: profileFor(Language.fr));
   final parser = ConjugationParser(tables);
 
   test('asks for every simple tense with all its persons', () {

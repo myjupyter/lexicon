@@ -11,18 +11,18 @@ class DetailsPrompt {
     required this.spec,
   });
 
-  final Language studied;
+  final LanguageProfile studied;
   final Language native;
   final DetailsSpec spec;
 
-  bool get withTranslations => studied != native;
+  bool get withTranslations => studied.name != native.englishName;
 
   String get systemInstruction => [
     '''
-You are a reference grammar of ${studied.englishName} for a
+You are a reference grammar of ${studied.name} for a
 ${native.englishName}-speaking person.
 
-The user sends a ${studied.englishName} word with one part of speech and its
+The user sends a ${studied.name} word with one part of speech and its
 transcription. Describe how the word behaves and changes as that part of
 speech only. When the message says "Which word", several words share this
 spelling: describe only that one.''',
@@ -43,8 +43,8 @@ spelling: describe only that one.''',
     '- "text": the form itself. When several forms are accepted, put them in',
     '  one string separated by " / ".',
     '- "transcription": IPA of the form, in slashes. Use '
-        '${profileFor(studied).accent}.',
-    '- "examples": 2 or 3 natural, everyday ${studied.englishName} sentences',
+        '${studied.accent}.',
+    '- "examples": 2 or 3 natural, everyday ${studied.name} sentences',
     '  at an intermediate level, each using this form.',
     if (withTranslations)
       '  Each example has "translation": a natural ${native.englishName} '

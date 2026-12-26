@@ -24,10 +24,10 @@ class DetailsHandler implements StepHandler {
     if (word == null) return const StepDiscarded();
     final index = int.parse(step.argument!);
     final group = word.groups[index];
-    final spec = profileFor(word.studiedLanguage)
-        .detailsFor(group.partOfSpeech)!;
+    final studied = profileFor(word.studiedLanguage);
+    final spec = studied.detailsFor(group.partOfSpeech)!;
     final prompt = DetailsPrompt(
-      studied: word.studiedLanguage,
+      studied: studied,
       native: word.nativeLanguage,
       spec: spec,
     );

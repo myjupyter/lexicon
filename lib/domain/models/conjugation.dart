@@ -59,6 +59,10 @@ abstract class ConjugationBuilder {
 
   List<TableSpec> get requestedTables;
 
+  String get formRules;
+
+  String get transcriptionRule;
+
   bool covers(GroupDetails details);
 
   List<Tense> build({

@@ -13,7 +13,7 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 3. Templates
 
-- [ ] 3.1 Make the classification, details, and conjugation templates take a profile and build prompts, schemas, and parser checks from it; verify with a made-up profile that no English or French text remains and that the recorded English requests are unchanged; commit
+- [x] 3.1 Make the classification, details, and conjugation templates take a profile and build prompts, schemas, and parser checks from it; verify with a made-up profile that no English or French text remains and that the recorded English requests are unchanged; commit
 
 ## 4. French
 

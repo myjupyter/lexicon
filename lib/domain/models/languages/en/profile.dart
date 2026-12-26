@@ -19,6 +19,7 @@ const _englishVerbForms = [
 ];
 
 const englishProfile = LanguageProfile(
+  name: 'English',
   endonym: 'English',
   wrongLanguageMessage: 'This is not an English word',
   partsOfSpeech: [
@@ -43,6 +44,7 @@ const englishProfile = LanguageProfile(
   variantExamples:
       '  "lie" is two words: to rest (lay, lain) and to say untruths\n'
       '  (lied). "lead" is two words: the metal and to guide.',
+  singleVariantExamples: '"run" and "record" each have one variant',
   accent: 'General American',
   accentLabel: 'US',
   conjugation: EnglishConjugation(),

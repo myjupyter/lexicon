@@ -16,7 +16,10 @@ void main() {
   const english = GroupPrompt(studied: Language.en, native: Language.en);
 
   test('classification asks for a status, a lemma and groups', () {
-    const prompt = ClassifyPrompt(studied: Language.en, native: Language.ru);
+    final prompt = ClassifyPrompt(
+      studied: profileFor(Language.en),
+      native: Language.ru,
+    );
     final schema = jsonEncode(prompt.responseSchema.toMap());
 
     expect(prompt.systemInstruction, contains('Russian-speaking person'));
@@ -26,7 +29,10 @@ void main() {
   });
 
   test('English classification asks for General American', () {
-    const prompt = ClassifyPrompt(studied: Language.en, native: Language.ru);
+    final prompt = ClassifyPrompt(
+      studied: profileFor(Language.en),
+      native: Language.ru,
+    );
 
     expect(prompt.systemInstruction, contains('studying English'));
     expect(prompt.systemInstruction, contains('General American'));
@@ -36,7 +42,10 @@ void main() {
   });
 
   test('French classification adds accent and elision rules', () {
-    const prompt = ClassifyPrompt(studied: Language.fr, native: Language.ru);
+    final prompt = ClassifyPrompt(
+      studied: profileFor(Language.fr),
+      native: Language.ru,
+    );
 
     expect(prompt.systemInstruction, contains('studying French'));
     expect(prompt.systemInstruction, contains('standard French'));
@@ -49,7 +58,7 @@ void main() {
   test('only French classification asks for noun gender', () {
     String schemaFor(Language studied) => jsonEncode(
       ClassifyPrompt(
-        studied: studied,
+        studied: profileFor(studied),
         native: Language.ru,
       ).responseSchema.toMap(),
     );
@@ -116,7 +125,7 @@ void main() {
     PartOfSpeech partOfSpeech, {
     Language native = Language.ru,
   }) => DetailsPrompt(
-    studied: studied,
+    studied: profileFor(studied),
     native: native,
     spec: profileFor(studied).detailsFor(partOfSpeech)!,
   );

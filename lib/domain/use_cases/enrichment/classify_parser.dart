@@ -1,4 +1,5 @@
 import '../../models/gender.dart';
+import '../../models/language_profile.dart';
 import '../../models/part_of_speech.dart';
 import '../../models/pipeline.dart';
 import '../../models/word_group.dart';
@@ -24,9 +25,9 @@ final class RejectedInput extends Classification {
 }
 
 class ClassifyParser {
-  const ClassifyParser({required this.hasNounGender});
+  const ClassifyParser(this.studied);
 
-  final bool hasNounGender;
+  final LanguageProfile studied;
 
   Classification parse(String responseText) {
     final json = decodeResponse(responseText);
@@ -70,15 +71,27 @@ class ClassifyParser {
   }
 
   WordGroup _parseGroup(Map<String, dynamic> json) {
-    final partOfSpeech = PartOfSpeech.fromCode(
-      asText(json['partOfSpeech'], 'partOfSpeech'),
-    );
+    final partOfSpeech = _parsePartOfSpeech(json['partOfSpeech']);
     return WordGroup(
       partOfSpeech: partOfSpeech,
       transcription: asText(json['transcription'], 'transcription'),
-      gender: hasNounGender && partOfSpeech == PartOfSpeech.noun
-          ? Gender.fromCode(asText(json['gender'], 'gender'))
+      gender: studied.hasNounGender && partOfSpeech == PartOfSpeech.noun
+          ? _parseGender(json['gender'])
           : null,
     );
+  }
+
+  PartOfSpeech _parsePartOfSpeech(Object? value) {
+    final partOfSpeech = PartOfSpeech.fromCode(asText(value, 'partOfSpeech'));
+    return studied.partsOfSpeech.contains(partOfSpeech)
+        ? partOfSpeech
+        : throw FormatException('Unexpected part of speech', value);
+  }
+
+  Gender _parseGender(Object? value) {
+    final gender = Gender.fromCode(asText(value, 'gender'));
+    return studied.genders.contains(gender)
+        ? gender
+        : throw FormatException('Unexpected gender', value);
   }
 }

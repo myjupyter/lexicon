@@ -58,6 +58,12 @@ class EnglishConjugation extends ConjugationBuilder {
   List<TableSpec> get requestedTables => const [];
 
   @override
+  String get formRules => '';
+
+  @override
+  String get transcriptionRule => '';
+
+  @override
   bool covers(GroupDetails details) =>
       details.attributes['type'] != 'modal' &&
       _requiredForms.every(details.forms.containsKey);

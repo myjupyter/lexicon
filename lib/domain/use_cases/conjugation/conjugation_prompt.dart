@@ -1,33 +1,30 @@
 import '../../models/conjugation.dart';
 import '../../models/json_schema.dart';
-import '../../models/language.dart';
 import '../../models/language_profile.dart';
 
 class ConjugationPrompt {
-  const ConjugationPrompt({required this.studied, required this.tables});
+  const ConjugationPrompt({required this.studied});
 
-  final Language studied;
-  final List<TableSpec> tables;
+  final LanguageProfile studied;
+
+  ConjugationBuilder get _builder => studied.conjugation!;
+
+  List<TableSpec> get tables => _builder.requestedTables;
 
   String get systemInstruction => [
     '''
-You are a reference grammar of ${studied.englishName}.
+You are a reference grammar of ${studied.name}.
 
-The user sends a ${studied.englishName} verb with its transcription. Conjugate
+The user sends a ${studied.name} verb with its transcription. Conjugate
 it in every tense listed below. When the message says "Which word", several
 words share this spelling: conjugate only that one.
 
 Each cell has "text", the complete form as it is said for that person:
-- with the subject pronoun, elided where required ("j'aime", "je hais");
-- with the reflexive pronoun of a pronominal verb ("tu te souviens");
-- in the imperative, without a subject pronoun ("aime", "souviens-toi");
-- in the subjunctive, without "que".
-Use "il" for the third person singular and "ils" for the plural. When several
+${_builder.formRules} When several
 forms are accepted, put them in one string separated by " / ".
 
-Each cell also has "transcription": IPA of the whole "text", pronouns and
-obligatory liaisons included, in slashes. Use
-${profileFor(studied).accent}.
+Each cell also has "transcription": IPA of the whole "text", ${_builder.transcriptionRule}, in slashes. Use
+${studied.accent}.
 
 Give both as empty strings for a person that does not exist, as with impersonal and
 defective verbs. Never invent forms.
