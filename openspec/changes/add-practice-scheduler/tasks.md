@@ -5,7 +5,7 @@ Commit each numbered task with a short message after `flutter analyze` and `flut
 ## 1. Storage
 
 - [x] 1.1 Add the three practice tables, schema 9 and per-version upgrade steps; verify with migration tests from versions 6, 7 and 8 that existing words and texts survive as specified
-- [ ] 1.2 Add `PracticeRepository` for progress, events and schedules with defaults; verify with repository tests including cascade delete
+- [x] 1.2 Add `PracticeRepository` for progress, events and schedules with defaults; verify with repository tests including cascade delete
 
 ## 2. Scheduler
 
