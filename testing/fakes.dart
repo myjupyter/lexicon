@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/data/services/connectivity_source.dart';
 import 'package:lexicon/data/services/key_store.dart';
 import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -97,6 +99,25 @@ class FakeWordQueue extends Fake implements WordQueue {
   final acceptedIds = <String>[];
   Future<AddedWord> Function(String input)? onAdd;
   Future<String> Function(String wordId)? onAccept;
+  final pauses = StreamController<StepError?>.broadcast();
+  final duplicateLemmas = StreamController<String>.broadcast();
+  int wakeCount = 0;
+  int resumeCount = 0;
+
+  @override
+  StepError? pause;
+
+  @override
+  Stream<StepError?> get pauseChanges => pauses.stream;
+
+  @override
+  Stream<String> get duplicates => duplicateLemmas.stream;
+
+  @override
+  Future<void> wake() async => wakeCount++;
+
+  @override
+  Future<void> resume() async => resumeCount++;
 
   @override
   Future<void> retry(String wordId) async => retriedIds.add(wordId);
@@ -115,4 +136,11 @@ class FakeWordQueue extends Fake implements WordQueue {
 
   @override
   Future<void> delete(String wordId) => repository.delete(wordId);
+}
+
+class FakeConnectivity implements ConnectivitySource {
+  final changes = StreamController<bool>.broadcast();
+
+  @override
+  Stream<bool> get isOnline => changes.stream;
 }

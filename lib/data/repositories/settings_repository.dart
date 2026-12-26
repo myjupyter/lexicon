@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/language.dart';
@@ -5,7 +7,7 @@ import '../../domain/models/language_model.dart';
 import '../services/key_store.dart';
 
 class SettingsRepository {
-  const SettingsRepository({
+  SettingsRepository({
     required this._preferences,
     required this._keyStore,
     required this._keyVerifier,
@@ -18,6 +20,9 @@ class SettingsRepository {
   final SharedPreferencesAsync _preferences;
   final KeyStore _keyStore;
   final ApiKeyVerifier _keyVerifier;
+  final _keySaves = StreamController<void>.broadcast();
+
+  Stream<void> get keySaves => _keySaves.stream;
 
   Future<Language> nativeLanguage() async {
     final code = await _preferences.getString(_nativeLanguageEntry);
@@ -43,6 +48,7 @@ class SettingsRepository {
     final trimmedKey = apiKey.trim();
     await _keyVerifier.verifyKey(trimmedKey);
     await _keyStore.write(trimmedKey);
+    _keySaves.add(null);
   }
 
   Future<void> removeApiKey() => _keyStore.delete();

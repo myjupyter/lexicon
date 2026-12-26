@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/words/view_models/words_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
 import '../../../testing/sample_words.dart';
@@ -10,7 +11,10 @@ import '../../../testing/sample_words.dart';
 void main() {
   blocTest(
     'WordsBloc loads words',
-    build: () => WordsBloc(words: FakeWordRepository([russianRun()])),
+    build: () => WordsBloc(
+      words: FakeWordRepository([russianRun()]),
+      queue: FakeWordQueue(),
+    ),
     act: (bloc) => bloc.add(const WordsRequested()),
     expect: () => [
       WordsLoaded(words: [russianRun()]),
@@ -22,7 +26,7 @@ void main() {
   blocTest(
     'WordsBloc follows changes to the library',
     setUp: () => words = FakeWordRepository(),
-    build: () => WordsBloc(words: words),
+    build: () => WordsBloc(words: words, queue: FakeWordQueue()),
     act: (bloc) async {
       bloc.add(const WordsRequested());
       await pumpEventQueue();
@@ -101,5 +105,81 @@ void main() {
       runState(PipelineStatus.needsInput, error: StepError.notAWord),
       'This does not look like a word',
     );
+  });
+
+  Future<FakeWordQueue> openWithQueue(WidgetTester tester) async {
+    final words = FakeWordRepository([
+      unfilledWord(runState(PipelineStatus.pending)),
+    ]);
+    final queue = FakeWordQueue(words);
+    await tester.pumpWidget(
+      LexiconApp(
+        settingsRepository: fakeSettings(),
+        wordRepository: words,
+        wordQueue: queue,
+      ),
+    );
+    await tester.pumpAndSettle();
+    return queue;
+  }
+
+  testWidgets('a paused queue shows why and can be retried', (tester) async {
+    final queue = await openWithQueue(tester);
+    expect(find.byType(MaterialBanner), findsNothing);
+
+    queue.pauses.add(StepError.rateLimited);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Words could not be completed. The free limit is reached.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Retry'));
+    expect(queue.resumeCount, 1);
+
+    queue.pauses.add(null);
+    await tester.pumpAndSettle();
+    expect(find.byType(MaterialBanner), findsNothing);
+  });
+
+  testWidgets('a missing key asks for one and opens settings', (tester) async {
+    final queue = await openWithQueue(tester);
+
+    queue.pauses.add(StepError.missingKey);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Add a Gemini API key to finish your words.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Open settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Studied language'), findsOneWidget);
+  });
+
+  testWidgets('tells that a removed word was already saved', (tester) async {
+    final queue = await openWithQueue(tester);
+
+    queue.duplicateLemmas.add('run');
+    await tester.pumpAndSettle();
+
+    expect(find.text('“run” is already in your dictionary.'), findsOneWidget);
+  });
+
+  testWidgets('returning to the app wakes the queue', (tester) async {
+    final queue = await openWithQueue(tester);
+
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump();
+
+    expect(queue.wakeCount, 1);
   });
 }

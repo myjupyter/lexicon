@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +10,7 @@ import 'core/theme.dart';
 import 'words/view_models/words_bloc.dart';
 import 'words/widgets/words_screen.dart';
 
-class LexiconApp extends StatelessWidget {
+class LexiconApp extends StatefulWidget {
   const LexiconApp({
     super.key,
     required this.settingsRepository,
@@ -21,12 +23,33 @@ class LexiconApp extends StatelessWidget {
   final WordQueue wordQueue;
 
   @override
+  State<LexiconApp> createState() => _LexiconAppState();
+}
+
+class _LexiconAppState extends State<LexiconApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => unawaited(widget.wordQueue.wake()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [
-        RepositoryProvider.value(value: settingsRepository),
-        RepositoryProvider.value(value: wordRepository),
-        RepositoryProvider.value(value: wordQueue),
+        RepositoryProvider.value(value: widget.settingsRepository),
+        RepositoryProvider.value(value: widget.wordRepository),
+        RepositoryProvider.value(value: widget.wordQueue),
       ],
       child: MaterialApp(
         title: 'Lexicon',
@@ -34,7 +57,8 @@ class LexiconApp extends StatelessWidget {
         darkTheme: appTheme(Brightness.dark),
         home: BlocProvider(
           create: (_) =>
-              WordsBloc(words: wordRepository)..add(const WordsRequested()),
+              WordsBloc(words: widget.wordRepository, queue: widget.wordQueue)
+                ..add(const WordsRequested()),
           child: const WordsScreen(),
         ),
       ),

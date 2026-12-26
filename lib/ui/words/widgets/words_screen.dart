@@ -2,10 +2,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/word.dart';
+import '../../../domain/use_cases/word_queue.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
 import '../../settings/widgets/settings_screen.dart';
 import '../../word_details/widgets/word_details_screen.dart';
 import '../view_models/words_bloc.dart';
+import 'pause_banner.dart';
 import 'word_tile.dart';
 
 class WordsScreen extends StatelessWidget {
@@ -36,7 +38,17 @@ class WordsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<WordsBloc, WordsState>(
+    return BlocConsumer<WordsBloc, WordsState>(
+      listenWhen: (previous, current) =>
+          current is WordsLoaded &&
+          current.duplicate != null &&
+          (previous is! WordsLoaded || previous.duplicate != current.duplicate),
+      listener: (context, state) {
+        final lemma = (state as WordsLoaded).duplicate!.lemma;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('“$lemma” is already in your dictionary.')),
+        );
+      },
       builder: (context, state) => Scaffold(
         appBar: AppBar(
           title: const Text('Lexicon'),
@@ -50,10 +62,23 @@ class WordsScreen extends StatelessWidget {
         ),
         body: switch (state) {
           WordsLoading() => const Center(child: CircularProgressIndicator()),
-          WordsLoaded(words: []) => const _EmptyLibrary(),
-          WordsLoaded(:final words) => _WordList(
-            words: words,
-            onWordTap: (saved) => _openWord(context, saved.word.id),
+          WordsLoaded(:final words, :final pause) => Column(
+            children: [
+              if (pause != null)
+                PauseBanner(
+                  reason: pause,
+                  onRetry: () => context.read<WordQueue>().resume(),
+                  onOpenSettings: () => _openSettings(context),
+                ),
+              Expanded(
+                child: words.isEmpty
+                    ? const _EmptyLibrary()
+                    : _WordList(
+                        words: words,
+                        onWordTap: (saved) => _openWord(context, saved.word.id),
+                      ),
+              ),
+            ],
           ),
         },
         floatingActionButton: switch (state) {
