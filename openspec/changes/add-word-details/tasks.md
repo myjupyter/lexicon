@@ -22,7 +22,7 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 Run after section 5.
 
-- [ ] 4.1 Fill "go", "advice", "can", "cheval", "beau", and "sortir" with a real key and record wrong or missing values in the change folder; commit
+- [x] 4.1 Fill "go", "advice", "can", "cheval", "beau", and "sortir" with a real key and record wrong or missing values in the change folder; commit
 
 ## 5. Form transcriptions and examples
 
