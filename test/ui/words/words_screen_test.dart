@@ -13,11 +13,12 @@ void main() {
     'WordsBloc loads words',
     build: () => WordsBloc(
       words: FakeWordRepository([russianRun()]),
+      categories: FakeCategoryRepository(),
       queue: FakeWordQueue(),
     ),
     act: (bloc) => bloc.add(const WordsRequested()),
     expect: () => [
-      WordsLoaded(words: [russianRun()]),
+      WordsLoaded(words: [russianRun()], totalCount: 1),
     ],
   );
 
@@ -26,7 +27,11 @@ void main() {
   blocTest(
     'WordsBloc follows changes to the library',
     setUp: () => words = FakeWordRepository(),
-    build: () => WordsBloc(words: words, queue: FakeWordQueue()),
+    build: () => WordsBloc(
+      words: words,
+      categories: FakeCategoryRepository(),
+      queue: FakeWordQueue(),
+    ),
     act: (bloc) async {
       bloc.add(const WordsRequested());
       await pumpEventQueue();
@@ -34,7 +39,7 @@ void main() {
     },
     expect: () => [
       const WordsLoaded(words: []),
-      WordsLoaded(words: [russianRun()]),
+      WordsLoaded(words: [russianRun()], totalCount: 1),
     ],
   );
 

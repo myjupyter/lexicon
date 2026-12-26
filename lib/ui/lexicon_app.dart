@@ -60,9 +60,11 @@ class _LexiconAppState extends State<LexiconApp> {
         theme: appTheme(Brightness.light),
         darkTheme: appTheme(Brightness.dark),
         home: BlocProvider(
-          create: (_) =>
-              WordsBloc(words: widget.wordRepository, queue: widget.wordQueue)
-                ..add(const WordsRequested()),
+          create: (_) => WordsBloc(
+            words: widget.wordRepository,
+            categories: widget.categoryRepository,
+            queue: widget.wordQueue,
+          )..add(const WordsRequested()),
           child: const WordsScreen(),
         ),
       ),

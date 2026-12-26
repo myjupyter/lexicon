@@ -19,6 +19,6 @@
 
 ## 4. Filtering
 
-- [ ] 4.1 Add the filter button, sheet with counts and filtering in `WordsBloc`; verify tests for filtering, empty category and deleted filter
-- [ ] 4.2 Reset the filter when a word is added; verify with a widget test
-- [ ] 4.3 Run `flutter analyze` and `flutter test`, then commit
+- [x] 4.1 Add the filter button, sheet with counts and filtering in `WordsBloc`; verify tests for filtering, empty category and deleted filter
+- [x] 4.2 Reset the filter when a word is added; verify with a widget test
+- [x] 4.3 Run `flutter analyze` and `flutter test`, then commit

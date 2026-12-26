@@ -8,6 +8,7 @@ import '../../settings/widgets/ai_model_screen.dart';
 import '../../settings/widgets/settings_screen.dart';
 import '../../word_details/widgets/word_details_screen.dart';
 import '../view_models/words_bloc.dart';
+import 'category_filter_sheet.dart';
 import 'pause_banner.dart';
 import 'word_tile.dart';
 
@@ -27,6 +28,7 @@ class WordsScreen extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final completed = await AddWordSheet.show(context);
     if (completed == null || !context.mounted) return;
+    context.read<WordsBloc>().add(const WordsFilterChosen(null));
     if (completed.wasAlreadySaved) {
       messenger.showSnackBar(
         const SnackBar(
@@ -66,7 +68,7 @@ class WordsScreen extends StatelessWidget {
         ),
         body: switch (state) {
           WordsLoading() => const Center(child: CircularProgressIndicator()),
-          WordsLoaded(:final words, :final pause) => Column(
+          WordsLoaded(:final words, :final filter, :final pause) => Column(
             children: [
               if (pause != null)
                 PauseBanner(
@@ -74,9 +76,23 @@ class WordsScreen extends StatelessWidget {
                   onRetry: () => context.read<WordQueue>().resume(),
                   onOpenSettings: () => _openAiModel(context),
                 ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ActionChip(
+                    avatar: const Icon(Icons.filter_list),
+                    label: Text(filter?.label ?? 'All words'),
+                    tooltip: 'Filter',
+                    onPressed: () => CategoryFilterSheet.show(context),
+                  ),
+                ),
+              ),
               Expanded(
                 child: words.isEmpty
-                    ? const _EmptyLibrary()
+                    ? filter == null
+                          ? const _EmptyLibrary()
+                          : const _EmptyCategory()
                     : _WordList(
                         words: words,
                         onWordTap: (saved) => _openWord(context, saved.word.id),
@@ -141,6 +157,23 @@ class _EmptyLibrary extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyCategory extends StatelessWidget {
+  const _EmptyCategory();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(32),
+        child: Text(
+          'No words in this category yet.',
+          textAlign: TextAlign.center,
         ),
       ),
     );
