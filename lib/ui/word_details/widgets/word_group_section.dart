@@ -33,14 +33,7 @@ class WordGroupSection extends StatelessWidget {
           children: [
             if (label case final label?)
               Text(label, style: theme.textTheme.titleMedium),
-            Flexible(
-              child: Text(
-                group.transcription,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: secondaryColor,
-                ),
-              ),
-            ),
+            Flexible(child: _Transcription(group.transcription)),
           ],
         ),
         for (final (index, sense) in senses.indexed)
@@ -54,6 +47,29 @@ class WordGroupSection extends StatelessWidget {
             stateText,
             style: theme.textTheme.bodyMedium?.copyWith(color: secondaryColor),
           ),
+      ],
+    );
+  }
+}
+
+class _Transcription extends StatelessWidget {
+  const _Transcription(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        Badge(
+          label: const Text('US'),
+          backgroundColor: theme.colorScheme.secondaryContainer,
+          textColor: theme.colorScheme.onSecondaryContainer,
+        ),
+        Flexible(child: Text(text, style: theme.textTheme.titleMedium)),
       ],
     );
   }

@@ -16,6 +16,8 @@
 - **No `TabBarView`.** It needs a bounded height and would break the single scroll view. Only the selected group is built below the tabs.
 - **Selection and expansion are widget state**, not bloc state: they are temporary and affect no data. They survive tab switches and live updates while the screen is open.
 - **Custom expandable card, not `ExpansionTile`.** The collapsed content stays in place when expanded and more is added below it, which a title/children split does not express well.
+- **A chevron on every sense**, not a one-time hint: it needs no stored state and also shows the current state.
+- **"US" is fixed text.** The studied language is always English and every prompt version has asked for General American, so saved words need no change.
 - **Tab labels** are the part of speech; the transcription is added only when two groups share a part of speech.
 
 ## Risks / Trade-offs

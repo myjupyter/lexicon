@@ -12,6 +12,8 @@ The word card shows every part-of-speech group and every sense in full, one afte
 - Tapping a sense expands it (meaning, grammar notes, all examples with translations); tapping again collapses it.
 - A group with a single sense shows it expanded.
 - A word with a single group shows its name without tabs.
+- Each sense shows a chevron telling whether it can be expanded or collapsed.
+- The transcription is more prominent and labelled "US", the accent the analysis already asks for.
 
 ## Out of Scope
 

@@ -32,13 +32,24 @@ class SenseCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12,
               children: [
-                if (hasTranslations)
-                  Text(
-                    sense.translations.join(', '),
-                    style: theme.textTheme.titleMedium,
-                  )
-                else
-                  meaning,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: hasTranslations
+                          ? Text(
+                              sense.translations.join(', '),
+                              style: theme.textTheme.titleMedium,
+                            )
+                          : meaning,
+                    ),
+                    Icon(
+                      isExpanded ? Icons.expand_less : Icons.expand_more,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
                 if (sense.examples.firstOrNull case final example?)
                   _ExampleText(example, showsTranslation: isExpanded),
                 if (isExpanded) ...[

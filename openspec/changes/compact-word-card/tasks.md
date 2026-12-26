@@ -12,3 +12,7 @@ Run `flutter analyze` and `flutter test` before each commit.
 - [x] 2.1 Show one group at a time with tabs, a plain label for a single group, transcription in duplicate tab labels, and state text for unfinished groups; verify with widget tests for switching, duplicates, single group and unfinished group
 - [x] 2.2 Keep expansion across tab switches and reset it on reopening; verify with a widget test for both, including a live update from enrichment
 - [x] 2.3 Commit: `feat: switch parts of speech with tabs`
+
+## 3. Feedback
+
+- [x] 3.1 Add an expand chevron to each sense and a "US" label to a more prominent transcription; verify with widget tests

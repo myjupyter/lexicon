@@ -34,12 +34,23 @@ The system SHALL show the senses of one part-of-speech group at a time and SHALL
 - **WHEN** a word has one group
 - **THEN** its part of speech is shown without tabs
 
+### Requirement: Accent of transcriptions
+The system SHALL label the transcription on the card as US.
+
+#### Scenario: Labelled transcription
+- **WHEN** the user views a part-of-speech group
+- **THEN** its transcription is marked "US"
+
 ### Requirement: Collapsed senses
 The system SHALL show each sense collapsed to its translations and first example sentence, both in full, and SHALL let the user expand and collapse each sense independently to see its meaning, grammar notes and all examples with translations.
 
 #### Scenario: Collapsed sense
 - **WHEN** the user views a group with several senses
 - **THEN** each shows its translations and first example, without meaning, grammar notes or example translation
+
+#### Scenario: Expansion hint
+- **WHEN** the user views a sense
+- **THEN** a chevron points down while it is collapsed and up while it is expanded
 
 #### Scenario: Expand and collapse
 - **WHEN** the user taps a collapsed sense, then taps it again

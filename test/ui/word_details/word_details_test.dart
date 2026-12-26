@@ -80,6 +80,7 @@ void main() {
       '/rʌn/',
       'Entered as “ran”',
       'Verb',
+      'US',
       'бежать, бегать',
       'Быстро двигаться на ногах.',
       'Grammar',
@@ -96,6 +97,8 @@ void main() {
   testWidgets('collapses each of several senses', (tester) async {
     await openUnfinished(tester, twoSenseRun());
 
+    expect(find.byIcon(Icons.expand_more), findsNWidgets(2));
+    expect(find.byIcon(Icons.expand_less), findsNothing);
     expect(find.text('бежать, бегать'), findsOneWidget);
     expect(find.text('управлять'), findsOneWidget);
     expect(find.text('I run every morning.'), findsOneWidget);
@@ -125,8 +128,10 @@ void main() {
       expect(find.text(shown), findsOneWidget, reason: shown);
     }
     expect(find.text('Руководить работой.'), findsNothing);
+    expect(find.byIcon(Icons.expand_less), findsOneWidget);
+    expect(find.byIcon(Icons.expand_more), findsOneWidget);
 
-    await tester.tap(find.text('бежать, бегать'));
+    await tester.tap(find.byIcon(Icons.expand_less));
     await tester.pumpAndSettle();
     expect(find.text('Быстро двигаться на ногах.'), findsNothing);
     expect(find.text('She ran to the bus.'), findsNothing);
