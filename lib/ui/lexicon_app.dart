@@ -4,11 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/repositories/category_repository.dart';
+import '../data/repositories/language_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
-import '../domain/models/language.dart';
 import '../domain/use_cases/word_queue.dart';
 import 'core/theme.dart';
+import 'languages/view_models/languages_bloc.dart';
+import 'languages/widgets/language_selection_screen.dart';
 import 'words/view_models/words_bloc.dart';
 import 'words/widgets/words_screen.dart';
 
@@ -16,12 +18,14 @@ class LexiconApp extends StatefulWidget {
   const LexiconApp({
     super.key,
     required this.settingsRepository,
+    required this.languageRepository,
     required this.wordRepository,
     required this.categoryRepository,
     required this.wordQueue,
   });
 
   final SettingsRepository settingsRepository;
+  final LanguageRepository languageRepository;
   final WordRepository wordRepository;
   final CategoryRepository categoryRepository;
   final WordQueue wordQueue;
@@ -56,20 +60,47 @@ class _LexiconAppState extends State<LexiconApp> {
         RepositoryProvider.value(value: widget.categoryRepository),
         RepositoryProvider.value(value: widget.wordQueue),
       ],
-      child: MaterialApp(
-        title: 'Lexicon',
-        theme: appTheme(Brightness.light),
-        darkTheme: appTheme(Brightness.dark),
-        home: BlocProvider(
-          create: (_) => WordsBloc(
-            language: Language.en,
-            words: widget.wordRepository,
-            categories: widget.categoryRepository,
-            queue: widget.wordQueue,
-          )..add(const WordsRequested()),
-          child: const WordsScreen(),
+      child: BlocProvider(
+        create: (_) =>
+            LanguagesBloc(widget.languageRepository)
+              ..add(const LanguagesRequested()),
+        child: MaterialApp(
+          title: 'Lexicon',
+          theme: appTheme(Brightness.light),
+          darkTheme: appTheme(Brightness.dark),
+          home: const _Home(),
         ),
       ),
+    );
+  }
+}
+
+class _Home extends StatelessWidget {
+  const _Home();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<LanguagesBloc, LanguagesState>(
+      builder: (context, state) {
+        final selection = state.selection;
+        if (selection == null) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final active = selection.active;
+        if (active == null) return const LanguageSelectionScreen();
+        return BlocProvider(
+          key: ValueKey(active),
+          create: (context) => WordsBloc(
+            language: active,
+            words: context.read<WordRepository>(),
+            categories: context.read<CategoryRepository>(),
+            queue: context.read<WordQueue>(),
+          )..add(const WordsRequested()),
+          child: const WordsScreen(),
+        );
+      },
     );
   }
 }

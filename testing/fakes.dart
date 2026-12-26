@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/category_repository.dart';
+import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/data/services/connectivity/connectivity_source.dart';
@@ -85,6 +86,13 @@ SettingsRepository fakeSettings({String? apiKey = 'secret-1234'}) =>
       keyVerifier: FakeKeyVerifier(),
       modelCatalog: FakeModelCatalog(),
     );
+
+LanguageRepository fakeLanguages([
+  List<Language> studied = const [Language.en],
+]) => LanguageRepository(
+  FakePreferences()
+    ..values['studied_langs'] = [for (final each in studied) each.code],
+);
 
 class FakeWordRepository extends Fake implements WordRepository {
   FakeWordRepository([List<SavedWord> words = const [], this.categories])

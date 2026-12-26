@@ -81,6 +81,7 @@ void main() {
     await tester.pumpWidget(
       LexiconApp(
         settingsRepository: fakeSettings(),
+        languageRepository: fakeLanguages(),
         wordRepository: words,
         categoryRepository: FakeCategoryRepository(),
         wordQueue: FakeWordQueue(words),
@@ -167,6 +168,7 @@ void main() {
     await tester.pumpWidget(
       LexiconApp(
         settingsRepository: fakeSettings(),
+        languageRepository: fakeLanguages(),
         wordRepository: words,
         categoryRepository: FakeCategoryRepository(),
         wordQueue: queue,

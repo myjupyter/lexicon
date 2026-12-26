@@ -5,7 +5,6 @@ import 'package:uuid/uuid.dart';
 import '../../data/repositories/language_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../data/repositories/word_repository.dart';
-import '../models/language.dart';
 import '../models/pipeline.dart';
 import '../models/pipeline_store.dart';
 import '../models/word.dart';
@@ -72,7 +71,7 @@ class WordQueue {
     if (entered.isEmpty) throw const EmptyInput();
     if (entered.runes.length > maxInputLength) throw const InputTooLong();
 
-    final language = (await _languages.selection()).active ?? Language.en;
+    final language = (await _languages.selection()).active!;
     final savedId = await _words.findIdByInput(entered, language: language);
     if (savedId != null) return AddedWord(savedId, wasAlreadySaved: true);
 

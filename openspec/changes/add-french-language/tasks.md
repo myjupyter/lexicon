@@ -23,8 +23,8 @@ Read `docs/arch_guide.md` first. Each group ends with `flutter analyze` and `flu
 
 ## 4. Language selection screen
 
-- [ ] 4.1 Build the card grid with flags and endonyms and show it while nothing is selected; verify widget tests for disabled Continue, multi-selection, and restart
-- [ ] 4.2 Commit
+- [x] 4.1 Build the card grid with flags and endonyms and show it while nothing is selected; verify widget tests for disabled Continue, multi-selection, and restart
+- [x] 4.2 Commit
 
 ## 5. Drawer and per-language screens
 

@@ -18,6 +18,7 @@ void main() {
     await tester.pumpWidget(
       LexiconApp(
         settingsRepository: fakeSettings(),
+        languageRepository: fakeLanguages(),
         wordRepository: queue.repository,
         categoryRepository: FakeCategoryRepository(),
         wordQueue: queue,

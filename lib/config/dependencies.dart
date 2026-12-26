@@ -60,6 +60,7 @@ LexiconApp buildApp() {
   unawaited(resumeTriggers.start());
   return LexiconApp(
     settingsRepository: settingsRepository,
+    languageRepository: languageRepository,
     wordRepository: wordRepository,
     categoryRepository: CategoryRepository(database),
     wordQueue: WordQueue(
