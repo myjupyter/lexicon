@@ -33,7 +33,11 @@ The system SHALL let the user choose Russian or English as the native language, 
 
 #### Scenario: Applies to new analyses only
 - **WHEN** the user changes the native language
-- **THEN** new analyses use the new language and saved words stay unchanged
+- **THEN** newly added words use the new language and saved words stay unchanged
+
+#### Scenario: Unfinished word keeps its language
+- **WHEN** the language is changed while a word is unfinished
+- **THEN** the rest of that word is written in the language chosen when it was added
 
 ### Requirement: API key entry with validation
 The system SHALL let the user enter or paste a Gemini API key and SHALL check it with the provider before saving. An invalid key SHALL NOT be saved.
@@ -66,7 +70,7 @@ The system SHALL let the user remove the stored API key.
 
 #### Scenario: Remove
 - **WHEN** the user removes the key
-- **THEN** the key is deleted from the device and adding a word leads to settings again
+- **THEN** the key is deleted from the device and words added afterwards wait for a key
 
 ### Requirement: Secure key storage
 The system SHALL store the API key only in the platform's secure storage on the device and SHALL never display it in full after saving.

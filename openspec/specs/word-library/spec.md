@@ -6,26 +6,8 @@ Keeps the user's analysed words on the device so they can browse them, open a fu
 
 ## Requirements
 
-### Requirement: Save on successful analysis
-The system SHALL save a word only after a successful analysis, and then SHALL close the add flow and open the saved word's details.
-
-#### Scenario: Successful add
-- **WHEN** the analysis of "ran" succeeds
-- **THEN** a word with lemma "run" is saved, the add sheet closes, and its details open
-
-#### Scenario: Failed analysis saves nothing
-- **WHEN** the analysis fails or the input is not ok
-- **THEN** nothing is saved and the entered text stays in the field
-
-### Requirement: Add flow cannot be dismissed mid-request
-The system SHALL keep the add sheet open and the input locked while an analysis is in progress.
-
-#### Scenario: Swipe during request
-- **WHEN** an analysis is running and the user swipes the sheet down
-- **THEN** the sheet stays open and shows a progress indicator
-
 ### Requirement: Duplicate prevention
-The system SHALL NOT save a second word with the same lemma (case-insensitive). When the input or the analysed lemma matches a saved word, it SHALL open the existing word and tell the user it is already saved.
+The system SHALL NOT keep a second word with the same lemma (case-insensitive). When the input matches a saved word it SHALL open that word; when an analysed lemma matches one, it SHALL remove the new word and tell the user.
 
 #### Scenario: Same word entered again
 - **WHEN** "Run" is saved and the user submits "run"
@@ -33,10 +15,10 @@ The system SHALL NOT save a second word with the same lemma (case-insensitive). 
 
 #### Scenario: Inflected form of saved word
 - **WHEN** "run" is saved and the user submits "ran"
-- **THEN** after analysis the new result is discarded and the existing "run" card opens with a notice
+- **THEN** after the check the new "ran" word is removed and a notice says "run" is already saved
 
 ### Requirement: Word list
-The system SHALL list saved words newest first. Each row SHALL show the lemma, the transcription, and a short preview: translations of the first senses, or the beginning of the first meaning when there are no translations.
+The system SHALL list saved words newest first. Each row SHALL show the lemma (the entered word until known), the first group's transcription, a short preview from the first senses, and a mark when the word is not finished.
 
 #### Scenario: Ordering
 - **WHEN** the user saved "run" and then "receive"
@@ -50,8 +32,12 @@ The system SHALL list saved words newest first. Each row SHALL show the lemma, t
 - **WHEN** no words are saved
 - **THEN** the list shows a hint to tap the add button to add the first word
 
+#### Scenario: Unfinished word
+- **WHEN** a word is waiting, running, failed, or needs the user
+- **THEN** its row shows that state and updates without reopening the screen
+
 ### Requirement: Word details
-The system SHALL show the full card: lemma, transcription, the entered form when it differs from the lemma, and every sense in order with its part of speech, translations, meaning, grammar notes, and examples with their translations.
+The system SHALL show the card with what is ready: lemma, the entered form when it differs, and each part-of-speech group with its transcription and senses (translations, meaning, grammar notes, examples), plus the state of anything unfinished.
 
 #### Scenario: Entered form differs
 - **WHEN** the user opens a word entered as "ran"
@@ -60,6 +46,10 @@ The system SHALL show the full card: lemma, transcription, the entered form when
 #### Scenario: Missing optional parts are hidden
 - **WHEN** a sense has no translations or empty grammar notes
 - **THEN** those parts are not shown
+
+#### Scenario: Group still waiting
+- **WHEN** the user opens a word with one filled group and one unfinished group
+- **THEN** the filled group is shown and the other shows its state
 
 ### Requirement: Delete a word
 The system SHALL let the user delete a word from its details after confirmation.
@@ -85,3 +75,10 @@ Saved words SHALL survive app restarts.
 #### Scenario: Restart
 - **WHEN** the user saves a word and restarts the app
 - **THEN** the word is still in the list
+
+### Requirement: Save on submission
+The system SHALL save a word as soon as it is submitted, close the add flow, and show the word in the list, without waiting for any request.
+
+#### Scenario: Add while offline
+- **WHEN** the device is offline and the user submits "run"
+- **THEN** the sheet closes and "run" is listed as waiting

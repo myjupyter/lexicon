@@ -44,4 +44,4 @@ Each numbered group is one chunk of at most 2 hours and ends with `flutter analy
 
 ## 7. Integration check
 
-- [ ] 7.1 On a device with a real key: add "run", "record", "lead", "set", "ran" (duplicate) and "recieve"; add a word offline, restore the network; close the app mid-fill and reopen; remove the key and add a word. Verify behaviour matches the specs and no response is truncated
+- [x] 7.1 On a device with a real key: add "run", "record", "lead", "set", "ran" (duplicate) and "recieve"; add a word offline, restore the network; close the app mid-fill and reopen; remove the key and add a word. Verify behaviour matches the specs and no response is truncated

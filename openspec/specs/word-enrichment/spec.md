@@ -1,0 +1,113 @@
+# word-enrichment Specification
+
+## Purpose
+
+Fills saved words with their explanations in the background, keeping the progress on the device so that interrupted work can be finished later.
+
+## Requirements
+
+### Requirement: Explicit enrichment state
+The system SHALL persist for each word the state of its enrichment (waiting, running, finished, failed, or needs the user) with the state of every step and the reason it last stopped.
+
+#### Scenario: State survives a restart
+- **WHEN** enrichment failed for a word and the app is restarted
+- **THEN** the word is still marked unfinished with the same reason
+
+#### Scenario: Interrupted while running
+- **WHEN** the app is closed while a step is running
+- **THEN** on the next start the step is waiting again and is run again
+
+### Requirement: Stepwise filling
+The system SHALL first check the word and determine its part-of-speech groups, then fill each group in a separate step, saving the result of each step as soon as it succeeds.
+
+#### Scenario: Partial entry
+- **WHEN** the first of two groups is filled and the second fails
+- **THEN** the first group is kept and shown and the second is marked unfinished
+
+#### Scenario: Resume only what is missing
+- **WHEN** enrichment of a partly filled word is resumed
+- **THEN** no request is sent for the steps that already succeeded
+
+### Requirement: One word at a time
+The system SHALL run at most one request at a time and SHALL work through waiting words in the order they were added, finishing the steps of one word before starting the next.
+
+#### Scenario: Several words added
+- **WHEN** the user adds "run" and then "record" in quick succession
+- **THEN** no request for "record" starts until "run" is finished or has stopped
+
+### Requirement: Failure of one word
+The system SHALL mark a word as failed and continue with the next one when the failure concerns only that word: invalid model output or a safety block.
+
+#### Scenario: Blocked word
+- **WHEN** the request for the first of two waiting words is blocked
+- **THEN** the first word is marked failed and the second is processed
+
+### Requirement: Failure of every word
+The system SHALL pause the queue and leave words waiting when the failure would affect every word: no network, rate or quota limit, missing or invalid key, unsupported region, or provider server error.
+
+#### Scenario: Offline
+- **WHEN** several words are waiting and the device has no network
+- **THEN** all of them stay waiting and none is marked failed
+
+#### Scenario: Short rate limit
+- **WHEN** the provider reports a rate limit
+- **THEN** the system waits and continues by itself
+
+#### Scenario: Lasting rate limit
+- **WHEN** the rate limit is still reported after the last attempt
+- **THEN** the queue stays paused until another resume trigger
+
+### Requirement: Step retry policy
+The system SHALL retry a failed step according to a policy set for that step and kind of failure, defining the maximum number of attempts and how the delay between them grows: none, fixed, linear, or exponential.
+
+#### Scenario: Growing delay
+- **WHEN** the provider keeps reporting a server error
+- **THEN** the step is attempted 4 times with delays of 5, 10, and 20 seconds, and then the queue pauses
+
+#### Scenario: Rate limit delays
+- **WHEN** the provider keeps reporting a rate limit
+- **THEN** the step is attempted 4 times with delays of 60, 120, and 180 seconds
+
+#### Scenario: Failure that is not retried
+- **WHEN** the provider rejects the key
+- **THEN** the step is attempted once
+
+#### Scenario: Delay is kept
+- **WHEN** another word is added while a step waits for its next attempt
+- **THEN** the step is not attempted before the delay has passed
+
+#### Scenario: Attempts start over
+- **WHEN** the user taps Retry
+- **THEN** the step is attempted at once with a fresh count
+
+### Requirement: Resumption
+The system SHALL resume waiting work when a word is added, the app starts or returns to the foreground, the network is restored, or a key is saved.
+
+#### Scenario: Network restored
+- **WHEN** words are waiting because the device was offline and the network returns while the app is open
+- **THEN** they are filled without any user action
+
+### Requirement: Manual retry
+The system SHALL let the user retry a failed or paused word.
+
+#### Scenario: Retry a failed word
+- **WHEN** the user taps Retry on a failed word
+- **THEN** its missing steps are queued again
+
+### Requirement: Stop notice
+The system SHALL show an in-app notice with the reason when the queue pauses and needs the user's attention.
+
+#### Scenario: Quota exhausted
+- **WHEN** the queue stays paused because of the rate limit
+- **THEN** a notice says that words could not be completed and why
+
+#### Scenario: Missing key
+- **WHEN** words are waiting and no key is stored
+- **THEN** the notice asks for a key and offers to open settings
+
+### Requirement: Removed words
+The system SHALL discard the results of work on a word that has been deleted.
+
+#### Scenario: Deleted during a request
+- **WHEN** the user deletes a word while its request is running
+- **THEN** the word does not reappear and the queue continues
