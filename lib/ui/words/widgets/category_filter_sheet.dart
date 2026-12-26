@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../categories/widgets/categories_screen.dart';
 import '../../categories/widgets/category_dialog.dart';
 import '../../categories/widgets/category_sheet.dart';
+import '../../core/adaptive_modal.dart';
 import '../view_models/words_bloc.dart';
 
 class CategoryFilterSheet extends StatelessWidget {
@@ -11,11 +12,9 @@ class CategoryFilterSheet extends StatelessWidget {
 
   static Future<void> show(BuildContext context) {
     final bloc = context.read<WordsBloc>();
-    return showModalBottomSheet<void>(
-      context: context,
+    return showAdaptiveModal<void>(
+      context,
       showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (_) =>
           BlocProvider.value(value: bloc, child: const CategoryFilterSheet()),
     );
@@ -28,7 +27,7 @@ class CategoryFilterSheet extends StatelessWidget {
 
   void _editCategories(BuildContext context) => Navigator.pushReplacement(
     context,
-    CategoriesScreen.route(context.read<WordsBloc>().language),
+    CategoriesScreen.route(context, context.read<WordsBloc>().language),
   );
 
   @override

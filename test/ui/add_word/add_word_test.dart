@@ -128,6 +128,13 @@ void main() {
       expect(find.byType(AddWordSheet), findsNothing);
     });
 
+    testWidgets('is a dialog on desktop', (tester) async {
+      await openSheet(tester);
+
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+    }, variant: TargetPlatformVariant.desktop());
+
     testWidgets('closes and offers to add from a text', (tester) async {
       fromTextCount = 0;
       await openSheet(tester);

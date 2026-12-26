@@ -22,8 +22,10 @@ void main() {
         child: MaterialApp(
           home: Builder(
             builder: (context) => TextButton(
-              onPressed: () =>
-                  Navigator.push(context, CategoriesScreen.route(Language.en)),
+              onPressed: () => Navigator.push(
+                context,
+                CategoriesScreen.route(context, Language.en),
+              ),
               child: const Text('Open'),
             ),
           ),
@@ -64,6 +66,16 @@ void main() {
     expect(find.text('🍎 Food'), findsOneWidget);
     expect(find.text('Travel'), findsOneWidget);
   });
+
+  testWidgets('is a dialog with a close button on desktop', (tester) async {
+    await open(tester, FakeCategoryRepository());
+
+    expect(find.byType(Dialog), findsOneWidget);
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CategoriesScreen), findsNothing);
+  }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('limits the icon to one emoji', (tester) async {
     final categories = FakeCategoryRepository();

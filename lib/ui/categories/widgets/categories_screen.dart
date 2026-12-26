@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/language.dart';
+import '../../core/adaptive_modal.dart';
 import '../view_models/categories_bloc.dart';
 import 'category_dialog.dart';
 import 'category_search.dart';
@@ -11,14 +12,17 @@ import 'category_search.dart';
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
 
-  static Route<void> route(Language language) => MaterialPageRoute(
-    builder: (context) => BlocProvider(
-      create: (context) =>
-          CategoriesBloc(context.read<CategoryRepository>(), language: language)
-            ..add(const CategoriesRequested()),
-      child: const CategoriesScreen(),
-    ),
-  );
+  static Route<void> route(BuildContext context, Language language) =>
+      adaptiveScreenRoute(
+        context,
+        builder: (context) => BlocProvider(
+          create: (context) => CategoriesBloc(
+            context.read<CategoryRepository>(),
+            language: language,
+          )..add(const CategoriesRequested()),
+          child: const CategoriesScreen(),
+        ),
+      );
 
   Future<void> _confirmDeletion(
     BuildContext context,
@@ -68,6 +72,7 @@ class CategoriesScreen extends StatelessWidget {
           },
           builder: (context, searchToggle, list) => Scaffold(
             appBar: AppBar(
+              leading: isDesktop ? const CloseButton() : null,
               title: const Text('Categories'),
               actions: [?searchToggle],
             ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../categories/widgets/category_dialog.dart';
 import '../../categories/widgets/category_sheet.dart';
+import '../../core/adaptive_modal.dart';
 import '../view_models/word_categories_bloc.dart';
 
 class WordCategoriesSheet extends StatelessWidget {
@@ -10,11 +11,9 @@ class WordCategoriesSheet extends StatelessWidget {
 
   static Future<void> show(BuildContext context) {
     final bloc = context.read<WordCategoriesBloc>();
-    return showModalBottomSheet<void>(
-      context: context,
+    return showAdaptiveModal<void>(
+      context,
       showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (_) =>
           BlocProvider.value(value: bloc, child: const WordCategoriesSheet()),
     );

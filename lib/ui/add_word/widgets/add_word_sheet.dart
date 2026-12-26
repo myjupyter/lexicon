@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/use_cases/word_queue.dart';
+import '../../core/adaptive_modal.dart';
 import '../../core/language_flag.dart';
 import '../view_models/add_word_bloc.dart';
 
@@ -21,10 +22,8 @@ class AddWordSheet extends StatefulWidget {
     BuildContext context,
     Language language, {
     required VoidCallback onFromText,
-  }) => showModalBottomSheet<AddWordCompleted>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
+  }) => showAdaptiveModal<AddWordCompleted>(
+    context,
     builder: (context) => BlocProvider(
       create: (context) => AddWordBloc(context.read<WordQueue>()),
       child: AddWordSheet(language: language, onFromText: onFromText),

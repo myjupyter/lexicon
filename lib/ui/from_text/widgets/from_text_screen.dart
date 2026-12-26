@@ -5,6 +5,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/use_cases/context/text_translator.dart';
 import '../../../domain/use_cases/word_queue.dart';
+import '../../core/adaptive_modal.dart';
 import '../../core/missing_key_dialog.dart';
 import '../../core/run_state_text.dart';
 import '../../settings/widgets/ai_model_screen.dart';
@@ -14,20 +15,24 @@ import 'selectable_words.dart';
 class FromTextScreen extends StatefulWidget {
   const FromTextScreen({super.key});
 
-  static Route<FromTextSaved> route(Language language) => MaterialPageRoute(
-    builder: (context) => BlocProvider(
-      create: (context) => FromTextBloc(
-        language: language,
-        translator: context.read<TextTranslator>(),
-        settings: context.read<SettingsRepository>(),
-        queue: context.read<WordQueue>(),
-      ),
-      child: const FromTextScreen(),
-    ),
-  );
+  static Route<FromTextSaved> route(BuildContext context, Language language) =>
+      adaptiveScreenRoute(
+        context,
+        // A stray click outside must not discard the typed text.
+        barrierDismissible: false,
+        builder: (context) => BlocProvider(
+          create: (context) => FromTextBloc(
+            language: language,
+            translator: context.read<TextTranslator>(),
+            settings: context.read<SettingsRepository>(),
+            queue: context.read<WordQueue>(),
+          ),
+          child: const FromTextScreen(),
+        ),
+      );
 
   static Future<bool> open(BuildContext context, Language language) async {
-    final saved = await Navigator.push(context, route(language));
+    final saved = await Navigator.push(context, route(context, language));
     if (saved == null) return false;
     if (saved.needsApiKey && context.mounted) {
       final shouldOpenSettings = await MissingKeyDialog.show(
@@ -61,7 +66,10 @@ class _FromTextScreenState extends State<FromTextScreen> {
       listenWhen: (_, state) => state is FromTextSaved,
       listener: (context, state) => Navigator.pop(context, state),
       builder: (context, state) => Scaffold(
-        appBar: AppBar(title: const Text('From text')),
+        appBar: AppBar(
+          leading: isDesktop ? const CloseButton() : null,
+          title: const Text('From text'),
+        ),
         body: SafeArea(
           child: switch (state) {
             FromTextEntering() => _TextInput(controller: _controller),

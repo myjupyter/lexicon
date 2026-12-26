@@ -279,6 +279,24 @@ void main() {
       expect(preferences.values['model_id'], 'gemini-next');
     });
 
+    testWidgets('the models can be searched in a dialog on desktop', (
+      tester,
+    ) async {
+      catalog.modelIds = [defaultModel, 'gemini-next'];
+      await openScreen(tester);
+      await tapText(tester, defaultModel);
+      expect(find.byType(Dialog), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), ' NEXT');
+      await tester.pump();
+      expect(find.widgetWithText(ListTile, 'gemini-next'), findsOneWidget);
+      expect(find.byIcon(Icons.check), findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'absent');
+      await tester.pump();
+      expect(find.text('No matching models'), findsOneWidget);
+    }, variant: TargetPlatformVariant.desktop());
+
     testWidgets('marks a chosen model that is not listed', (tester) async {
       catalog.modelIds = ['gemini-next'];
       await openScreen(tester);

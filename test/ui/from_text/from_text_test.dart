@@ -204,6 +204,22 @@ void main() {
       find.ancestor(of: find.text(label), matching: find.byType(FilledButton)),
     );
 
+    testWidgets('is a dialog on desktop that a click outside keeps open', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.byType(Dialog), findsOneWidget);
+
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.byType(FromTextScreen), findsOneWidget);
+
+      await tester.tap(find.byType(CloseButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(FromTextScreen), findsNothing);
+      expect(wasSaved, isFalse);
+    }, variant: TargetPlatformVariant.desktop());
+
     testWidgets('sends nothing before confirmation and states the limit', (
       tester,
     ) async {
