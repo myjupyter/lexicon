@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/language.dart';
 import '../../core/language_flag.dart';
-import '../../core/language_labels.dart';
 import '../../settings/widgets/settings_screen.dart';
 import '../view_models/languages_bloc.dart';
 import 'language_selection_screen.dart';
@@ -49,7 +49,7 @@ class LanguageDrawer extends StatelessWidget {
                 for (final language in selection.studied)
                   ListTile(
                     leading: LanguageFlag(language),
-                    title: Text(language.endonym),
+                    title: Text(profileFor(language).endonym),
                     trailing: language == selection.active
                         ? const Icon(Icons.check)
                         : null,

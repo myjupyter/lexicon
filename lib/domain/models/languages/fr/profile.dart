@@ -1,9 +1,27 @@
 import '../../details_spec.dart';
+import '../../gender.dart';
 import '../../language_profile.dart';
 import '../../part_of_speech.dart';
 import 'conjugation.dart';
 
 const frenchProfile = LanguageProfile(
+  endonym: 'Français',
+  wrongLanguageMessage: 'This is not a French word',
+  partsOfSpeech: [
+    PartOfSpeech.noun,
+    PartOfSpeech.verb,
+    PartOfSpeech.adjective,
+    PartOfSpeech.adverb,
+    PartOfSpeech.pronoun,
+    PartOfSpeech.preposition,
+    PartOfSpeech.conjunction,
+    PartOfSpeech.interjection,
+    PartOfSpeech.determiner,
+    PartOfSpeech.phrasalVerb,
+    PartOfSpeech.idiom,
+    PartOfSpeech.phrase,
+  ],
+  genders: [Gender.masculine, Gender.feminine, Gender.masculineOrFeminine],
   acceptedExamples: 'e.g. "allais", "se souvenir", "avoir faim"',
   acceptedVariants:
       'A word typed with its article, elided or not ("l\'école",\n'
@@ -19,29 +37,55 @@ const frenchProfile = LanguageProfile(
       '  of "suivre".',
   accent: 'standard French as spoken in France',
   accentLabel: 'FR',
-  hasNounGender: true,
   conjugation: FrenchConjugation(),
   details: {
     PartOfSpeech.verb: DetailsSpec(
       attributes: [
-        AttributeSpec('group', ['first', 'second', 'third']),
-        AttributeSpec('auxiliary', ['avoir', 'être', 'both']),
-        AttributeSpec('pronominal', ['yes', 'no']),
+        AttributeSpec('group', {
+          'first': 'first group',
+          'second': 'second group',
+          'third': 'third group',
+        }),
+        AttributeSpec('auxiliary', {
+          'avoir': 'with avoir',
+          'être': 'with être',
+          'both': 'with avoir or être',
+        }),
+        AttributeSpec('pronominal', {
+          'yes': 'pronominal',
+          'no': 'not pronominal',
+        }),
       ],
       forms: [
-        FormSpec('past_participle', 'the past participle'),
-        FormSpec('present_participle', 'the present participle'),
+        FormSpec('past_participle', 'Past participle', 'the past participle'),
+        FormSpec(
+          'present_participle',
+          'Present participle',
+          'the present participle',
+        ),
       ],
     ),
     PartOfSpeech.noun: DetailsSpec(
-      forms: [FormSpec('plural', 'the plural'), counterpartForm],
+      forms: [FormSpec('plural', 'Plural', 'the plural'), counterpartForm],
     ),
     PartOfSpeech.adjective: DetailsSpec(
       forms: [
-        FormSpec('masculine_singular', 'the masculine singular'),
-        FormSpec('feminine_singular', 'the feminine singular'),
-        FormSpec('masculine_plural', 'the masculine plural'),
-        FormSpec('feminine_plural', 'the feminine plural'),
+        FormSpec(
+          'masculine_singular',
+          'Masculine singular',
+          'the masculine singular',
+        ),
+        FormSpec(
+          'feminine_singular',
+          'Feminine singular',
+          'the feminine singular',
+        ),
+        FormSpec(
+          'masculine_plural',
+          'Masculine plural',
+          'the masculine plural',
+        ),
+        FormSpec('feminine_plural', 'Feminine plural', 'the feminine plural'),
       ],
     ),
   },

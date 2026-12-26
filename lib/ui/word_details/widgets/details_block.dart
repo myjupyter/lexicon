@@ -1,12 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/details_spec.dart';
 import '../../../domain/models/word_group.dart';
-import '../../core/detail_labels.dart';
 import 'example_text.dart';
 
 class DetailsBlock extends StatelessWidget {
-  const DetailsBlock({super.key, this.details, this.stateText});
+  const DetailsBlock({
+    super.key,
+    required this.spec,
+    this.details,
+    this.stateText,
+  });
 
+  final DetailsSpec spec;
   final GroupDetails? details;
   final String? stateText;
 
@@ -16,7 +22,7 @@ class DetailsBlock extends StatelessWidget {
     final secondary = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final attributes = attributeSummary(details?.attributes ?? const {});
+    final attributes = spec.attributeSummary(details?.attributes ?? const {});
     final forms = details?.forms ?? const <String, WordForm>{};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -33,14 +39,14 @@ class DetailsBlock extends StatelessWidget {
                 children: [
                   if (attributes.isNotEmpty)
                     Text(attributes.join(' · '), style: secondary),
-                  if (forms.isNotEmpty) _FormsTable(forms),
+                  if (forms.isNotEmpty) _FormsTable(spec, forms),
                 ],
               ),
             ),
           ),
         for (final MapEntry(:key, :value) in forms.entries)
           if (value.transcription != null || value.examples.isNotEmpty)
-            _FormCard(label: formLabel(key) ?? key, form: value),
+            _FormCard(label: spec.formLabel(key), form: value),
         if (stateText case final stateText?)
           Text('Forms · $stateText', style: secondary),
       ],
@@ -49,8 +55,9 @@ class DetailsBlock extends StatelessWidget {
 }
 
 class _FormsTable extends StatelessWidget {
-  const _FormsTable(this.forms);
+  const _FormsTable(this.spec, this.forms);
 
+  final DetailsSpec spec;
   final Map<String, WordForm> forms;
 
   @override
@@ -68,7 +75,7 @@ class _FormsTable extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: 16, bottom: 4),
                 child: Text(
-                  formLabel(key) ?? key,
+                  spec.formLabel(key),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

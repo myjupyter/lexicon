@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../core/language_flag.dart';
-import '../../core/language_labels.dart';
 import '../view_models/add_word_bloc.dart';
 
 class AddWordSheet extends StatefulWidget {
@@ -63,7 +63,7 @@ class _AddWordSheetState extends State<AddWordSheet> {
               children: [
                 LanguageFlag(widget.language),
                 Text(
-                  'Add to ${widget.language.endonym}',
+                  'Add to ${profileFor(widget.language).endonym}',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],

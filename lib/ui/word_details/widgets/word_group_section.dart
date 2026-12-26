@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/details_spec.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/word_group.dart';
-import '../../core/detail_labels.dart';
 import '../../core/word_labels.dart';
 import 'details_block.dart';
 import 'sense_card.dart';
@@ -41,6 +41,9 @@ class WordGroupSection extends StatelessWidget {
     final theme = Theme.of(context);
     final secondaryColor = theme.colorScheme.onSurfaceVariant;
     final senses = group.senses ?? const <WordSense>[];
+    final spec =
+        profileFor(language).detailsFor(group.partOfSpeech) ??
+        const DetailsSpec();
     final isConjugable = conjugationFor(language, group) != null;
     final hasDetails =
         !isConjugable && (group.details != null || detailsStateText != null);
@@ -80,7 +83,7 @@ class WordGroupSection extends StatelessWidget {
                 label: const Text('Conjugation'),
               ),
               Text(
-                attributeSummary(group.details!.attributes).join(' · '),
+                spec.attributeSummary(group.details!.attributes).join(' · '),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: secondaryColor,
                 ),
@@ -101,7 +104,11 @@ class WordGroupSection extends StatelessWidget {
             onSelectionChanged: (selection) => onViewChanged(selection.single),
           ),
         if (hasDetails && showsDetails)
-          DetailsBlock(details: group.details, stateText: detailsStateText)
+          DetailsBlock(
+            spec: spec,
+            details: group.details,
+            stateText: detailsStateText,
+          )
         else ...[
           for (final (index, sense) in senses.indexed)
             SenseCard(

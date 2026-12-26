@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/language.dart';
 import '../../core/language_flag.dart';
-import '../../core/language_labels.dart';
 import '../view_models/languages_bloc.dart';
 
 class LanguageSelectionScreen extends StatefulWidget {
@@ -94,7 +94,10 @@ class _LanguageCard extends StatelessWidget {
                 spacing: 8,
                 children: [
                   LanguageFlag(language, width: 64),
-                  Text(language.endonym, style: theme.textTheme.titleMedium),
+                  Text(
+                    profileFor(language).endonym,
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ],
               ),
               if (isChosen)

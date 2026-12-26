@@ -1,5 +1,6 @@
 import 'conjugation.dart';
 import 'details_spec.dart';
+import 'gender.dart';
 import 'language.dart';
 import 'languages/en/profile.dart';
 import 'languages/fr/profile.dart';
@@ -8,6 +9,10 @@ import 'word_group.dart';
 
 class LanguageProfile {
   const LanguageProfile({
+    required this.endonym,
+    required this.wrongLanguageMessage,
+    required this.partsOfSpeech,
+    required this.genders,
     required this.acceptedExamples,
     required this.acceptedVariants,
     required this.typoRule,
@@ -15,11 +20,14 @@ class LanguageProfile {
     required this.variantExamples,
     required this.accent,
     required this.accentLabel,
-    required this.hasNounGender,
     required this.conjugation,
     required this._details,
   });
 
+  final String endonym;
+  final String wrongLanguageMessage;
+  final List<PartOfSpeech> partsOfSpeech;
+  final List<Gender> genders;
   final String acceptedExamples;
   final String acceptedVariants;
   final String typoRule;
@@ -27,9 +35,10 @@ class LanguageProfile {
   final String variantExamples;
   final String accent;
   final String accentLabel;
-  final bool hasNounGender;
   final ConjugationBuilder? conjugation;
   final Map<PartOfSpeech, DetailsSpec> _details;
+
+  bool get hasNounGender => genders.isNotEmpty;
 
   DetailsSpec? detailsFor(PartOfSpeech partOfSpeech) => _details[partOfSpeech];
 }

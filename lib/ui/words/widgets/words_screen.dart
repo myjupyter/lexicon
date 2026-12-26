@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
-import '../../core/language_labels.dart';
 import '../../languages/widgets/language_drawer.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../../word_details/widgets/word_details_screen.dart';
@@ -60,7 +60,9 @@ class WordsScreen extends StatelessWidget {
         );
       },
       builder: (context, state) => Scaffold(
-        appBar: AppBar(title: Text(context.read<WordsBloc>().language.endonym)),
+        appBar: AppBar(
+          title: Text(profileFor(context.read<WordsBloc>().language).endonym),
+        ),
         drawer: const LanguageDrawer(),
         body: switch (state) {
           WordsLoading() => const Center(child: CircularProgressIndicator()),

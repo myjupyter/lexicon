@@ -1,4 +1,5 @@
 import '../../domain/models/language.dart';
+import '../../domain/models/language_profile.dart';
 import '../../domain/models/pipeline.dart';
 
 String runStateText(PipelineRun run, Language language) => switch (run.status) {
@@ -29,9 +30,8 @@ String stepErrorText(StepError error, {Language? language}) => switch (error) {
   StepError.blocked => 'Blocked by safety filters',
   StepError.misspelled => 'This looks misspelled',
   StepError.wrongLanguage => switch (language) {
-    Language.en => 'This is not an English word',
-    Language.fr => 'This is not a French word',
-    Language.ru || null => 'This word is in another language',
+    final language? => profileFor(language).wrongLanguageMessage,
+    null => 'This word is in another language',
   },
   StepError.notAWord => 'This does not look like a word',
   StepError.ambiguous => 'Choose which word you meant',
