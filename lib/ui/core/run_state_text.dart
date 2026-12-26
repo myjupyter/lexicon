@@ -34,6 +34,7 @@ String stepErrorText(StepError error, {Language? language}) => switch (error) {
     Language.ru || null => 'This word is in another language',
   },
   StepError.notAWord => 'This does not look like a word',
+  StepError.ambiguous => 'Choose which word you meant',
   StepError.unexpected => 'Something went wrong',
 };
 

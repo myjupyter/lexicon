@@ -8,11 +8,18 @@ import '../../models/pipeline.dart';
 import '../../models/retry_policy.dart';
 import '../../models/word.dart';
 import '../pipeline/pipeline_definition.dart';
+import 'choose_handler.dart';
 import 'classify_handler.dart';
 import 'group_handler.dart';
 
 const classifyStep = 'classify';
+const chooseStep = 'choose';
 const groupStep = 'group';
+
+List<NewStep> groupSteps({int from = 0, required int count}) => [
+  for (var index = from; index < from + count; index++)
+    NewStep(groupStep, argument: '$index'),
+];
 
 PipelineDefinition enrichmentPipeline({
   required LanguageModel model,
@@ -31,6 +38,7 @@ PipelineDefinition enrichmentPipeline({
         words: words,
         onDuplicate: onDuplicate,
       ),
+      chooseStep: const ChooseHandler(),
       groupStep: GroupHandler(requests: requests, words: words),
     },
   );

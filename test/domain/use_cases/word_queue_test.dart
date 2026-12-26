@@ -360,4 +360,178 @@ void main() {
 
     expect(model.instructions.last, contains('Russian-speaking person'));
   });
+
+  Map<String, dynamic> Function(String) answering(
+    List<Map<String, dynamic>> variants,
+  ) =>
+      (message) => message.startsWith('Word:')
+      ? groupResponse()
+      : variantsResponse(variants);
+
+  final lie = [
+    variantResponse(lemma: 'lie', hint: 'лежать'),
+    variantResponse(lemma: 'lie', hint: 'лгать'),
+  ];
+  final suis = [
+    variantResponse(lemma: 'être', hint: 'быть'),
+    variantResponse(lemma: 'suivre', hint: 'следовать'),
+  ];
+
+  Future<ChoiceOutcome> choose(String wordId, List<int> indexes) async {
+    final variants = (await wordOf(wordId)).variants;
+    final outcome = await queue.choose(wordId, [
+      for (final index in indexes) variants[index],
+    ]);
+    await queue.wake();
+    return outcome;
+  }
+
+  Future<List<Word>> savedWords() async => [
+    for (final saved
+        in await words.watchNewestFirst(language: Language.en).first)
+      saved.word,
+  ];
+
+  test('waits for a choice between several variants', () async {
+    model.respond = answering(lie);
+
+    final id = await addAndFinish('lie');
+
+    expect(model.requests, ['lie']);
+    expect((await runOf(id))!.status, PipelineStatus.needsInput);
+    expect((await runOf(id))!.error, StepError.ambiguous);
+    final word = await wordOf(id);
+    expect(word.lemma, isNull);
+    expect(word.groups, isEmpty);
+    expect(word.variants.map((variant) => variant.hint), ['лежать', 'лгать']);
+  });
+
+  test('fills the next word while one waits for a choice', () async {
+    model.respond = (message) => switch (message) {
+      'lie' => variantsResponse(lie),
+      'run' => classifyResponse(),
+      _ => groupResponse(),
+    };
+
+    final waiting = await queue.add('lie');
+    final next = await queue.add('run');
+    await queue.wake();
+
+    expect((await runOf(waiting.wordId))!.status, PipelineStatus.needsInput);
+    expect((await runOf(next.wordId))!.status, PipelineStatus.done);
+  });
+
+  test('offers the same variants after a restart without a check', () async {
+    model.respond = answering(lie);
+    final id = await addAndFinish('lie');
+    final offered = (await wordOf(id)).variants;
+    model.requests.clear();
+
+    await worker.start();
+
+    expect(model.requests, isEmpty);
+    expect((await runOf(id))!.status, PipelineStatus.needsInput);
+    expect((await wordOf(id)).variants, offered);
+  });
+
+  test('puts chosen variants with one lemma on one card', () async {
+    model.respond = answering(lie);
+    final id = await addAndFinish('lie');
+    model.requests.clear();
+
+    final outcome = await choose(id, [0, 1]);
+
+    expect(outcome.shownId, id);
+    final word = (await savedWords()).single;
+    expect(word.lemma, 'lie');
+    expect(word.variants, isEmpty);
+    expect(word.groups.map((group) => group.hint), ['лежать', 'лгать']);
+    expect(word.groups.map((group) => group.senses!.length), [1, 1]);
+    expect(model.requests, hasLength(2));
+    expect((await runOf(id))!.status, PipelineStatus.done);
+  });
+
+  test('keeps the unchosen variant of the lemma for later', () async {
+    model.respond = answering(lie);
+    final id = await addAndFinish('lie');
+
+    await choose(id, [1]);
+
+    final word = await wordOf(id);
+    expect(word.groups.map((group) => group.hint), ['лгать']);
+    expect(word.variants.map((variant) => variant.hint), ['лежать']);
+  });
+
+  test('saves and fills a word for each chosen lemma', () async {
+    model.respond = answering(suis);
+    final id = await addAndFinish('suis');
+    model.requests.clear();
+
+    await choose(id, [0, 1]);
+
+    final saved = await savedWords();
+    expect(
+      saved.map((word) => word.lemma),
+      unorderedEquals(['être', 'suivre']),
+    );
+    expect(saved.map((word) => word.enteredWord), ['suis', 'suis']);
+    expect(saved.every((word) => word.groups.single.senses != null), isTrue);
+    expect(model.requests, [
+      'Word: être, Part of speech: verb',
+      'Word: suivre, Part of speech: verb',
+    ]);
+  });
+
+  test('adds only the lemma that is not saved yet', () async {
+    model.respond = answering([suis.first]);
+    final etre = await addAndFinish('être');
+    model.respond = answering(suis);
+    final id = await addAndFinish('suis');
+
+    final outcome = await choose(id, [0, 1]);
+
+    expect(outcome.alreadySaved, ['être']);
+    expect(outcome.shownId, id);
+    expect((await wordOf(id)).lemma, 'suivre');
+    expect((await wordOf(etre)).lemma, 'être');
+    expect(await savedWords(), hasLength(2));
+  });
+
+  test('opens a saved card when every chosen lemma is saved', () async {
+    model.respond = answering([suis.first]);
+    final etre = await addAndFinish('être');
+    model.respond = answering(suis);
+    final id = await addAndFinish('suis');
+
+    final outcome = await choose(id, [0]);
+
+    expect(outcome.shownId, etre);
+    expect(outcome.alreadySaved, ['être']);
+    expect(await words.findWord(id), isNull);
+    expect(await runOf(id), isNull);
+  });
+
+  test('removes a new word whose only lemma is already saved', () async {
+    model.respond = answering([variantResponse(lemma: 'lie')]);
+    await addAndFinish('lie');
+    model.respond = answering(lie);
+
+    final id = await addAndFinish('lies');
+
+    expect(await words.findWord(id), isNull);
+    expect(duplicates, ['lie']);
+  });
+
+  test('ignores an empty or repeated choice', () async {
+    model.respond = answering(lie);
+    final id = await addAndFinish('lie');
+    final offered = (await wordOf(id)).variants;
+
+    await choose(id, []);
+    expect((await runOf(id))!.status, PipelineStatus.needsInput);
+
+    await choose(id, [0]);
+    await queue.choose(id, offered);
+    expect((await wordOf(id)).groups, hasLength(1));
+  });
 }

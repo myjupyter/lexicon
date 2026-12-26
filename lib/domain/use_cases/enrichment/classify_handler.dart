@@ -3,6 +3,7 @@ import '../../models/language_profile.dart';
 import '../../models/pipeline.dart';
 import '../../models/retry_policy.dart';
 import '../../models/word.dart';
+import '../../../utils/lookup_key.dart';
 import '../pipeline/step_handler.dart';
 import 'classify_parser.dart';
 import 'classify_prompt.dart';
@@ -47,20 +48,35 @@ class ClassifyHandler implements StepHandler {
   }
 
   Future<StepResult> _accept(Word word, ValidWord valid, String modelId) async {
-    final variant = valid.variants.first;
-    final savedId = await _words.findIdByLemma(
-      variant.lemma,
-      language: word.studiedLanguage,
-      excludingId: word.id,
-    );
-    if (savedId != null) {
-      return StepDiscarded(
-        write: () async {
-          await _words.delete(word.id);
-          _onDuplicate(variant.lemma);
-        },
+    final lemmas = {
+      for (final variant in valid.variants)
+        lookupKey(variant.lemma): variant.lemma,
+    };
+    if (lemmas.length == 1) {
+      final lemma = lemmas.values.single;
+      final savedId = await _words.findIdByLemma(
+        lemma,
+        language: word.studiedLanguage,
+        excludingId: word.id,
+      );
+      if (savedId != null) {
+        return StepDiscarded(
+          write: () async {
+            await _words.delete(word.id);
+            _onDuplicate(lemma);
+          },
+        );
+      }
+    }
+    if (valid.variants.length > 1) {
+      return StepSucceeded(
+        write: () => _words.updateWord(
+          word.copyWith(variants: valid.variants, modelId: modelId),
+        ),
+        newSteps: const [NewStep(chooseStep)],
       );
     }
+    final variant = valid.variants.single;
     return StepSucceeded(
       write: () => _words.updateWord(
         word.copyWith(
@@ -69,10 +85,7 @@ class ClassifyHandler implements StepHandler {
           modelId: modelId,
         ),
       ),
-      newSteps: [
-        for (var index = 0; index < variant.groups.length; index++)
-          NewStep(groupStep, argument: '$index'),
-      ],
+      newSteps: groupSteps(count: variant.groups.length),
     );
   }
 }

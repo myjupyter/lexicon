@@ -15,6 +15,7 @@ enum StepError {
   misspelled,
   wrongLanguage,
   notAWord,
+  ambiguous,
   unexpected,
 }
 

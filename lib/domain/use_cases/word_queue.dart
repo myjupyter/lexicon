@@ -8,6 +8,9 @@ import '../../data/repositories/word_repository.dart';
 import '../models/pipeline.dart';
 import '../models/pipeline_store.dart';
 import '../models/word.dart';
+import '../models/word_variant.dart';
+import '../../utils/lookup_key.dart';
+import 'enrichment/enrichment.dart';
 import 'pipeline/pipeline_definition.dart';
 import 'pipeline/pipeline_worker.dart';
 
@@ -33,6 +36,13 @@ class AddedWord {
   final String wordId;
   final bool wasAlreadySaved;
   final bool needsApiKey;
+}
+
+class ChoiceOutcome {
+  const ChoiceOutcome(this.shownId, {this.alreadySaved = const []});
+
+  final String shownId;
+  final List<String> alreadySaved;
 }
 
 class WordQueue {
@@ -83,19 +93,7 @@ class WordQueue {
       modelId: await _settings.modelId(),
       createdAt: _now(),
     );
-    await _pipeline.transaction(() async {
-      await _words.insertWord(word);
-      await _pipeline.insertRun(
-        PipelineRun(
-          id: const Uuid().v4(),
-          subject: _subjectOf(word.id),
-          type: _enrichment.type,
-          createdAt: word.createdAt,
-          lane: language.code,
-        ),
-        _enrichment.firstSteps,
-      );
-    });
+    await _pipeline.transaction(() => _insert(word, _enrichment.firstSteps));
     unawaited(wake());
     return AddedWord(word.id, needsApiKey: !await _settings.hasApiKey());
   }
@@ -131,9 +129,110 @@ class WordQueue {
     return wordId;
   }
 
+  Future<ChoiceOutcome> choose(
+    String wordId,
+    List<WordVariant> selected,
+  ) async {
+    final outcome = await _pipeline.transaction(
+      () => _confirm(wordId, selected),
+    );
+    unawaited(wake());
+    return outcome;
+  }
+
   Future<void> delete(String wordId) async {
     await _words.delete(wordId);
     unawaited(wake());
+  }
+
+  Future<ChoiceOutcome> _confirm(
+    String wordId,
+    List<WordVariant> selected,
+  ) async {
+    final word = await _words.findWord(wordId);
+    final run = await _enrichmentRunOf(wordId);
+    if (word == null || run?.error != StepError.ambiguous || selected.isEmpty) {
+      return ChoiceOutcome(wordId);
+    }
+
+    final chosenByLemma = <String, List<WordVariant>>{};
+    for (final variant in word.variants.where(selected.contains)) {
+      (chosenByLemma[lookupKey(variant.lemma)] ??= []).add(variant);
+    }
+    final alreadySaved = <String>[];
+    final savedIds = <String>[];
+    final remaining = <List<WordVariant>>[];
+    for (final chosen in chosenByLemma.values) {
+      final savedId = await _words.findIdByLemma(
+        chosen.first.lemma,
+        language: word.studiedLanguage,
+        excludingId: wordId,
+      );
+      if (savedId == null) {
+        remaining.add(chosen);
+      } else {
+        savedIds.add(savedId);
+        alreadySaved.add(chosen.first.lemma);
+      }
+    }
+    if (remaining.isEmpty) {
+      if (savedIds.isEmpty) return ChoiceOutcome(wordId);
+      await _words.delete(wordId);
+      return ChoiceOutcome(savedIds.first, alreadySaved: alreadySaved);
+    }
+
+    final first = _cardFor(word, remaining.first);
+    await _words.updateWord(first);
+    await _appendGroups(run!, count: first.groups.length);
+    for (final chosen in remaining.skip(1)) {
+      final other = _cardFor(word, chosen, id: const Uuid().v4());
+      await _insert(other, groupSteps(count: other.groups.length));
+    }
+    return ChoiceOutcome(wordId, alreadySaved: alreadySaved);
+  }
+
+  Word _cardFor(Word word, List<WordVariant> chosen, {String? id}) {
+    final lemma = chosen.first.lemma;
+    return Word(
+      id: id ?? word.id,
+      enteredWord: word.enteredWord,
+      lemma: lemma,
+      studiedLanguage: word.studiedLanguage,
+      nativeLanguage: word.nativeLanguage,
+      groups: [for (final variant in chosen) ...variant.hintedGroups],
+      variants: [
+        for (final variant in word.variants)
+          if (lookupKey(variant.lemma) == lookupKey(lemma) &&
+              !chosen.contains(variant))
+            variant,
+      ],
+      modelId: word.modelId,
+      createdAt: word.createdAt,
+    );
+  }
+
+  Future<void> _appendGroups(PipelineRun run, {required int count}) async {
+    for (final step in await _pipeline.stepsOf(run.id)) {
+      if (step.kind == chooseStep) {
+        await _pipeline.updateStep(step.withOutcome(PipelineStatus.done));
+      }
+    }
+    await _pipeline.appendSteps(run.id, groupSteps(count: count));
+    await _pipeline.updateRun(run.withStatus(PipelineStatus.pending));
+  }
+
+  Future<void> _insert(Word word, List<NewStep> steps) async {
+    await _words.insertWord(word);
+    await _pipeline.insertRun(
+      PipelineRun(
+        id: const Uuid().v4(),
+        subject: _subjectOf(word.id),
+        type: _enrichment.type,
+        createdAt: word.createdAt,
+        lane: word.studiedLanguage.code,
+      ),
+      steps,
+    );
   }
 
   Future<PipelineRun?> _enrichmentRunOf(String wordId) =>

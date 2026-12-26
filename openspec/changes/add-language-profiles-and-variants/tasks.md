@@ -14,8 +14,8 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 3. Choice step
 
-- [ ] 3.1 Add the `choose` step and `StepError.ambiguous` with its state text; verify pipeline tests: several variants wait, next word runs, restart sends no new check
-- [ ] 3.2 Add confirmation to `WordQueue` for one and several lemmas, including saved duplicates; verify word queue tests for each spec scenario; commit
+- [x] 3.1 Add the `choose` step and `StepError.ambiguous` with its state text; verify pipeline tests: several variants wait, next word runs, restart sends no new check
+- [x] 3.2 Add confirmation to `WordQueue` for one and several lemmas, including saved duplicates; verify word queue tests for each spec scenario; commit
 
 ## 4. Card
 
