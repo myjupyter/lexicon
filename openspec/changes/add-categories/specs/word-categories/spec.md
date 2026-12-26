@@ -37,15 +37,19 @@ The system SHALL let the user add and remove any number of categories on a saved
 - **THEN** the categories remain and their word counts decrease
 
 ### Requirement: Filter the word list
-The system SHALL let the user show all words or only those of one category, choosing from a list with the number of words in each. It SHALL start with all words.
+The system SHALL let the user show all words or only those in any of the chosen categories, choosing one or several from a list with the number of words in each. It SHALL start with all words.
 
 #### Scenario: Filtered list
 - **WHEN** the user chooses "Food"
 - **THEN** only words in "Food" are listed, newest first
 
+#### Scenario: Several categories chosen
+- **WHEN** the user chooses "Food" and "Travel"
+- **THEN** words in either of them are listed once each
+
 #### Scenario: Empty category
-- **WHEN** the chosen category has no words
-- **THEN** the list says that this category has no words yet
+- **WHEN** none of the chosen categories has words
+- **THEN** the list says that they have no words yet
 
 #### Scenario: Adding a word while filtered
 - **WHEN** the user adds a word while a category is chosen
@@ -88,7 +92,7 @@ The system SHALL let the user delete a category after a confirmation that states
 - **THEN** nothing changes
 
 #### Scenario: Chosen filter deleted
-- **WHEN** the category filtering the list is deleted
+- **WHEN** the only category filtering the list is deleted
 - **THEN** the list shows all words
 
 ### Requirement: Categories are kept on the device

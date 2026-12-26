@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/category.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
@@ -28,7 +29,7 @@ class WordsScreen extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final completed = await AddWordSheet.show(context);
     if (completed == null || !context.mounted) return;
-    context.read<WordsBloc>().add(const WordsFilterChosen(null));
+    context.read<WordsBloc>().add(const WordsFilterCleared());
     if (completed.wasAlreadySaved) {
       messenger.showSnackBar(
         const SnackBar(
@@ -68,7 +69,7 @@ class WordsScreen extends StatelessWidget {
         ),
         body: switch (state) {
           WordsLoading() => const Center(child: CircularProgressIndicator()),
-          WordsLoaded(:final words, :final filter, :final pause) => Column(
+          WordsLoaded(:final words, :final filters, :final pause) => Column(
             children: [
               if (pause != null)
                 PauseBanner(
@@ -82,7 +83,7 @@ class WordsScreen extends StatelessWidget {
                   alignment: AlignmentDirectional.centerStart,
                   child: ActionChip(
                     avatar: const Icon(Icons.filter_list),
-                    label: Text(filter?.label ?? 'All words'),
+                    label: Text(_filterLabel(filters)),
                     tooltip: 'Filter',
                     onPressed: () => CategoryFilterSheet.show(context),
                   ),
@@ -90,9 +91,9 @@ class WordsScreen extends StatelessWidget {
               ),
               Expanded(
                 child: words.isEmpty
-                    ? filter == null
+                    ? filters.isEmpty
                           ? const _EmptyLibrary()
-                          : const _EmptyCategory()
+                          : _EmptyFilter(categoryCount: filters.length)
                     : _WordList(
                         words: words,
                         onWordTap: (saved) => _openWord(context, saved.word.id),
@@ -113,6 +114,12 @@ class WordsScreen extends StatelessWidget {
     );
   }
 }
+
+String _filterLabel(List<Category> filters) => switch (filters) {
+  [] => 'All words',
+  [final category] => category.label,
+  _ => '${filters.length} categories',
+};
 
 class _WordList extends StatelessWidget {
   const _WordList({required this.words, required this.onWordTap});
@@ -163,16 +170,20 @@ class _EmptyLibrary extends StatelessWidget {
   }
 }
 
-class _EmptyCategory extends StatelessWidget {
-  const _EmptyCategory();
+class _EmptyFilter extends StatelessWidget {
+  const _EmptyFilter({required this.categoryCount});
+
+  final int categoryCount;
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(32),
+        padding: const EdgeInsets.all(32),
         child: Text(
-          'No words in this category yet.',
+          categoryCount == 1
+              ? 'No words in this category yet.'
+              : 'No words in these categories yet.',
           textAlign: TextAlign.center,
         ),
       ),

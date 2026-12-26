@@ -31,7 +31,7 @@ A text field limited to one grapheme cluster, filled from the system emoji keybo
 
 ### Navigation
 
-No bottom bar. A filter button above the list opens a sheet with all words and each category; its "Edit" action opens the category screen (create, edit, delete). The word card has its own assignment sheet. Both sheets have an "Add" action in their header.
+No bottom bar. A filter button above the list opens a sheet with all words and a checkbox per category; the list shows words in any checked one. Its "Edit" action opens the category screen (create, edit, delete). The word card has its own assignment sheet. Both sheets have an "Add" action in their header.
 
 ### Search
 

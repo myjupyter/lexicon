@@ -29,3 +29,5 @@
 - [x] 5.2 Add an "Add" action to the filter sheet header; verify a widget test with no words
 - [x] 5.3 Add category search to both sheets and the category screen; verify widget tests
 - [x] 5.4 Run `flutter analyze` and `flutter test`, then commit
+- [x] 5.5 Open category search from a magnifier button; verify widget tests
+- [x] 5.6 Filter by several categories; verify a widget test

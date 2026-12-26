@@ -21,8 +21,8 @@ class CategoryFilterSheet extends StatelessWidget {
     );
   }
 
-  void _choose(BuildContext context, String? categoryId) {
-    context.read<WordsBloc>().add(WordsFilterChosen(categoryId));
+  void _showAllWords(BuildContext context) {
+    context.read<WordsBloc>().add(const WordsFilterCleared());
     Navigator.pop(context);
   }
 
@@ -35,7 +35,6 @@ class CategoryFilterSheet extends StatelessWidget {
       builder: (context, state) {
         if (state is! WordsLoaded) return const SizedBox.shrink();
         return CategorySheet(
-          title: 'Show',
           onAdd: () => CategoryDialog.show(context),
           actions: [
             TextButton(
@@ -45,49 +44,27 @@ class CategoryFilterSheet extends StatelessWidget {
           ],
           categories: state.categories,
           leading: [
-            _FilterTile(
-              label: 'All words',
-              wordCount: state.totalCount,
-              isChosen: state.filter == null,
-              onTap: () => _choose(context, null),
+            ListTile(
+              leading: Visibility.maintain(
+                visible: state.filters.isEmpty,
+                child: const Icon(Icons.check),
+              ),
+              title: const Text('All words'),
+              trailing: Text('${state.totalCount}'),
+              selected: state.filters.isEmpty,
+              onTap: () => _showAllWords(context),
             ),
           ],
-          itemBuilder: (context, category) => _FilterTile(
-            label: category.label,
-            wordCount: state.wordCounts[category.id]!,
-            isChosen: state.filter?.id == category.id,
-            onTap: () => _choose(context, category.id),
+          itemBuilder: (context, category) => CheckboxListTile(
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(category.label),
+            secondary: Text('${state.wordCounts[category.id]}'),
+            value: state.filters.contains(category),
+            onChanged: (_) =>
+                context.read<WordsBloc>().add(WordsFilterToggled(category.id)),
           ),
         );
       },
-    );
-  }
-}
-
-class _FilterTile extends StatelessWidget {
-  const _FilterTile({
-    required this.label,
-    required this.wordCount,
-    required this.isChosen,
-    required this.onTap,
-  });
-
-  final String label;
-  final int wordCount;
-  final bool isChosen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Visibility.maintain(
-        visible: isChosen,
-        child: const Icon(Icons.check),
-      ),
-      title: Text(label),
-      trailing: Text('$wordCount'),
-      selected: isChosen,
-      onTap: onTap,
     );
   }
 }

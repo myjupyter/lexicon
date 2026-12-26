@@ -43,6 +43,10 @@ void main() {
     await openFilter(tester);
     await tester.tap(find.widgetWithText(ListTile, label));
     await tester.pumpAndSettle();
+    if (label != 'All words') {
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+    }
   }
 
   final run = find.textContaining('run  /');
@@ -73,6 +77,22 @@ void main() {
     expect(receive, findsNothing);
 
     await choose(tester, 'All words');
+    expect(receive, findsOneWidget);
+  });
+
+  testWidgets('lists words from any of several categories', (tester) async {
+    await openApp(tester);
+    await categories.assign('receive-id', travel.id);
+
+    await choose(tester, '🍎 Food');
+    await choose(tester, 'Travel');
+    expect(find.widgetWithText(ActionChip, '2 categories'), findsOneWidget);
+    expect(run, findsOneWidget);
+    expect(receive, findsOneWidget);
+
+    await choose(tester, '🍎 Food');
+    expect(find.widgetWithText(ActionChip, 'Travel'), findsOneWidget);
+    expect(run, findsNothing);
     expect(receive, findsOneWidget);
   });
 

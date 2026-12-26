@@ -6,15 +6,15 @@ import 'category_search.dart';
 class CategorySheet extends StatelessWidget {
   const CategorySheet({
     super.key,
-    required this.title,
     required this.categories,
     required this.itemBuilder,
     required this.onAdd,
+    this.title,
     this.actions = const [],
     this.leading = const [],
   });
 
-  final String title;
+  final String? title;
   final List<Category> categories;
   final Widget Function(BuildContext context, Category category) itemBuilder;
   final VoidCallback onAdd;
@@ -33,14 +33,18 @@ class CategorySheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              leading: title == null ? searchToggle : null,
+              title: switch (title) {
+                null => null,
+                final title => Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              },
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ?searchToggle,
+                  if (title != null) ?searchToggle,
                   TextButton(onPressed: onAdd, child: const Text('Add')),
                   ...actions,
                 ],

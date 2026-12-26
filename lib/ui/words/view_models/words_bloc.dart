@@ -16,10 +16,14 @@ final class WordsRequested extends WordsEvent {
   const WordsRequested();
 }
 
-final class WordsFilterChosen extends WordsEvent {
-  const WordsFilterChosen(this.categoryId);
+final class WordsFilterToggled extends WordsEvent {
+  const WordsFilterToggled(this.categoryId);
 
-  final String? categoryId;
+  final String categoryId;
+}
+
+final class WordsFilterCleared extends WordsEvent {
+  const WordsFilterCleared();
 }
 
 @immutable
@@ -49,7 +53,7 @@ final class WordsLoaded extends WordsState {
     this.categories = const [],
     this.wordCounts = const {},
     this.totalCount = 0,
-    this.filter,
+    this.filters = const [],
     this.pause,
     this.duplicate,
   });
@@ -58,7 +62,7 @@ final class WordsLoaded extends WordsState {
   final List<Category> categories;
   final Map<String, int> wordCounts;
   final int totalCount;
-  final Category? filter;
+  final List<Category> filters;
   final StepError? pause;
   final DuplicateNotice? duplicate;
 
@@ -69,7 +73,7 @@ final class WordsLoaded extends WordsState {
       listEquals(other.categories, categories) &&
       mapEquals(other.wordCounts, wordCounts) &&
       other.totalCount == totalCount &&
-      other.filter == filter &&
+      listEquals(other.filters, filters) &&
       other.pause == pause &&
       other.duplicate == duplicate;
 
@@ -79,7 +83,7 @@ final class WordsLoaded extends WordsState {
     Object.hashAll(categories),
     Object.hashAll(wordCounts.values),
     totalCount,
-    filter,
+    Object.hashAll(filters),
     pause,
     duplicate,
   );
@@ -92,7 +96,8 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     required this._queue,
   }) : super(const WordsLoading()) {
     on<WordsRequested>(_onRequested);
-    on<WordsFilterChosen>(_onFilterChosen);
+    on<WordsFilterToggled>(_onFilterToggled);
+    on<WordsFilterCleared>(_onFilterCleared);
   }
 
   final WordRepository _words;
@@ -102,7 +107,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
   List<SavedWord>? _allWords;
   List<Category>? _allCategories;
   CategoryAssignments? _assignments;
-  String? _filterId;
+  Set<String> _filterIds = {};
   StepError? _pause;
   DuplicateNotice? _duplicate;
 
@@ -150,8 +155,13 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     ]);
   }
 
-  void _onFilterChosen(WordsFilterChosen event, Emitter<WordsState> emit) {
-    _filterId = event.categoryId;
+  void _onFilterToggled(WordsFilterToggled event, Emitter<WordsState> emit) {
+    if (!_filterIds.remove(event.categoryId)) _filterIds.add(event.categoryId);
+    _emitLoaded(emit);
+  }
+
+  void _onFilterCleared(WordsFilterCleared event, Emitter<WordsState> emit) {
+    _filterIds.clear();
     _emitLoaded(emit);
   }
 
@@ -160,17 +170,19 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     final categories = _allCategories;
     final assignments = _assignments;
     if (words == null || categories == null || assignments == null) return;
-    final filter = categories
-        .where((category) => category.id == _filterId)
-        .firstOrNull;
-    _filterId = filter?.id;
+    final filters = [
+      for (final category in categories)
+        if (_filterIds.contains(category.id)) category,
+    ];
+    _filterIds = {for (final category in filters) category.id};
     emit(
       WordsLoaded(
-        words: filter == null
+        words: filters.isEmpty
             ? words
             : [
                 for (final saved in words)
-                  if (assignments[saved.word.id]?.contains(filter.id) ?? false)
+                  if (assignments[saved.word.id]?.any(_filterIds.contains) ??
+                      false)
                     saved,
               ],
         categories: categories,
@@ -179,7 +191,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
             category.id: assignments.wordCount(category.id),
         },
         totalCount: words.length,
-        filter: filter,
+        filters: filters,
         pause: _pause,
         duplicate: _duplicate,
       ),
