@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
+import '../../../domain/models/language.dart';
 import '../view_models/categories_bloc.dart';
 import 'category_dialog.dart';
 import 'category_search.dart';
@@ -10,10 +11,10 @@ import 'category_search.dart';
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
 
-  static Route<void> route() => MaterialPageRoute(
+  static Route<void> route(Language language) => MaterialPageRoute(
     builder: (context) => BlocProvider(
       create: (context) =>
-          CategoriesBloc(context.read<CategoryRepository>())
+          CategoriesBloc(context.read<CategoryRepository>(), language: language)
             ..add(const CategoriesRequested()),
       child: const CategoriesScreen(),
     ),
@@ -53,7 +54,11 @@ class CategoriesScreen extends StatelessWidget {
             return ListTile(
               title: Text(category.label),
               subtitle: Text(_wordsText(wordCount)),
-              onTap: () => CategoryDialog.show(context, edited: category),
+              onTap: () => CategoryDialog.show(
+                context,
+                language: context.read<CategoriesBloc>().language,
+                edited: category,
+              ),
               trailing: IconButton(
                 tooltip: 'Delete ${category.name}',
                 icon: const Icon(Icons.delete_outline),
@@ -77,7 +82,10 @@ class CategoriesScreen extends StatelessWidget {
             },
             floatingActionButton: FloatingActionButton(
               tooltip: 'New category',
-              onPressed: () => CategoryDialog.show(context),
+              onPressed: () => CategoryDialog.show(
+                context,
+                language: context.read<CategoriesBloc>().language,
+              ),
               child: const Icon(Icons.add),
             ),
           ),

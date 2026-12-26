@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
@@ -13,6 +14,7 @@ void main() {
   blocTest(
     'WordsBloc loads words',
     build: () => WordsBloc(
+      language: Language.en,
       words: FakeWordRepository([russianRun()]),
       categories: FakeCategoryRepository(),
       queue: FakeWordQueue(),
@@ -29,6 +31,7 @@ void main() {
     'WordsBloc follows changes to the library',
     setUp: () => words = FakeWordRepository(),
     build: () => WordsBloc(
+      language: Language.en,
       words: words,
       categories: FakeCategoryRepository(),
       queue: FakeWordQueue(),
@@ -53,6 +56,7 @@ void main() {
   blocTest(
     'WordsBloc loads words page by page',
     build: () => WordsBloc(
+      language: Language.en,
       words: FakeWordRepository(numberedWords(5)),
       categories: FakeCategoryRepository(),
       queue: FakeWordQueue(),

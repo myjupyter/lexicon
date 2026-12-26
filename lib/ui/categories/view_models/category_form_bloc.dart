@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
+import '../../../domain/models/language.dart';
 
 sealed class CategoryFormEvent {
   const CategoryFormEvent();
@@ -62,13 +63,17 @@ final class CategoryFormSaved extends CategoryFormState {
 }
 
 class CategoryFormBloc extends Bloc<CategoryFormEvent, CategoryFormState> {
-  CategoryFormBloc({required this._categories, this._editedId})
-    : super(const CategoryFormEditing()) {
+  CategoryFormBloc({
+    required this._categories,
+    required this._language,
+    this._editedId,
+  }) : super(const CategoryFormEditing()) {
     on<CategoryFormSubmitted>(_onSubmitted);
     on<CategoryFormNameChanged>(_onNameChanged);
   }
 
   final CategoryRepository _categories;
+  final Language _language;
   final String? _editedId;
 
   bool get _isLocked =>
@@ -89,7 +94,11 @@ class CategoryFormBloc extends Bloc<CategoryFormEvent, CategoryFormState> {
     emit(const CategoryFormSaving());
     try {
       final category = switch (_editedId) {
-        null => await _categories.create(name: event.name, icon: event.icon),
+        null => await _categories.create(
+          language: _language,
+          name: event.name,
+          icon: event.icon,
+        ),
         final id => await _categories.edit(
           id,
           name: event.name,

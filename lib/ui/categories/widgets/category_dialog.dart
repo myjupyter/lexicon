@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
+import '../../../domain/models/language.dart';
 import '../view_models/category_form_bloc.dart';
 
 class CategoryDialog extends StatefulWidget {
@@ -10,13 +11,20 @@ class CategoryDialog extends StatefulWidget {
 
   final Category? edited;
 
-  static Future<Category?> show(BuildContext context, {Category? edited}) {
+  static Future<Category?> show(
+    BuildContext context, {
+    required Language language,
+    Category? edited,
+  }) {
     final categories = context.read<CategoryRepository>();
     return showDialog<Category>(
       context: context,
       builder: (_) => BlocProvider(
-        create: (_) =>
-            CategoryFormBloc(categories: categories, editedId: edited?.id),
+        create: (_) => CategoryFormBloc(
+          categories: categories,
+          language: language,
+          editedId: edited?.id,
+        ),
         child: CategoryDialog(edited: edited),
       ),
     );

@@ -6,6 +6,7 @@ import '../../domain/models/language.dart';
 import '../../domain/models/word.dart';
 import '../../domain/models/word_cursor.dart';
 import '../../domain/models/word_group.dart';
+import '../../utils/lookup_key.dart';
 import '../services/local_storage/app_database.dart';
 import 'run_rows.dart';
 
@@ -39,13 +40,17 @@ class WordRepository {
     return row == null ? null : _toWord(row);
   }
 
-  Future<String?> findIdByInput(String input, {String? excludingId}) async {
-    final key = input.toLowerCase();
+  Future<String?> findIdByInput(
+    String input, {
+    required Language language,
+    String? excludingId,
+  }) async {
+    final key = lookupKey(input);
     final query = _database.select(_database.words)
       ..where(
         (words) =>
-            (words.lemmaKey.equals(key) |
-                words.enteredWord.lower().equals(key)) &
+            words.studiedLang.equals(language.code) &
+            (words.lemmaKey.equals(key) | words.enteredKey.equals(key)) &
             words.id.equals(excludingId ?? '').not(),
       )
       ..orderBy([(words) => OrderingTerm.desc(words.lemmaKey.equals(key))])
@@ -55,28 +60,34 @@ class WordRepository {
 
   Future<String?> findIdByLemma(
     String lemma, {
+    required Language language,
     required String excludingId,
   }) async {
     final query = _database.select(_database.words)
       ..where(
         (words) =>
-            words.lemmaKey.equals(lemma.toLowerCase()) &
+            words.studiedLang.equals(language.code) &
+            words.lemmaKey.equals(lookupKey(lemma)) &
             words.id.equals(excludingId).not(),
       );
     return (await query.getSingleOrNull())?.id;
   }
 
   Stream<List<SavedWord>> watchNewestFirst({
+    required Language language,
     WordCursor? until,
     Set<String> categoryIds = const {},
   }) {
-    final query = _savedWords()..orderBy(_newestFirst);
+    final query = _savedWords()
+      ..where(_isIn(language))
+      ..orderBy(_newestFirst);
     if (categoryIds.isNotEmpty) query.where(_isInAny(categoryIds));
     if (until != null) query.where(_isOlder(until).not());
     return query.watch().map((rows) => rows.map(_toSavedWord).toList());
   }
 
   Future<WordCursor?> findPageEnd({
+    required Language language,
     required int pageSize,
     WordCursor? after,
     Set<String> categoryIds = const {},
@@ -84,6 +95,7 @@ class WordRepository {
     final words = _database.words;
     final query = _database.selectOnly(words)
       ..addColumns([words.createdAt, words.rowId])
+      ..where(_isIn(language))
       ..orderBy(_newestFirst)
       ..limit(1, offset: pageSize - 1);
     if (categoryIds.isNotEmpty) query.where(_isInAny(categoryIds));
@@ -97,9 +109,11 @@ class WordRepository {
           );
   }
 
-  Stream<int> watchCount() {
+  Stream<int> watchCount(Language language) {
     final count = _database.words.id.count();
-    final query = _database.selectOnly(_database.words)..addColumns([count]);
+    final query = _database.selectOnly(_database.words)
+      ..addColumns([count])
+      ..where(_isIn(language));
     return query.watchSingle().map((row) => row.read(count)!);
   }
 
@@ -107,6 +121,9 @@ class WordRepository {
     OrderingTerm.desc(_database.words.createdAt),
     OrderingTerm.desc(_database.words.rowId),
   ];
+
+  Expression<bool> _isIn(Language language) =>
+      _database.words.studiedLang.equals(language.code);
 
   Expression<bool> _isInAny(Set<String> categoryIds) {
     final assignments = _database.wordCategories;
@@ -153,7 +170,8 @@ class WordRepository {
     id: word.id,
     enteredWord: word.enteredWord,
     lemma: word.lemma,
-    lemmaKey: word.lemma?.toLowerCase(),
+    lemmaKey: word.lemma == null ? null : lookupKey(word.lemma!),
+    enteredKey: lookupKey(word.enteredWord),
     studiedLang: word.studiedLanguage.code,
     nativeLang: word.nativeLanguage.code,
     groupsJson: word.groups.isEmpty

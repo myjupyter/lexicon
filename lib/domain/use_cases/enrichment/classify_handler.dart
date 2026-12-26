@@ -47,6 +47,7 @@ class ClassifyHandler implements StepHandler {
   Future<StepResult> _accept(Word word, ValidWord valid, String modelId) async {
     final savedId = await _words.findIdByLemma(
       valid.lemma,
+      language: word.studiedLanguage,
       excludingId: word.id,
     );
     if (savedId != null) {

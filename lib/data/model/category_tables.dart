@@ -6,12 +6,18 @@ import 'words_table.dart';
 class Categories extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
-  TextColumn get nameKey => text().unique()();
+  TextColumn get language => text()();
+  TextColumn get nameKey => text()();
   TextColumn get icon => text().nullable()();
   IntColumn get createdAt => integer()();
 
   @override
   Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {language, nameKey},
+  ];
 }
 
 @DataClassName('WordCategoryRow')

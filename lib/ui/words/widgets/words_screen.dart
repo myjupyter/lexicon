@@ -22,8 +22,10 @@ class WordsScreen extends StatelessWidget {
   Future<void> _openAiModel(BuildContext context) =>
       Navigator.push(context, AiModelScreen.route());
 
-  Future<void> _openWord(BuildContext context, String wordId) =>
-      Navigator.push(context, WordDetailsScreen.route(wordId));
+  Future<void> _openWord(BuildContext context, String wordId) => Navigator.push(
+    context,
+    WordDetailsScreen.route(wordId, context.read<WordsBloc>().language),
+  );
 
   Future<void> _addWord(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);

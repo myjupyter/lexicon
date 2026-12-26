@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/models/category.dart';
+import '../../domain/models/language.dart';
+import '../../utils/lookup_key.dart';
 import '../services/local_storage/app_database.dart';
 
 class CategoryNameTaken implements Exception {
@@ -13,8 +15,9 @@ class CategoryRepository {
 
   final AppDatabase _database;
 
-  Stream<List<Category>> watchCategories() {
+  Stream<List<Category>> watchCategories(Language language) {
     final query = _database.select(_database.categories)
+      ..where((categories) => categories.language.equals(language.code))
       ..orderBy([
         (categories) => OrderingTerm.asc(categories.createdAt),
         (categories) => OrderingTerm.asc(categories.rowId),
@@ -31,28 +34,32 @@ class CategoryRepository {
         return assignments;
       });
 
-  Future<Category> create({required String name, String? icon}) =>
-      _database.transaction(() async {
-        final category = _normalized(const Uuid().v4(), name, icon);
-        await _ensureNameIsFree(category);
-        await _database
-            .into(_database.categories)
-            .insert(
-              CategoryRow(
-                id: category.id,
-                name: category.name,
-                nameKey: _nameKey(category),
-                icon: category.icon,
-                createdAt: DateTime.now().millisecondsSinceEpoch,
-              ),
-            );
-        return category;
-      });
+  Future<Category> create({
+    required Language language,
+    required String name,
+    String? icon,
+  }) => _database.transaction(() async {
+    final category = _normalized(const Uuid().v4(), name, icon);
+    await _ensureNameIsFree(category, language.code);
+    await _database
+        .into(_database.categories)
+        .insert(
+          CategoryRow(
+            id: category.id,
+            name: category.name,
+            language: language.code,
+            nameKey: _nameKey(category),
+            icon: category.icon,
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+    return category;
+  });
 
   Future<Category> edit(String id, {required String name, String? icon}) =>
       _database.transaction(() async {
         final category = _normalized(id, name, icon);
-        await _ensureNameIsFree(category);
+        await _ensureNameIsFree(category, await _languageOf(id));
         await (_database.update(
           _database.categories,
         )..where((categories) => categories.id.equals(id))).write(
@@ -69,12 +76,25 @@ class CategoryRepository {
     _database.categories,
   )..where((categories) => categories.id.equals(id))).go();
 
-  Future<void> assign(String wordId, String categoryId) => _database
-      .into(_database.wordCategories)
-      .insert(
-        WordCategoryRow(wordId: wordId, categoryId: categoryId),
-        mode: InsertMode.insertOrIgnore,
-      );
+  Future<void> assign(String wordId, String categoryId) =>
+      _database.transaction(() async {
+        final word = await (_database.select(
+          _database.words,
+        )..where((words) => words.id.equals(wordId))).getSingle();
+        if (await _languageOf(categoryId) != word.studiedLang) {
+          throw ArgumentError.value(
+            categoryId,
+            'categoryId',
+            'belongs to another language',
+          );
+        }
+        await _database
+            .into(_database.wordCategories)
+            .insert(
+              WordCategoryRow(wordId: wordId, categoryId: categoryId),
+              mode: InsertMode.insertOrIgnore,
+            );
+      });
 
   Future<void> unassign(String wordId, String categoryId) =>
       (_database.delete(_database.wordCategories)..where(
@@ -97,12 +117,19 @@ class CategoryRepository {
     );
   }
 
-  String _nameKey(Category category) => category.name.toLowerCase();
+  String _nameKey(Category category) => lookupKey(category.name);
 
-  Future<void> _ensureNameIsFree(Category category) async {
+  Future<String> _languageOf(String categoryId) async {
+    final query = _database.select(_database.categories)
+      ..where((categories) => categories.id.equals(categoryId));
+    return (await query.getSingle()).language;
+  }
+
+  Future<void> _ensureNameIsFree(Category category, String languageCode) async {
     final query = _database.select(_database.categories)
       ..where(
         (categories) =>
+            categories.language.equals(languageCode) &
             categories.nameKey.equals(_nameKey(category)) &
             categories.id.equals(category.id).not(),
       );

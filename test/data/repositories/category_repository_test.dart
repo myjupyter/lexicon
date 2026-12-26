@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/category_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/data/services/local_storage/app_database.dart';
+import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/category.dart';
 
 import '../../../testing/sample_words.dart';
@@ -19,14 +20,23 @@ void main() {
     await words.insertWord(russianRun().word);
   });
 
-  Future<List<Category>> saved() => categories.watchCategories().first;
+  Future<List<Category>> saved() =>
+      categories.watchCategories(Language.en).first;
 
   Future<CategoryAssignments> assignments() =>
       categories.watchAssignments().first;
 
   test('creates categories oldest first with trimmed names', () async {
-    final food = await categories.create(name: '  Food ', icon: '🍎');
-    final travel = await categories.create(name: 'Travel', icon: '');
+    final food = await categories.create(
+      language: Language.en,
+      name: '  Food ',
+      icon: '🍎',
+    );
+    final travel = await categories.create(
+      language: Language.en,
+      name: 'Travel',
+      icon: '',
+    );
 
     expect(await saved(), [food, travel]);
     expect(food.label, '🍎 Food');
@@ -34,11 +44,11 @@ void main() {
   });
 
   test('rejects a Cyrillic name that differs only in case', () async {
-    await categories.create(name: 'Еда');
-    final other = await categories.create(name: 'Дом');
+    await categories.create(language: Language.en, name: 'Еда');
+    final other = await categories.create(language: Language.en, name: 'Дом');
 
     await expectLater(
-      categories.create(name: ' еда '),
+      categories.create(language: Language.en, name: ' еда '),
       throwsA(isA<CategoryNameTaken>()),
     );
     await expectLater(
@@ -49,7 +59,11 @@ void main() {
   });
 
   test('editing keeps the words and allows a change of case', () async {
-    final food = await categories.create(name: 'Food', icon: '🍎');
+    final food = await categories.create(
+      language: Language.en,
+      name: 'Food',
+      icon: '🍎',
+    );
     await categories.assign('run-id', food.id);
 
     final edited = await categories.edit(food.id, name: 'FOOD');
@@ -62,7 +76,7 @@ void main() {
   });
 
   test('assigns once and unassigns', () async {
-    final food = await categories.create(name: 'Food');
+    final food = await categories.create(language: Language.en, name: 'Food');
 
     await categories.assign('run-id', food.id);
     await categories.assign('run-id', food.id);
@@ -73,7 +87,7 @@ void main() {
   });
 
   test('deleting a category keeps its words', () async {
-    final food = await categories.create(name: 'Food');
+    final food = await categories.create(language: Language.en, name: 'Food');
     await categories.assign('run-id', food.id);
 
     await categories.delete(food.id);
@@ -84,7 +98,7 @@ void main() {
   });
 
   test('deleting a word keeps its categories', () async {
-    final food = await categories.create(name: 'Food');
+    final food = await categories.create(language: Language.en, name: 'Food');
     await categories.assign('run-id', food.id);
     final counts = categories.watchAssignments().map(
       (assignments) => assignments.wordCount(food.id),
@@ -96,5 +110,31 @@ void main() {
 
     await countChanges;
     expect(await saved(), [food]);
+  });
+
+  test('keeps names and lists apart for each language', () async {
+    final food = await categories.create(language: Language.en, name: 'Food');
+    final french = await categories.create(language: Language.fr, name: 'Food');
+
+    expect(await saved(), [food]);
+    expect(await categories.watchCategories(Language.fr).first, [french]);
+    await expectLater(
+      categories.create(language: Language.fr, name: 'food'),
+      throwsA(isA<CategoryNameTaken>()),
+    );
+    await expectLater(
+      categories.edit(french.id, name: 'FOOD'),
+      completion(isA<Category>()),
+    );
+  });
+
+  test('assigns only categories of the word language', () async {
+    final french = await categories.create(language: Language.fr, name: 'Food');
+
+    await expectLater(
+      categories.assign('run-id', french.id),
+      throwsArgumentError,
+    );
+    expect(await assignments(), isEmpty);
   });
 }

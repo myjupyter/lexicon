@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../data/repositories/category_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/models/category.dart';
+import '../../../domain/models/language.dart';
 import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/models/word_cursor.dart';
@@ -109,6 +110,7 @@ final class WordsLoaded extends WordsState {
 
 class WordsBloc extends Bloc<WordsEvent, WordsState> {
   WordsBloc({
+    required this.language,
     required this._words,
     required this._categories,
     required this._queue,
@@ -123,6 +125,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
 
   static const defaultPageSize = 30;
 
+  final Language language;
   final WordRepository _words;
   final CategoryRepository _categories;
   final WordQueue _queue;
@@ -155,14 +158,14 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     await Future.wait([
       _loadFirstPage(),
       emit.onEach(
-        _words.watchCount(),
+        _words.watchCount(language),
         onData: (count) {
           _totalCount = count;
           _emitLoaded(emit);
         },
       ),
       emit.onEach(
-        _categories.watchCategories(),
+        _categories.watchCategories(language),
         onData: (categories) {
           _allCategories = categories;
           _dropDeletedFilters(categories);
@@ -240,6 +243,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     final categoryIds = _filterIds;
     _isLoadingPage = true;
     final pageEnd = await _words.findPageEnd(
+      language: language,
       pageSize: _pageSize,
       after: after,
       categoryIds: categoryIds,
@@ -248,7 +252,11 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     _pageEnd = pageEnd;
     unawaited(_pageSubscription?.cancel());
     _pageSubscription = _words
-        .watchNewestFirst(until: pageEnd, categoryIds: categoryIds)
+        .watchNewestFirst(
+          language: language,
+          until: pageEnd,
+          categoryIds: categoryIds,
+        )
         .listen(
           (words) => add(_WordsReceived(words, generation)),
           onError: addError,

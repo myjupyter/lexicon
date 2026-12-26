@@ -9,11 +9,11 @@ Read `docs/arch_guide.md` first. Each group ends with `flutter analyze` and `flu
 
 ## 2. Separate word and category pools
 
-- [ ] 2.1 Recreate the schema as version 5 with the new keys, `language`, `enteredKey`, and `lane` columns; verify with an upgrade test from version 4
-- [ ] 2.2 Scope word queries, duplicate checks, counts, and paging by language; verify tests for the same spelling in two languages and for "École"
-- [ ] 2.3 Scope category creation, listing, and assignment by language; verify repository tests for equal names in two languages
-- [ ] 2.4 Make `WordQueue.add` use the active language and set the run lane; verify queue tests
-- [ ] 2.5 Commit
+- [x] 2.1 Recreate the schema as version 5 with the new keys, `language`, `enteredKey`, and `lane` columns; verify with an upgrade test from version 4
+- [x] 2.2 Scope word queries, duplicate checks, counts, and paging by language; verify tests for the same spelling in two languages and for "École"
+- [x] 2.3 Scope category creation, listing, and assignment by language; verify repository tests for equal names in two languages
+- [x] 2.4 Make `WordQueue.add` use the active language and set the run lane; verify queue tests
+- [x] 2.5 Commit
 
 ## 3. Holding hidden languages
 

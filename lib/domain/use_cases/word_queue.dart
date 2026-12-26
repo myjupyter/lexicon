@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:uuid/uuid.dart';
 
+import '../../data/repositories/language_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../data/repositories/word_repository.dart';
+import '../models/language.dart';
 import '../models/pipeline.dart';
 import '../models/pipeline_store.dart';
 import '../models/word.dart';
@@ -39,6 +41,7 @@ class WordQueue {
     required this._words,
     required this._pipeline,
     required this._settings,
+    required this._languages,
     required this._worker,
     required this._enrichment,
     required this.duplicates,
@@ -50,6 +53,7 @@ class WordQueue {
   final WordRepository _words;
   final PipelineStore _pipeline;
   final SettingsRepository _settings;
+  final LanguageRepository _languages;
   final PipelineWorker _worker;
   final PipelineDefinition _enrichment;
   final DateTime Function() _now;
@@ -68,13 +72,14 @@ class WordQueue {
     if (entered.isEmpty) throw const EmptyInput();
     if (entered.runes.length > maxInputLength) throw const InputTooLong();
 
-    final savedId = await _words.findIdByInput(entered);
+    final language = (await _languages.selection()).active ?? Language.en;
+    final savedId = await _words.findIdByInput(entered, language: language);
     if (savedId != null) return AddedWord(savedId, wasAlreadySaved: true);
 
     final word = Word(
       id: const Uuid().v4(),
       enteredWord: entered,
-      studiedLanguage: SettingsRepository.studiedLanguage,
+      studiedLanguage: language,
       nativeLanguage: await _settings.nativeLanguage(),
       modelId: await _settings.modelId(),
       createdAt: _now(),
@@ -87,6 +92,7 @@ class WordQueue {
           subject: _subjectOf(word.id),
           type: _enrichment.type,
           createdAt: word.createdAt,
+          lane: language.code,
         ),
         _enrichment.firstSteps,
       );
@@ -109,7 +115,11 @@ class WordQueue {
     final word = await _words.findWord(wordId);
     if (suggestion == null || word == null) return wordId;
 
-    final savedId = await _words.findIdByInput(suggestion, excludingId: wordId);
+    final savedId = await _words.findIdByInput(
+      suggestion,
+      language: word.studiedLanguage,
+      excludingId: wordId,
+    );
     if (savedId != null) {
       await delete(wordId);
       return savedId;

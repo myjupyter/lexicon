@@ -47,7 +47,17 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _enteredKeyMeta = const VerificationMeta(
+    'enteredKey',
+  );
+  @override
+  late final GeneratedColumn<String> enteredKey = GeneratedColumn<String>(
+    'entered_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _studiedLangMeta = const VerificationMeta(
     'studiedLang',
@@ -110,6 +120,7 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     enteredWord,
     lemma,
     lemmaKey,
+    enteredKey,
     studiedLang,
     nativeLang,
     groupsJson,
@@ -155,6 +166,14 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
         _lemmaKeyMeta,
         lemmaKey.isAcceptableOrUnknown(data['lemma_key']!, _lemmaKeyMeta),
       );
+    }
+    if (data.containsKey('entered_key')) {
+      context.handle(
+        _enteredKeyMeta,
+        enteredKey.isAcceptableOrUnknown(data['entered_key']!, _enteredKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_enteredKeyMeta);
     }
     if (data.containsKey('studied_lang')) {
       context.handle(
@@ -203,6 +222,10 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {studiedLang, lemmaKey},
+  ];
+  @override
   WordRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return WordRow(
@@ -222,6 +245,10 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
         DriftSqlType.string,
         data['${effectivePrefix}lemma_key'],
       ),
+      enteredKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entered_key'],
+      )!,
       studiedLang: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}studied_lang'],
@@ -256,6 +283,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
   final String enteredWord;
   final String? lemma;
   final String? lemmaKey;
+  final String enteredKey;
   final String studiedLang;
   final String nativeLang;
   final String? groupsJson;
@@ -266,6 +294,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     required this.enteredWord,
     this.lemma,
     this.lemmaKey,
+    required this.enteredKey,
     required this.studiedLang,
     required this.nativeLang,
     this.groupsJson,
@@ -283,6 +312,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     if (!nullToAbsent || lemmaKey != null) {
       map['lemma_key'] = Variable<String>(lemmaKey);
     }
+    map['entered_key'] = Variable<String>(enteredKey);
     map['studied_lang'] = Variable<String>(studiedLang);
     map['native_lang'] = Variable<String>(nativeLang);
     if (!nullToAbsent || groupsJson != null) {
@@ -303,6 +333,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       lemmaKey: lemmaKey == null && nullToAbsent
           ? const Value.absent()
           : Value(lemmaKey),
+      enteredKey: Value(enteredKey),
       studiedLang: Value(studiedLang),
       nativeLang: Value(nativeLang),
       groupsJson: groupsJson == null && nullToAbsent
@@ -323,6 +354,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       enteredWord: serializer.fromJson<String>(json['enteredWord']),
       lemma: serializer.fromJson<String?>(json['lemma']),
       lemmaKey: serializer.fromJson<String?>(json['lemmaKey']),
+      enteredKey: serializer.fromJson<String>(json['enteredKey']),
       studiedLang: serializer.fromJson<String>(json['studiedLang']),
       nativeLang: serializer.fromJson<String>(json['nativeLang']),
       groupsJson: serializer.fromJson<String?>(json['groupsJson']),
@@ -338,6 +370,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       'enteredWord': serializer.toJson<String>(enteredWord),
       'lemma': serializer.toJson<String?>(lemma),
       'lemmaKey': serializer.toJson<String?>(lemmaKey),
+      'enteredKey': serializer.toJson<String>(enteredKey),
       'studiedLang': serializer.toJson<String>(studiedLang),
       'nativeLang': serializer.toJson<String>(nativeLang),
       'groupsJson': serializer.toJson<String?>(groupsJson),
@@ -351,6 +384,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     String? enteredWord,
     Value<String?> lemma = const Value.absent(),
     Value<String?> lemmaKey = const Value.absent(),
+    String? enteredKey,
     String? studiedLang,
     String? nativeLang,
     Value<String?> groupsJson = const Value.absent(),
@@ -361,6 +395,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     enteredWord: enteredWord ?? this.enteredWord,
     lemma: lemma.present ? lemma.value : this.lemma,
     lemmaKey: lemmaKey.present ? lemmaKey.value : this.lemmaKey,
+    enteredKey: enteredKey ?? this.enteredKey,
     studiedLang: studiedLang ?? this.studiedLang,
     nativeLang: nativeLang ?? this.nativeLang,
     groupsJson: groupsJson.present ? groupsJson.value : this.groupsJson,
@@ -375,6 +410,9 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           : this.enteredWord,
       lemma: data.lemma.present ? data.lemma.value : this.lemma,
       lemmaKey: data.lemmaKey.present ? data.lemmaKey.value : this.lemmaKey,
+      enteredKey: data.enteredKey.present
+          ? data.enteredKey.value
+          : this.enteredKey,
       studiedLang: data.studiedLang.present
           ? data.studiedLang.value
           : this.studiedLang,
@@ -396,6 +434,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           ..write('enteredWord: $enteredWord, ')
           ..write('lemma: $lemma, ')
           ..write('lemmaKey: $lemmaKey, ')
+          ..write('enteredKey: $enteredKey, ')
           ..write('studiedLang: $studiedLang, ')
           ..write('nativeLang: $nativeLang, ')
           ..write('groupsJson: $groupsJson, ')
@@ -411,6 +450,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     enteredWord,
     lemma,
     lemmaKey,
+    enteredKey,
     studiedLang,
     nativeLang,
     groupsJson,
@@ -425,6 +465,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           other.enteredWord == this.enteredWord &&
           other.lemma == this.lemma &&
           other.lemmaKey == this.lemmaKey &&
+          other.enteredKey == this.enteredKey &&
           other.studiedLang == this.studiedLang &&
           other.nativeLang == this.nativeLang &&
           other.groupsJson == this.groupsJson &&
@@ -437,6 +478,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
   final Value<String> enteredWord;
   final Value<String?> lemma;
   final Value<String?> lemmaKey;
+  final Value<String> enteredKey;
   final Value<String> studiedLang;
   final Value<String> nativeLang;
   final Value<String?> groupsJson;
@@ -448,6 +490,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     this.enteredWord = const Value.absent(),
     this.lemma = const Value.absent(),
     this.lemmaKey = const Value.absent(),
+    this.enteredKey = const Value.absent(),
     this.studiedLang = const Value.absent(),
     this.nativeLang = const Value.absent(),
     this.groupsJson = const Value.absent(),
@@ -460,6 +503,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     required String enteredWord,
     this.lemma = const Value.absent(),
     this.lemmaKey = const Value.absent(),
+    required String enteredKey,
     required String studiedLang,
     required String nativeLang,
     this.groupsJson = const Value.absent(),
@@ -468,6 +512,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        enteredWord = Value(enteredWord),
+       enteredKey = Value(enteredKey),
        studiedLang = Value(studiedLang),
        nativeLang = Value(nativeLang),
        modelId = Value(modelId),
@@ -477,6 +522,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     Expression<String>? enteredWord,
     Expression<String>? lemma,
     Expression<String>? lemmaKey,
+    Expression<String>? enteredKey,
     Expression<String>? studiedLang,
     Expression<String>? nativeLang,
     Expression<String>? groupsJson,
@@ -489,6 +535,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
       if (enteredWord != null) 'entered_word': enteredWord,
       if (lemma != null) 'lemma': lemma,
       if (lemmaKey != null) 'lemma_key': lemmaKey,
+      if (enteredKey != null) 'entered_key': enteredKey,
       if (studiedLang != null) 'studied_lang': studiedLang,
       if (nativeLang != null) 'native_lang': nativeLang,
       if (groupsJson != null) 'groups_json': groupsJson,
@@ -503,6 +550,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     Value<String>? enteredWord,
     Value<String?>? lemma,
     Value<String?>? lemmaKey,
+    Value<String>? enteredKey,
     Value<String>? studiedLang,
     Value<String>? nativeLang,
     Value<String?>? groupsJson,
@@ -515,6 +563,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
       enteredWord: enteredWord ?? this.enteredWord,
       lemma: lemma ?? this.lemma,
       lemmaKey: lemmaKey ?? this.lemmaKey,
+      enteredKey: enteredKey ?? this.enteredKey,
       studiedLang: studiedLang ?? this.studiedLang,
       nativeLang: nativeLang ?? this.nativeLang,
       groupsJson: groupsJson ?? this.groupsJson,
@@ -538,6 +587,9 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     }
     if (lemmaKey.present) {
       map['lemma_key'] = Variable<String>(lemmaKey.value);
+    }
+    if (enteredKey.present) {
+      map['entered_key'] = Variable<String>(enteredKey.value);
     }
     if (studiedLang.present) {
       map['studied_lang'] = Variable<String>(studiedLang.value);
@@ -567,6 +619,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
           ..write('enteredWord: $enteredWord, ')
           ..write('lemma: $lemma, ')
           ..write('lemmaKey: $lemmaKey, ')
+          ..write('enteredKey: $enteredKey, ')
           ..write('studiedLang: $studiedLang, ')
           ..write('nativeLang: $nativeLang, ')
           ..write('groupsJson: $groupsJson, ')
@@ -655,6 +708,15 @@ class $PipelineRunsTable extends PipelineRuns
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _laneMeta = const VerificationMeta('lane');
+  @override
+  late final GeneratedColumn<String> lane = GeneratedColumn<String>(
+    'lane',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -675,6 +737,7 @@ class $PipelineRunsTable extends PipelineRuns
     status,
     errorCode,
     suggestion,
+    lane,
     createdAt,
   ];
   @override
@@ -741,6 +804,12 @@ class $PipelineRunsTable extends PipelineRuns
         suggestion.isAcceptableOrUnknown(data['suggestion']!, _suggestionMeta),
       );
     }
+    if (data.containsKey('lane')) {
+      context.handle(
+        _laneMeta,
+        lane.isAcceptableOrUnknown(data['lane']!, _laneMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -790,6 +859,10 @@ class $PipelineRunsTable extends PipelineRuns
         DriftSqlType.string,
         data['${effectivePrefix}suggestion'],
       ),
+      lane: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lane'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -811,6 +884,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
   final String status;
   final String? errorCode;
   final String? suggestion;
+  final String? lane;
   final int createdAt;
   const RunRow({
     required this.id,
@@ -820,6 +894,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
     required this.status,
     this.errorCode,
     this.suggestion,
+    this.lane,
     required this.createdAt,
   });
   @override
@@ -835,6 +910,9 @@ class RunRow extends DataClass implements Insertable<RunRow> {
     }
     if (!nullToAbsent || suggestion != null) {
       map['suggestion'] = Variable<String>(suggestion);
+    }
+    if (!nullToAbsent || lane != null) {
+      map['lane'] = Variable<String>(lane);
     }
     map['created_at'] = Variable<int>(createdAt);
     return map;
@@ -853,6 +931,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
       suggestion: suggestion == null && nullToAbsent
           ? const Value.absent()
           : Value(suggestion),
+      lane: lane == null && nullToAbsent ? const Value.absent() : Value(lane),
       createdAt: Value(createdAt),
     );
   }
@@ -870,6 +949,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
       status: serializer.fromJson<String>(json['status']),
       errorCode: serializer.fromJson<String?>(json['errorCode']),
       suggestion: serializer.fromJson<String?>(json['suggestion']),
+      lane: serializer.fromJson<String?>(json['lane']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
     );
   }
@@ -884,6 +964,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
       'status': serializer.toJson<String>(status),
       'errorCode': serializer.toJson<String?>(errorCode),
       'suggestion': serializer.toJson<String?>(suggestion),
+      'lane': serializer.toJson<String?>(lane),
       'createdAt': serializer.toJson<int>(createdAt),
     };
   }
@@ -896,6 +977,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
     String? status,
     Value<String?> errorCode = const Value.absent(),
     Value<String?> suggestion = const Value.absent(),
+    Value<String?> lane = const Value.absent(),
     int? createdAt,
   }) => RunRow(
     id: id ?? this.id,
@@ -905,6 +987,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
     status: status ?? this.status,
     errorCode: errorCode.present ? errorCode.value : this.errorCode,
     suggestion: suggestion.present ? suggestion.value : this.suggestion,
+    lane: lane.present ? lane.value : this.lane,
     createdAt: createdAt ?? this.createdAt,
   );
   RunRow copyWithCompanion(PipelineRunsCompanion data) {
@@ -920,6 +1003,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
       suggestion: data.suggestion.present
           ? data.suggestion.value
           : this.suggestion,
+      lane: data.lane.present ? data.lane.value : this.lane,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -934,6 +1018,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
           ..write('status: $status, ')
           ..write('errorCode: $errorCode, ')
           ..write('suggestion: $suggestion, ')
+          ..write('lane: $lane, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -948,6 +1033,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
     status,
     errorCode,
     suggestion,
+    lane,
     createdAt,
   );
   @override
@@ -961,6 +1047,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
           other.status == this.status &&
           other.errorCode == this.errorCode &&
           other.suggestion == this.suggestion &&
+          other.lane == this.lane &&
           other.createdAt == this.createdAt);
 }
 
@@ -972,6 +1059,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
   final Value<String> status;
   final Value<String?> errorCode;
   final Value<String?> suggestion;
+  final Value<String?> lane;
   final Value<int> createdAt;
   final Value<int> rowid;
   const PipelineRunsCompanion({
@@ -982,6 +1070,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
     this.status = const Value.absent(),
     this.errorCode = const Value.absent(),
     this.suggestion = const Value.absent(),
+    this.lane = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -993,6 +1082,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
     required String status,
     this.errorCode = const Value.absent(),
     this.suggestion = const Value.absent(),
+    this.lane = const Value.absent(),
     required int createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1009,6 +1099,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
     Expression<String>? status,
     Expression<String>? errorCode,
     Expression<String>? suggestion,
+    Expression<String>? lane,
     Expression<int>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -1020,6 +1111,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
       if (status != null) 'status': status,
       if (errorCode != null) 'error_code': errorCode,
       if (suggestion != null) 'suggestion': suggestion,
+      if (lane != null) 'lane': lane,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1033,6 +1125,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
     Value<String>? status,
     Value<String?>? errorCode,
     Value<String?>? suggestion,
+    Value<String?>? lane,
     Value<int>? createdAt,
     Value<int>? rowid,
   }) {
@@ -1044,6 +1137,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
       status: status ?? this.status,
       errorCode: errorCode ?? this.errorCode,
       suggestion: suggestion ?? this.suggestion,
+      lane: lane ?? this.lane,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1073,6 +1167,9 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
     if (suggestion.present) {
       map['suggestion'] = Variable<String>(suggestion.value);
     }
+    if (lane.present) {
+      map['lane'] = Variable<String>(lane.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -1092,6 +1189,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
           ..write('status: $status, ')
           ..write('errorCode: $errorCode, ')
           ..write('suggestion: $suggestion, ')
+          ..write('lane: $lane, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1647,6 +1745,17 @@ class $CategoriesTable extends Categories
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _languageMeta = const VerificationMeta(
+    'language',
+  );
+  @override
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+    'language',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _nameKeyMeta = const VerificationMeta(
     'nameKey',
   );
@@ -1657,7 +1766,6 @@ class $CategoriesTable extends Categories
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _iconMeta = const VerificationMeta('icon');
   @override
@@ -1680,7 +1788,14 @@ class $CategoriesTable extends Categories
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, nameKey, icon, createdAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    language,
+    nameKey,
+    icon,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1705,6 +1820,14 @@ class $CategoriesTable extends Categories
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('language')) {
+      context.handle(
+        _languageMeta,
+        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_languageMeta);
     }
     if (data.containsKey('name_key')) {
       context.handle(
@@ -1734,6 +1857,10 @@ class $CategoriesTable extends Categories
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {language, nameKey},
+  ];
+  @override
   CategoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CategoryRow(
@@ -1744,6 +1871,10 @@ class $CategoriesTable extends Categories
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
+      )!,
+      language: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language'],
       )!,
       nameKey: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1769,12 +1900,14 @@ class $CategoriesTable extends Categories
 class CategoryRow extends DataClass implements Insertable<CategoryRow> {
   final String id;
   final String name;
+  final String language;
   final String nameKey;
   final String? icon;
   final int createdAt;
   const CategoryRow({
     required this.id,
     required this.name,
+    required this.language,
     required this.nameKey,
     this.icon,
     required this.createdAt,
@@ -1784,6 +1917,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
+    map['language'] = Variable<String>(language);
     map['name_key'] = Variable<String>(nameKey);
     if (!nullToAbsent || icon != null) {
       map['icon'] = Variable<String>(icon);
@@ -1796,6 +1930,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     return CategoriesCompanion(
       id: Value(id),
       name: Value(name),
+      language: Value(language),
       nameKey: Value(nameKey),
       icon: icon == null && nullToAbsent ? const Value.absent() : Value(icon),
       createdAt: Value(createdAt),
@@ -1810,6 +1945,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     return CategoryRow(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      language: serializer.fromJson<String>(json['language']),
       nameKey: serializer.fromJson<String>(json['nameKey']),
       icon: serializer.fromJson<String?>(json['icon']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
@@ -1821,6 +1957,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
+      'language': serializer.toJson<String>(language),
       'nameKey': serializer.toJson<String>(nameKey),
       'icon': serializer.toJson<String?>(icon),
       'createdAt': serializer.toJson<int>(createdAt),
@@ -1830,12 +1967,14 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
   CategoryRow copyWith({
     String? id,
     String? name,
+    String? language,
     String? nameKey,
     Value<String?> icon = const Value.absent(),
     int? createdAt,
   }) => CategoryRow(
     id: id ?? this.id,
     name: name ?? this.name,
+    language: language ?? this.language,
     nameKey: nameKey ?? this.nameKey,
     icon: icon.present ? icon.value : this.icon,
     createdAt: createdAt ?? this.createdAt,
@@ -1844,6 +1983,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     return CategoryRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      language: data.language.present ? data.language.value : this.language,
       nameKey: data.nameKey.present ? data.nameKey.value : this.nameKey,
       icon: data.icon.present ? data.icon.value : this.icon,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -1855,6 +1995,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     return (StringBuffer('CategoryRow(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('language: $language, ')
           ..write('nameKey: $nameKey, ')
           ..write('icon: $icon, ')
           ..write('createdAt: $createdAt')
@@ -1863,13 +2004,14 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, name, nameKey, icon, createdAt);
+  int get hashCode => Object.hash(id, name, language, nameKey, icon, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is CategoryRow &&
           other.id == this.id &&
           other.name == this.name &&
+          other.language == this.language &&
           other.nameKey == this.nameKey &&
           other.icon == this.icon &&
           other.createdAt == this.createdAt);
@@ -1878,6 +2020,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
 class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
   final Value<String> id;
   final Value<String> name;
+  final Value<String> language;
   final Value<String> nameKey;
   final Value<String?> icon;
   final Value<int> createdAt;
@@ -1885,6 +2028,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
   const CategoriesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.language = const Value.absent(),
     this.nameKey = const Value.absent(),
     this.icon = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -1893,17 +2037,20 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
   CategoriesCompanion.insert({
     required String id,
     required String name,
+    required String language,
     required String nameKey,
     this.icon = const Value.absent(),
     required int createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
+       language = Value(language),
        nameKey = Value(nameKey),
        createdAt = Value(createdAt);
   static Insertable<CategoryRow> custom({
     Expression<String>? id,
     Expression<String>? name,
+    Expression<String>? language,
     Expression<String>? nameKey,
     Expression<String>? icon,
     Expression<int>? createdAt,
@@ -1912,6 +2059,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (language != null) 'language': language,
       if (nameKey != null) 'name_key': nameKey,
       if (icon != null) 'icon': icon,
       if (createdAt != null) 'created_at': createdAt,
@@ -1922,6 +2070,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
   CategoriesCompanion copyWith({
     Value<String>? id,
     Value<String>? name,
+    Value<String>? language,
     Value<String>? nameKey,
     Value<String?>? icon,
     Value<int>? createdAt,
@@ -1930,6 +2079,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     return CategoriesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      language: language ?? this.language,
       nameKey: nameKey ?? this.nameKey,
       icon: icon ?? this.icon,
       createdAt: createdAt ?? this.createdAt,
@@ -1945,6 +2095,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
     }
     if (nameKey.present) {
       map['name_key'] = Variable<String>(nameKey.value);
@@ -1966,6 +2119,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     return (StringBuffer('CategoriesCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('language: $language, ')
           ..write('nameKey: $nameKey, ')
           ..write('icon: $icon, ')
           ..write('createdAt: $createdAt, ')
@@ -2249,6 +2403,7 @@ typedef $$WordsTableCreateCompanionBuilder = WordsCompanion Function({
   required String enteredWord,
   Value<String?> lemma,
   Value<String?> lemmaKey,
+  required String enteredKey,
   required String studiedLang,
   required String nativeLang,
   Value<String?> groupsJson,
@@ -2261,6 +2416,7 @@ typedef $$WordsTableUpdateCompanionBuilder = WordsCompanion Function({
   Value<String> enteredWord,
   Value<String?> lemma,
   Value<String?> lemmaKey,
+  Value<String> enteredKey,
   Value<String> studiedLang,
   Value<String> nativeLang,
   Value<String?> groupsJson,
@@ -2317,6 +2473,11 @@ class $$WordsTableFilterComposer extends Composer<_$AppDatabase, $WordsTable> {
 
   ColumnFilters<String> get lemmaKey => $composableBuilder(
     column: $table.lemmaKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get enteredKey => $composableBuilder(
+    column: $table.enteredKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2400,6 +2561,11 @@ class $$WordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get enteredKey => $composableBuilder(
+    column: $table.enteredKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get studiedLang => $composableBuilder(
     column: $table.studiedLang,
     builder: (column) => ColumnOrderings(column),
@@ -2448,6 +2614,11 @@ class $$WordsTableAnnotationComposer
 
   GeneratedColumn<String> get lemmaKey =>
       $composableBuilder(column: $table.lemmaKey, builder: (column) => column);
+
+  GeneratedColumn<String> get enteredKey => $composableBuilder(
+    column: $table.enteredKey,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get studiedLang => $composableBuilder(
     column: $table.studiedLang,
@@ -2528,6 +2699,7 @@ class $$WordsTableTableManager
                 Value<String> enteredWord = const Value.absent(),
                 Value<String?> lemma = const Value.absent(),
                 Value<String?> lemmaKey = const Value.absent(),
+                Value<String> enteredKey = const Value.absent(),
                 Value<String> studiedLang = const Value.absent(),
                 Value<String> nativeLang = const Value.absent(),
                 Value<String?> groupsJson = const Value.absent(),
@@ -2539,6 +2711,7 @@ class $$WordsTableTableManager
                 enteredWord: enteredWord,
                 lemma: lemma,
                 lemmaKey: lemmaKey,
+                enteredKey: enteredKey,
                 studiedLang: studiedLang,
                 nativeLang: nativeLang,
                 groupsJson: groupsJson,
@@ -2552,6 +2725,7 @@ class $$WordsTableTableManager
                 required String enteredWord,
                 Value<String?> lemma = const Value.absent(),
                 Value<String?> lemmaKey = const Value.absent(),
+                required String enteredKey,
                 required String studiedLang,
                 required String nativeLang,
                 Value<String?> groupsJson = const Value.absent(),
@@ -2563,6 +2737,7 @@ class $$WordsTableTableManager
                 enteredWord: enteredWord,
                 lemma: lemma,
                 lemmaKey: lemmaKey,
+                enteredKey: enteredKey,
                 studiedLang: studiedLang,
                 nativeLang: nativeLang,
                 groupsJson: groupsJson,
@@ -2637,6 +2812,7 @@ typedef $$PipelineRunsTableCreateCompanionBuilder =
       required String status,
       Value<String?> errorCode,
       Value<String?> suggestion,
+      Value<String?> lane,
       required int createdAt,
       Value<int> rowid,
     });
@@ -2649,6 +2825,7 @@ typedef $$PipelineRunsTableUpdateCompanionBuilder =
       Value<String> status,
       Value<String?> errorCode,
       Value<String?> suggestion,
+      Value<String?> lane,
       Value<int> createdAt,
       Value<int> rowid,
     });
@@ -2717,6 +2894,11 @@ class $$PipelineRunsTableFilterComposer
 
   ColumnFilters<String> get suggestion => $composableBuilder(
     column: $table.suggestion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lane => $composableBuilder(
+    column: $table.lane,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2795,6 +2977,11 @@ class $$PipelineRunsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get lane => $composableBuilder(
+    column: $table.lane,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -2834,6 +3021,9 @@ class $$PipelineRunsTableAnnotationComposer
     column: $table.suggestion,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get lane =>
+      $composableBuilder(column: $table.lane, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -2899,6 +3089,7 @@ class $$PipelineRunsTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<String?> errorCode = const Value.absent(),
                 Value<String?> suggestion = const Value.absent(),
+                Value<String?> lane = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PipelineRunsCompanion(
@@ -2909,6 +3100,7 @@ class $$PipelineRunsTableTableManager
                 status: status,
                 errorCode: errorCode,
                 suggestion: suggestion,
+                lane: lane,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -2921,6 +3113,7 @@ class $$PipelineRunsTableTableManager
                 required String status,
                 Value<String?> errorCode = const Value.absent(),
                 Value<String?> suggestion = const Value.absent(),
+                Value<String?> lane = const Value.absent(),
                 required int createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => PipelineRunsCompanion.insert(
@@ -2931,6 +3124,7 @@ class $$PipelineRunsTableTableManager
                 status: status,
                 errorCode: errorCode,
                 suggestion: suggestion,
+                lane: lane,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -3374,6 +3568,7 @@ typedef $$PipelineStepsTableProcessedTableManager =
 typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   required String id,
   required String name,
+  required String language,
   required String nameKey,
   Value<String?> icon,
   required int createdAt,
@@ -3382,6 +3577,7 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
 typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<String> id,
   Value<String> name,
+  Value<String> language,
   Value<String> nameKey,
   Value<String?> icon,
   Value<int> createdAt,
@@ -3427,6 +3623,11 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get language => $composableBuilder(
+    column: $table.language,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3490,6 +3691,11 @@ class $$CategoriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get nameKey => $composableBuilder(
     column: $table.nameKey,
     builder: (column) => ColumnOrderings(column),
@@ -3520,6 +3726,9 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => column);
 
   GeneratedColumn<String> get nameKey =>
       $composableBuilder(column: $table.nameKey, builder: (column) => column);
@@ -3586,6 +3795,7 @@ class $$CategoriesTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String> language = const Value.absent(),
                 Value<String> nameKey = const Value.absent(),
                 Value<String?> icon = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
@@ -3593,6 +3803,7 @@ class $$CategoriesTableTableManager
               }) => CategoriesCompanion(
                 id: id,
                 name: name,
+                language: language,
                 nameKey: nameKey,
                 icon: icon,
                 createdAt: createdAt,
@@ -3602,6 +3813,7 @@ class $$CategoriesTableTableManager
               ({
                 required String id,
                 required String name,
+                required String language,
                 required String nameKey,
                 Value<String?> icon = const Value.absent(),
                 required int createdAt,
@@ -3609,6 +3821,7 @@ class $$CategoriesTableTableManager
               }) => CategoriesCompanion.insert(
                 id: id,
                 name: name,
+                language: language,
                 nameKey: nameKey,
                 icon: icon,
                 createdAt: createdAt,

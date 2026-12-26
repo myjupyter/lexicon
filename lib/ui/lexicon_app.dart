@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
+import '../domain/models/language.dart';
 import '../domain/use_cases/word_queue.dart';
 import 'core/theme.dart';
 import 'words/view_models/words_bloc.dart';
@@ -61,6 +62,7 @@ class _LexiconAppState extends State<LexiconApp> {
         darkTheme: appTheme(Brightness.dark),
         home: BlocProvider(
           create: (_) => WordsBloc(
+            language: Language.en,
             words: widget.wordRepository,
             categories: widget.categoryRepository,
             queue: widget.wordQueue,

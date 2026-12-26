@@ -4,7 +4,6 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../../domain/models/word.dart';
 import '../../model/category_tables.dart';
 import '../../model/pipeline_tables.dart';
 import '../../model/words_table.dart';
@@ -20,35 +19,27 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onDevice() : super(LazyDatabase(_openFile));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (migrator, from, to) async {
-      if (from < 2) {
-        await migrator.deleteTable(words.actualTableName);
-        await migrator.createAll();
-        return;
-      }
-      if (from < 3) await _targetRunsAtSubjects(migrator);
-      if (from < 4) {
-        await migrator.createTable(categories);
-        await migrator.createTable(wordCategories);
-      }
-    },
+    onUpgrade: (migrator, from, to) => _recreate(migrator),
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 
-  Future<void> _targetRunsAtSubjects(Migrator migrator) => migrator.alterTable(
-    TableMigration(
+  Future<void> _recreate(Migrator migrator) async {
+    final dependentsFirst = <TableInfo>[
+      wordCategories,
+      categories,
+      pipelineSteps,
       pipelineRuns,
-      newColumns: [pipelineRuns.subjectType, pipelineRuns.subjectId],
-      columnTransformer: {
-        pipelineRuns.subjectType: const Constant(wordSubjectType),
-        pipelineRuns.subjectId: const CustomExpression<String>('word_id'),
-      },
-    ),
-  );
+      words,
+    ];
+    for (final table in dependentsFirst) {
+      await migrator.deleteTable(table.actualTableName);
+    }
+    await migrator.createAll();
+  }
 
   static Future<QueryExecutor> _openFile() async {
     final directory = await getApplicationSupportDirectory();

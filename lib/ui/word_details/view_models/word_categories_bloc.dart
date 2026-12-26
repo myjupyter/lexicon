@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
+import '../../../domain/models/language.dart';
 
 sealed class WordCategoriesEvent {
   const WordCategoriesEvent();
@@ -49,21 +50,25 @@ class WordCategoriesState {
 
 class WordCategoriesBloc
     extends Bloc<WordCategoriesEvent, WordCategoriesState> {
-  WordCategoriesBloc({required this._categories, required this._wordId})
-    : super(const WordCategoriesState()) {
+  WordCategoriesBloc({
+    required this._categories,
+    required this._wordId,
+    required this.language,
+  }) : super(const WordCategoriesState()) {
     on<WordCategoriesRequested>(_onRequested);
     on<WordCategoryToggled>(_onToggled);
   }
 
   final CategoryRepository _categories;
   final String _wordId;
+  final Language language;
 
   Future<void> _onRequested(
     WordCategoriesRequested event,
     Emitter<WordCategoriesState> emit,
   ) => Future.wait([
     emit.onEach(
-      _categories.watchCategories(),
+      _categories.watchCategories(language),
       onData: (categories) => emit(
         WordCategoriesState(
           categories: categories,

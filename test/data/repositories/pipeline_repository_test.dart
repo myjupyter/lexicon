@@ -20,16 +20,21 @@ void main() {
     words = WordRepository(database);
   });
 
-  Word word(String id, {String? entered, String? lemma, int minute = 0}) =>
-      Word(
-        id: id,
-        enteredWord: entered ?? id,
-        lemma: lemma,
-        studiedLanguage: Language.en,
-        nativeLanguage: Language.ru,
-        modelId: 'test-model',
-        createdAt: DateTime(2026, 1, 1, 0, minute),
-      );
+  Word word(
+    String id, {
+    String? entered,
+    String? lemma,
+    Language language = Language.en,
+    int minute = 0,
+  }) => Word(
+    id: id,
+    enteredWord: entered ?? id,
+    lemma: lemma,
+    studiedLanguage: language,
+    nativeLanguage: Language.ru,
+    modelId: 'test-model',
+    createdAt: DateTime(2026, 1, 1, 0, minute),
+  );
 
   PipelineRun run(String wordId, {int minute = 0}) => PipelineRun(
     id: 'run-$wordId',
@@ -67,20 +72,70 @@ void main() {
     await words.insertWord(word('a', entered: 'Ran', lemma: 'Run'));
     await words.insertWord(word('b', entered: 'record'));
 
-    expect(await words.findIdByInput('RUN'), 'a');
-    expect(await words.findIdByInput('ran'), 'a');
-    expect(await words.findIdByInput('record'), 'b');
-    expect(await words.findIdByInput('record', excludingId: 'b'), isNull);
-    expect(await words.findIdByLemma('run', excludingId: 'b'), 'a');
-    expect(await words.findIdByLemma('run', excludingId: 'a'), isNull);
-    expect(await words.findIdByLemma('record', excludingId: 'a'), isNull);
+    expect(await words.findIdByInput('RUN', language: Language.en), 'a');
+    expect(await words.findIdByInput('ran', language: Language.en), 'a');
+    expect(await words.findIdByInput('record', language: Language.en), 'b');
+    expect(
+      await words.findIdByInput(
+        'record',
+        language: Language.en,
+        excludingId: 'b',
+      ),
+      isNull,
+    );
+    expect(
+      await words.findIdByLemma('run', language: Language.en, excludingId: 'b'),
+      'a',
+    );
+    expect(
+      await words.findIdByLemma('run', language: Language.en, excludingId: 'a'),
+      isNull,
+    );
+    expect(
+      await words.findIdByLemma(
+        'record',
+        language: Language.en,
+        excludingId: 'a',
+      ),
+      isNull,
+    );
+  });
+
+  test('keeps the same spelling apart in each language', () async {
+    await words.insertWord(word('a', entered: 'pain', lemma: 'pain'));
+    await words.insertWord(
+      word('b', entered: 'pain', lemma: 'pain', language: Language.fr),
+    );
+
+    expect(await words.findIdByInput('pain', language: Language.en), 'a');
+    expect(await words.findIdByInput('pain', language: Language.fr), 'b');
+    expect(
+      await words.findIdByLemma('pain', language: Language.fr, excludingId: ''),
+      'b',
+    );
+    final french = await words.watchNewestFirst(language: Language.fr).first;
+    expect(french.map((saved) => saved.word.id), ['b']);
+    expect(await words.watchCount(Language.fr).first, 1);
+  });
+
+  test('matches accented capitals and either apostrophe', () async {
+    await words.insertWord(word('a', entered: 'école', language: Language.fr));
+    await words.insertWord(
+      word('b', entered: 'aujourd’hui', language: Language.fr),
+    );
+
+    expect(await words.findIdByInput('École', language: Language.fr), 'a');
+    expect(
+      await words.findIdByInput("Aujourd'hui", language: Language.fr),
+      'b',
+    );
   });
 
   test('prefers a lemma match over an entered word match', () async {
     await words.insertWord(word('see', entered: 'saw', lemma: 'see'));
     await words.insertWord(word('saw', entered: 'sawing', lemma: 'saw'));
 
-    expect(await words.findIdByInput('saw'), 'saw');
+    expect(await words.findIdByInput('saw', language: Language.en), 'saw');
   });
 
   test('returns the oldest pending run and its steps in order', () async {
@@ -146,7 +201,9 @@ void main() {
   test('watches words with their runs, newest first', () async {
     await add('a', minute: 1);
     final listed = <List<SavedWord>>[];
-    final subscription = words.watchNewestFirst().listen(listed.add);
+    final subscription = words
+        .watchNewestFirst(language: Language.en)
+        .listen(listed.add);
     addTearDown(subscription.cancel);
     await pumpEventQueue();
 
@@ -200,7 +257,7 @@ void main() {
       NewStep('first'),
     ]);
 
-    final listed = await words.watchNewestFirst().first;
+    final listed = await words.watchNewestFirst(language: Language.en).first;
 
     expect(listed.single.run, run('a'));
   });

@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/data/repositories/pipeline_repository.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
@@ -45,6 +46,7 @@ void main() {
   late WordRepository words;
   late PipelineRepository pipeline;
   late SettingsRepository settings;
+  late LanguageRepository languages;
   late PipelineWorker worker;
   late WordQueue queue;
   late List<String> duplicates;
@@ -56,6 +58,7 @@ void main() {
     words = WordRepository(database);
     pipeline = PipelineRepository(database);
     settings = fakeSettings(apiKey: apiKey);
+    languages = LanguageRepository(FakePreferences());
     duplicates = [];
     final enrichment = enrichmentPipeline(
       model: model,
@@ -70,6 +73,7 @@ void main() {
       words: words,
       pipeline: pipeline,
       settings: settings,
+      languages: languages,
       worker: worker,
       enrichment: enrichment,
       duplicates: const Stream.empty(),
@@ -91,6 +95,20 @@ void main() {
   );
 
   Future<Word> wordOf(String wordId) async => (await words.findWord(wordId))!;
+
+  test('adds to the active language with its run lane', () async {
+    await languages.choose({Language.en, Language.fr});
+    final english = await addAndFinish('run');
+    await languages.activate(Language.fr);
+
+    final french = await queue.add('run');
+    await queue.wake();
+
+    expect(french.wasAlreadySaved, isFalse);
+    expect((await wordOf(english)).studiedLanguage, Language.en);
+    expect((await wordOf(french.wordId)).studiedLanguage, Language.fr);
+    expect((await runOf(french.wordId))!.lane, 'fr');
+  });
 
   test('saves the word at once and fills it group by group', () async {
     model.respond = (message) => message.startsWith('Word:')
@@ -274,7 +292,11 @@ void main() {
         await settings.setModelId('gemini-next');
         return classifyResponse();
       }
-      final savedId = await words.findIdByLemma('run', excludingId: '');
+      final savedId = await words.findIdByLemma(
+        'run',
+        language: Language.en,
+        excludingId: '',
+      );
       recordedBefore = (await wordOf(savedId!)).modelId;
       return groupResponse();
     };

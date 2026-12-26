@@ -43,6 +43,7 @@ class PipelineRun {
     this.status = PipelineStatus.pending,
     this.error,
     this.suggestion,
+    this.lane,
   });
 
   final String id;
@@ -52,6 +53,7 @@ class PipelineRun {
   final PipelineStatus status;
   final StepError? error;
   final String? suggestion;
+  final String? lane;
 
   PipelineRun withStatus(
     PipelineStatus status, {
@@ -65,10 +67,11 @@ class PipelineRun {
     status: status,
     error: error,
     suggestion: suggestion,
+    lane: lane,
   );
 
   Object get _fields =>
-      (id, subject, type, createdAt, status, error, suggestion);
+      (id, subject, type, createdAt, status, error, suggestion, lane);
 
   @override
   bool operator ==(Object other) =>

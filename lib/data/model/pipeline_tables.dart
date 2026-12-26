@@ -9,6 +9,7 @@ class PipelineRuns extends Table {
   TextColumn get status => text()();
   TextColumn get errorCode => text().nullable()();
   TextColumn get suggestion => text().nullable()();
+  TextColumn get lane => text().nullable()();
   IntColumn get createdAt => integer()();
 
   @override

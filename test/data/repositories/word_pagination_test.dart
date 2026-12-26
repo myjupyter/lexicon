@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/category_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/data/services/local_storage/app_database.dart';
+import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 
@@ -33,32 +34,61 @@ void main() {
   ];
 
   test('cursors split words of the same moment into pages', () async {
-    final first = await words.findPageEnd(pageSize: 2);
-    expect(ids(await words.watchNewestFirst(until: first).first), ['4', '3']);
+    final first = await words.findPageEnd(language: Language.en, pageSize: 2);
+    expect(
+      ids(
+        await words.watchNewestFirst(language: Language.en, until: first).first,
+      ),
+      ['4', '3'],
+    );
 
-    final second = await words.findPageEnd(pageSize: 2, after: first);
-    expect(ids(await words.watchNewestFirst(until: second).first), [
-      '4',
-      '3',
-      '2',
-      '1',
-    ]);
+    final second = await words.findPageEnd(
+      language: Language.en,
+      pageSize: 2,
+      after: first,
+    );
+    expect(
+      ids(
+        await words
+            .watchNewestFirst(language: Language.en, until: second)
+            .first,
+      ),
+      ['4', '3', '2', '1'],
+    );
 
-    expect(await words.findPageEnd(pageSize: 2, after: second), isNull);
-    expect(await words.watchCount().first, 5);
+    expect(
+      await words.findPageEnd(
+        language: Language.en,
+        pageSize: 2,
+        after: second,
+      ),
+      isNull,
+    );
+    expect(await words.watchCount(Language.en).first, 5);
   });
 
   test('pages hold only words of the chosen categories', () async {
-    final food = await categories.create(name: 'Food');
-    final travel = await categories.create(name: 'Travel');
+    final food = await categories.create(language: Language.en, name: 'Food');
+    final travel = await categories.create(
+      language: Language.en,
+      name: 'Travel',
+    );
     for (final id in ['0', '2', '4']) {
       await categories.assign(id, food.id);
     }
     await categories.assign('4', travel.id);
     final categoryIds = {food.id, travel.id};
 
-    final end = await words.findPageEnd(pageSize: 2, categoryIds: categoryIds);
-    final pages = words.watchNewestFirst(until: end, categoryIds: categoryIds);
+    final end = await words.findPageEnd(
+      language: Language.en,
+      pageSize: 2,
+      categoryIds: categoryIds,
+    );
+    final pages = words.watchNewestFirst(
+      language: Language.en,
+      until: end,
+      categoryIds: categoryIds,
+    );
     final changes = expectLater(
       pages.map(ids),
       emitsInOrder([

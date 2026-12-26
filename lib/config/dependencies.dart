@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repositories/category_repository.dart';
+import '../data/repositories/language_repository.dart';
 import '../data/repositories/pipeline_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
@@ -32,6 +33,7 @@ LexiconApp buildApp() {
     keyVerifier: gemini,
     modelCatalog: gemini,
   );
+  final languageRepository = LanguageRepository(SharedPreferencesAsync());
   final database = AppDatabase.onDevice();
   final wordRepository = WordRepository(database);
   final pipelineRepository = PipelineRepository(database);
@@ -60,6 +62,7 @@ LexiconApp buildApp() {
       words: wordRepository,
       pipeline: pipelineRepository,
       settings: settingsRepository,
+      languages: languageRepository,
       worker: worker,
       enrichment: enrichment,
       duplicates: duplicates.stream,

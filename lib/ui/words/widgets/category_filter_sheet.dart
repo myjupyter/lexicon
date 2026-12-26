@@ -26,8 +26,10 @@ class CategoryFilterSheet extends StatelessWidget {
     Navigator.pop(context);
   }
 
-  void _editCategories(BuildContext context) =>
-      Navigator.pushReplacement(context, CategoriesScreen.route());
+  void _editCategories(BuildContext context) => Navigator.pushReplacement(
+    context,
+    CategoriesScreen.route(context.read<WordsBloc>().language),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +37,10 @@ class CategoryFilterSheet extends StatelessWidget {
       builder: (context, state) {
         if (state is! WordsLoaded) return const SizedBox.shrink();
         return CategorySheet(
-          onAdd: () => CategoryDialog.show(context),
+          onAdd: () => CategoryDialog.show(
+            context,
+            language: context.read<WordsBloc>().language,
+          ),
           actions: [
             TextButton(
               onPressed: () => _editCategories(context),

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
+import '../../../domain/models/language.dart';
 
 sealed class CategoriesEvent {
   const CategoriesEvent();
@@ -53,7 +54,8 @@ final class CategoriesLoaded extends CategoriesState {
 }
 
 class CategoriesBloc extends Bloc<CategoriesEvent, CategoriesState> {
-  CategoriesBloc(this._categories) : super(const CategoriesLoading()) {
+  CategoriesBloc(this._categories, {required this.language})
+    : super(const CategoriesLoading()) {
     on<CategoriesRequested>(_onRequested);
     on<CategoryDeletionConfirmed>(
       (event, emit) => _categories.delete(event.categoryId),
@@ -61,6 +63,7 @@ class CategoriesBloc extends Bloc<CategoriesEvent, CategoriesState> {
   }
 
   final CategoryRepository _categories;
+  final Language language;
 
   Future<void> _onRequested(
     CategoriesRequested event,
@@ -87,7 +90,7 @@ class CategoriesBloc extends Bloc<CategoriesEvent, CategoriesState> {
 
     await Future.wait([
       emit.onEach(
-        _categories.watchCategories(),
+        _categories.watchCategories(language),
         onData: (latest) {
           categories = latest;
           emitLoaded();

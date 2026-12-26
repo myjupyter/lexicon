@@ -7,6 +7,7 @@ import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/data/services/connectivity/connectivity_source.dart';
 import 'package:lexicon/data/services/local_storage/key_store.dart';
 import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
@@ -112,22 +113,24 @@ class FakeWordRepository extends Fake implements WordRepository {
 
   @override
   Stream<List<SavedWord>> watchNewestFirst({
+    required Language language,
     WordCursor? until,
     Set<String> categoryIds = const {},
   }) => _watch(
     () => [
-      for (final saved in _matching(categoryIds))
+      for (final saved in _matching(language, categoryIds))
         if (until == null || _rowIds[saved.word.id]! >= until.rowId) saved,
     ],
   );
 
   @override
   Future<WordCursor?> findPageEnd({
+    required Language language,
     required int pageSize,
     WordCursor? after,
     Set<String> categoryIds = const {},
   }) async {
-    final end = _matching(categoryIds)
+    final end = _matching(language, categoryIds)
         .where(
           (saved) => after == null || _rowIds[saved.word.id]! < after.rowId,
         )
@@ -139,14 +142,19 @@ class FakeWordRepository extends Fake implements WordRepository {
   }
 
   @override
-  Stream<int> watchCount() => _watch(() => words.length);
+  Stream<int> watchCount(Language language) =>
+      _watch(() => _matching(language, const {}).length);
 
-  Iterable<SavedWord> _matching(Set<String> categoryIds) => words.where(
-    (saved) =>
-        categoryIds.isEmpty ||
-        (categories?.assignments[saved.word.id]?.any(categoryIds.contains) ??
-            false),
-  );
+  Iterable<SavedWord> _matching(Language language, Set<String> categoryIds) =>
+      words.where(
+        (saved) =>
+            saved.word.studiedLanguage == language &&
+            (categoryIds.isEmpty ||
+                (categories?.assignments[saved.word.id]?.any(
+                      categoryIds.contains,
+                    ) ??
+                    false)),
+      );
 
   @override
   Stream<SavedWord?> watchWord(String id) =>
@@ -172,7 +180,9 @@ class FakeCategoryRepository extends Fake implements CategoryRepository {
   FakeCategoryRepository({
     List<Category> categories = const [],
     CategoryAssignments assignments = const {},
+    Map<String, Language> languages = const {},
   }) : categories = [...categories],
+       languages = {...languages},
        assignments = {
          for (final MapEntry(:key, :value) in assignments.entries)
            key: {...value},
@@ -180,12 +190,18 @@ class FakeCategoryRepository extends Fake implements CategoryRepository {
 
   final List<Category> categories;
   final CategoryAssignments assignments;
+  final Map<String, Language> languages;
   final _changes = StreamController<void>.broadcast();
   int _createdCount = 0;
 
   @override
-  Stream<List<Category>> watchCategories() =>
-      _watchValue(_changes.stream, () => [...categories]);
+  Stream<List<Category>> watchCategories(Language language) => _watchValue(
+    _changes.stream,
+    () => [
+      for (final category in categories)
+        if (_languageOf(category.id) == language) category,
+    ],
+  );
 
   @override
   Stream<CategoryAssignments> watchAssignments() => _watchValue(
@@ -196,8 +212,14 @@ class FakeCategoryRepository extends Fake implements CategoryRepository {
   );
 
   @override
-  Future<Category> create({required String name, String? icon}) async {
-    final category = _category('created-${++_createdCount}', name, icon);
+  Future<Category> create({
+    required Language language,
+    required String name,
+    String? icon,
+  }) async {
+    final id = 'created-${++_createdCount}';
+    final category = _category(id, language, name, icon);
+    languages[id] = language;
     categories.add(category);
     _changes.add(null);
     return category;
@@ -205,7 +227,7 @@ class FakeCategoryRepository extends Fake implements CategoryRepository {
 
   @override
   Future<Category> edit(String id, {required String name, String? icon}) async {
-    final category = _category(id, name, icon);
+    final category = _category(id, _languageOf(id), name, icon);
     categories[categories.indexWhere((old) => old.id == id)] = category;
     _changes.add(null);
     return category;
@@ -232,10 +254,15 @@ class FakeCategoryRepository extends Fake implements CategoryRepository {
     _changes.add(null);
   }
 
-  Category _category(String id, String name, String? icon) {
+  Language _languageOf(String id) => languages[id] ?? Language.en;
+
+  Category _category(String id, Language language, String name, String? icon) {
     final key = name.trim().toLowerCase();
     if (categories.any(
-      (other) => other.id != id && other.name.toLowerCase() == key,
+      (other) =>
+          other.id != id &&
+          _languageOf(other.id) == language &&
+          other.name.toLowerCase() == key,
     )) {
       throw const CategoryNameTaken();
     }

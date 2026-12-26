@@ -34,8 +34,9 @@ class LanguageRepository {
     );
   }
 
-  Future<Set<Language>> hidden() async =>
-      Language.studiable.toSet().difference((await selection()).studied.toSet());
+  Future<Set<Language>> hidden() async => Language.studiable.toSet().difference(
+    (await selection()).studied.toSet(),
+  );
 
   Future<void> choose(Set<Language> languages) async {
     final studied = [

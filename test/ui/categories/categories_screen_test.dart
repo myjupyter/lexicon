@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/category_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/ui/categories/widgets/categories_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +23,7 @@ void main() {
           home: Builder(
             builder: (context) => TextButton(
               onPressed: () =>
-                  Navigator.push(context, CategoriesScreen.route()),
+                  Navigator.push(context, CategoriesScreen.route(Language.en)),
               child: const Text('Open'),
             ),
           ),

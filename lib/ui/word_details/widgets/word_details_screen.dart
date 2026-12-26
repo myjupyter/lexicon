@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/category_repository.dart';
 import '../../../data/repositories/word_repository.dart';
+import '../../../domain/models/language.dart';
 import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/use_cases/word_queue.dart';
@@ -17,26 +18,28 @@ import 'word_groups.dart';
 class WordDetailsScreen extends StatelessWidget {
   const WordDetailsScreen({super.key});
 
-  static Route<void> route(String wordId) => MaterialPageRoute(
-    builder: (context) => MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) => WordDetailsBloc(
-            words: context.read<WordRepository>(),
-            queue: context.read<WordQueue>(),
-            wordId: wordId,
-          )..add(const WordDetailsRequested()),
+  static Route<void> route(String wordId, Language language) =>
+      MaterialPageRoute(
+        builder: (context) => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (context) => WordDetailsBloc(
+                words: context.read<WordRepository>(),
+                queue: context.read<WordQueue>(),
+                wordId: wordId,
+              )..add(const WordDetailsRequested()),
+            ),
+            BlocProvider(
+              create: (context) => WordCategoriesBloc(
+                categories: context.read<CategoryRepository>(),
+                wordId: wordId,
+                language: language,
+              )..add(const WordCategoriesRequested()),
+            ),
+          ],
+          child: const WordDetailsScreen(),
         ),
-        BlocProvider(
-          create: (context) => WordCategoriesBloc(
-            categories: context.read<CategoryRepository>(),
-            wordId: wordId,
-          )..add(const WordCategoriesRequested()),
-        ),
-      ],
-      child: const WordDetailsScreen(),
-    ),
-  );
+      );
 
   Future<void> _confirmDeletion(BuildContext context, String lemma) async {
     final bloc = context.read<WordDetailsBloc>();
@@ -61,7 +64,13 @@ class WordDetailsScreen extends StatelessWidget {
               content: Text('This word is already in your dictionary.'),
             ),
           );
-          Navigator.pushReplacement(context, WordDetailsScreen.route(wordId));
+          Navigator.pushReplacement(
+            context,
+            WordDetailsScreen.route(
+              wordId,
+              context.read<WordCategoriesBloc>().language,
+            ),
+          );
         } else {
           Navigator.pop(context);
         }

@@ -22,7 +22,10 @@ class WordCategoriesSheet extends StatelessWidget {
 
   Future<void> _createCategory(BuildContext context) async {
     final bloc = context.read<WordCategoriesBloc>();
-    final category = await CategoryDialog.show(context);
+    final category = await CategoryDialog.show(
+      context,
+      language: bloc.language,
+    );
     if (category != null && !bloc.isClosed) {
       bloc.add(WordCategoryToggled(category.id, isAssigned: true));
     }
