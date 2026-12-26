@@ -1,5 +1,5 @@
-import 'conjugation.dart';
-import 'word_group.dart';
+import '../../conjugation.dart';
+import '../../word_group.dart';
 
 const _persons = ['je', 'tu', 'il', 'nous', 'vous', 'ils'];
 const _imperativePersons = ['tu', 'nous', 'vous'];

@@ -18,3 +18,8 @@ class DetailsSpec {
   final List<AttributeSpec> attributes;
   final List<FormSpec> forms;
 }
+
+const counterpartForm = FormSpec(
+  'counterpart',
+  'the noun for the same role or animal of the other gender',
+);

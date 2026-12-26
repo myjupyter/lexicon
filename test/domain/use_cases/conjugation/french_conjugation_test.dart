@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/conjugation.dart';
-import 'package:lexicon/domain/models/french_conjugation.dart';
+import 'package:lexicon/domain/models/languages/fr/conjugation.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 
 void main() {

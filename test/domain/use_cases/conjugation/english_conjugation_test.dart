@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexicon/domain/models/english_conjugation.dart';
+import 'package:lexicon/domain/models/languages/en/conjugation.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 
 void main() {

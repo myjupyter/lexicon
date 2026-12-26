@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexicon/domain/models/french_conjugation.dart';
+import 'package:lexicon/domain/models/languages/fr/conjugation.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/use_cases/conjugation/conjugation_parser.dart';
 import 'package:lexicon/domain/use_cases/conjugation/conjugation_prompt.dart';

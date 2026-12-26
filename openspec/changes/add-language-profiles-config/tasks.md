@@ -8,7 +8,7 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 2. Profiles
 
-- [ ] 2.1 Move each language's profile and conjugation builder into `lib/domain/models/languages/<code>/`; verify all tests pass unchanged; commit
+- [x] 2.1 Move each language's profile and conjugation builder into `lib/domain/models/languages/<code>/`; verify all tests pass unchanged; commit
 - [ ] 2.2 Add parts of speech, genders, endonym, and wrong-language message to the profile, and labels to attribute and form specs; verify UI tests pass and an unknown stored code is shown as is; commit
 
 ## 3. Templates
