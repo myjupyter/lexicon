@@ -47,11 +47,13 @@ LexiconApp buildApp() {
     ModelRequests(model: gemini, settings: settingsRepository),
   );
   final duplicates = StreamController<String>.broadcast();
+  final textLinks = TextLinks(contexts: contextRepository);
   final enrichment = enrichmentPipeline(
     model: gemini,
     settings: settingsRepository,
     words: wordRepository,
     contexts: contextRepository,
+    links: textLinks,
     onDuplicate: duplicates.add,
   );
   final conjugation = conjugationPipeline(
@@ -85,7 +87,7 @@ LexiconApp buildApp() {
     wordQueue: WordQueue(
       words: wordRepository,
       contexts: contextRepository,
-      links: TextLinks(contexts: contextRepository),
+      links: textLinks,
       pipeline: pipelineRepository,
       settings: settingsRepository,
       languages: languageRepository,

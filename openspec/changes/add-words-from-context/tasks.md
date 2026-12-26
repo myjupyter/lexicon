@@ -17,7 +17,7 @@ Every task ends with `flutter analyze` and `flutter test` clean and a short comm
 
 - [x] 3.1 Add saving of a selection to `WordQueue` (new and already saved words, translation fallback); verify with word queue tests
 - [x] 3.2 Pass the text to the word check and apply `usedInText`; verify with prompt, parser and handler tests for one, several and no flagged variants
-- [ ] 3.3 Move links on every duplicate and split path; verify with a test per path (add, check, choose, accept suggestion)
+- [x] 3.3 Move links on every duplicate and split path; verify with a test per path (add, check, choose, accept suggestion)
 - [ ] 3.4 Add the `match` step and append it on every path listed in design.md; verify with handler and queue tests including no matching sense
 
 ## 4. UI

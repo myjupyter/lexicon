@@ -6,6 +6,7 @@ import '../../models/retry_policy.dart';
 import '../../models/word.dart';
 import '../../models/word_variant.dart';
 import '../../../utils/lookup_key.dart';
+import '../context/text_links.dart';
 import '../pipeline/step_handler.dart';
 import 'classify_parser.dart';
 import 'classify_prompt.dart';
@@ -16,12 +17,14 @@ class ClassifyHandler implements StepHandler {
     required this._requests,
     required this._words,
     required this._contexts,
+    required this._links,
     required this._onDuplicate,
   });
 
   final ModelRequests _requests;
   final WordRepository _words;
   final ContextRepository _contexts;
+  final TextLinks _links;
   final void Function(String lemma) _onDuplicate;
 
   @override
@@ -76,6 +79,7 @@ class ClassifyHandler implements StepHandler {
       if (savedId != null) {
         return StepDiscarded(
           write: () async {
+            await _links.move(from: word.id, to: savedId);
             await _words.delete(word.id);
             _onDuplicate(lemma);
           },

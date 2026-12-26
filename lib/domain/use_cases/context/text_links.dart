@@ -8,4 +8,7 @@ class TextLinks {
 
   Future<void> attach(String wordId, String contextId, List<WordSpan> spans) =>
       _contexts.link(wordId: wordId, contextId: contextId, spans: spans);
+
+  Future<void> move({required String from, required String to}) =>
+      _contexts.moveLinks(from: from, to: to);
 }

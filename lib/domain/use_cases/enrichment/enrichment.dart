@@ -11,6 +11,7 @@ import '../../models/pipeline.dart';
 import '../../models/retry_policy.dart';
 import '../../models/word.dart';
 import '../../models/word_group.dart';
+import '../context/text_links.dart';
 import '../pipeline/pipeline_definition.dart';
 import 'choose_handler.dart';
 import 'classify_handler.dart';
@@ -48,6 +49,7 @@ PipelineDefinition enrichmentPipeline({
   required SettingsRepository settings,
   required WordRepository words,
   required ContextRepository contexts,
+  required TextLinks links,
   required void Function(String lemma) onDuplicate,
 }) {
   final requests = ModelRequests(model: model, settings: settings);
@@ -60,6 +62,7 @@ PipelineDefinition enrichmentPipeline({
         requests: requests,
         words: words,
         contexts: contexts,
+        links: links,
         onDuplicate: onDuplicate,
       ),
       chooseStep: const ChooseHandler(),

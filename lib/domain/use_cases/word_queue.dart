@@ -178,7 +178,11 @@ class WordQueue {
       excludingId: wordId,
     );
     if (savedId != null) {
-      await delete(wordId);
+      await _pipeline.transaction(() async {
+        await _links.move(from: wordId, to: savedId);
+        await _words.delete(wordId);
+      });
+      unawaited(wake());
       return savedId;
     }
     await _pipeline.transaction(() async {
@@ -307,7 +311,8 @@ class WordQueue {
     final alreadySaved = <String>[];
     final savedIds = <String>[];
     final remaining = <List<WordVariant>>[];
-    for (final chosen in chosenByLemma.values) {
+    String? savedInTextId;
+    for (final chosen in _usedInTextFirst(chosenByLemma.values)) {
       final savedId = await _words.findIdByLemma(
         chosen.first.lemma,
         language: word.studiedLanguage,
@@ -318,10 +323,16 @@ class WordQueue {
       } else {
         savedIds.add(savedId);
         alreadySaved.add(chosen.first.lemma);
+        if (_isUsedInText(chosen)) savedInTextId ??= savedId;
       }
     }
+    if (remaining.isEmpty && savedIds.isEmpty) return ChoiceOutcome(wordId);
+    final textOwnerId =
+        savedInTextId ?? (remaining.isEmpty ? savedIds.first : null);
+    if (textOwnerId != null) {
+      await _links.move(from: wordId, to: textOwnerId);
+    }
     if (remaining.isEmpty) {
-      if (savedIds.isEmpty) return ChoiceOutcome(wordId);
       await _words.delete(wordId);
       return ChoiceOutcome(savedIds.first, alreadySaved: alreadySaved);
     }
@@ -338,6 +349,14 @@ class WordQueue {
     }
     return ChoiceOutcome(wordId, alreadySaved: alreadySaved);
   }
+
+  bool _isUsedInText(List<WordVariant> variants) =>
+      variants.any((variant) => variant.usedInText);
+
+  List<List<WordVariant>> _usedInTextFirst(Iterable<List<WordVariant>> all) => [
+    ...all.where(_isUsedInText),
+    ...all.where((variants) => !_isUsedInText(variants)),
+  ];
 
   Future<void> _append(String wordId, WordVariant variant) async {
     final word = await _words.findWord(wordId);

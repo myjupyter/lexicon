@@ -98,6 +98,7 @@ void main() {
       settings: settings,
       words: words,
       contexts: contexts,
+      links: TextLinks(contexts: contexts),
       onDuplicate: duplicates.add,
     );
     worker = PipelineWorker(
@@ -304,6 +305,87 @@ void main() {
 
       expect(model.requests.first, 'run');
       expect(model.instructions.first, isNot(contains('usedInText')));
+    });
+  });
+
+  group('moving a text to the word that is kept', () {
+    const text = 'She ran home.';
+    late String runId;
+
+    Future<void> saveRunFirst() async {
+      runId = await addAndFinish('run');
+    }
+
+    Future<void> expectTextOnRun() async {
+      expect(await saved(), hasLength(1));
+      expect((await contexts.findByWord(runId)).single.context.text, text);
+    }
+
+    test('when the input is a saved word', () async {
+      await saveRunFirst();
+
+      await saveFrom('Run!', ['Run']);
+
+      expect((await contexts.findByWord(runId)).single.context.text, 'Run!');
+      expect(await saved(), hasLength(1));
+    });
+
+    test('when the check finds a saved lemma', () async {
+      await saveRunFirst();
+
+      await saveFrom(text, ['ran']);
+      await queue.wake();
+
+      await expectTextOnRun();
+    });
+
+    test('when the saved lemma is chosen', () async {
+      await saveRunFirst();
+      model.respond = (_) =>
+          variantsResponse([variantResponse(), variantResponse(lemma: 'ren')]);
+      await saveFrom(text, ['ran']);
+      await queue.wake();
+      final ran = await wordOf(await idOf('ran'));
+
+      await queue.choose(ran.id, [ran.variants.first]);
+      await queue.wake();
+
+      await expectTextOnRun();
+    });
+
+    test('follows the variant the text may mean on a split', () async {
+      model.respond = (message) => message.startsWith('Word:')
+          ? groupResponse()
+          : variantsResponse([
+              for (final (lemma, isUsed) in [
+                ('first', false),
+                ('second', true),
+                ('third', true),
+              ])
+                {...variantResponse(lemma: lemma), 'usedInText': isUsed},
+            ]);
+      await saveFrom(text, ['ran']);
+      await queue.wake();
+      final ran = await wordOf(await idOf('ran'));
+
+      await queue.choose(ran.id, ran.variants.sublist(0, 2));
+      await queue.wake();
+
+      expect((await wordOf(ran.id)).lemma, 'second');
+      expect(await contexts.findByWord(ran.id), hasLength(1));
+      expect(await contexts.findByWord(await idOf('first')), isEmpty);
+    });
+
+    test('when a suggestion names a saved word', () async {
+      await saveRunFirst();
+      model.respond = (_) => {'status': 'misspelled', 'suggestion': 'run'};
+      await saveFrom(text, ['ran']);
+      await queue.wake();
+
+      await queue.acceptSuggestion(await idOf('ran'));
+      await queue.wake();
+
+      await expectTextOnRun();
     });
   });
 
