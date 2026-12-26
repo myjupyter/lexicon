@@ -28,6 +28,14 @@ The system SHALL first check the word and determine its part-of-speech groups, t
 - **WHEN** enrichment of a partly filled word is resumed
 - **THEN** no request is sent for the steps that already succeeded
 
+#### Scenario: Waiting for a choice
+- **WHEN** the check reports more than one variant
+- **THEN** no meanings are requested until the user chooses, and the next waiting word is processed
+
+#### Scenario: Choice survives a restart
+- **WHEN** a word waits for a choice and the app is restarted
+- **THEN** the same variants are offered and the word is not checked again
+
 ### Requirement: One word at a time
 The system SHALL run at most one request at a time and SHALL work through waiting words of the studied languages in the order they were added, finishing the steps of one word before starting the next.
 
