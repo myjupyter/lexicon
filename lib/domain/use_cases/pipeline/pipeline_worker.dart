@@ -1,0 +1,210 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../models/pipeline.dart';
+import '../../models/pipeline_store.dart';
+import '../../models/retry_policy.dart';
+import 'step_handler.dart';
+
+class PipelineWorker {
+  PipelineWorker({
+    required this._store,
+    required this._handlers,
+    this._now = DateTime.now,
+  });
+
+  final PipelineStore _store;
+  final Map<String, StepHandler> _handlers;
+  final DateTime Function() _now;
+  final _pauseChanges = StreamController<StepError?>.broadcast();
+
+  StepError? _pause;
+  Timer? _timer;
+  Future<void>? _draining;
+  bool _wasWokenWhileBusy = false;
+  bool _isDisposed = false;
+
+  StepError? get pause => _pause;
+
+  Stream<StepError?> get pauseChanges => _pauseChanges.stream;
+
+  Future<void> start() async {
+    await _store.recoverInterrupted();
+    await resume();
+  }
+
+  Future<void> resume() async {
+    await _store.resetAttempts();
+    await wake();
+  }
+
+  Future<void> wake() {
+    if (_draining case final draining?) {
+      _wasWokenWhileBusy = true;
+      return draining;
+    }
+    return _draining = _drainUntilIdle();
+  }
+
+  Future<void> dispose() async {
+    _isDisposed = true;
+    _timer?.cancel();
+    await _pauseChanges.close();
+  }
+
+  Future<void> _drainUntilIdle() async {
+    try {
+      do {
+        _wasWokenWhileBusy = false;
+        await _drain();
+      } while (_wasWokenWhileBusy && !_isDisposed);
+    } finally {
+      _draining = null;
+    }
+  }
+
+  Future<void> _drain() async {
+    _timer?.cancel();
+    while (!_isDisposed) {
+      final run = await _store.nextPendingRun();
+      if (run == null) return _setPause(null);
+      final step = await _firstUnfinishedStep(run.id);
+      if (step == null) {
+        await _store.updateRun(run.withStatus(PipelineStatus.done));
+        continue;
+      }
+      final delay = step.nextAttemptAt?.difference(_now());
+      if (delay != null && delay > Duration.zero) {
+        _timer = Timer(delay, wake);
+        return;
+      }
+      if (!await _runStep(run, step)) return;
+    }
+  }
+
+  Future<PipelineStep?> _firstUnfinishedStep(String runId) async {
+    final steps = await _store.stepsOf(runId);
+    return steps
+        .where((step) => step.status != PipelineStatus.done)
+        .firstOrNull;
+  }
+
+  Future<bool> _runStep(PipelineRun run, PipelineStep step) async {
+    await _store.transaction(() async {
+      await _store.updateRun(
+        run.withStatus(PipelineStatus.running, error: run.error),
+      );
+      await _store.updateStep(
+        step.withOutcome(
+          PipelineStatus.running,
+          error: step.error,
+          nextAttemptAt: step.nextAttemptAt,
+        ),
+      );
+    });
+    final handler = _handlers[step.kind];
+    final result = await _execute(handler, run, step);
+    return _store.transaction(() => _record(handler, run, step, result));
+  }
+
+  Future<StepResult> _execute(
+    StepHandler? handler,
+    PipelineRun run,
+    PipelineStep step,
+  ) async {
+    try {
+      return await handler!.execute(run, step);
+    } catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(exception: error, stack: stackTrace),
+      );
+      return const WordFailure(StepError.unexpected);
+    }
+  }
+
+  Future<bool> _record(
+    StepHandler? handler,
+    PipelineRun run,
+    PipelineStep step,
+    StepResult result,
+  ) async {
+    if (await _store.findRun(run.id) == null) return true;
+    final current = (await _store.stepsOf(run.id))
+        .firstWhere((saved) => saved.position == step.position);
+    switch (result) {
+      case StepSucceeded():
+        await _recordSuccess(run, current, result);
+      case StepNeedsInput(:final error, :final suggestion):
+        await _store.updateStep(
+          current.withOutcome(PipelineStatus.needsInput, error: error),
+        );
+        await _store.updateRun(
+          run.withStatus(
+            PipelineStatus.needsInput,
+            error: error,
+            suggestion: suggestion,
+          ),
+        );
+        _setPause(null);
+      case StepDiscarded(:final write):
+        await write?.call();
+        await _store.deleteRun(run.id);
+        _setPause(null);
+      case WordFailure(:final error):
+        await _recordFailure(handler, run, current, error, pauses: false);
+      case QueueFailure(:final error):
+        return _recordFailure(handler, run, current, error, pauses: true);
+    }
+    return true;
+  }
+
+  Future<void> _recordSuccess(
+    PipelineRun run,
+    PipelineStep step,
+    StepSucceeded result,
+  ) async {
+    await result.write?.call();
+    await _store.appendSteps(run.id, result.newSteps);
+    await _store.updateStep(step.withOutcome(PipelineStatus.done));
+    final isFinished = await _firstUnfinishedStep(run.id) == null;
+    await _store.updateRun(
+      run.withStatus(isFinished ? PipelineStatus.done : PipelineStatus.pending),
+    );
+    _setPause(null);
+  }
+
+  Future<bool> _recordFailure(
+    StepHandler? handler,
+    PipelineRun run,
+    PipelineStep step,
+    StepError error, {
+    required bool pauses,
+  }) async {
+    final policy = handler?.retryPolicyFor(error) ?? const RetryPolicy();
+    final attempts = step.attempts + 1;
+    final hasAttemptsLeft = attempts < policy.maxAttempts;
+    final status = hasAttemptsLeft || pauses
+        ? PipelineStatus.pending
+        : PipelineStatus.failed;
+    final delay = policy.delayAfter(attempts);
+    await _store.updateStep(
+      step.withOutcome(
+        status,
+        error: error,
+        attempts: attempts,
+        nextAttemptAt: delay > Duration.zero ? _now().add(delay) : null,
+      ),
+    );
+    await _store.updateRun(run.withStatus(status, error: error));
+    final isPaused = pauses && !hasAttemptsLeft;
+    _setPause(isPaused ? error : null);
+    return !isPaused;
+  }
+
+  void _setPause(StepError? pause) {
+    if (_pause == pause || _isDisposed) return;
+    _pause = pause;
+    _pauseChanges.add(pause);
+  }
+}

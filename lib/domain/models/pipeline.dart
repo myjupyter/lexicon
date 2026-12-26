@@ -1,0 +1,165 @@
+import 'package:flutter/foundation.dart';
+
+enum PipelineStatus { pending, running, done, failed, needsInput }
+
+enum StepError {
+  invalidOutput,
+  serverError,
+  rateLimited,
+  network,
+  invalidKey,
+  missingKey,
+  regionUnsupported,
+  blocked,
+  misspelled,
+  wrongLanguage,
+  notAWord,
+  unexpected,
+}
+
+@immutable
+class PipelineRun {
+  const PipelineRun({
+    required this.id,
+    required this.wordId,
+    required this.type,
+    required this.createdAt,
+    this.status = PipelineStatus.pending,
+    this.error,
+    this.suggestion,
+  });
+
+  final String id;
+  final String wordId;
+  final String type;
+  final DateTime createdAt;
+  final PipelineStatus status;
+  final StepError? error;
+  final String? suggestion;
+
+  PipelineRun withStatus(
+    PipelineStatus status, {
+    StepError? error,
+    String? suggestion,
+  }) => PipelineRun(
+    id: id,
+    wordId: wordId,
+    type: type,
+    createdAt: createdAt,
+    status: status,
+    error: error,
+    suggestion: suggestion,
+  );
+
+  Object get _fields =>
+      (id, wordId, type, createdAt, status, error, suggestion);
+
+  @override
+  bool operator ==(Object other) =>
+      other is PipelineRun && other._fields == _fields;
+
+  @override
+  int get hashCode => _fields.hashCode;
+}
+
+@immutable
+class NewStep {
+  const NewStep(this.kind, {this.argument});
+
+  final String kind;
+  final String? argument;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NewStep && other.kind == kind && other.argument == argument;
+
+  @override
+  int get hashCode => Object.hash(kind, argument);
+}
+
+@immutable
+class PipelineStep {
+  const PipelineStep({
+    required this.runId,
+    required this.position,
+    required this.kind,
+    this.argument,
+    this.status = PipelineStatus.pending,
+    this.error,
+    this.attempts = 0,
+    this.nextAttemptAt,
+  });
+
+  final String runId;
+  final int position;
+  final String kind;
+  final String? argument;
+  final PipelineStatus status;
+  final StepError? error;
+  final int attempts;
+  final DateTime? nextAttemptAt;
+
+  PipelineStep withOutcome(
+    PipelineStatus status, {
+    StepError? error,
+    int? attempts,
+    DateTime? nextAttemptAt,
+  }) => PipelineStep(
+    runId: runId,
+    position: position,
+    kind: kind,
+    argument: argument,
+    status: status,
+    error: error,
+    attempts: attempts ?? this.attempts,
+    nextAttemptAt: nextAttemptAt,
+  );
+
+  Object get _fields =>
+      (runId, position, kind, argument, status, error, attempts, nextAttemptAt);
+
+  @override
+  bool operator ==(Object other) =>
+      other is PipelineStep && other._fields == _fields;
+
+  @override
+  int get hashCode => _fields.hashCode;
+}
+
+typedef ContentWrite = Future<void> Function();
+
+sealed class StepResult {
+  const StepResult();
+}
+
+final class StepSucceeded extends StepResult {
+  const StepSucceeded({this.write, this.newSteps = const []});
+
+  final ContentWrite? write;
+  final List<NewStep> newSteps;
+}
+
+final class WordFailure extends StepResult {
+  const WordFailure(this.error);
+
+  final StepError error;
+}
+
+final class QueueFailure extends StepResult {
+  const QueueFailure(this.error);
+
+  final StepError error;
+}
+
+final class StepNeedsInput extends StepResult {
+  const StepNeedsInput(this.error, {this.suggestion});
+
+  final StepError error;
+  final String? suggestion;
+}
+
+final class StepDiscarded extends StepResult {
+  const StepDiscarded({this.write});
+
+  final ContentWrite? write;
+}

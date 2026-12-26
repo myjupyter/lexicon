@@ -1,0 +1,16 @@
+import 'pipeline.dart';
+
+abstract interface class PipelineStore {
+  Future<T> transaction<T>(Future<T> Function() action);
+  Future<void> insertRun(PipelineRun run, List<NewStep> steps);
+  Future<PipelineRun?> nextPendingRun();
+  Future<PipelineRun?> findRun(String runId);
+  Future<PipelineRun?> findRunForWord(String wordId);
+  Future<List<PipelineStep>> stepsOf(String runId);
+  Future<void> updateRun(PipelineRun run);
+  Future<void> updateStep(PipelineStep step);
+  Future<void> appendSteps(String runId, List<NewStep> steps);
+  Future<void> deleteRun(String runId);
+  Future<void> recoverInterrupted();
+  Future<void> resetAttempts();
+}
