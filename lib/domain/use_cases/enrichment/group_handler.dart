@@ -4,6 +4,7 @@ import '../../models/retry_policy.dart';
 import '../../models/word_group.dart';
 import '../pipeline/step_handler.dart';
 import 'enrichment.dart';
+import 'group_message.dart';
 import 'group_parser.dart';
 import 'group_prompt.dart';
 
@@ -27,7 +28,7 @@ class GroupHandler implements StepHandler {
     );
     return _requests.send(
       systemInstruction: prompt.systemInstruction,
-      userMessage: prompt.userMessage(word.headword, word.groups[index]),
+      userMessage: groupMessage(word.headword, word.groups[index]),
       responseSchema: prompt.responseSchema,
       onResponse: (response, modelId) {
         final senses = GroupParser(expectsTranslations: prompt.withTranslations)

@@ -8,6 +8,7 @@ import '../../data/repositories/word_repository.dart';
 import '../models/pipeline.dart';
 import '../models/pipeline_store.dart';
 import '../models/word.dart';
+import '../models/word_group.dart';
 import '../models/word_variant.dart';
 import '../../utils/lookup_key.dart';
 import 'enrichment/enrichment.dart';
@@ -188,10 +189,13 @@ class WordQueue {
 
     final first = _cardFor(word, remaining.first);
     await _words.updateWord(first);
-    await _appendGroups(run!, count: first.groups.length);
+    await _appendGroups(run!, first.groups);
     for (final chosen in remaining.skip(1)) {
       final other = _cardFor(word, chosen, id: const Uuid().v4());
-      await _insert(other, groupSteps(count: other.groups.length));
+      await _insert(other, [
+        ...groupSteps(other.groups),
+        ...detailsSteps(other.groups),
+      ]);
     }
     return ChoiceOutcome(wordId, alreadySaved: alreadySaved);
   }
@@ -202,17 +206,19 @@ class WordQueue {
     if (word == null || run == null || !word.variants.contains(variant)) return;
     if (run.error == StepError.ambiguous) return;
 
-    final added = variant.hintedGroups;
+    final added = expectingDetails(word.studiedLanguage, variant.hintedGroups);
     await _words.updateWord(
       word.copyWith(
         groups: [...word.groups, ...added],
         variants: [...word.variants]..remove(variant),
       ),
     );
-    await _pipeline.appendSteps(
-      run.id,
-      groupSteps(from: word.groups.length, count: added.length),
-    );
+    final postponed = await _postponeDetails(run);
+    await _pipeline.appendSteps(run.id, [
+      ...groupSteps(added, from: word.groups.length),
+      ...postponed,
+      ...detailsSteps(added, from: word.groups.length),
+    ]);
     if (run.status == PipelineStatus.done ||
         run.status == PipelineStatus.failed) {
       await _requeue(run);
@@ -227,7 +233,9 @@ class WordQueue {
       lemma: lemma,
       studiedLanguage: word.studiedLanguage,
       nativeLanguage: word.nativeLanguage,
-      groups: [for (final variant in chosen) ...variant.hintedGroups],
+      groups: expectingDetails(word.studiedLanguage, [
+        for (final variant in chosen) ...variant.hintedGroups,
+      ]),
       variants: [
         for (final variant in word.variants)
           if (lookupKey(variant.lemma) == lookupKey(lemma) &&
@@ -239,13 +247,29 @@ class WordQueue {
     );
   }
 
-  Future<void> _appendGroups(PipelineRun run, {required int count}) async {
+  Future<List<NewStep>> _postponeDetails(PipelineRun run) async {
+    final postponed = <NewStep>[];
+    for (final step in await _pipeline.stepsOf(run.id)) {
+      if (step.kind == detailsStep &&
+          step.status != PipelineStatus.done &&
+          step.status != PipelineStatus.running) {
+        await _pipeline.updateStep(step.withOutcome(PipelineStatus.done));
+        postponed.add(NewStep(detailsStep, argument: step.argument));
+      }
+    }
+    return postponed;
+  }
+
+  Future<void> _appendGroups(PipelineRun run, List<WordGroup> groups) async {
     for (final step in await _pipeline.stepsOf(run.id)) {
       if (step.kind == chooseStep) {
         await _pipeline.updateStep(step.withOutcome(PipelineStatus.done));
       }
     }
-    await _pipeline.appendSteps(run.id, groupSteps(count: count));
+    await _pipeline.appendSteps(run.id, [
+      ...groupSteps(groups),
+      ...detailsSteps(groups),
+    ]);
     await _pipeline.updateRun(run.withStatus(PipelineStatus.pending));
   }
 

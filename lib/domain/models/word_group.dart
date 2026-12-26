@@ -115,6 +115,7 @@ class WordGroup {
     this.hint,
     this.senses,
     this.details,
+    this.expectsDetails = false,
   });
 
   factory WordGroup.fromJson(Map<String, dynamic> json) => WordGroup(
@@ -132,6 +133,7 @@ class WordGroup {
       final details? => GroupDetails.fromJson(details),
       null => null,
     },
+    expectsDetails: json['expectsDetails'] as bool? ?? false,
   );
 
   final PartOfSpeech partOfSpeech;
@@ -140,6 +142,7 @@ class WordGroup {
   final String? hint;
   final List<WordSense>? senses;
   final GroupDetails? details;
+  final bool expectsDetails;
 
   WordGroup withSenses(List<WordSense> senses) => _copyWith(senses: senses);
 
@@ -147,10 +150,13 @@ class WordGroup {
 
   WordGroup withDetails(GroupDetails details) => _copyWith(details: details);
 
+  WordGroup awaitingDetails() => _copyWith(expectsDetails: true);
+
   WordGroup _copyWith({
     String? hint,
     List<WordSense>? senses,
     GroupDetails? details,
+    bool? expectsDetails,
   }) => WordGroup(
     partOfSpeech: partOfSpeech,
     transcription: transcription,
@@ -158,6 +164,7 @@ class WordGroup {
     hint: hint ?? this.hint,
     senses: senses ?? this.senses,
     details: details ?? this.details,
+    expectsDetails: expectsDetails ?? this.expectsDetails,
   );
 
   Map<String, dynamic> toJson() => {
@@ -167,6 +174,7 @@ class WordGroup {
     'hint': ?hint,
     'senses': ?senses?.map((sense) => sense.toJson()).toList(),
     'details': ?details?.toJson(),
+    if (expectsDetails) 'expectsDetails': true,
   };
 
   @override
@@ -177,7 +185,8 @@ class WordGroup {
       other.gender == gender &&
       other.hint == hint &&
       listEquals(other.senses, senses) &&
-      other.details == details;
+      other.details == details &&
+      other.expectsDetails == expectsDetails;
 
   @override
   int get hashCode => Object.hash(
@@ -187,5 +196,6 @@ class WordGroup {
     hint,
     senses == null ? null : Object.hashAll(senses!),
     details,
+    expectsDetails,
   );
 }

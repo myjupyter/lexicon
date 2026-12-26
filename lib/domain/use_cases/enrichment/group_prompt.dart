@@ -1,6 +1,5 @@
 import '../../models/json_schema.dart';
 import '../../models/language.dart';
-import '../../models/word_group.dart';
 
 class GroupPrompt {
   const GroupPrompt({required this.studied, required this.native});
@@ -15,14 +14,6 @@ class GroupPrompt {
   String get _studied => studied.englishName;
 
   String get _native => native.englishName;
-
-  String userMessage(String lemma, WordGroup group) => [
-    'Word: $lemma',
-    'Part of speech: ${group.partOfSpeech.code}',
-    'Transcription: ${group.transcription}',
-    if (group.gender case final gender?) 'Gender: ${gender.code}',
-    if (group.hint case final hint?) 'Which word: $hint',
-  ].join('\n');
 
   String get systemInstruction => [
     _senseRules,
@@ -46,8 +37,8 @@ word", several words share this spelling: describe only that one.
   - "meaning": a short, simple explanation in $_native, one or
     two sentences. Do not just repeat the translation.
   - "grammar": brief notes in $_native that help a learner use
-    the word: irregular forms, countability, typical
-    prepositions or patterns. Empty string if nothing notable.
+    the word: typical prepositions or patterns. Empty
+    string if nothing notable.
   - "examples": 2 or 3 natural, everyday $_studied sentences at
     an intermediate level, each using the word in this sense.''';
 

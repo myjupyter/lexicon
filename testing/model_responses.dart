@@ -1,3 +1,5 @@
+import 'package:lexicon/domain/models/json_schema.dart';
+
 typedef GroupSpec = (String, String);
 
 Map<String, dynamic> variantResponse({
@@ -27,6 +29,18 @@ Map<String, dynamic> classifyResponse({
   String lemma = 'run',
   List<GroupSpec> groups = const [('verb', '/rʌn/')],
 }) => variantsResponse([variantResponse(lemma: lemma, groups: groups)]);
+
+Map<String, dynamic> detailsResponse(
+  JsonSchema schema, {
+  Map<String, String> forms = const {},
+}) => {
+  if (schema.properties!['attributes'] case final attributes?)
+    'attributes': {
+      for (final MapEntry(:key, :value) in attributes.properties!.entries)
+        key: value.enumValues!.first,
+    },
+  'forms': forms,
+};
 
 Map<String, dynamic> groupResponse({
   bool withTranslations = true,

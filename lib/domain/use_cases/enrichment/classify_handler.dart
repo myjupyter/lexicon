@@ -77,15 +77,12 @@ class ClassifyHandler implements StepHandler {
       );
     }
     final variant = valid.variants.single;
+    final groups = expectingDetails(word.studiedLanguage, variant.groups);
     return StepSucceeded(
       write: () => _words.updateWord(
-        word.copyWith(
-          lemma: variant.lemma,
-          groups: variant.groups,
-          modelId: modelId,
-        ),
+        word.copyWith(lemma: variant.lemma, groups: groups, modelId: modelId),
       ),
-      newSteps: groupSteps(count: variant.groups.length),
+      newSteps: [...groupSteps(groups), ...detailsSteps(groups)],
     );
   }
 }

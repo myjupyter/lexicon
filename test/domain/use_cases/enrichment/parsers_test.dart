@@ -2,11 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/gender.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/domain/models/word_variant.dart';
 import 'package:lexicon/domain/use_cases/enrichment/classify_parser.dart';
+import 'package:lexicon/domain/use_cases/enrichment/details_parser.dart';
 import 'package:lexicon/domain/use_cases/enrichment/group_parser.dart';
 
 import '../../../../testing/model_responses.dart';
@@ -207,6 +210,63 @@ void main() {
         () => senses(groupResponse(), translations: false),
         throwsFormatException,
       );
+    });
+  });
+
+  group('DetailsParser', () {
+    GroupDetails details(
+      Object? response, {
+      PartOfSpeech partOfSpeech = PartOfSpeech.noun,
+    }) =>
+        DetailsParser(profileFor(Language.en).detailsFor(partOfSpeech)!)
+            .parse(jsonEncode(response));
+
+    test('reads attributes and forms in the order of the spec', () {
+      final result = details({
+        'attributes': {'countability': 'countable'},
+        'forms': {'counterpart': ' actress ', 'plural': 'actors'},
+      });
+
+      expect(result.attributes, {'countability': 'countable'});
+      expect(result.forms.keys, ['plural', 'counterpart']);
+      expect(result.forms['counterpart'], 'actress');
+    });
+
+    final missing = <String, Map<String, dynamic>>{
+      'absent': {'forms': <String, dynamic>{}},
+      'blank': {
+        'forms': {'plural': ' ', 'counterpart': null},
+      },
+      'without a forms object': {},
+    };
+
+    missing.forEach((name, forms) {
+      test('accepts forms that are $name', () {
+        final result = details({
+          'attributes': {'countability': 'uncountable'},
+          ...forms,
+        });
+
+        expect(result.forms, isEmpty);
+      });
+    });
+
+    final invalid = <String, Object?>{
+      'an unknown attribute value': {
+        'attributes': {'countability': 'sometimes'},
+      },
+      'a missing attribute': {'attributes': <String, dynamic>{}},
+      'no attributes': {'forms': <String, dynamic>{}},
+      'a form that is not text': {
+        'attributes': {'countability': 'countable'},
+        'forms': {'plural': 2},
+      },
+    };
+
+    invalid.forEach((name, response) {
+      test('rejects $name', () {
+        expect(() => details(response), throwsFormatException);
+      });
     });
   });
 }

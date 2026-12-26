@@ -27,6 +27,8 @@ class ScriptedModel implements LanguageModel {
   final modelIds = <String>[];
   FutureOr<Map<String, dynamic>> Function(String message) respond = (message) =>
       message.startsWith('Word:') ? groupResponse() : classifyResponse();
+  FutureOr<Map<String, dynamic>> Function(String message, JsonSchema schema)
+  describe = (_, schema) => detailsResponse(schema);
 
   @override
   Future<String> generateJson({
@@ -35,10 +37,16 @@ class ScriptedModel implements LanguageModel {
     required String userMessage,
     required JsonSchema responseSchema,
   }) async {
-    requests.add(userMessage.split('\n').take(2).join(', '));
+    final isDetails = responseSchema.properties!.containsKey('forms');
+    final request = userMessage.split('\n').take(2).join(', ');
+    requests.add(isDetails ? 'Details of $request' : request);
     instructions.add(systemInstruction);
     modelIds.add(modelId);
-    return jsonEncode(await respond(userMessage));
+    return jsonEncode(
+      isDetails
+          ? await describe(userMessage, responseSchema)
+          : await respond(userMessage),
+    );
   }
 }
 
@@ -87,6 +95,12 @@ void main() {
       now: () => DateTime(2026, 1, 1, 0, added++),
     );
   }
+
+  String meanings(String word, String part) =>
+      'Word: $word, Part of speech: $part';
+
+  String details(String word, String part) =>
+      'Details of ${meanings(word, part)}';
 
   setUp(() async {
     build();
@@ -164,6 +178,8 @@ void main() {
       'record',
       'Word: record, Part of speech: noun',
       'Word: record, Part of speech: verb',
+      'Details of Word: record, Part of speech: noun',
+      'Details of Word: record, Part of speech: verb',
     ]);
     final word = await wordOf(id);
     expect(word.enteredWord, 'record');
@@ -275,7 +291,11 @@ void main() {
     await queue.retry(id);
     await queue.wake();
 
-    expect(model.requests, ['Word: run, Part of speech: verb']);
+    expect(model.requests, [
+      meanings('run', 'verb'),
+      details('run', 'noun'),
+      details('run', 'verb'),
+    ]);
     expect((await runOf(id))!.status, PipelineStatus.done);
   });
 
@@ -344,7 +364,11 @@ void main() {
 
     final id = await addAndFinish('run');
 
-    expect(model.modelIds, [SettingsRepository.defaultModelId, 'gemini-next']);
+    expect(model.modelIds, [
+      SettingsRepository.defaultModelId,
+      'gemini-next',
+      'gemini-next',
+    ]);
     expect(recordedBefore, SettingsRepository.defaultModelId);
     expect((await wordOf(id)).modelId, 'gemini-next');
   });
@@ -358,7 +382,11 @@ void main() {
 
     await queue.wake();
 
-    expect(model.instructions.last, contains('Russian-speaking person'));
+    expect(model.instructions, contains(contains('Russian-speaking person')));
+    expect(
+      model.instructions,
+      isNot(contains(contains('English-speaking person'))),
+    );
   });
 
   Map<String, dynamic> Function(String) answering(
@@ -447,7 +475,12 @@ void main() {
     expect(word.variants, isEmpty);
     expect(word.groups.map((group) => group.hint), ['лежать', 'лгать']);
     expect(word.groups.map((group) => group.senses!.length), [1, 1]);
-    expect(model.requests, hasLength(2));
+    expect(model.requests, [
+      meanings('lie', 'verb'),
+      meanings('lie', 'verb'),
+      details('lie', 'verb'),
+      details('lie', 'verb'),
+    ]);
     expect((await runOf(id))!.status, PipelineStatus.done);
   });
 
@@ -477,8 +510,10 @@ void main() {
     expect(saved.map((word) => word.enteredWord), ['suis', 'suis']);
     expect(saved.every((word) => word.groups.single.senses != null), isTrue);
     expect(model.requests, [
-      'Word: être, Part of speech: verb',
-      'Word: suivre, Part of speech: verb',
+      meanings('être', 'verb'),
+      details('être', 'verb'),
+      meanings('suivre', 'verb'),
+      details('suivre', 'verb'),
     ]);
   });
 
@@ -555,7 +590,7 @@ void main() {
     expect(word.groups.map((group) => group.hint), ['лежать', 'лгать']);
     expect(word.groups.last.senses, isNotNull);
     expect(word.variants, isEmpty);
-    expect(model.requests, ['Word: lie, Part of speech: verb']);
+    expect(model.requests, [meanings('lie', 'verb'), details('lie', 'verb')]);
     expect((await runOf(id))!.status, PipelineStatus.done);
   });
 
@@ -577,7 +612,11 @@ void main() {
 
     final word = await wordOf(id);
     expect(word.groups.map((group) => group.senses!.length), [1, 2]);
-    expect(model.requests, ['Word: lie, Part of speech: verb']);
+    expect(model.requests, [
+      meanings('lie', 'verb'),
+      details('lie', 'verb'),
+      details('lie', 'verb'),
+    ]);
     expect((await runOf(id))!.status, PipelineStatus.done);
   });
 
@@ -590,5 +629,103 @@ void main() {
     await queue.wake();
 
     expect((await wordOf(id)).groups, hasLength(2));
+  });
+
+  Map<String, dynamic> Function(String) classifiedAs(List<GroupSpec> groups) =>
+      (message) => message.startsWith('Word:')
+      ? groupResponse()
+      : classifyResponse(groups: groups);
+
+  test('asks for details after the meanings of every group', () async {
+    model.respond = classifiedAs([
+      ('noun', '/n/'),
+      ('adverb', '/a/'),
+      ('verb', '/v/'),
+    ]);
+    model.describe = (_, schema) =>
+        detailsResponse(schema, forms: {'plural': 'runs', 'past': 'ran'});
+
+    final id = await addAndFinish('run');
+
+    expect(model.requests, [
+      'run',
+      meanings('run', 'noun'),
+      meanings('run', 'adverb'),
+      meanings('run', 'verb'),
+      details('run', 'noun'),
+      details('run', 'verb'),
+    ]);
+    final groups = (await wordOf(id)).groups;
+    expect(groups.map((group) => group.details?.forms), [
+      {'plural': 'runs'},
+      null,
+      {'past': 'ran'},
+    ]);
+    expect((await runOf(id))!.status, PipelineStatus.done);
+  });
+
+  test('sends no details request for other parts of speech', () async {
+    model.respond = classifiedAs([('adverb', '/a/')]);
+
+    final id = await addAndFinish('run');
+
+    expect(model.requests, ['run', meanings('run', 'adverb')]);
+    expect((await runOf(id))!.status, PipelineStatus.done);
+  });
+
+  test('keeps the meanings when details are invalid twice', () async {
+    model.describe = (_, _) => {
+      'attributes': {'type': 'strange'},
+      'forms': <String, dynamic>{},
+    };
+
+    final id = await addAndFinish('run');
+
+    expect(model.requests.skip(2), [
+      details('run', 'verb'),
+      details('run', 'verb'),
+    ]);
+    final group = (await wordOf(id)).groups.single;
+    expect(group.senses, isNotNull);
+    expect(group.details, isNull);
+    expect((await runOf(id))!.status, PipelineStatus.failed);
+    expect((await runOf(id))!.error, StepError.invalidOutput);
+  });
+
+  test('resumes with only the details that are missing', () async {
+    model.describe = (_, _) => throw const Network();
+    final id = await addAndFinish('run');
+    model.requests.clear();
+    model.describe = (_, schema) => detailsResponse(schema);
+
+    await queue.wake();
+
+    expect(model.requests, [details('run', 'verb')]);
+    expect((await wordOf(id)).groups.single.details, isNotNull);
+    expect((await runOf(id))!.status, PipelineStatus.done);
+  });
+
+  test('fills an added variant before retrying failed details', () async {
+    model.respond = answering(lie);
+    model.describe = (_, _) => throw const Blocked();
+    final id = await addAndFinish('lie');
+    await choose(id, [0]);
+    expect((await runOf(id))!.status, PipelineStatus.failed);
+    model.requests.clear();
+    model.describe = (_, schema) => detailsResponse(schema);
+
+    await queue.addVariant(id, (await wordOf(id)).variants.single);
+    await queue.wake();
+
+    expect(model.requests, [
+      meanings('lie', 'verb'),
+      details('lie', 'verb'),
+      details('lie', 'verb'),
+    ]);
+    expect((await wordOf(id)).groups.map((group) => group.details != null), [
+      true,
+      true,
+    ]);
+    expect((await runOf(id))!.status, PipelineStatus.done);
   });
 }

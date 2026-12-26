@@ -3,22 +3,43 @@ import 'dart:async';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../models/json_schema.dart';
+import '../../models/language.dart';
+import '../../models/language_profile.dart';
 import '../../models/language_model.dart';
 import '../../models/pipeline.dart';
 import '../../models/retry_policy.dart';
 import '../../models/word.dart';
+import '../../models/word_group.dart';
 import '../pipeline/pipeline_definition.dart';
 import 'choose_handler.dart';
 import 'classify_handler.dart';
+import 'details_handler.dart';
 import 'group_handler.dart';
 
 const classifyStep = 'classify';
 const chooseStep = 'choose';
 const groupStep = 'group';
+const detailsStep = 'details';
 
-List<NewStep> groupSteps({int from = 0, required int count}) => [
-  for (var index = from; index < from + count; index++)
-    NewStep(groupStep, argument: '$index'),
+List<WordGroup> expectingDetails(Language language, List<WordGroup> groups) {
+  final profile = profileFor(language);
+  return [
+    for (final group in groups)
+      profile.detailsFor(group.partOfSpeech) == null
+          ? group
+          : group.awaitingDetails(),
+  ];
+}
+
+List<NewStep> groupSteps(List<WordGroup> groups, {int from = 0}) => [
+  for (var offset = 0; offset < groups.length; offset++)
+    NewStep(groupStep, argument: '${from + offset}'),
+];
+
+List<NewStep> detailsSteps(List<WordGroup> groups, {int from = 0}) => [
+  for (final (offset, group) in groups.indexed)
+    if (group.expectsDetails)
+      NewStep(detailsStep, argument: '${from + offset}'),
 ];
 
 PipelineDefinition enrichmentPipeline({
@@ -40,6 +61,7 @@ PipelineDefinition enrichmentPipeline({
       ),
       chooseStep: const ChooseHandler(),
       groupStep: GroupHandler(requests: requests, words: words),
+      detailsStep: DetailsHandler(requests: requests, words: words),
     },
   );
 }

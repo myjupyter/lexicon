@@ -9,9 +9,9 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 2. Step
 
-- [ ] 2.1 Build the prompt, schema, and parser from a `DetailsSpec`; verify tests for missing forms and unknown attribute values
-- [ ] 2.2 Add the `details` handler and append its steps after `group` steps, including after a choice and an added variant; verify pipeline tests for order, skipping, failure, and resume
-- [ ] 2.3 Remove irregular forms and countability from the sense grammar instruction; verify prompt tests; commit
+- [x] 2.1 Build the prompt, schema, and parser from a `DetailsSpec`; verify tests for missing forms and unknown attribute values
+- [x] 2.2 Add the `details` handler and append its steps after `group` steps, including after a choice and an added variant; verify pipeline tests for order, skipping, failure, and resume
+- [x] 2.3 Remove irregular forms and countability from the sense grammar instruction; verify prompt tests; commit
 
 ## 3. Card
 

@@ -7,6 +7,9 @@ import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/domain/use_cases/enrichment/classify_prompt.dart';
 import 'package:lexicon/domain/use_cases/enrichment/group_prompt.dart';
+import 'package:lexicon/domain/use_cases/enrichment/group_message.dart';
+import 'package:lexicon/domain/use_cases/enrichment/details_prompt.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
 
 void main() {
   const russian = GroupPrompt(studied: Language.en, native: Language.ru);
@@ -62,7 +65,7 @@ void main() {
     );
 
     expect(
-      russian.userMessage('lead', group),
+      groupMessage('lead', group),
       'Word: lead\nPart of speech: noun\nTranscription: /lɛd/',
     );
   });
@@ -76,7 +79,7 @@ void main() {
     );
 
     expect(
-      russian.userMessage('tour', group),
+      groupMessage('tour', group),
       endsWith('Gender: feminine\nWhich word: башня'),
     );
   });
@@ -99,6 +102,47 @@ void main() {
     expect(
       jsonEncode(english.responseSchema.toMap()),
       isNot(contains('translation')),
+    );
+  });
+
+  test('sense notes leave word forms and countability to the details', () {
+    expect(russian.systemInstruction, isNot(contains('irregular forms')));
+    expect(russian.systemInstruction, isNot(contains('countability')));
+    expect(russian.systemInstruction, contains('prepositions or patterns'));
+  });
+
+  DetailsPrompt details(Language studied, PartOfSpeech partOfSpeech) =>
+      DetailsPrompt(
+        studied: studied,
+        spec: profileFor(studied).detailsFor(partOfSpeech)!,
+      );
+
+  test('a details request is built from the spec', () {
+    final prompt = details(Language.fr, PartOfSpeech.verb);
+    final schema = prompt.responseSchema.toMap();
+    final properties = schema['properties'] as Map<String, dynamic>;
+
+    expect(
+      prompt.systemInstruction,
+      contains('"auxiliary": avoir, être, both'),
+    );
+    expect(prompt.systemInstruction, contains('"past_participle"'));
+    expect(schema['required'], ['attributes', 'forms']);
+    expect(properties['attributes']['required'], [
+      'group',
+      'auxiliary',
+      'pronominal',
+    ]);
+    expect(properties['forms'], isNot(contains('required')));
+  });
+
+  test('a spec without attributes asks for forms only', () {
+    final prompt = details(Language.en, PartOfSpeech.adjective);
+
+    expect(prompt.systemInstruction, isNot(contains('"attributes"')));
+    expect(
+      jsonEncode(prompt.responseSchema.toMap()),
+      isNot(contains('attrib')),
     );
   });
 }
