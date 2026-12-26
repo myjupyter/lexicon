@@ -43,6 +43,10 @@ The system SHALL run at most one request at a time and SHALL work through waitin
 - **WHEN** the user adds "run" and then "record" in quick succession
 - **THEN** no request for "record" starts until "run" is finished or has stopped
 
+#### Scenario: Requested by the user
+- **WHEN** the user asks for a conjugation while words are waiting
+- **THEN** it is requested next, after the request already running
+
 ### Requirement: Failure of one word
 The system SHALL mark a word as failed and continue with the next one when the failure concerns only that word: invalid model output or a safety block.
 
