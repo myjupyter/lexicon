@@ -113,7 +113,7 @@ void main() {
 
     await tap(tester, 'word2');
 
-    expect(find.byTooltip('Delete'), findsOneWidget);
+    expect(find.byTooltip('More'), findsOneWidget);
   });
 
   testWidgets('keeps the actions at the bottom', (tester) async {

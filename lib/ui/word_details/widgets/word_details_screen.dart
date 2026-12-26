@@ -75,12 +75,16 @@ class WordDetailsScreen extends StatelessWidget {
 
   Future<void> _confirmForgetting(BuildContext context, String lemma) async {
     final bloc = context.read<WordPracticeBloc>();
+    final messenger = ScaffoldMessenger.of(context);
     final isConfirmed = await showDialog<bool>(
       context: context,
       builder: (_) => _ForgetDialog(lemma: lemma),
     );
     if ((isConfirmed ?? false) && !bloc.isClosed) {
       bloc.add(const WordForgetConfirmed());
+      messenger.showSnackBar(
+        SnackBar(content: Text('“$lemma” will be practised from zero.')),
+      );
     }
   }
 
@@ -135,18 +139,15 @@ class WordDetailsScreen extends StatelessWidget {
       builder: (context, state) => Scaffold(
         appBar: AppBar(
           actions: [
-            if (state case WordDetailsLoaded(:final saved)
-                when context.watch<WordPracticeBloc>().state.isPractised)
-              TextButton(
-                onPressed: () =>
-                    _confirmForgetting(context, saved.word.headword),
-                child: const Text('Forgot'),
-              ),
             if (state case WordDetailsLoaded(:final saved))
-              IconButton(
-                tooltip: 'Delete',
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _confirmDeletion(context, saved.word.headword),
+              _WordMenu(
+                isPractised: context
+                    .watch<WordPracticeBloc>()
+                    .state
+                    .isPractised,
+                onForget: () =>
+                    _confirmForgetting(context, saved.word.headword),
+                onDelete: () => _confirmDeletion(context, saved.word.headword),
               ),
           ],
         ),
@@ -162,6 +163,48 @@ class WordDetailsScreen extends StatelessWidget {
           WordDetailsLoaded(:final saved) => _WordCard(saved: saved),
         },
       ),
+    );
+  }
+}
+
+enum _WordAction { forget, delete }
+
+class _WordMenu extends StatelessWidget {
+  const _WordMenu({
+    required this.isPractised,
+    required this.onForget,
+    required this.onDelete,
+  });
+
+  final bool isPractised;
+  final VoidCallback onForget;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<_WordAction>(
+      tooltip: 'More',
+      onSelected: (action) => switch (action) {
+        _WordAction.forget => onForget(),
+        _WordAction.delete => onDelete(),
+      },
+      itemBuilder: (_) => [
+        if (isPractised)
+          const PopupMenuItem(
+            value: _WordAction.forget,
+            child: ListTile(
+              leading: Icon(Icons.restart_alt),
+              title: Text('I forgot this word'),
+            ),
+          ),
+        const PopupMenuItem(
+          value: _WordAction.delete,
+          child: ListTile(
+            leading: Icon(Icons.delete_outline),
+            title: Text('Delete word'),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -85,7 +85,7 @@ The system SHALL let the user at any time take another portion of due and new wo
 - **THEN** its points and next practice day are unchanged
 
 ### Requirement: Forgot a word
-The word details SHALL offer "Forgot" for a practised word. After confirmation the word SHALL have 0 points, not be learned, and be due today, for every exercise type.
+The word details SHALL offer "I forgot this word" in their menu for a practised word, and confirm that it was reset. After confirmation the word SHALL have 0 points, not be learned, and be due today, for every exercise type.
 
 #### Scenario: Restart from zero
 - **WHEN** the user marks a learned word as forgotten

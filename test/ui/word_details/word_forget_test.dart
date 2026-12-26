@@ -48,12 +48,15 @@ void main() {
   testWidgets('restarts a learned word after confirmation', (tester) async {
     final repository = await openWord(tester, isPractised: true);
 
-    await tester.tap(find.text('Forgot'));
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('I forgot this word'));
     await tester.pumpAndSettle();
     expect(repository.progress[key]!.halfPoints, 10);
     await tester.tap(find.text('Start again'));
     await tester.pumpAndSettle();
 
+    expect(find.text('“run” will be practised from zero.'), findsOneWidget);
     final progress = repository.progress[key]!;
     expect(progress.halfPoints, 0);
     expect(progress.isLearned, isFalse);
@@ -64,6 +67,10 @@ void main() {
   testWidgets('offers nothing to forget for a new word', (tester) async {
     await openWord(tester, isPractised: false);
 
-    expect(find.text('Forgot'), findsNothing);
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('I forgot this word'), findsNothing);
+    expect(find.text('Delete word'), findsOneWidget);
   });
 }

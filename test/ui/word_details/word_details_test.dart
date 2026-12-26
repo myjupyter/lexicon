@@ -331,7 +331,9 @@ void main() {
 
   Future<void> answerDeletion(WidgetTester tester, String answer) async {
     await openWord(tester, 'run');
-    await tester.tap(find.byTooltip('Delete'));
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete word'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(answer));
     await tester.pumpAndSettle();
@@ -402,7 +404,11 @@ void main() {
     await tester.pump();
     expect(queue.acceptedIds, ['run-id']);
 
-    await tester.tap(find.byTooltip('Delete'));
+    await tester.tap(find.byTooltip('More'));
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Delete word'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
