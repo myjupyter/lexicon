@@ -42,6 +42,18 @@ void main() {
     expect(prompt.systemInstruction, isNot(contains('British')));
   });
 
+  test('only French classification asks for noun gender', () {
+    String schemaFor(Language studied) => jsonEncode(
+      ClassifyPrompt(
+        studied: studied,
+        native: Language.ru,
+      ).responseSchema.toMap(),
+    );
+
+    expect(schemaFor(Language.fr), contains('"gender"'));
+    expect(schemaFor(Language.en), isNot(contains('gender')));
+  });
+
   test('a group request names the word, part of speech and sound', () {
     const group = WordGroup(
       partOfSpeech: PartOfSpeech.noun,

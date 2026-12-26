@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'language.dart';
 import 'pipeline.dart';
 import 'word_group.dart';
+import 'word_variant.dart';
 
 const wordSubjectType = 'word';
 const enrichPipeline = 'enrich';
@@ -18,6 +19,7 @@ class Word {
     required this.createdAt,
     this.lemma,
     this.groups = const [],
+    this.variants = const [],
   });
 
   final String id;
@@ -26,6 +28,7 @@ class Word {
   final Language studiedLanguage;
   final Language nativeLanguage;
   final List<WordGroup> groups;
+  final List<WordVariant> variants;
   final String modelId;
   final DateTime createdAt;
 
@@ -38,6 +41,7 @@ class Word {
     String? enteredWord,
     String? lemma,
     List<WordGroup>? groups,
+    List<WordVariant>? variants,
     String? modelId,
   }) => Word(
     id: id,
@@ -46,6 +50,7 @@ class Word {
     studiedLanguage: studiedLanguage,
     nativeLanguage: nativeLanguage,
     groups: groups ?? this.groups,
+    variants: variants ?? this.variants,
     modelId: modelId ?? this.modelId,
     createdAt: createdAt,
   );
@@ -59,6 +64,7 @@ class Word {
       other.studiedLanguage == studiedLanguage &&
       other.nativeLanguage == nativeLanguage &&
       listEquals(other.groups, groups) &&
+      listEquals(other.variants, variants) &&
       other.modelId == modelId &&
       other.createdAt == createdAt;
 
@@ -70,6 +76,7 @@ class Word {
     studiedLanguage,
     nativeLanguage,
     Object.hashAll(groups),
+    Object.hashAll(variants),
     modelId,
     createdAt,
   );

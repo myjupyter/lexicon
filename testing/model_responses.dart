@@ -1,14 +1,32 @@
-Map<String, dynamic> classifyResponse({
+typedef GroupSpec = (String, String);
+
+Map<String, dynamic> variantResponse({
   String lemma = 'run',
-  List<(String, String)> groups = const [('verb', '/rʌn/')],
+  String hint = 'бежать',
+  String? gender,
+  List<GroupSpec> groups = const [('verb', '/rʌn/')],
 }) => {
-  'status': 'ok',
   'lemma': lemma,
+  'hint': hint,
   'groups': [
     for (final (partOfSpeech, transcription) in groups)
-      {'partOfSpeech': partOfSpeech, 'transcription': transcription},
+      {
+        'partOfSpeech': partOfSpeech,
+        'transcription': transcription,
+        'gender': ?gender,
+      },
   ],
 };
+
+Map<String, dynamic> variantsResponse(List<Map<String, dynamic>> variants) => {
+  'status': 'ok',
+  'variants': variants,
+};
+
+Map<String, dynamic> classifyResponse({
+  String lemma = 'run',
+  List<GroupSpec> groups = const [('verb', '/rʌn/')],
+}) => variantsResponse([variantResponse(lemma: lemma, groups: groups)]);
 
 Map<String, dynamic> groupResponse({
   bool withTranslations = true,

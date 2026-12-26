@@ -6,6 +6,7 @@ import '../../domain/models/language.dart';
 import '../../domain/models/word.dart';
 import '../../domain/models/word_cursor.dart';
 import '../../domain/models/word_group.dart';
+import '../../domain/models/word_variant.dart';
 import '../../utils/lookup_key.dart';
 import '../services/local_storage/app_database.dart';
 import 'run_rows.dart';
@@ -177,6 +178,9 @@ class WordRepository {
     groupsJson: word.groups.isEmpty
         ? null
         : jsonEncode([for (final group in word.groups) group.toJson()]),
+    variantsJson: word.variants.isEmpty
+        ? null
+        : jsonEncode([for (final variant in word.variants) variant.toJson()]),
     modelId: word.modelId,
     createdAt: word.createdAt.millisecondsSinceEpoch,
   );
@@ -190,6 +194,11 @@ class WordRepository {
     groups: [
       for (final group in jsonDecode(row.groupsJson ?? '[]') as List<dynamic>)
         WordGroup.fromJson(group as Map<String, dynamic>),
+    ],
+    variants: [
+      for (final variant
+          in jsonDecode(row.variantsJson ?? '[]') as List<dynamic>)
+        WordVariant.fromJson(variant as Map<String, dynamic>),
     ],
     modelId: row.modelId,
     createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),

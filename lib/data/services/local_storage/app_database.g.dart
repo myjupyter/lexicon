@@ -92,6 +92,17 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _variantsJsonMeta = const VerificationMeta(
+    'variantsJson',
+  );
+  @override
+  late final GeneratedColumn<String> variantsJson = GeneratedColumn<String>(
+    'variants_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _modelIdMeta = const VerificationMeta(
     'modelId',
   );
@@ -124,6 +135,7 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     studiedLang,
     nativeLang,
     groupsJson,
+    variantsJson,
     modelId,
     createdAt,
   ];
@@ -200,6 +212,15 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
         groupsJson.isAcceptableOrUnknown(data['groups_json']!, _groupsJsonMeta),
       );
     }
+    if (data.containsKey('variants_json')) {
+      context.handle(
+        _variantsJsonMeta,
+        variantsJson.isAcceptableOrUnknown(
+          data['variants_json']!,
+          _variantsJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('model_id')) {
       context.handle(
         _modelIdMeta,
@@ -261,6 +282,10 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
         DriftSqlType.string,
         data['${effectivePrefix}groups_json'],
       ),
+      variantsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}variants_json'],
+      ),
       modelId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}model_id'],
@@ -287,6 +312,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
   final String studiedLang;
   final String nativeLang;
   final String? groupsJson;
+  final String? variantsJson;
   final String modelId;
   final int createdAt;
   const WordRow({
@@ -298,6 +324,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     required this.studiedLang,
     required this.nativeLang,
     this.groupsJson,
+    this.variantsJson,
     required this.modelId,
     required this.createdAt,
   });
@@ -317,6 +344,9 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     map['native_lang'] = Variable<String>(nativeLang);
     if (!nullToAbsent || groupsJson != null) {
       map['groups_json'] = Variable<String>(groupsJson);
+    }
+    if (!nullToAbsent || variantsJson != null) {
+      map['variants_json'] = Variable<String>(variantsJson);
     }
     map['model_id'] = Variable<String>(modelId);
     map['created_at'] = Variable<int>(createdAt);
@@ -339,6 +369,9 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       groupsJson: groupsJson == null && nullToAbsent
           ? const Value.absent()
           : Value(groupsJson),
+      variantsJson: variantsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(variantsJson),
       modelId: Value(modelId),
       createdAt: Value(createdAt),
     );
@@ -358,6 +391,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       studiedLang: serializer.fromJson<String>(json['studiedLang']),
       nativeLang: serializer.fromJson<String>(json['nativeLang']),
       groupsJson: serializer.fromJson<String?>(json['groupsJson']),
+      variantsJson: serializer.fromJson<String?>(json['variantsJson']),
       modelId: serializer.fromJson<String>(json['modelId']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
     );
@@ -374,6 +408,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       'studiedLang': serializer.toJson<String>(studiedLang),
       'nativeLang': serializer.toJson<String>(nativeLang),
       'groupsJson': serializer.toJson<String?>(groupsJson),
+      'variantsJson': serializer.toJson<String?>(variantsJson),
       'modelId': serializer.toJson<String>(modelId),
       'createdAt': serializer.toJson<int>(createdAt),
     };
@@ -388,6 +423,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     String? studiedLang,
     String? nativeLang,
     Value<String?> groupsJson = const Value.absent(),
+    Value<String?> variantsJson = const Value.absent(),
     String? modelId,
     int? createdAt,
   }) => WordRow(
@@ -399,6 +435,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     studiedLang: studiedLang ?? this.studiedLang,
     nativeLang: nativeLang ?? this.nativeLang,
     groupsJson: groupsJson.present ? groupsJson.value : this.groupsJson,
+    variantsJson: variantsJson.present ? variantsJson.value : this.variantsJson,
     modelId: modelId ?? this.modelId,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -422,6 +459,9 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       groupsJson: data.groupsJson.present
           ? data.groupsJson.value
           : this.groupsJson,
+      variantsJson: data.variantsJson.present
+          ? data.variantsJson.value
+          : this.variantsJson,
       modelId: data.modelId.present ? data.modelId.value : this.modelId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -438,6 +478,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           ..write('studiedLang: $studiedLang, ')
           ..write('nativeLang: $nativeLang, ')
           ..write('groupsJson: $groupsJson, ')
+          ..write('variantsJson: $variantsJson, ')
           ..write('modelId: $modelId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -454,6 +495,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     studiedLang,
     nativeLang,
     groupsJson,
+    variantsJson,
     modelId,
     createdAt,
   );
@@ -469,6 +511,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           other.studiedLang == this.studiedLang &&
           other.nativeLang == this.nativeLang &&
           other.groupsJson == this.groupsJson &&
+          other.variantsJson == this.variantsJson &&
           other.modelId == this.modelId &&
           other.createdAt == this.createdAt);
 }
@@ -482,6 +525,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
   final Value<String> studiedLang;
   final Value<String> nativeLang;
   final Value<String?> groupsJson;
+  final Value<String?> variantsJson;
   final Value<String> modelId;
   final Value<int> createdAt;
   final Value<int> rowid;
@@ -494,6 +538,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     this.studiedLang = const Value.absent(),
     this.nativeLang = const Value.absent(),
     this.groupsJson = const Value.absent(),
+    this.variantsJson = const Value.absent(),
     this.modelId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -507,6 +552,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     required String studiedLang,
     required String nativeLang,
     this.groupsJson = const Value.absent(),
+    this.variantsJson = const Value.absent(),
     required String modelId,
     required int createdAt,
     this.rowid = const Value.absent(),
@@ -526,6 +572,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     Expression<String>? studiedLang,
     Expression<String>? nativeLang,
     Expression<String>? groupsJson,
+    Expression<String>? variantsJson,
     Expression<String>? modelId,
     Expression<int>? createdAt,
     Expression<int>? rowid,
@@ -539,6 +586,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
       if (studiedLang != null) 'studied_lang': studiedLang,
       if (nativeLang != null) 'native_lang': nativeLang,
       if (groupsJson != null) 'groups_json': groupsJson,
+      if (variantsJson != null) 'variants_json': variantsJson,
       if (modelId != null) 'model_id': modelId,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
@@ -554,6 +602,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     Value<String>? studiedLang,
     Value<String>? nativeLang,
     Value<String?>? groupsJson,
+    Value<String?>? variantsJson,
     Value<String>? modelId,
     Value<int>? createdAt,
     Value<int>? rowid,
@@ -567,6 +616,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
       studiedLang: studiedLang ?? this.studiedLang,
       nativeLang: nativeLang ?? this.nativeLang,
       groupsJson: groupsJson ?? this.groupsJson,
+      variantsJson: variantsJson ?? this.variantsJson,
       modelId: modelId ?? this.modelId,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
@@ -600,6 +650,9 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     if (groupsJson.present) {
       map['groups_json'] = Variable<String>(groupsJson.value);
     }
+    if (variantsJson.present) {
+      map['variants_json'] = Variable<String>(variantsJson.value);
+    }
     if (modelId.present) {
       map['model_id'] = Variable<String>(modelId.value);
     }
@@ -623,6 +676,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
           ..write('studiedLang: $studiedLang, ')
           ..write('nativeLang: $nativeLang, ')
           ..write('groupsJson: $groupsJson, ')
+          ..write('variantsJson: $variantsJson, ')
           ..write('modelId: $modelId, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
@@ -2407,6 +2461,7 @@ typedef $$WordsTableCreateCompanionBuilder = WordsCompanion Function({
   required String studiedLang,
   required String nativeLang,
   Value<String?> groupsJson,
+  Value<String?> variantsJson,
   required String modelId,
   required int createdAt,
   Value<int> rowid,
@@ -2420,6 +2475,7 @@ typedef $$WordsTableUpdateCompanionBuilder = WordsCompanion Function({
   Value<String> studiedLang,
   Value<String> nativeLang,
   Value<String?> groupsJson,
+  Value<String?> variantsJson,
   Value<String> modelId,
   Value<int> createdAt,
   Value<int> rowid,
@@ -2493,6 +2549,11 @@ class $$WordsTableFilterComposer extends Composer<_$AppDatabase, $WordsTable> {
 
   ColumnFilters<String> get groupsJson => $composableBuilder(
     column: $table.groupsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get variantsJson => $composableBuilder(
+    column: $table.variantsJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2581,6 +2642,11 @@ class $$WordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get variantsJson => $composableBuilder(
+    column: $table.variantsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get modelId => $composableBuilder(
     column: $table.modelId,
     builder: (column) => ColumnOrderings(column),
@@ -2632,6 +2698,11 @@ class $$WordsTableAnnotationComposer
 
   GeneratedColumn<String> get groupsJson => $composableBuilder(
     column: $table.groupsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get variantsJson => $composableBuilder(
+    column: $table.variantsJson,
     builder: (column) => column,
   );
 
@@ -2703,6 +2774,7 @@ class $$WordsTableTableManager
                 Value<String> studiedLang = const Value.absent(),
                 Value<String> nativeLang = const Value.absent(),
                 Value<String?> groupsJson = const Value.absent(),
+                Value<String?> variantsJson = const Value.absent(),
                 Value<String> modelId = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -2715,6 +2787,7 @@ class $$WordsTableTableManager
                 studiedLang: studiedLang,
                 nativeLang: nativeLang,
                 groupsJson: groupsJson,
+                variantsJson: variantsJson,
                 modelId: modelId,
                 createdAt: createdAt,
                 rowid: rowid,
@@ -2729,6 +2802,7 @@ class $$WordsTableTableManager
                 required String studiedLang,
                 required String nativeLang,
                 Value<String?> groupsJson = const Value.absent(),
+                Value<String?> variantsJson = const Value.absent(),
                 required String modelId,
                 required int createdAt,
                 Value<int> rowid = const Value.absent(),
@@ -2741,6 +2815,7 @@ class $$WordsTableTableManager
                 studiedLang: studiedLang,
                 nativeLang: nativeLang,
                 groupsJson: groupsJson,
+                variantsJson: variantsJson,
                 modelId: modelId,
                 createdAt: createdAt,
                 rowid: rowid,

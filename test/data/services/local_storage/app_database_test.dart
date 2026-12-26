@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/services/local_storage/app_database.dart';
@@ -72,6 +73,21 @@ CREATE TABLE pipeline_runs (
 )''',
   versionTwoSchema[2],
 ];
+
+const versionFivePipelineRuns = '''
+CREATE TABLE pipeline_runs (
+  id TEXT NOT NULL,
+  subject_type TEXT NOT NULL,
+  subject_id TEXT NOT NULL,
+  type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  error_code TEXT NULL,
+  suggestion TEXT NULL,
+  lane TEXT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE (subject_type, subject_id, type)
+)''';
 
 const step = StepRow(
   runId: 'run',
@@ -194,5 +210,34 @@ void main() {
     );
 
     await expectRecreated(database);
+  });
+
+  test('upgrading from version 5 recreates the tables', () async {
+    final database = open(
+      NativeDatabase.memory(
+        setup: (raw) => raw
+          ..execute(versionTwoSchema[0])
+          ..execute(versionFivePipelineRuns)
+          ..execute(versionTwoSchema[2])
+          ..execute(versionFourCategorySchema[0])
+          ..execute(versionFourCategorySchema[1])
+          ..execute(
+            "INSERT INTO words VALUES ('id', 'ran', NULL, NULL, "
+            "'en', 'ru', NULL, 'test-model', 1)",
+          )
+          ..execute('PRAGMA user_version = 5'),
+      ),
+    );
+
+    await expectRecreated(database);
+  });
+
+  test('stores the variants of a word', () async {
+    final database = open(NativeDatabase.memory());
+    final stored = row.copyWith(variantsJson: const Value('[]'));
+
+    await database.into(database.words).insert(stored);
+
+    expect(await database.select(database.words).get(), [stored]);
   });
 }

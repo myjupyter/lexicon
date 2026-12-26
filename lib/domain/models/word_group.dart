@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'gender.dart';
 import 'part_of_speech.dart';
 
 @immutable
@@ -82,12 +83,19 @@ class WordGroup {
   const WordGroup({
     required this.partOfSpeech,
     required this.transcription,
+    this.gender,
+    this.hint,
     this.senses,
   });
 
   factory WordGroup.fromJson(Map<String, dynamic> json) => WordGroup(
     partOfSpeech: PartOfSpeech.fromCode(json['partOfSpeech'] as String),
     transcription: json['transcription'] as String,
+    gender: switch (json['gender'] as String?) {
+      final code? => Gender.fromCode(code),
+      null => null,
+    },
+    hint: json['hint'] as String?,
     senses: (json['senses'] as List?)
         ?.map((sense) => WordSense.fromJson(sense as Map<String, dynamic>))
         .toList(),
@@ -95,17 +103,31 @@ class WordGroup {
 
   final PartOfSpeech partOfSpeech;
   final String transcription;
+  final Gender? gender;
+  final String? hint;
   final List<WordSense>? senses;
 
   WordGroup withSenses(List<WordSense> senses) => WordGroup(
     partOfSpeech: partOfSpeech,
     transcription: transcription,
+    gender: gender,
+    hint: hint,
+    senses: senses,
+  );
+
+  WordGroup withHint(String hint) => WordGroup(
+    partOfSpeech: partOfSpeech,
+    transcription: transcription,
+    gender: gender,
+    hint: hint,
     senses: senses,
   );
 
   Map<String, dynamic> toJson() => {
     'partOfSpeech': partOfSpeech.code,
     'transcription': transcription,
+    'gender': ?gender?.code,
+    'hint': ?hint,
     'senses': ?senses?.map((sense) => sense.toJson()).toList(),
   };
 
@@ -114,12 +136,16 @@ class WordGroup {
       other is WordGroup &&
       other.partOfSpeech == partOfSpeech &&
       other.transcription == transcription &&
+      other.gender == gender &&
+      other.hint == hint &&
       listEquals(other.senses, senses);
 
   @override
   int get hashCode => Object.hash(
     partOfSpeech,
     transcription,
+    gender,
+    hint,
     senses == null ? null : Object.hashAll(senses!),
   );
 }

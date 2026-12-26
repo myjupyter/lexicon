@@ -1,59 +1,131 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/gender.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/models/word_variant.dart';
 import 'package:lexicon/domain/use_cases/enrichment/classify_parser.dart';
 import 'package:lexicon/domain/use_cases/enrichment/group_parser.dart';
 
 import '../../../../testing/model_responses.dart';
 
 void main() {
-  Classification classify(Object? response) =>
-      const ClassifyParser().parse(jsonEncode(response));
+  Classification classify(Object? response, {bool hasNounGender = false}) =>
+      ClassifyParser(hasNounGender: hasNounGender).parse(jsonEncode(response));
+
+  WordVariant variantOf(Object? response) =>
+      (classify(response) as ValidWord).variants.single;
 
   List<WordSense> senses(Object? response, {bool translations = true}) =>
       GroupParser(expectsTranslations: translations)
           .parse(jsonEncode(response));
 
   group('ClassifyParser', () {
-    test('parses the lemma and groups in order', () {
-      final word = classify(
+    test('parses one variant with its lemma and groups in order', () {
+      final variant = variantOf(
         classifyResponse(
           lemma: 'record',
           groups: [('noun', '/ˈrɛkərd/'), ('verb', '/rɪˈkɔrd/')],
         ),
-      ) as ValidWord;
+      );
 
-      expect(word.lemma, 'record');
-      expect(word.groups, const [
+      expect(variant.lemma, 'record');
+      expect(variant.hint, 'бежать');
+      expect(variant.groups, const [
         WordGroup(partOfSpeech: PartOfSpeech.noun, transcription: '/ˈrɛkərd/'),
         WordGroup(partOfSpeech: PartOfSpeech.verb, transcription: '/rɪˈkɔrd/'),
       ]);
     });
 
-    test('keeps only unique groups', () {
+    test('parses several variants without merging their groups', () {
       final word = classify(
+        variantsResponse([
+          variantResponse(lemma: 'lie', hint: 'лежать'),
+          variantResponse(lemma: 'lie', hint: 'лгать'),
+        ]),
+      ) as ValidWord;
+
+      expect(word.variants.map((variant) => variant.hint), ['лежать', 'лгать']);
+      expect(word.variants.map((variant) => variant.groups.length), [1, 1]);
+    });
+
+    test('keeps the first four variants', () {
+      final word = classify(
+        variantsResponse([
+          for (var i = 0; i < 6; i++) variantResponse(hint: '$i'),
+        ]),
+      ) as ValidWord;
+
+      expect(word.variants.map((variant) => variant.hint), [
+        '0',
+        '1',
+        '2',
+        '3',
+      ]);
+    });
+
+    test('reads the gender of nouns in a gendered language', () {
+      final word = classify(
+        variantsResponse([
+          variantResponse(
+            lemma: 'tour',
+            gender: 'feminine',
+            groups: [('noun', '/tuʁ/')],
+          ),
+        ]),
+        hasNounGender: true,
+      ) as ValidWord;
+
+      expect(word.variants.single.groups.single.gender, Gender.feminine);
+    });
+
+    test('ignores gender outside nouns of a gendered language', () {
+      final response = variantsResponse([
+        variantResponse(gender: 'feminine', groups: [('noun', '/n/')]),
+      ]);
+
+      expect(variantOf(response).groups.single.gender, isNull);
+    });
+
+    for (final (name, gender) in const [
+      ('an invalid', 'neuter'),
+      ('a missing', null),
+    ]) {
+      test('rejects $name noun gender', () {
+        final response = variantsResponse([
+          variantResponse(gender: gender, groups: [('noun', '/tuʁ/')]),
+        ]);
+
+        expect(
+          () => classify(response, hasNounGender: true),
+          throwsFormatException,
+        );
+      });
+    }
+
+    test('keeps only unique groups', () {
+      final variant = variantOf(
         classifyResponse(
           groups: [('noun', '/lɛd/'), ('noun', '/lid/'), ('noun', '/lɛd/')],
         ),
-      ) as ValidWord;
+      );
 
-      expect(word.groups.map((group) => group.transcription), [
+      expect(variant.groups.map((group) => group.transcription), [
         '/lɛd/',
         '/lid/',
       ]);
     });
 
     test('keeps the first six groups', () {
-      final word = classify(
+      final variant = variantOf(
         classifyResponse(
           groups: [for (var i = 0; i < 8; i++) ('noun', '/$i/')],
         ),
-      ) as ValidWord;
+      );
 
-      expect(word.groups, hasLength(6));
+      expect(variant.groups, hasLength(6));
     });
 
     test('parses every other status', () {
@@ -78,7 +150,9 @@ void main() {
       'a missing suggestion': {'status': 'misspelled'},
       'an unknown status': {'status': 'maybe'},
       'a non-object response': ['ok'],
-      'a blank lemma': {...classifyResponse(), 'lemma': ' '},
+      'no variants': variantsResponse([]),
+      'a blank lemma': classifyResponse(lemma: ' '),
+      'a blank hint': variantsResponse([variantResponse(hint: ' ')]),
       'no groups': classifyResponse(groups: []),
       'an unknown part of speech': classifyResponse(groups: [('x', '/x/')]),
       'a blank transcription': classifyResponse(groups: [('noun', '')]),

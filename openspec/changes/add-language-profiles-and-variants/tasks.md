@@ -8,9 +8,9 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 2. Variants in the word check
 
-- [ ] 2.1 Add `gender` and `hint` to `WordGroup` and a `WordVariant` model; verify JSON round-trip tests
-- [ ] 2.2 Add `variantsJson` to `words`, bump schema to 6; verify database tests for storing variants and upgrading from 5
-- [ ] 2.3 Change the classify prompt, schema, and parser to variants with French noun gender; verify parser tests for one variant, several, over the limit, and invalid gender; commit
+- [x] 2.1 Add `gender` and `hint` to `WordGroup` and a `WordVariant` model; verify JSON round-trip tests
+- [x] 2.2 Add `variantsJson` to `words`, bump schema to 6; verify database tests for storing variants and upgrading from 5
+- [x] 2.3 Change the classify prompt, schema, and parser to variants with French noun gender; verify parser tests for one variant, several, over the limit, and invalid gender; commit
 
 ## 3. Choice step
 

@@ -1,4 +1,5 @@
 import '../../../data/repositories/word_repository.dart';
+import '../../models/language_profile.dart';
 import '../../models/pipeline.dart';
 import '../../models/retry_policy.dart';
 import '../../models/word.dart';
@@ -33,20 +34,22 @@ class ClassifyHandler implements StepHandler {
       systemInstruction: prompt.systemInstruction,
       userMessage: word.enteredWord,
       responseSchema: prompt.responseSchema,
-      onResponse: (response, modelId) =>
-          switch (const ClassifyParser().parse(response)) {
-            RejectedInput(:final reason, :final suggestion) => StepNeedsInput(
-              reason,
-              suggestion: suggestion,
-            ),
-            final ValidWord valid => _accept(word, valid, modelId),
-          },
+      onResponse: (response, modelId) => switch (ClassifyParser(
+        hasNounGender: profileFor(word.studiedLanguage).hasNounGender,
+      ).parse(response)) {
+        RejectedInput(:final reason, :final suggestion) => StepNeedsInput(
+          reason,
+          suggestion: suggestion,
+        ),
+        final ValidWord valid => _accept(word, valid, modelId),
+      },
     );
   }
 
   Future<StepResult> _accept(Word word, ValidWord valid, String modelId) async {
+    final variant = valid.variants.first;
     final savedId = await _words.findIdByLemma(
-      valid.lemma,
+      variant.lemma,
       language: word.studiedLanguage,
       excludingId: word.id,
     );
@@ -54,20 +57,20 @@ class ClassifyHandler implements StepHandler {
       return StepDiscarded(
         write: () async {
           await _words.delete(word.id);
-          _onDuplicate(valid.lemma);
+          _onDuplicate(variant.lemma);
         },
       );
     }
     return StepSucceeded(
       write: () => _words.updateWord(
         word.copyWith(
-          lemma: valid.lemma,
-          groups: valid.groups,
+          lemma: variant.lemma,
+          groups: variant.groups,
           modelId: modelId,
         ),
       ),
       newSteps: [
-        for (var index = 0; index < valid.groups.length; index++)
+        for (var index = 0; index < variant.groups.length; index++)
           NewStep(groupStep, argument: '$index'),
       ],
     );

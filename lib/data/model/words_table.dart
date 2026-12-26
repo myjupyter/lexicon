@@ -10,6 +10,7 @@ class Words extends Table {
   TextColumn get studiedLang => text()();
   TextColumn get nativeLang => text()();
   TextColumn get groupsJson => text().nullable()();
+  TextColumn get variantsJson => text().nullable()();
   TextColumn get modelId => text()();
   IntColumn get createdAt => integer()();
 

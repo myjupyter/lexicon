@@ -1,3 +1,4 @@
+import '../../models/gender.dart';
 import '../../models/json_schema.dart';
 import '../../models/language.dart';
 import '../../models/language_profile.dart';
@@ -6,6 +7,7 @@ import '../../models/part_of_speech.dart';
 class ClassifyPrompt {
   const ClassifyPrompt({required this.studied, required this.native});
 
+  static const maxVariants = 4;
   static const maxGroups = 6;
 
   final Language studied;
@@ -15,13 +17,17 @@ class ClassifyPrompt {
 
   LanguageProfile get _profile => profileFor(studied);
 
+  String get _genderRule => _profile.hasNounGender
+      ? '\n  - "gender": required for every noun, the gender of this word.'
+      : '';
+
   String get systemInstruction =>
       '''
 You are a learner's dictionary for a ${native.englishName}-speaking person
 studying $_studied.
 
 The user sends one $_studied word or short expression. Classify
-it and, only if it is valid, list its part-of-speech groups.
+it and, only if it is valid, list the words behind that spelling.
 
 CLASSIFY the input into "status":
 - "ok": a real $_studied word, inflected form, phrasal verb,
@@ -36,18 +42,28 @@ CLASSIFY the input into "status":
 If status is not "ok", return only "status" (and "suggestion"
 for "misspelled").
 
-DESCRIBE the word (status "ok" only):
+FIND the words (status "ok" only):
+"variants": 1 to $maxVariants distinct, commonly used words written
+exactly like the input, most common first. Two variants are
+different words: they differ in dictionary form, inflection,
+${_profile.hasNounGender ? 'noun gender, ' : ''}or origin. Different meanings or parts of speech of one word
+are ONE variant ("run" and "record" each have one variant). Most
+inputs have exactly one.
+${_profile.variantExamples}
+
+DESCRIBE each variant:
 - "lemma": the dictionary form. For an inflected form, give its
   base (${_profile.lemmaExamples}). For an expression,
   the expression itself.
+- "hint": a few words in ${native.englishName} that tell this word apart
+  from the others.
 - "groups": 1 to $maxGroups commonly used part-of-speech groups of the
-  lemma, most common first. Each group:
+  variant, most common first. Each group:
   - "partOfSpeech": one of the allowed values.
   - "transcription": IPA of the lemma as this part of speech, in
-    slashes. Use ${_profile.accent}.
+    slashes. Use ${_profile.accent}.$_genderRule
   Two groups may share a part of speech only when they are
-  pronounced differently (e.g. "lead" the metal and "lead" to
-  guide). Skip rare, archaic, and slang uses.
+  pronounced differently. Skip rare, archaic, and slang uses.
 
 Do not write meanings or examples. Be accurate.''';
 
@@ -58,20 +74,36 @@ Do not write meanings or examples. Be accurate.''';
         enumValues: ['ok', 'misspelled', 'wrong_language', 'not_a_word'],
       ),
       'suggestion': const JsonSchema.string(),
-      'lemma': const JsonSchema.string(),
-      'groups': JsonSchema.array(
+      'variants': JsonSchema.array(
         minItems: 1,
-        maxItems: maxGroups,
+        maxItems: maxVariants,
         items: JsonSchema.object(
-          required: const ['partOfSpeech', 'transcription'],
+          required: const ['lemma', 'hint', 'groups'],
           properties: {
-            'partOfSpeech': JsonSchema.string(
-              enumValues: [for (final value in PartOfSpeech.values) value.code],
+            'lemma': const JsonSchema.string(),
+            'hint': const JsonSchema.string(),
+            'groups': JsonSchema.array(
+              minItems: 1,
+              maxItems: maxGroups,
+              items: _groupSchema,
             ),
-            'transcription': const JsonSchema.string(),
           },
         ),
       ),
+    },
+  );
+
+  JsonSchema get _groupSchema => JsonSchema.object(
+    required: const ['partOfSpeech', 'transcription'],
+    properties: {
+      'partOfSpeech': JsonSchema.string(
+        enumValues: [for (final value in PartOfSpeech.values) value.code],
+      ),
+      'transcription': const JsonSchema.string(),
+      if (_profile.hasNounGender)
+        'gender': JsonSchema.string(
+          enumValues: [for (final value in Gender.values) value.code],
+        ),
     },
   );
 }
