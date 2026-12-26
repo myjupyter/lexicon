@@ -173,6 +173,10 @@ class FakeWordRepository extends Fake implements WordRepository {
       );
 
   @override
+  Future<Word?> findWord(String id) async =>
+      words.where((saved) => saved.word.id == id).firstOrNull?.word;
+
+  @override
   Stream<SavedWord?> watchWord(String id, {String pipeline = enrichPipeline}) =>
       _watch(() => words.where((saved) => saved.word.id == id).firstOrNull);
 
@@ -294,6 +298,10 @@ class FakeContextRepository extends Fake implements ContextRepository {
   FakeContextRepository([this.texts = const {}]);
 
   final Map<String, List<WordContext>> texts;
+
+  @override
+  Future<List<WordContext>> findByWord(String wordId) async =>
+      texts[wordId] ?? const [];
 
   @override
   Stream<List<WordContext>> watchByWord(String wordId) =>
