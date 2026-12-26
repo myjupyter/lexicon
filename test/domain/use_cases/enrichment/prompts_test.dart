@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/gender.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/word_group.dart';
@@ -63,6 +64,20 @@ void main() {
     expect(
       russian.userMessage('lead', group),
       'Word: lead\nPart of speech: noun\nTranscription: /lɛd/',
+    );
+  });
+
+  test('a group request tells words spelled alike apart', () {
+    const group = WordGroup(
+      partOfSpeech: PartOfSpeech.noun,
+      transcription: '/tuʁ/',
+      gender: Gender.feminine,
+      hint: 'башня',
+    );
+
+    expect(
+      russian.userMessage('tour', group),
+      endsWith('Gender: feminine\nWhich word: башня'),
     );
   });
 

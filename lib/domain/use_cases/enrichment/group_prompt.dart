@@ -20,6 +20,8 @@ class GroupPrompt {
     'Word: $lemma',
     'Part of speech: ${group.partOfSpeech.code}',
     'Transcription: ${group.transcription}',
+    if (group.gender case final gender?) 'Gender: ${gender.code}',
+    if (group.hint case final hint?) 'Which word: $hint',
   ].join('\n');
 
   String get systemInstruction => [
@@ -35,7 +37,8 @@ studying $_studied.
 
 The user sends a $_studied word with one part of speech and its
 transcription. Write the meanings of the word for that part of
-speech and pronunciation only.
+speech and pronunciation only. When the message says "Which
+word", several words share this spelling: describe only that one.
 
 - "senses": 1 to $maxSenses distinct, commonly used meanings, most
   frequent first. Skip rare, archaic, and slang meanings unless

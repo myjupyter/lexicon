@@ -560,4 +560,20 @@ void main() {
 
     expect(find.text('feminine'), findsOneWidget);
   });
+
+  testWidgets('offers the other variant of the card to be added', (
+    tester,
+  ) async {
+    final queue = await openUnfinished(
+      tester,
+      SavedWord(word: russianRun().word.copyWith(variants: [towerVariant])),
+    );
+    expect(find.text('Also spelled this way'), findsOneWidget);
+    expect(find.text('башня\nNoun (feminine)'), findsOneWidget);
+
+    await tester.tap(find.text('Add'));
+    await tester.pump();
+
+    expect(queue.addedVariants, [towerVariant]);
+  });
 }

@@ -534,4 +534,61 @@ void main() {
     await queue.choose(id, offered);
     expect((await wordOf(id)).groups, hasLength(1));
   });
+
+  Future<String> addWithOnlyLying() async {
+    model.respond = answering(lie);
+    final id = await addAndFinish('lie');
+    await choose(id, [0]);
+    model.requests.clear();
+    return id;
+  }
+
+  test('adds another variant and fills only its groups', () async {
+    final id = await addWithOnlyLying();
+    final filled = (await wordOf(id)).groups;
+
+    await queue.addVariant(id, (await wordOf(id)).variants.single);
+    await queue.wake();
+
+    final word = await wordOf(id);
+    expect(word.groups.first, filled.single);
+    expect(word.groups.map((group) => group.hint), ['лежать', 'лгать']);
+    expect(word.groups.last.senses, isNotNull);
+    expect(word.variants, isEmpty);
+    expect(model.requests, ['Word: lie, Part of speech: verb']);
+    expect((await runOf(id))!.status, PipelineStatus.done);
+  });
+
+  test('adds a variant while a request is running', () async {
+    final gate = Completer<Map<String, dynamic>>();
+    model.respond = answering(lie);
+    final id = await addAndFinish('lie');
+    model.respond = (_) => gate.future;
+    final variants = (await wordOf(id)).variants;
+    await queue.choose(id, [variants.first]);
+    await pumpEventQueue();
+    model.requests.clear();
+
+    await queue.addVariant(id, variants.last);
+    expect((await runOf(id))!.status, PipelineStatus.running);
+    model.respond = (_) => groupResponse(senseCount: 2);
+    gate.complete(groupResponse());
+    await queue.wake();
+
+    final word = await wordOf(id);
+    expect(word.groups.map((group) => group.senses!.length), [1, 2]);
+    expect(model.requests, ['Word: lie, Part of speech: verb']);
+    expect((await runOf(id))!.status, PipelineStatus.done);
+  });
+
+  test('adds a variant only once', () async {
+    final id = await addWithOnlyLying();
+    final other = (await wordOf(id)).variants.single;
+
+    await queue.addVariant(id, other);
+    await queue.addVariant(id, other);
+    await queue.wake();
+
+    expect((await wordOf(id)).groups, hasLength(2));
+  });
 }

@@ -140,6 +140,11 @@ class WordQueue {
     return outcome;
   }
 
+  Future<void> addVariant(String wordId, WordVariant variant) async {
+    await _pipeline.transaction(() => _append(wordId, variant));
+    unawaited(wake());
+  }
+
   Future<void> delete(String wordId) async {
     await _words.delete(wordId);
     unawaited(wake());
@@ -189,6 +194,29 @@ class WordQueue {
       await _insert(other, groupSteps(count: other.groups.length));
     }
     return ChoiceOutcome(wordId, alreadySaved: alreadySaved);
+  }
+
+  Future<void> _append(String wordId, WordVariant variant) async {
+    final word = await _words.findWord(wordId);
+    final run = await _enrichmentRunOf(wordId);
+    if (word == null || run == null || !word.variants.contains(variant)) return;
+    if (run.error == StepError.ambiguous) return;
+
+    final added = variant.hintedGroups;
+    await _words.updateWord(
+      word.copyWith(
+        groups: [...word.groups, ...added],
+        variants: [...word.variants]..remove(variant),
+      ),
+    );
+    await _pipeline.appendSteps(
+      run.id,
+      groupSteps(from: word.groups.length, count: added.length),
+    );
+    if (run.status == PipelineStatus.done ||
+        run.status == PipelineStatus.failed) {
+      await _requeue(run);
+    }
   }
 
   Word _cardFor(Word word, List<WordVariant> chosen, {String? id}) {

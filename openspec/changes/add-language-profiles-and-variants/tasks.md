@@ -24,5 +24,5 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 5. Add a variant later
 
-- [ ] 5.1 Offer unselected same-lemma variants on the card and append groups and steps; verify tests that filled groups are unchanged, including while a request is running
+- [x] 5.1 Offer unselected same-lemma variants on the card and append groups and steps; verify tests that filled groups are unchanged, including while a request is running
 - [ ] 5.2 Check "lie", "tour", "suis", "run", and "record" with a real key and record the results in the change folder; commit

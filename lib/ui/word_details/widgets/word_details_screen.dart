@@ -11,6 +11,7 @@ import '../../core/run_state_text.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../view_models/word_categories_bloc.dart';
 import '../view_models/word_details_bloc.dart';
+import 'other_variants.dart';
 import 'run_state_card.dart';
 import 'variant_choice.dart';
 import 'word_categories_row.dart';
@@ -184,6 +185,13 @@ class _WordCard extends StatelessWidget {
                 for (var index = 0; index < word.groups.length; index++)
                   _stateTextFor(index),
               ],
+            ),
+          if (word.lemma != null && word.variants.isNotEmpty)
+            OtherVariants(
+              variants: word.variants,
+              onAdded: (variant) => context.read<WordDetailsBloc>().add(
+                WordVariantAdded(variant),
+              ),
             ),
         ],
       ),

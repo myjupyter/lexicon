@@ -32,6 +32,12 @@ final class WordVariantsChosen extends WordDetailsEvent {
   final List<WordVariant> variants;
 }
 
+final class WordVariantAdded extends WordDetailsEvent {
+  const WordVariantAdded(this.variant);
+
+  final WordVariant variant;
+}
+
 class AlreadySavedNotice {
   const AlreadySavedNotice(this.lemmas);
 
@@ -95,6 +101,9 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
     on<WordRetryRequested>((event, emit) => _queue.retry(_wordId));
     on<WordSuggestionAccepted>(_onSuggestionAccepted);
     on<WordVariantsChosen>(_onVariantsChosen);
+    on<WordVariantAdded>(
+      (event, emit) => _queue.addVariant(_wordId, event.variant),
+    );
   }
 
   final WordRepository _words;

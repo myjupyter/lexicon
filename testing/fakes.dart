@@ -294,6 +294,7 @@ class FakeWordQueue extends Fake implements WordQueue {
   Future<AddedWord> Function(String input)? onAdd;
   Future<String> Function(String wordId)? onAccept;
   final choices = <List<WordVariant>>[];
+  final addedVariants = <WordVariant>[];
   Future<ChoiceOutcome> Function(String wordId)? onChoose;
   final pauses = StreamController<StepError?>.broadcast();
   final duplicateLemmas = StreamController<String>.broadcast();
@@ -329,6 +330,10 @@ class FakeWordQueue extends Fake implements WordQueue {
     choices.add(selected);
     return onChoose?.call(wordId) ?? Future.value(ChoiceOutcome(wordId));
   }
+
+  @override
+  Future<void> addVariant(String wordId, WordVariant variant) async =>
+      addedVariants.add(variant);
 
   @override
   Future<AddedWord> add(String input) {
