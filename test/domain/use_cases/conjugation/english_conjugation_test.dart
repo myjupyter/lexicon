@@ -105,6 +105,48 @@ void main() {
     expect(tenses.last.cells.first.transcription, '/aɪ wʊd hæv bɪn ˈɡoʊɪŋ/');
   });
 
+  test('keeps the particle of a phrasal verb in every tense', () {
+    final tenses = build(
+      'give up',
+      details(
+        type: 'irregular',
+        past: 'gave up',
+        participle: 'given up',
+        thirdPerson: 'gives up',
+        ing: 'giving up',
+      ),
+    );
+
+    expect(tenses['Present Simple']!.take(3), [
+      'give up',
+      'give up',
+      'gives up',
+    ]);
+    expect(tenses['Past Simple']!.first, 'gave up');
+    expect(tenses['Present Perfect']![2], 'has given up');
+    expect(tenses['Future Continuous']!.first, 'will be giving up');
+  });
+
+  test('conjugates a phrasal verb with be', () {
+    final tenses = build(
+      'be into',
+      details(
+        type: 'irregular',
+        past: 'was into',
+        participle: 'been into',
+        thirdPerson: 'is into',
+        ing: 'being into',
+      ),
+    );
+
+    expect(tenses['Present Simple']!.take(3), [
+      'am into',
+      'are into',
+      'is into',
+    ]);
+    expect(tenses['Past Simple']![1], 'were into');
+  });
+
   test('does not cover a modal verb', () {
     final modal = details(
       type: 'modal',

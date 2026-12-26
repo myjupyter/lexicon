@@ -22,6 +22,7 @@ French verbs change with person and tense, and learners need the whole paradigm 
 ### Modified Capabilities
 
 - `word-enrichment`: a user request can go ahead of waiting words.
+- `word-grammar`: English phrasal verbs get details.
 - `word-grammar`: conjugable verbs show their attributes instead of a details view.
 
 ## Impact
@@ -30,7 +31,7 @@ A second pipeline, run priority in the pipeline tables, per-language tense build
 
 ## Out of Scope
 
-- Conjugating phrasal verbs and expressions.
+- Conjugating expressions.
 - Passive voice.
 - Verbs saved without details (no action is shown).
 - Audio pronunciation of conjugated forms.

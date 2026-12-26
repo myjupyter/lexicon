@@ -41,7 +41,8 @@ LanguageProfile profileFor(Language language) => switch (language) {
 };
 
 ConjugationBuilder? conjugationFor(Language language, WordGroup group) {
-  if (group.partOfSpeech != PartOfSpeech.verb) return null;
+  const conjugated = {PartOfSpeech.verb, PartOfSpeech.phrasalVerb};
+  if (!conjugated.contains(group.partOfSpeech)) return null;
   final details = group.details;
   final builder = profileFor(language).conjugation;
   if (details == null || builder == null || !builder.covers(details)) {
@@ -51,6 +52,16 @@ ConjugationBuilder? conjugationFor(Language language, WordGroup group) {
 }
 
 const _counterpart = 'the noun for the same role or animal of the other gender';
+
+const _englishVerbForms = [
+  FormSpec('past', 'the past simple, keeping any particle'),
+  FormSpec('past_participle', 'the past participle, keeping any particle'),
+  FormSpec(
+    'third_person',
+    'the third person singular present, keeping any particle',
+  ),
+  FormSpec('ing', 'the -ing form, keeping any particle'),
+];
 
 const _english = LanguageProfile(
   acceptedExamples: 'e.g. "ran", "give up", "break a leg"',
@@ -70,12 +81,14 @@ const _english = LanguageProfile(
         AttributeSpec('type', ['regular', 'irregular', 'modal']),
         AttributeSpec('transitivity', ['transitive', 'intransitive', 'both']),
       ],
-      forms: [
-        FormSpec('past', 'the past simple'),
-        FormSpec('past_participle', 'the past participle'),
-        FormSpec('third_person', 'the third person singular present'),
-        FormSpec('ing', 'the -ing form'),
+      forms: _englishVerbForms,
+    ),
+    PartOfSpeech.phrasalVerb: DetailsSpec(
+      attributes: [
+        AttributeSpec('type', ['regular', 'irregular']),
+        AttributeSpec('transitivity', ['transitive', 'intransitive', 'both']),
       ],
+      forms: _englishVerbForms,
     ),
     PartOfSpeech.noun: DetailsSpec(
       attributes: [

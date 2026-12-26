@@ -16,6 +16,7 @@ SavedWord verb(
   Language language = Language.en,
   GroupDetails? details,
   Map<String, List<WordForm>>? conjugation,
+  PartOfSpeech partOfSpeech = PartOfSpeech.verb,
   PipelineRun? run,
 }) => SavedWord(
   word: Word(
@@ -26,7 +27,7 @@ SavedWord verb(
     nativeLanguage: Language.ru,
     groups: [
       WordGroup(
-        partOfSpeech: PartOfSpeech.verb,
+        partOfSpeech: partOfSpeech,
         transcription: '/x/',
         senses: const [runSense],
         details: details,
@@ -108,6 +109,19 @@ void main() {
 
     expect(find.text('irregular'), findsOneWidget);
     expect(find.text('Details'), findsNothing);
+  });
+
+  testWidgets('offers conjugation for a phrasal verb', (tester) async {
+    await openConjugation(
+      tester,
+      verb(
+        'go on',
+        partOfSpeech: PartOfSpeech.phrasalVerb,
+        details: englishDetails(),
+      ),
+    );
+
+    expect(find.byType(Table), findsOneWidget);
   });
 
   testWidgets('offers no conjugation for a modal verb', (tester) async {

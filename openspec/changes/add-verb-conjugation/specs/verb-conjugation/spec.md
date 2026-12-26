@@ -7,7 +7,7 @@ Shows the full conjugation of a saved verb when the user asks for it, in every t
 ## ADDED Requirements
 
 ### Requirement: Conjugation on demand
-The card SHALL offer conjugation for a verb group that has its forms, and SHALL show all tenses on one screen as tables, in a tab for each mood in French and for each time in English. A table SHALL fit a phone screen in portrait without scrolling. No conjugation SHALL be requested before the user asks. Modal verbs and groups without forms SHALL NOT offer it.
+The card SHALL offer conjugation for a verb or phrasal verb group that has its forms, and SHALL show all tenses on one screen as tables, in a tab for each mood in French and for each time in English. A table SHALL fit a phone screen in portrait without scrolling. No conjugation SHALL be requested before the user asks. Modal verbs and groups without forms SHALL NOT offer it.
 
 #### Scenario: Not requested automatically
 - **WHEN** a French verb is added and filled
@@ -53,6 +53,10 @@ The system SHALL show the present, past, future, and conditional in simple, cont
 #### Scenario: To be
 - **WHEN** the user opens the conjugation of "be"
 - **THEN** the present shows "I am", "you are", and "she is"
+
+#### Scenario: Phrasal verb
+- **WHEN** the user opens the conjugation of "give up"
+- **THEN** every tense keeps the particle, such as "she has given up"
 
 ### Requirement: Saved conjugation
 A fetched conjugation SHALL be saved and shown later without a request.

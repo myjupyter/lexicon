@@ -81,13 +81,19 @@ class EnglishConjugation extends ConjugationBuilder {
     final was = words(_be['past']!);
     final have = words(_have['present']!);
     final had = words(_have['past']!);
-    final present = lemma == 'be'
-        ? be
+    final isBe = lemma == 'be' || lemma.startsWith('be ');
+    final particle = isBe ? _afterBe(lemma, transcription) : null;
+    List<WordForm> withParticle(List<WordForm> verbs) => [
+      for (final verb in verbs)
+        particle == null ? verb : _phrase([verb, particle]),
+    ];
+    final present = isBe
+        ? withParticle(be)
         : [
             for (final person in _persons)
               person == 'she' ? form('third_person') : base,
           ];
-    final past = lemma == 'be' ? was : every(form('past'));
+    final past = isBe ? withParticle(was) : every(form('past'));
 
     List<Tense> tenses(
       String tab,
@@ -140,6 +146,17 @@ class EnglishConjugation extends ConjugationBuilder {
       ...modal('Future', 'will'),
       ...modal('Conditional', 'would'),
     ];
+  }
+
+  WordForm? _afterBe(String lemma, String? transcription) {
+    if (lemma == 'be') return null;
+    final sounds = transcription == null
+        ? const <String>[]
+        : bareTranscription(transcription).split(' ').skip(1).toList();
+    return WordForm(
+      text: lemma.substring('be '.length),
+      transcription: sounds.isEmpty ? null : sounds.join(' '),
+    );
   }
 
   WordForm _withPronoun(String person, List<WordForm> words) => WordForm(

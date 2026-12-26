@@ -11,6 +11,7 @@ import 'package:lexicon/data/services/local_storage/app_database.dart';
 import 'package:lexicon/domain/models/json_schema.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/use_cases/conjugation/conjugation_pipeline.dart';
@@ -746,6 +747,30 @@ void main() {
       true,
     ]);
     expect((await runOf(id))!.status, PipelineStatus.done);
+  });
+
+  test('collects the forms of a phrasal verb', () async {
+    model.respond = (message) => message.startsWith('Word:')
+        ? groupResponse()
+        : classifyResponse(
+            lemma: 'give up',
+            groups: const [('phrasal_verb', '/ɡɪv ʌp/')],
+          );
+    model.describe = (_, schema) => detailsResponse(
+      schema,
+      forms: const {
+        'past': 'gave up',
+        'past_participle': 'given up',
+        'third_person': 'gives up',
+        'ing': 'giving up',
+      },
+    );
+
+    final wordId = await addAndFinish('give up');
+
+    final group = (await words.findWord(wordId))!.groups.single;
+    expect(group.details!.forms['past']!.text, 'gave up');
+    expect(conjugationFor(Language.en, group), isNotNull);
   });
 
   group('conjugation', () {
