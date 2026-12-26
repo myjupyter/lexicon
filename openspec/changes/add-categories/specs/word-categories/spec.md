@@ -51,6 +51,24 @@ The system SHALL let the user show all words or only those of one category, choo
 - **WHEN** the user adds a word while a category is chosen
 - **THEN** the list returns to all words so the new word is visible
 
+### Requirement: Create from the filter list
+The system SHALL let the user create a category from the list used to filter words, including when no words are saved.
+
+#### Scenario: No words yet
+- **WHEN** the user has no words and creates a category from the filter list
+- **THEN** it is listed there with zero words
+
+### Requirement: Search categories
+The system SHALL let the user search categories by part of the name, regardless of letter case, wherever categories are listed: the filter list, a word's category sheet and the category screen.
+
+#### Scenario: Matching name
+- **WHEN** "Food" and "Travel" exist and the user searches "tra"
+- **THEN** only "Travel" is listed among the categories
+
+#### Scenario: No match
+- **WHEN** no category name contains the search text
+- **THEN** the list says that no categories match
+
 ### Requirement: Edit a category
 The system SHALL let the user change the name and icon of a category, keeping its words.
 

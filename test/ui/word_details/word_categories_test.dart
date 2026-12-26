@@ -87,4 +87,16 @@ void main() {
 
     expect(chip('🍎 Food'), findsOneWidget);
   });
+
+  testWidgets('searches categories in the sheet', (tester) async {
+    await openWord(tester, FakeCategoryRepository(categories: [food, travel]));
+    await openSheet(tester);
+
+    await tester.enterText(find.byType(TextField), 'foo');
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(CheckboxListTile, 'Travel'), findsNothing);
+    await tapInSheet(tester, '🍎 Food');
+    expect(chip('🍎 Food'), findsOneWidget);
+  });
 }

@@ -5,6 +5,7 @@ import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
 import '../view_models/categories_bloc.dart';
 import 'category_dialog.dart';
+import 'category_search_list.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
@@ -46,11 +47,10 @@ class CategoriesScreen extends StatelessWidget {
             child: Text('No categories yet'),
           ),
           CategoriesLoaded(:final categories, :final wordCounts) =>
-            ListView.builder(
+            CategorySearchList(
+              categories: categories,
               padding: const EdgeInsets.only(bottom: 88),
-              itemCount: categories.length,
-              itemBuilder: (context, index) {
-                final category = categories[index];
+              itemBuilder: (context, category) {
                 final wordCount = wordCounts[category.id]!;
                 return ListTile(
                   title: Text(category.label),

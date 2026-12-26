@@ -119,4 +119,50 @@ void main() {
     expect(run, findsOneWidget);
     expect(receive, findsOneWidget);
   });
+
+  testWidgets('creates a category from the filter with no words', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      LexiconApp(
+        settingsRepository: fakeSettings(),
+        wordRepository: FakeWordRepository(),
+        categoryRepository: FakeCategoryRepository(),
+        wordQueue: FakeWordQueue(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await openFilter(tester);
+    expect(find.byType(TextField), findsNothing);
+
+    await tester.tap(find.text('New category'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sport');
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(count('Sport', '0'), findsOneWidget);
+  });
+
+  testWidgets('searches categories by name', (tester) async {
+    await openApp(tester);
+    await openFilter(tester);
+    Future<void> search(String query) async {
+      await tester.enterText(find.byType(TextField), query);
+      await tester.pumpAndSettle();
+    }
+
+    await search(' TRA ');
+    expect(find.widgetWithText(ListTile, 'Travel'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, '🍎 Food'), findsNothing);
+
+    await search('zzz');
+    expect(find.text('No matching categories'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ListTile, '🍎 Food'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Travel'), findsOneWidget);
+  });
 }

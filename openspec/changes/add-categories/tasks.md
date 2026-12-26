@@ -22,3 +22,10 @@
 - [x] 4.1 Add the filter button, sheet with counts and filtering in `WordsBloc`; verify tests for filtering, empty category and deleted filter
 - [x] 4.2 Reset the filter when a word is added; verify with a widget test
 - [x] 4.3 Run `flutter analyze` and `flutter test`, then commit
+
+## 5. Feedback
+
+- [x] 5.1 Label the icon field "Emoji Icon (optional)"
+- [x] 5.2 Add "New category" to the filter sheet; verify a widget test with no words
+- [x] 5.3 Add category search to both sheets and the category screen; verify widget tests
+- [x] 5.4 Run `flutter analyze` and `flutter test`, then commit

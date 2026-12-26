@@ -80,7 +80,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
               autocorrect: false,
               enableSuggestions: false,
               decoration: const InputDecoration(
-                labelText: 'Emoji (optional)',
+                labelText: 'Emoji Icon (optional)',
                 border: OutlineInputBorder(),
                 counterText: '',
               ),

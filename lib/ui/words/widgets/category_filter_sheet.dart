@@ -2,6 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../categories/widgets/categories_screen.dart';
+import '../../categories/widgets/category_dialog.dart';
+import '../../categories/widgets/category_search_list.dart';
+import '../../categories/widgets/category_sheet.dart';
 import '../view_models/words_bloc.dart';
 
 class CategoryFilterSheet extends StatelessWidget {
@@ -12,6 +15,7 @@ class CategoryFilterSheet extends StatelessWidget {
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       useSafeArea: true,
       builder: (_) =>
           BlocProvider.value(value: bloc, child: const CategoryFilterSheet()),
@@ -31,33 +35,32 @@ class CategoryFilterSheet extends StatelessWidget {
     return BlocBuilder<WordsBloc, WordsState>(
       builder: (context, state) {
         if (state is! WordsLoaded) return const SizedBox.shrink();
-        return ListView(
-          shrinkWrap: true,
-          children: [
-            ListTile(
-              title: Text(
-                'Show',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              trailing: TextButton(
-                onPressed: () => _editCategories(context),
-                child: const Text('Edit'),
-              ),
+        return CategorySheet(
+          onCreate: () => CategoryDialog.show(context),
+          header: ListTile(
+            title: Text('Show', style: Theme.of(context).textTheme.titleMedium),
+            trailing: TextButton(
+              onPressed: () => _editCategories(context),
+              child: const Text('Edit'),
             ),
-            _FilterTile(
-              label: 'All words',
-              wordCount: state.totalCount,
-              isChosen: state.filter == null,
-              onTap: () => _choose(context, null),
-            ),
-            for (final category in state.categories)
+          ),
+          list: CategorySearchList(
+            categories: state.categories,
+            leading: [
               _FilterTile(
-                label: category.label,
-                wordCount: state.wordCounts[category.id]!,
-                isChosen: state.filter?.id == category.id,
-                onTap: () => _choose(context, category.id),
+                label: 'All words',
+                wordCount: state.totalCount,
+                isChosen: state.filter == null,
+                onTap: () => _choose(context, null),
               ),
-          ],
+            ],
+            itemBuilder: (context, category) => _FilterTile(
+              label: category.label,
+              wordCount: state.wordCounts[category.id]!,
+              isChosen: state.filter?.id == category.id,
+              onTap: () => _choose(context, category.id),
+            ),
+          ),
         );
       },
     );

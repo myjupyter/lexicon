@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../categories/widgets/category_dialog.dart';
+import '../../categories/widgets/category_search_list.dart';
+import '../../categories/widgets/category_sheet.dart';
 import '../view_models/word_categories_bloc.dart';
 
 class WordCategoriesSheet extends StatelessWidget {
@@ -12,6 +14,7 @@ class WordCategoriesSheet extends StatelessWidget {
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       useSafeArea: true,
       builder: (_) =>
           BlocProvider.value(value: bloc, child: const WordCategoriesSheet()),
@@ -29,23 +32,18 @@ class WordCategoriesSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<WordCategoriesBloc, WordCategoriesState>(
-      builder: (context, state) => ListView(
-        shrinkWrap: true,
-        children: [
-          for (final category in state.categories)
-            CheckboxListTile(
-              title: Text(category.label),
-              value: state.assignedIds.contains(category.id),
-              onChanged: (isAssigned) => context.read<WordCategoriesBloc>().add(
-                WordCategoryToggled(category.id, isAssigned: isAssigned!),
-              ),
+      builder: (context, state) => CategorySheet(
+        onCreate: () => _createCategory(context),
+        list: CategorySearchList(
+          categories: state.categories,
+          itemBuilder: (context, category) => CheckboxListTile(
+            title: Text(category.label),
+            value: state.assignedIds.contains(category.id),
+            onChanged: (isAssigned) => context.read<WordCategoriesBloc>().add(
+              WordCategoryToggled(category.id, isAssigned: isAssigned!),
             ),
-          ListTile(
-            leading: const Icon(Icons.add),
-            title: const Text('New category'),
-            onTap: () => _createCategory(context),
           ),
-        ],
+        ),
       ),
     );
   }

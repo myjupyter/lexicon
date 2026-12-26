@@ -39,7 +39,7 @@ void main() {
     }
     if (icon != null) {
       await tester.enterText(
-        find.widgetWithText(TextField, 'Emoji (optional)'),
+        find.widgetWithText(TextField, 'Emoji Icon (optional)'),
         icon,
       );
     }
@@ -137,5 +137,15 @@ void main() {
     expect(categories.categories, [food]);
     expect(categories.assignments, hasLength(23));
     expect(find.text('23 words'), findsOneWidget);
+  });
+
+  testWidgets('searches categories on the screen', (tester) async {
+    await open(tester, FakeCategoryRepository(categories: [food, meals]));
+
+    await tester.enterText(find.byType(TextField), 'ЕД');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Еда'), findsOneWidget);
+    expect(find.text('🍎 Food'), findsNothing);
   });
 }

@@ -19,6 +19,9 @@ class Category {
 
   String get label => icon == null ? name : '$icon $name';
 
+  bool matches(String query) =>
+      name.toLowerCase().contains(query.trim().toLowerCase());
+
   @override
   bool operator ==(Object other) =>
       other is Category &&
