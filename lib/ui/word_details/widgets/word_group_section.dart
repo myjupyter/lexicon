@@ -4,6 +4,7 @@ import '../../../domain/models/language.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/word_group.dart';
 import '../../core/word_labels.dart';
+import 'details_block.dart';
 import 'sense_card.dart';
 
 class WordGroupSection extends StatelessWidget {
@@ -15,6 +16,7 @@ class WordGroupSection extends StatelessWidget {
     required this.onToggle,
     this.label,
     this.stateText,
+    this.detailsStateText,
   });
 
   final Language language;
@@ -23,6 +25,7 @@ class WordGroupSection extends StatelessWidget {
   final ValueChanged<int> onToggle;
   final String? label;
   final String? stateText;
+  final String? detailsStateText;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +56,8 @@ class WordGroupSection extends StatelessWidget {
               ),
           ],
         ),
+        if (group.details != null || detailsStateText != null)
+          DetailsBlock(details: group.details, stateText: detailsStateText),
         for (final (index, sense) in senses.indexed)
           SenseCard(
             sense: sense,

@@ -11,11 +11,13 @@ class WordGroups extends StatefulWidget {
     required this.language,
     required this.groups,
     required this.stateTexts,
+    required this.detailsStateTexts,
   });
 
   final Language language;
   final List<WordGroup> groups;
   final List<String?> stateTexts;
+  final List<String?> detailsStateTexts;
 
   @override
   State<WordGroups> createState() => _WordGroupsState();
@@ -51,6 +53,7 @@ class _WordGroupsState extends State<WordGroups> {
     group: widget.groups[groupIndex],
     label: label,
     stateText: widget.stateTexts[groupIndex],
+    detailsStateText: widget.detailsStateTexts[groupIndex],
     isToggled: (senseIndex) =>
         _toggledSenses.contains((groupIndex, senseIndex)),
     onToggle: (senseIndex) => _toggle((groupIndex, senseIndex)),

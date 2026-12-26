@@ -6,6 +6,7 @@ import '../../../data/repositories/word_repository.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
+import '../../../domain/models/word_group.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../core/run_state_text.dart';
 import '../../settings/widgets/ai_model_screen.dart';
@@ -129,9 +130,26 @@ class _WordCard extends StatelessWidget {
     final groups = saved.word.groups;
     final run = saved.run;
     if (groups[index].senses != null || run == null) return null;
-    if (index == groups.indexWhere((group) => group.senses == null)) {
-      return runStateText(run, saved.word.studiedLanguage);
-    }
+    final isCurrent =
+        index == groups.indexWhere((group) => group.senses == null);
+    return _progressText(run, isCurrent: isCurrent);
+  }
+
+  String? _detailsStateTextFor(int index) {
+    final groups = saved.word.groups;
+    final run = saved.run;
+    if (!_awaitsDetails(groups[index]) || saved.isFinished) return null;
+    final isCurrent =
+        groups.every((group) => group.senses != null) &&
+        index == groups.indexWhere(_awaitsDetails);
+    return _progressText(run!, isCurrent: isCurrent);
+  }
+
+  bool _awaitsDetails(WordGroup group) =>
+      group.expectsDetails && group.details == null;
+
+  String _progressText(PipelineRun run, {required bool isCurrent}) {
+    if (isCurrent) return runStateText(run, saved.word.studiedLanguage);
     return run.status == PipelineStatus.failed ? 'Not filled yet' : 'Waiting';
   }
 
@@ -184,6 +202,10 @@ class _WordCard extends StatelessWidget {
               stateTexts: [
                 for (var index = 0; index < word.groups.length; index++)
                   _stateTextFor(index),
+              ],
+              detailsStateTexts: [
+                for (var index = 0; index < word.groups.length; index++)
+                  _detailsStateTextFor(index),
               ],
             ),
           if (word.lemma != null && word.variants.isNotEmpty)

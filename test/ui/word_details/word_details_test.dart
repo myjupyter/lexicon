@@ -9,6 +9,7 @@ import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/word_details/view_models/word_details_bloc.dart';
+import 'package:lexicon/ui/word_details/widgets/details_block.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -575,5 +576,78 @@ void main() {
     await tester.pump();
 
     expect(queue.addedVariants, [towerVariant]);
+  });
+
+  testWidgets('shows the details of the selected group', (tester) async {
+    await openUnfinished(tester, detailedRun());
+
+    for (final text in [
+      'irregular · transitive and intransitive',
+      'Past',
+      'ran',
+      'Past participle',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    expect(
+      tester.getTopLeft(find.text('Past')).dy,
+      lessThan(tester.getTopLeft(find.text('бежать, бегать')).dy),
+    );
+
+    await tester.tap(find.widgetWithText(Tab, 'Noun'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('countable'), findsOneWidget);
+    expect(find.text('runs'), findsOneWidget);
+    expect(find.text('Past'), findsNothing);
+  });
+
+  testWidgets('shows no details block for a word saved without them', (
+    tester,
+  ) async {
+    await openUnfinished(tester, verbAndNounRun());
+
+    expect(find.byType(DetailsBlock), findsNothing);
+  });
+
+  testWidgets('shows that details are waiting', (tester) async {
+    await openUnfinished(
+      tester,
+      detailedRun(
+        verb: null,
+        noun: null,
+        run: runState(PipelineStatus.pending, error: StepError.network),
+      ),
+    );
+
+    expect(
+      find.text('Forms · Waiting · Needs an internet connection'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.widgetWithText(Tab, 'Noun'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Forms · Waiting'), findsOneWidget);
+  });
+
+  testWidgets('keeps the meanings when details fail', (tester) async {
+    final queue = await openUnfinished(
+      tester,
+      detailedRun(
+        verb: null,
+        run: runState(PipelineStatus.failed, error: StepError.invalidOutput),
+      ),
+    );
+
+    expect(
+      find.text('Forms · Failed · The model returned an invalid response'),
+      findsOneWidget,
+    );
+    expect(find.text('бежать, бегать'), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+
+    expect(queue.retriedIds, ['run-id']);
   });
 }

@@ -31,7 +31,9 @@ Builds on `LanguageProfile` from `add-language-profiles-and-variants`. Enrichmen
 
 Multiple accepted forms share one string ("burned / burnt").
 
-**Choice and added variants** append `details` steps the same way.
+**Choice and added variants** append `details` steps the same way. When a variant is added, unfinished `details` steps are closed and appended again after the new `group` steps, so meanings always come first. A running one is left in place.
+
+**Pending marker.** A group whose `details` step is queued is saved with `expectsDetails`. The card sees only the run, so without it a group saved before details existed would look like one still waiting.
 
 ## Risks / Trade-offs
 

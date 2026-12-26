@@ -15,8 +15,8 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 3. Card
 
-- [ ] 3.1 Add labels for every key and value and a test that none is missing
-- [ ] 3.2 Add the details block above the meanings with waiting and failed states; verify widget tests for switching groups and a group without details; commit
+- [x] 3.1 Add labels for every key and value and a test that none is missing
+- [x] 3.2 Add the details block above the meanings with waiting and failed states; verify widget tests for switching groups and a group without details; commit
 
 ## 4. Real model check
 

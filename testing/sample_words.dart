@@ -231,3 +231,31 @@ SavedWord ambiguousTour() => SavedWord(
   ),
   run: runState(PipelineStatus.needsInput, error: StepError.ambiguous),
 );
+
+const verbDetails = GroupDetails(
+  attributes: {'type': 'irregular', 'transitivity': 'both'},
+  forms: {'past': 'ran', 'past_participle': 'run'},
+);
+
+const nounDetails = GroupDetails(
+  attributes: {'countability': 'countable'},
+  forms: {'plural': 'runs'},
+);
+
+SavedWord detailedRun({
+  GroupDetails? verb = verbDetails,
+  GroupDetails? noun = nounDetails,
+  PipelineRun? run,
+}) {
+  final saved = verbAndNounRun(run: run);
+  final [verbGroup, nounGroup] = saved.word.groups;
+  WordGroup detailed(WordGroup group, GroupDetails? details) => details == null
+      ? group.awaitingDetails()
+      : group.awaitingDetails().withDetails(details);
+  return SavedWord(
+    word: saved.word.copyWith(
+      groups: [detailed(verbGroup, verb), detailed(nounGroup, noun)],
+    ),
+    run: run,
+  );
+}
