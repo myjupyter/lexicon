@@ -12,7 +12,7 @@ import '../view_models/word_categories_bloc.dart';
 import '../view_models/word_details_bloc.dart';
 import 'run_state_card.dart';
 import 'word_categories_row.dart';
-import 'word_group_section.dart';
+import 'word_groups.dart';
 
 class WordDetailsScreen extends StatelessWidget {
   const WordDetailsScreen({super.key});
@@ -142,8 +142,14 @@ class _WordCard extends StatelessWidget {
               onOpenSettings: () =>
                   Navigator.push(context, AiModelScreen.route()),
             ),
-          for (final (index, group) in word.groups.indexed)
-            WordGroupSection(group: group, stateText: _stateTextFor(index)),
+          if (word.groups.isNotEmpty)
+            WordGroups(
+              groups: word.groups,
+              stateTexts: [
+                for (var index = 0; index < word.groups.length; index++)
+                  _stateTextFor(index),
+              ],
+            ),
         ],
       ),
     );

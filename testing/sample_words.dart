@@ -56,6 +56,13 @@ const manageSense = WordSense(
   ],
 );
 
+const joggingSense = WordSense(
+  translations: ['пробежка'],
+  meaning: 'Бег ради здоровья.',
+  grammar: '',
+  examples: [Example(sentence: 'I went for a run.')],
+);
+
 SavedWord twoSenseRun() => SavedWord(
   word: russianRun().word.copyWith(
     groups: const [
@@ -66,6 +73,24 @@ SavedWord twoSenseRun() => SavedWord(
       ),
     ],
   ),
+);
+
+SavedWord verbAndNounRun({PipelineRun? run}) => SavedWord(
+  word: russianRun().word.copyWith(
+    groups: const [
+      WordGroup(
+        partOfSpeech: PartOfSpeech.verb,
+        transcription: '/rʌn/',
+        senses: [runSense, manageSense],
+      ),
+      WordGroup(
+        partOfSpeech: PartOfSpeech.noun,
+        transcription: '/rʌn/',
+        senses: [joggingSense],
+      ),
+    ],
+  ),
+  run: run,
 );
 
 SavedWord englishReceive() => SavedWord(

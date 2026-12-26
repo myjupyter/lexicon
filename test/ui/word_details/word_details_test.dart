@@ -1,7 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/word_details/view_models/word_details_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -156,6 +158,84 @@ void main() {
     expect(find.text('Did you receive my email?'), findsOneWidget);
   });
 
+  Future<void> selectTab(WidgetTester tester, String label) async {
+    await tester.tap(find.widgetWithText(Tab, label));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('switches between parts of speech', (tester) async {
+    await openUnfinished(tester, verbAndNounRun());
+    expect(find.text('управлять'), findsOneWidget);
+    expect(find.text('пробежка'), findsNothing);
+
+    await selectTab(tester, 'Noun');
+
+    expect(find.text('пробежка'), findsOneWidget);
+    expect(find.text('Бег ради здоровья.'), findsOneWidget);
+    expect(find.text('управлять'), findsNothing);
+  });
+
+  testWidgets('tells the same part of speech apart by transcription', (
+    tester,
+  ) async {
+    const transcriptions = ['/ˈrɛkərd/', '/rɪˈkɔrd/'];
+    await openUnfinished(
+      tester,
+      SavedWord(
+        word: russianRun().word.copyWith(
+          groups: [
+            for (final transcription in transcriptions)
+              WordGroup(
+                partOfSpeech: PartOfSpeech.noun,
+                transcription: transcription,
+                senses: const [runSense],
+              ),
+          ],
+        ),
+      ),
+    );
+
+    for (final transcription in transcriptions) {
+      expect(find.widgetWithText(Tab, 'Noun $transcription'), findsOneWidget);
+    }
+  });
+
+  testWidgets('names a single part of speech without tabs', (tester) async {
+    await openWord(tester, 'run');
+
+    expect(find.text('Verb'), findsOneWidget);
+    expect(find.byType(TabBar), findsNothing);
+  });
+
+  testWidgets('keeps expanded senses across tabs until the card is closed', (
+    tester,
+  ) async {
+    final queue = await openUnfinished(
+      tester,
+      verbAndNounRun(run: runState(PipelineStatus.pending)),
+    );
+    await tester.tap(find.text('управлять'));
+    await tester.pump();
+
+    await selectTab(tester, 'Noun');
+    queue.repository.replace(verbAndNounRun());
+    await tester.pumpAndSettle();
+    expect(find.text('пробежка'), findsOneWidget);
+    expect(find.text('Waiting'), findsNothing);
+
+    await selectTab(tester, 'Verb');
+    expect(find.text('Руководить работой.'), findsOneWidget);
+
+    await selectTab(tester, 'Noun');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('run  /'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('управлять'), findsOneWidget);
+    expect(find.text('Руководить работой.'), findsNothing);
+  });
+
   testWidgets('hides the parts a word does not have', (tester) async {
     await openWord(tester, 'receive');
 
@@ -200,14 +280,18 @@ void main() {
         runState(PipelineStatus.failed, error: StepError.invalidOutput),
       ),
     );
+    const failure = 'Failed · The model returned an invalid response';
 
     expect(find.text('/ˈrɛkərd/'), findsWidgets);
-    expect(find.text('/rɪˈkɔrd/'), findsOneWidget);
+    expect(find.text('/rɪˈkɔrd/'), findsNothing);
     expect(find.text('Быстро двигаться на ногах.'), findsOneWidget);
-    expect(
-      find.text('Failed · The model returned an invalid response'),
-      findsNWidgets(2),
-    );
+    expect(find.text(failure), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(Tab, 'Verb'));
+    await tester.pumpAndSettle();
+    expect(find.text('/rɪˈkɔrd/'), findsOneWidget);
+    expect(find.text('Быстро двигаться на ногах.'), findsNothing);
+    expect(find.text(failure), findsNWidgets(2));
 
     await tester.tap(find.text('Retry'));
     await tester.pump();
