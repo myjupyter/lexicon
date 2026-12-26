@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repositories/category_repository.dart';
+import '../data/repositories/context_repository.dart';
 import '../data/repositories/language_repository.dart';
 import '../data/repositories/pipeline_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -15,6 +16,8 @@ import '../data/services/connectivity/connectivity_source.dart';
 import '../data/services/ai/gemini_model.dart';
 import '../data/services/local_storage/key_store.dart';
 import '../domain/use_cases/conjugation/conjugation_pipeline.dart';
+import '../domain/use_cases/context/text_translator.dart';
+import '../domain/use_cases/context/translation_pipeline.dart';
 import '../domain/use_cases/enrichment/enrichment.dart';
 import '../domain/use_cases/pipeline/pipeline_worker.dart';
 import '../domain/use_cases/resume_triggers.dart';
@@ -38,6 +41,10 @@ LexiconApp buildApp() {
   final database = AppDatabase.onDevice();
   final wordRepository = WordRepository(database);
   final pipelineRepository = PipelineRepository(database);
+  final contextRepository = ContextRepository(database);
+  final translator = TextTranslator(
+    ModelRequests(model: gemini, settings: settingsRepository),
+  );
   final duplicates = StreamController<String>.broadcast();
   final enrichment = enrichmentPipeline(
     model: gemini,
@@ -50,9 +57,13 @@ LexiconApp buildApp() {
     settings: settingsRepository,
     words: wordRepository,
   );
+  final translation = translationPipeline(
+    translator: translator,
+    contexts: contextRepository,
+  );
   final worker = PipelineWorker(
     store: pipelineRepository,
-    pipelines: [enrichment, conjugation],
+    pipelines: [enrichment, conjugation, translation],
     heldLanes: () async => {
       for (final language in await languageRepository.hidden()) language.code,
     },
