@@ -31,7 +31,11 @@ class MemoryPipelineStore implements PipelineStore {
               !heldLanes.contains(run.lane),
         )
         .toList();
-    pending.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    pending.sort(
+      (a, b) => a.priority == b.priority
+          ? a.createdAt.compareTo(b.createdAt)
+          : b.priority.compareTo(a.priority),
+    );
     return pending.firstOrNull;
   }
 

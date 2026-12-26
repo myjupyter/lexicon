@@ -114,6 +114,7 @@ const run = RunRow(
   type: 'enrich',
   status: 'pending',
   createdAt: 1,
+  priority: 0,
 );
 
 const versionFourCategorySchema = [
@@ -226,6 +227,22 @@ void main() {
             "'en', 'ru', NULL, 'test-model', 1)",
           )
           ..execute('PRAGMA user_version = 5'),
+      ),
+    );
+
+    await expectRecreated(database);
+  });
+
+  test('upgrading from version 6 recreates the tables', () async {
+    final database = open(
+      NativeDatabase.memory(
+        setup: (raw) => raw
+          ..execute(versionTwoSchema[0])
+          ..execute(versionFivePipelineRuns)
+          ..execute(versionTwoSchema[2])
+          ..execute(versionFourCategorySchema[0])
+          ..execute(versionFourCategorySchema[1])
+          ..execute('PRAGMA user_version = 6'),
       ),
     );
 

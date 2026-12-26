@@ -13,6 +13,7 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/use_cases/conjugation/conjugation_pipeline.dart';
 import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
 import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
 import 'package:lexicon/domain/use_cases/resume_triggers.dart';
@@ -29,6 +30,8 @@ class ScriptedModel implements LanguageModel {
       message.startsWith('Word:') ? groupResponse() : classifyResponse();
   FutureOr<Map<String, dynamic>> Function(String message, JsonSchema schema)
   describe = (_, schema) => detailsResponse(schema);
+  FutureOr<Map<String, dynamic>> Function(String message, JsonSchema schema)
+  conjugate = (_, schema) => conjugationResponse(schema);
 
   @override
   Future<String> generateJson({
@@ -38,15 +41,20 @@ class ScriptedModel implements LanguageModel {
     required JsonSchema responseSchema,
   }) async {
     final isDetails = responseSchema.properties!.containsKey('forms');
+    final isConjugation = responseSchema.properties!.containsKey('present');
     final request = userMessage.split('\n').take(2).join(', ');
-    requests.add(isDetails ? 'Details of $request' : request);
+    requests.add(switch (null) {
+      _ when isDetails => 'Details of $request',
+      _ when isConjugation => 'Conjugation of $request',
+      _ => request,
+    });
     instructions.add(systemInstruction);
     modelIds.add(modelId);
-    return jsonEncode(
-      isDetails
-          ? await describe(userMessage, responseSchema)
-          : await respond(userMessage),
-    );
+    return jsonEncode(switch (null) {
+      _ when isDetails => await describe(userMessage, responseSchema),
+      _ when isConjugation => await conjugate(userMessage, responseSchema),
+      _ => await respond(userMessage),
+    });
   }
 }
 
@@ -77,7 +85,10 @@ void main() {
     );
     worker = PipelineWorker(
       store: pipeline,
-      pipelines: [enrichment],
+      pipelines: [
+        enrichment,
+        conjugationPipeline(model: model, settings: settings, words: words),
+      ],
       heldLanes: () async => {
         for (final language in await languages.hidden()) language.code,
       },
@@ -735,5 +746,111 @@ void main() {
       true,
     ]);
     expect((await runOf(id))!.status, PipelineStatus.done);
+  });
+
+  group('conjugation', () {
+    late String verbId;
+
+    Future<void> useFrench() async {
+      await languages.choose({Language.fr});
+      model.respond = (message) => message.startsWith('Word:')
+          ? groupResponse()
+          : classifyResponse(lemma: message);
+    }
+
+    Future<PipelineRun?> conjugationRunOf(String wordId) => pipeline
+        .findRunForSubject(Subject(wordSubjectType, wordId), conjugatePipeline);
+
+    Future<void> request([int groupIndex = 0]) async {
+      await queue.requestConjugation(verbId, groupIndex);
+      await queue.wake();
+    }
+
+    Iterable<String> conjugationRequests() =>
+        model.requests.where((request) => request.startsWith('Conjugation of'));
+
+    setUp(() async {
+      await useFrench();
+      model.describe = (_, schema) =>
+          detailsResponse(schema, forms: const {'past_participle': 'aimé'});
+      verbId = await addAndFinish('aimer');
+    });
+
+    test('is not requested when a verb is added and filled', () {
+      expect(conjugationRequests(), isEmpty);
+    });
+
+    test('is requested once and saved on the group', () async {
+      await request();
+
+      final group = (await words.findWord(verbId))!.groups.single;
+      expect(group.conjugation!['present']!.first, 'je present');
+      expect((await conjugationRunOf(verbId))!.status, PipelineStatus.done);
+
+      await request();
+
+      expect(conjugationRequests(), hasLength(1));
+    });
+
+    test('leaves the word finished after invalid responses', () async {
+      model.conjugate = (_, _) => {};
+
+      await request();
+
+      final run = (await conjugationRunOf(verbId))!;
+      expect(run.status, PipelineStatus.failed);
+      expect(run.error, StepError.invalidOutput);
+      expect((await runOf(verbId))!.status, PipelineStatus.done);
+      expect(conjugationRequests(), hasLength(2));
+
+      await request();
+
+      expect(conjugationRequests(), hasLength(2));
+
+      model.conjugate = (_, schema) => conjugationResponse(schema);
+      await queue.retryConjugation(verbId);
+      await queue.wake();
+
+      expect((await conjugationRunOf(verbId))!.status, PipelineStatus.done);
+      expect(
+        (await words.findWord(verbId))!.groups.single.conjugation,
+        isNotNull,
+      );
+    });
+
+    test('goes before waiting words', () async {
+      final gate = Completer<void>();
+      model.respond = (message) async {
+        await gate.future;
+        return message.startsWith('Word:')
+            ? groupResponse()
+            : classifyResponse(lemma: message);
+      };
+      model.requests.clear();
+
+      await queue.add('chanter');
+      await queue.add('danser');
+      await queue.requestConjugation(verbId, 0);
+      gate.complete();
+      await queue.wake();
+
+      expect(model.requests[1], startsWith('Conjugation of Word: aimer'));
+    });
+
+    test('is dropped with a deleted word', () async {
+      final gate = Completer<void>();
+      model.conjugate = (_, schema) async {
+        await gate.future;
+        return conjugationResponse(schema);
+      };
+
+      await queue.requestConjugation(verbId, 0);
+      await queue.delete(verbId);
+      gate.complete();
+      await queue.wake();
+
+      expect(await words.findWord(verbId), isNull);
+      expect(await conjugationRunOf(verbId), isNull);
+    });
   });
 }

@@ -35,6 +35,7 @@ class PipelineRepository implements PipelineStore {
             (runs.lane.isNull() | runs.lane.isNotIn(heldLanes)),
       )
       ..orderBy([
+        (runs) => OrderingTerm.desc(runs.priority),
         (runs) => OrderingTerm.asc(runs.createdAt),
         (runs) => OrderingTerm.asc(runs.rowId),
       ])

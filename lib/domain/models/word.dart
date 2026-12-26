@@ -7,6 +7,7 @@ import 'word_variant.dart';
 
 const wordSubjectType = 'word';
 const enrichPipeline = 'enrich';
+const conjugatePipeline = 'conjugate';
 
 @immutable
 class Word {

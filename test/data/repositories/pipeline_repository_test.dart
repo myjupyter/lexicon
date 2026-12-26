@@ -158,6 +158,26 @@ void main() {
     );
   });
 
+  test('returns a priority run before older ones', () async {
+    await add('old', minute: 1);
+    await words.insertWord(word('urgent'));
+    await pipeline.insertRun(
+      PipelineRun(
+        id: 'run-urgent',
+        subject: const Subject('word', 'urgent'),
+        type: 'conjugate',
+        createdAt: DateTime(2026, 1, 1, 0, 5),
+        priority: 1,
+      ),
+      const [NewStep('conjugate', argument: '0')],
+    );
+
+    final next = (await pipeline.nextPendingRun())!;
+
+    expect(next.id, 'run-urgent');
+    expect(next.priority, 1);
+  });
+
   test('skips runs of held lanes', () async {
     await add('english', minute: 2);
     await words.insertWord(word('french'));

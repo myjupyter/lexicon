@@ -9,6 +9,7 @@ PipelineRun toRun(RunRow row) => PipelineRun(
   error: toStepError(row.errorCode),
   suggestion: row.suggestion,
   lane: row.lane,
+  priority: row.priority,
   createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
 );
 
@@ -21,6 +22,7 @@ RunRow toRunRow(PipelineRun run) => RunRow(
   errorCode: run.error?.name,
   suggestion: run.suggestion,
   lane: run.lane,
+  priority: run.priority,
   createdAt: run.createdAt.millisecondsSinceEpoch,
 );
 

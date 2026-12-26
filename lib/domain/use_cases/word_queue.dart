@@ -5,12 +5,14 @@ import 'package:uuid/uuid.dart';
 import '../../data/repositories/language_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../data/repositories/word_repository.dart';
+import '../models/language_profile.dart';
 import '../models/pipeline.dart';
 import '../models/pipeline_store.dart';
 import '../models/word.dart';
 import '../models/word_group.dart';
 import '../models/word_variant.dart';
 import '../../utils/lookup_key.dart';
+import 'conjugation/conjugation_pipeline.dart';
 import 'enrichment/enrichment.dart';
 import 'pipeline/pipeline_definition.dart';
 import 'pipeline/pipeline_worker.dart';
@@ -59,6 +61,7 @@ class WordQueue {
   });
 
   static const maxInputLength = 60;
+  static const _requestedByUser = 1;
 
   final WordRepository _words;
   final PipelineStore _pipeline;
@@ -146,9 +149,63 @@ class WordQueue {
     unawaited(wake());
   }
 
+  Future<void> requestConjugation(String wordId, int groupIndex) async {
+    await _pipeline.transaction(() => _queueConjugation(wordId, groupIndex));
+    unawaited(wake());
+  }
+
+  Future<void> retryConjugation(String wordId) async {
+    await _pipeline.transaction(() async {
+      final run = await _pipeline.findRunForSubject(
+        Subject(wordSubjectType, wordId),
+        conjugatePipeline,
+      );
+      if (run?.status == PipelineStatus.failed) await _requeue(run!);
+    });
+    unawaited(resume());
+  }
+
   Future<void> delete(String wordId) async {
     await _words.delete(wordId);
     unawaited(wake());
+  }
+
+  Future<void> _queueConjugation(String wordId, int groupIndex) async {
+    final word = await _words.findWord(wordId);
+    if (word == null) return;
+    final group = word.groups[groupIndex];
+    final builder = conjugationFor(word.studiedLanguage, group);
+    if (builder == null ||
+        builder.requestedTables.isEmpty ||
+        group.conjugation != null) {
+      return;
+    }
+    final step = NewStep(conjugateStep, argument: '$groupIndex');
+    final subject = Subject(wordSubjectType, wordId);
+    final run = await _pipeline.findRunForSubject(subject, conjugatePipeline);
+    final isUnderWay =
+        run?.status == PipelineStatus.pending ||
+        run?.status == PipelineStatus.running;
+    final isQueued =
+        run != null &&
+        (await _pipeline.stepsOf(run.id)).any(
+          (saved) =>
+              saved.argument == step.argument &&
+              saved.status != PipelineStatus.done,
+        );
+    if (isQueued) return;
+    if (isUnderWay) return _pipeline.appendSteps(run!.id, [step]);
+    await _pipeline.insertRun(
+      PipelineRun(
+        id: const Uuid().v4(),
+        subject: subject,
+        type: conjugatePipeline,
+        createdAt: _now(),
+        lane: word.studiedLanguage.code,
+        priority: _requestedByUser,
+      ),
+      [step],
+    );
   }
 
   Future<ChoiceOutcome> _confirm(

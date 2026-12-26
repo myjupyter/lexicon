@@ -4,6 +4,7 @@ import 'english_conjugation.dart';
 import 'french_conjugation.dart';
 import 'language.dart';
 import 'part_of_speech.dart';
+import 'word_group.dart';
 
 class LanguageProfile {
   const LanguageProfile({
@@ -38,6 +39,16 @@ LanguageProfile profileFor(Language language) => switch (language) {
   Language.fr => _french,
   Language.ru => throw UnsupportedError('Russian is not a studied language'),
 };
+
+ConjugationBuilder? conjugationFor(Language language, WordGroup group) {
+  if (group.partOfSpeech != PartOfSpeech.verb) return null;
+  final details = group.details;
+  final builder = profileFor(language).conjugation;
+  if (details == null || builder == null || !builder.covers(details)) {
+    return null;
+  }
+  return builder;
+}
 
 const _counterpart = 'the noun for the same role or animal of the other gender';
 

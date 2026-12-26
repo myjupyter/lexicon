@@ -11,6 +11,7 @@ class PipelineRuns extends Table {
   TextColumn get suggestion => text().nullable()();
   TextColumn get lane => text().nullable()();
   IntColumn get createdAt => integer()();
+  IntColumn get priority => integer()();
 
   @override
   Set<Column> get primaryKey => {id};

@@ -14,8 +14,8 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 3. Pipeline
 
-- [ ] 3.1 Add run `priority` and order by it; verify database and worker tests that a priority run goes next
-- [ ] 3.2 Add `WordGroup.conjugation`, the `conjugate` pipeline, and the queue action; verify tests for saving, retry, word deletion, and an unchanged word state; commit
+- [x] 3.1 Add run `priority` and order by it; verify database and worker tests that a priority run goes next
+- [x] 3.2 Add `WordGroup.conjugation`, the `conjugate` pipeline, and the queue action; verify tests for saving, retry, word deletion, and an unchanged word state; commit
 
 ## 4. Screen
 

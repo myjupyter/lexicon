@@ -169,6 +169,7 @@ class WordGroup {
     this.senses,
     this.details,
     this.expectsDetails = false,
+    this.conjugation,
   });
 
   factory WordGroup.fromJson(Map<String, dynamic> json) => WordGroup(
@@ -187,6 +188,9 @@ class WordGroup {
       null => null,
     },
     expectsDetails: json['expectsDetails'] as bool? ?? false,
+    conjugation: (json['conjugation'] as Map<String, dynamic>?)?.map(
+      (tense, cells) => MapEntry(tense, (cells as List).cast<String>()),
+    ),
   );
 
   final PartOfSpeech partOfSpeech;
@@ -196,12 +200,16 @@ class WordGroup {
   final List<WordSense>? senses;
   final GroupDetails? details;
   final bool expectsDetails;
+  final Map<String, List<String>>? conjugation;
 
   WordGroup withSenses(List<WordSense> senses) => _copyWith(senses: senses);
 
   WordGroup withHint(String hint) => _copyWith(hint: hint);
 
   WordGroup withDetails(GroupDetails details) => _copyWith(details: details);
+
+  WordGroup withConjugation(Map<String, List<String>> conjugation) =>
+      _copyWith(conjugation: conjugation);
 
   WordGroup awaitingDetails() => _copyWith(expectsDetails: true);
 
@@ -210,6 +218,7 @@ class WordGroup {
     List<WordSense>? senses,
     GroupDetails? details,
     bool? expectsDetails,
+    Map<String, List<String>>? conjugation,
   }) => WordGroup(
     partOfSpeech: partOfSpeech,
     transcription: transcription,
@@ -218,6 +227,7 @@ class WordGroup {
     senses: senses ?? this.senses,
     details: details ?? this.details,
     expectsDetails: expectsDetails ?? this.expectsDetails,
+    conjugation: conjugation ?? this.conjugation,
   );
 
   Map<String, dynamic> toJson() => {
@@ -228,6 +238,7 @@ class WordGroup {
     'senses': ?senses?.map((sense) => sense.toJson()).toList(),
     'details': ?details?.toJson(),
     if (expectsDetails) 'expectsDetails': true,
+    'conjugation': ?conjugation,
   };
 
   @override
@@ -239,7 +250,8 @@ class WordGroup {
       other.hint == hint &&
       listEquals(other.senses, senses) &&
       other.details == details &&
-      other.expectsDetails == expectsDetails;
+      other.expectsDetails == expectsDetails &&
+      _sameTables(other.conjugation, conjugation);
 
   @override
   int get hashCode => Object.hash(
@@ -250,5 +262,21 @@ class WordGroup {
     senses == null ? null : Object.hashAll(senses!),
     details,
     expectsDetails,
+    conjugation == null
+        ? null
+        : Object.hashAllUnordered(
+            conjugation!.entries.map(
+              (table) => Object.hash(table.key, Object.hashAll(table.value)),
+            ),
+          ),
   );
+
+  static bool _sameTables(
+    Map<String, List<String>>? first,
+    Map<String, List<String>>? second,
+  ) {
+    if (first == null || second == null) return first == second;
+    return first.length == second.length &&
+        first.keys.every((key) => listEquals(first[key], second[key]));
+  }
 }

@@ -142,22 +142,23 @@ class WordRepository {
             words.rowId.isSmallerThanValue(cursor.rowId));
   }
 
-  Stream<SavedWord?> watchWord(String id) {
-    final query = _savedWords()..where(_database.words.id.equals(id));
+  Stream<SavedWord?> watchWord(String id, {String pipeline = enrichPipeline}) {
+    final query = _savedWords(pipeline)..where(_database.words.id.equals(id));
     return query.watchSingleOrNull().map(
       (row) => row == null ? null : _toSavedWord(row),
     );
   }
 
-  JoinedSelectStatement<HasResultSet, dynamic> _savedWords() =>
-      _database.select(_database.words).join([
-        leftOuterJoin(
-          _database.pipelineRuns,
-          _database.pipelineRuns.subjectId.equalsExp(_database.words.id) &
-              _database.pipelineRuns.subjectType.equals(wordSubjectType) &
-              _database.pipelineRuns.type.equals(enrichPipeline),
-        ),
-      ]);
+  JoinedSelectStatement<HasResultSet, dynamic> _savedWords([
+    String pipeline = enrichPipeline,
+  ]) => _database.select(_database.words).join([
+    leftOuterJoin(
+      _database.pipelineRuns,
+      _database.pipelineRuns.subjectId.equalsExp(_database.words.id) &
+          _database.pipelineRuns.subjectType.equals(wordSubjectType) &
+          _database.pipelineRuns.type.equals(pipeline),
+    ),
+  ]);
 
   SavedWord _toSavedWord(TypedResult row) {
     final run = row.readTableOrNull(_database.pipelineRuns);

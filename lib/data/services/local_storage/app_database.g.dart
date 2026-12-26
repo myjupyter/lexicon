@@ -782,6 +782,17 @@ class $PipelineRunsTable extends PipelineRuns
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _priorityMeta = const VerificationMeta(
+    'priority',
+  );
+  @override
+  late final GeneratedColumn<int> priority = GeneratedColumn<int>(
+    'priority',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -793,6 +804,7 @@ class $PipelineRunsTable extends PipelineRuns
     suggestion,
     lane,
     createdAt,
+    priority,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -872,6 +884,14 @@ class $PipelineRunsTable extends PipelineRuns
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('priority')) {
+      context.handle(
+        _priorityMeta,
+        priority.isAcceptableOrUnknown(data['priority']!, _priorityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_priorityMeta);
+    }
     return context;
   }
 
@@ -921,6 +941,10 @@ class $PipelineRunsTable extends PipelineRuns
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      priority: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}priority'],
+      )!,
     );
   }
 
@@ -940,6 +964,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
   final String? suggestion;
   final String? lane;
   final int createdAt;
+  final int priority;
   const RunRow({
     required this.id,
     required this.subjectType,
@@ -950,6 +975,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
     this.suggestion,
     this.lane,
     required this.createdAt,
+    required this.priority,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -969,6 +995,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
       map['lane'] = Variable<String>(lane);
     }
     map['created_at'] = Variable<int>(createdAt);
+    map['priority'] = Variable<int>(priority);
     return map;
   }
 
@@ -987,6 +1014,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
           : Value(suggestion),
       lane: lane == null && nullToAbsent ? const Value.absent() : Value(lane),
       createdAt: Value(createdAt),
+      priority: Value(priority),
     );
   }
 
@@ -1005,6 +1033,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
       suggestion: serializer.fromJson<String?>(json['suggestion']),
       lane: serializer.fromJson<String?>(json['lane']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      priority: serializer.fromJson<int>(json['priority']),
     );
   }
   @override
@@ -1020,6 +1049,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
       'suggestion': serializer.toJson<String?>(suggestion),
       'lane': serializer.toJson<String?>(lane),
       'createdAt': serializer.toJson<int>(createdAt),
+      'priority': serializer.toJson<int>(priority),
     };
   }
 
@@ -1033,6 +1063,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
     Value<String?> suggestion = const Value.absent(),
     Value<String?> lane = const Value.absent(),
     int? createdAt,
+    int? priority,
   }) => RunRow(
     id: id ?? this.id,
     subjectType: subjectType ?? this.subjectType,
@@ -1043,6 +1074,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
     suggestion: suggestion.present ? suggestion.value : this.suggestion,
     lane: lane.present ? lane.value : this.lane,
     createdAt: createdAt ?? this.createdAt,
+    priority: priority ?? this.priority,
   );
   RunRow copyWithCompanion(PipelineRunsCompanion data) {
     return RunRow(
@@ -1059,6 +1091,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
           : this.suggestion,
       lane: data.lane.present ? data.lane.value : this.lane,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      priority: data.priority.present ? data.priority.value : this.priority,
     );
   }
 
@@ -1073,7 +1106,8 @@ class RunRow extends DataClass implements Insertable<RunRow> {
           ..write('errorCode: $errorCode, ')
           ..write('suggestion: $suggestion, ')
           ..write('lane: $lane, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('priority: $priority')
           ..write(')'))
         .toString();
   }
@@ -1089,6 +1123,7 @@ class RunRow extends DataClass implements Insertable<RunRow> {
     suggestion,
     lane,
     createdAt,
+    priority,
   );
   @override
   bool operator ==(Object other) =>
@@ -1102,7 +1137,8 @@ class RunRow extends DataClass implements Insertable<RunRow> {
           other.errorCode == this.errorCode &&
           other.suggestion == this.suggestion &&
           other.lane == this.lane &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.priority == this.priority);
 }
 
 class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
@@ -1115,6 +1151,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
   final Value<String?> suggestion;
   final Value<String?> lane;
   final Value<int> createdAt;
+  final Value<int> priority;
   final Value<int> rowid;
   const PipelineRunsCompanion({
     this.id = const Value.absent(),
@@ -1126,6 +1163,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
     this.suggestion = const Value.absent(),
     this.lane = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.priority = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PipelineRunsCompanion.insert({
@@ -1138,13 +1176,15 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
     this.suggestion = const Value.absent(),
     this.lane = const Value.absent(),
     required int createdAt,
+    required int priority,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        subjectType = Value(subjectType),
        subjectId = Value(subjectId),
        type = Value(type),
        status = Value(status),
-       createdAt = Value(createdAt);
+       createdAt = Value(createdAt),
+       priority = Value(priority);
   static Insertable<RunRow> custom({
     Expression<String>? id,
     Expression<String>? subjectType,
@@ -1155,6 +1195,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
     Expression<String>? suggestion,
     Expression<String>? lane,
     Expression<int>? createdAt,
+    Expression<int>? priority,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1167,6 +1208,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
       if (suggestion != null) 'suggestion': suggestion,
       if (lane != null) 'lane': lane,
       if (createdAt != null) 'created_at': createdAt,
+      if (priority != null) 'priority': priority,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1181,6 +1223,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
     Value<String?>? suggestion,
     Value<String?>? lane,
     Value<int>? createdAt,
+    Value<int>? priority,
     Value<int>? rowid,
   }) {
     return PipelineRunsCompanion(
@@ -1193,6 +1236,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
       suggestion: suggestion ?? this.suggestion,
       lane: lane ?? this.lane,
       createdAt: createdAt ?? this.createdAt,
+      priority: priority ?? this.priority,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1227,6 +1271,9 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (priority.present) {
+      map['priority'] = Variable<int>(priority.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1245,6 +1292,7 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
           ..write('suggestion: $suggestion, ')
           ..write('lane: $lane, ')
           ..write('createdAt: $createdAt, ')
+          ..write('priority: $priority, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2889,6 +2937,7 @@ typedef $$PipelineRunsTableCreateCompanionBuilder =
       Value<String?> suggestion,
       Value<String?> lane,
       required int createdAt,
+      required int priority,
       Value<int> rowid,
     });
 typedef $$PipelineRunsTableUpdateCompanionBuilder =
@@ -2902,6 +2951,7 @@ typedef $$PipelineRunsTableUpdateCompanionBuilder =
       Value<String?> suggestion,
       Value<String?> lane,
       Value<int> createdAt,
+      Value<int> priority,
       Value<int> rowid,
     });
 
@@ -2979,6 +3029,11 @@ class $$PipelineRunsTableFilterComposer
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get priority => $composableBuilder(
+    column: $table.priority,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3061,6 +3116,11 @@ class $$PipelineRunsTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PipelineRunsTableAnnotationComposer
@@ -3102,6 +3162,9 @@ class $$PipelineRunsTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
 
   Expression<T> pipelineStepsRefs<T extends Object>(
     Expression<T> Function($$PipelineStepsTableAnnotationComposer a) f,
@@ -3166,6 +3229,7 @@ class $$PipelineRunsTableTableManager
                 Value<String?> suggestion = const Value.absent(),
                 Value<String?> lane = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<int> priority = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PipelineRunsCompanion(
                 id: id,
@@ -3177,6 +3241,7 @@ class $$PipelineRunsTableTableManager
                 suggestion: suggestion,
                 lane: lane,
                 createdAt: createdAt,
+                priority: priority,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3190,6 +3255,7 @@ class $$PipelineRunsTableTableManager
                 Value<String?> suggestion = const Value.absent(),
                 Value<String?> lane = const Value.absent(),
                 required int createdAt,
+                required int priority,
                 Value<int> rowid = const Value.absent(),
               }) => PipelineRunsCompanion.insert(
                 id: id,
@@ -3201,6 +3267,7 @@ class $$PipelineRunsTableTableManager
                 suggestion: suggestion,
                 lane: lane,
                 createdAt: createdAt,
+                priority: priority,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

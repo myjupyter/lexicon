@@ -14,6 +14,7 @@ import '../data/services/local_storage/app_database.dart';
 import '../data/services/connectivity/connectivity_source.dart';
 import '../data/services/ai/gemini_model.dart';
 import '../data/services/local_storage/key_store.dart';
+import '../domain/use_cases/conjugation/conjugation_pipeline.dart';
 import '../domain/use_cases/enrichment/enrichment.dart';
 import '../domain/use_cases/pipeline/pipeline_worker.dart';
 import '../domain/use_cases/resume_triggers.dart';
@@ -44,9 +45,14 @@ LexiconApp buildApp() {
     words: wordRepository,
     onDuplicate: duplicates.add,
   );
+  final conjugation = conjugationPipeline(
+    model: gemini,
+    settings: settingsRepository,
+    words: wordRepository,
+  );
   final worker = PipelineWorker(
     store: pipelineRepository,
-    pipelines: [enrichment],
+    pipelines: [enrichment, conjugation],
     heldLanes: () async => {
       for (final language in await languageRepository.hidden()) language.code,
     },

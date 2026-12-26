@@ -166,7 +166,7 @@ class FakeWordRepository extends Fake implements WordRepository {
       );
 
   @override
-  Stream<SavedWord?> watchWord(String id) =>
+  Stream<SavedWord?> watchWord(String id, {String pipeline = enrichPipeline}) =>
       _watch(() => words.where((saved) => saved.word.id == id).firstOrNull);
 
   @override

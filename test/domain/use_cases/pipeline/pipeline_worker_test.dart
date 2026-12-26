@@ -496,4 +496,31 @@ void main() {
       expect(statusOf('b'), PipelineStatus.done);
     });
   });
+
+  test('runs a priority run next, after the running request', () async {
+    final gate = Completer<void>();
+    handler.onExecute = (run, _) async {
+      if (run.id == 'a') await gate.future;
+      return const StepSucceeded();
+    };
+    await add('a');
+    await add('b');
+
+    final draining = worker.wake();
+    await pumpEventQueue();
+    await store.insertRun(
+      PipelineRun(
+        id: 'urgent',
+        subject: const Subject('word', 'urgent'),
+        type: 'test',
+        createdAt: DateTime(2027),
+        priority: 1,
+      ),
+      const [NewStep('first')],
+    );
+    gate.complete();
+    await draining;
+
+    expect(handler.calls, ['a:first', 'urgent:first', 'b:first']);
+  });
 }
