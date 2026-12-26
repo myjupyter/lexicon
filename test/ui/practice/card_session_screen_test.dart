@@ -86,6 +86,36 @@ void main() {
     expect(result(), ReviewResult.chosen);
   });
 
+  testWidgets('sums up the words by score and opens one', (tester) async {
+    await startSession(tester);
+    await type(tester, 'word0');
+    await tap(tester, 'Next');
+    await tap(tester, 'Hint (2)');
+    await type(tester, 'word1');
+    await tap(tester, 'Next');
+    for (var card = 2; card < 5; card++) {
+      await tap(tester, 'Show answer');
+      await tap(tester, 'Next');
+    }
+    for (var card = 2; card < 5; card++) {
+      await tap(tester, 'Show answer');
+      await tap(tester, 'Next');
+    }
+
+    expect(find.text('Session finished'), findsOneWidget);
+    expect(find.text('Missed · 3'), findsOneWidget);
+    expect(find.text('Half · 1'), findsOneWidget);
+    expect(find.text('Well · 1'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Missed · 3')).dy,
+      lessThan(tester.getTopLeft(find.text('Well · 1')).dy),
+    );
+
+    await tap(tester, 'word2');
+
+    expect(find.byTooltip('Delete'), findsOneWidget);
+  });
+
   testWidgets('keeps the actions at the bottom', (tester) async {
     await startSession(tester);
 

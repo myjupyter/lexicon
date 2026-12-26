@@ -53,8 +53,15 @@ The user SHALL be able to reveal the answer, which SHALL score 0.
 - **THEN** the word and its transcription are shown and the card scores 0
 
 ### Requirement: Session flow
-Each answer SHALL be saved as soon as it is scored. After the last card the session SHALL show how many words scored 1, 0.5 and 0. Cards SHALL work without a network connection.
+Each answer SHALL be saved as soon as it is scored. Cards SHALL work without a network connection.
 
 #### Scenario: Offline
 - **WHEN** the device is offline
 - **THEN** a session runs and progress is saved
+
+### Requirement: Session summary
+After the last card the session SHALL show a chart of the shares of words scored 0, 0.5 and 1, and list the words of each score, worst first, by their first answer. Choosing a word SHALL open its card.
+
+#### Scenario: Missed word
+- **WHEN** a word is scored 0 and then typed correctly on the second look
+- **THEN** it is listed among the words scored 0

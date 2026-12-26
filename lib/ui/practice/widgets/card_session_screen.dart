@@ -10,6 +10,7 @@ import '../../../domain/use_cases/practice/review/reviews.dart';
 import '../../core/adaptive_modal.dart';
 import '../../core/word_labels.dart';
 import '../view_models/card_session_bloc.dart';
+import 'session_summary_view.dart';
 
 class CardSessionScreen extends StatelessWidget {
   const CardSessionScreen({super.key});
@@ -55,7 +56,10 @@ class CardSessionScreen extends StatelessWidget {
             key: ValueKey((state.question.wordId, state.isSecondLook)),
             card: state,
           ),
-          CardSessionSummary() => _Summary(summary: state),
+          CardSessionSummary() => SessionSummaryView(
+            summary: state,
+            language: context.read<CardSessionBloc>().language,
+          ),
         },
       ),
     );
@@ -265,41 +269,4 @@ class _CardViewState extends State<_CardView> {
       style: theme.textTheme.bodyLarge,
     ),
   ];
-}
-
-class _Summary extends StatelessWidget {
-  const _Summary({required this.summary});
-
-  final CardSessionSummary summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          spacing: 12,
-          children: [
-            Text(
-              summary.total == 0
-                  ? 'Nothing to practise right now'
-                  : 'Session finished',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge,
-            ),
-            if (summary.total > 0) ...[
-              Text('Scored 1: ${summary.full}'),
-              Text('Scored 0.5: ${summary.helped}'),
-              Text('Scored 0: ${summary.failed}'),
-            ],
-            FilledButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Done'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

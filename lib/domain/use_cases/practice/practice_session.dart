@@ -6,7 +6,11 @@ import 'practice.dart';
 
 typedef SessionTurn = ({String wordId, bool isSecondLook});
 
-typedef SessionSummary = ({int full, int helped, int failed});
+typedef SessionSummary = ({
+  List<String> full,
+  List<String> helped,
+  List<String> failed,
+});
 
 class PracticeSession {
   PracticeSession(List<String> wordIds, {required this._kind})
@@ -18,7 +22,7 @@ class PracticeSession {
   final SessionKind _kind;
   final int total;
   final Queue<SessionTurn> _turns;
-  final _firstScores = <int>[];
+  final _firstScores = <({String wordId, int scoreHalves})>[];
   int _number = 0;
 
   SessionTurn? next() => _turns.isEmpty ? null : _turns.removeFirst();
@@ -35,15 +39,19 @@ class PracticeSession {
   }
 
   void record(SessionTurn turn, ReviewResult result) {
-    if (!turn.isSecondLook) _firstScores.add(result.scoreHalves);
+    if (!turn.isSecondLook) {
+      _firstScores.add((wordId: turn.wordId, scoreHalves: result.scoreHalves));
+    }
     if (needsSecondLook(result, modeOf(turn))) {
       _turns.add((wordId: turn.wordId, isSecondLook: true));
     }
   }
 
   SessionSummary get summary {
-    int count(int scoreHalves) =>
-        _firstScores.where((score) => score == scoreHalves).length;
-    return (full: count(2), helped: count(1), failed: count(0));
+    List<String> scored(int scoreHalves) => [
+      for (final score in _firstScores)
+        if (score.scoreHalves == scoreHalves) score.wordId,
+    ];
+    return (full: scored(2), helped: scored(1), failed: scored(0));
   }
 }

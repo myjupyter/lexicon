@@ -136,17 +136,23 @@ final class CardSessionCard extends CardSessionState {
   );
 }
 
+typedef SummaryWord = ({String wordId, String headword});
+
 final class CardSessionSummary extends CardSessionState {
-  const CardSessionSummary({this.full = 0, this.helped = 0, this.failed = 0});
+  const CardSessionSummary({
+    this.full = const [],
+    this.helped = const [],
+    this.failed = const [],
+  });
 
-  final int full;
-  final int helped;
-  final int failed;
+  final List<SummaryWord> full;
+  final List<SummaryWord> helped;
+  final List<SummaryWord> failed;
 
-  int get total => full + helped + failed;
+  int get total => full.length + helped.length + failed.length;
 
   @override
-  Object get _fields => (full, helped, failed);
+  Object get _fields => [full, helped, failed].map((words) => '$words').join();
 }
 
 class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
@@ -184,6 +190,7 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
   late SessionTurn _turn;
   late String _runId;
   List<Word> _saved = const [];
+  final _headwords = <String, String>{};
   bool _isBusy = false;
 
   Future<void> _onRequested(
@@ -288,6 +295,11 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
     _isBusy = false;
   }
 
+  List<SummaryWord> _named(List<String> wordIds) => [
+    for (final wordId in wordIds)
+      (wordId: wordId, headword: _headwords[wordId]!),
+  ];
+
   Future<void> _advance(Emitter<CardSessionState> emit) async {
     for (var turn = _session.next(); turn != null; turn = _session.next()) {
       final word = await _words.findWord(turn.wordId);
@@ -298,6 +310,7 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
             ]);
       if (question == null) continue;
       _turn = turn;
+      _headwords[turn.wordId] = question.answer;
       _runId = await _reviews.open(turn.wordId, _exercise);
       emit(
         CardSessionCard(
@@ -312,6 +325,12 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
       return;
     }
     final (:full, :helped, :failed) = _session.summary;
-    emit(CardSessionSummary(full: full, helped: helped, failed: failed));
+    emit(
+      CardSessionSummary(
+        full: _named(full),
+        helped: _named(helped),
+        failed: _named(failed),
+      ),
+    );
   }
 }

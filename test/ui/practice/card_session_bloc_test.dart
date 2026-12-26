@@ -65,7 +65,9 @@ void main() {
 
     expect(
       await send(bloc, const NextCardRequested()),
-      const CardSessionSummary(full: 1, helped: 1),
+      isA<CardSessionSummary>()
+          .having((s) => s.full.single.headword, 'full', 'word0')
+          .having((s) => s.helped.single.headword, 'helped', 'word1'),
     );
   });
 
@@ -89,7 +91,9 @@ void main() {
 
     expect(
       await send(bloc, const NextCardRequested()),
-      const CardSessionSummary(failed: 1),
+      isA<CardSessionSummary>()
+          .having((s) => s.failed.single.wordId, 'failed', 'word-0')
+          .having((s) => s.total, 'total', 1),
     );
     expect(repository.events.last.mode, PracticeMode.secondLook);
     expect(repository.progress.values.single.halfPoints, 0);

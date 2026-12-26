@@ -44,3 +44,7 @@ Commit each numbered task with a short message after `flutter analyze` and `flut
 
 - [x] 8.1 Make each worker take, recover and reset only its own run types; verify with repository and worker tests
 - [x] 8.2 Process card answers as manual `answer`, `check` and `score` steps on a practice worker and move the session flow into `PracticeSession`; verify with pipeline, bloc and widget tests
+
+## 9. Session summary
+
+- [x] 9.1 Show the shares of scores as a chart and the words of each score with links to their cards; verify with bloc and widget tests
