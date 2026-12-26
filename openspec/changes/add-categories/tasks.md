@@ -14,8 +14,8 @@
 
 ## 3. Assigning
 
-- [ ] 3.1 Show category chips on the word card with an assignment sheet that can also create; verify widget tests for add, remove, create and an unfinished word
-- [ ] 3.2 Run `flutter analyze` and `flutter test`, then commit
+- [x] 3.1 Show category chips on the word card with an assignment sheet that can also create; verify widget tests for add, remove, create and an unfinished word
+- [x] 3.2 Run `flutter analyze` and `flutter test`, then commit
 
 ## 4. Filtering
 

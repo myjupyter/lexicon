@@ -1,26 +1,39 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/repositories/category_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../core/run_state_text.dart';
 import '../../settings/widgets/ai_model_screen.dart';
+import '../view_models/word_categories_bloc.dart';
 import '../view_models/word_details_bloc.dart';
 import 'run_state_card.dart';
+import 'word_categories_row.dart';
 import 'word_group_section.dart';
 
 class WordDetailsScreen extends StatelessWidget {
   const WordDetailsScreen({super.key});
 
   static Route<void> route(String wordId) => MaterialPageRoute(
-    builder: (context) => BlocProvider(
-      create: (context) => WordDetailsBloc(
-        words: context.read<WordRepository>(),
-        queue: context.read<WordQueue>(),
-        wordId: wordId,
-      )..add(const WordDetailsRequested()),
+    builder: (context) => MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => WordDetailsBloc(
+            words: context.read<WordRepository>(),
+            queue: context.read<WordQueue>(),
+            wordId: wordId,
+          )..add(const WordDetailsRequested()),
+        ),
+        BlocProvider(
+          create: (context) => WordCategoriesBloc(
+            categories: context.read<CategoryRepository>(),
+            wordId: wordId,
+          )..add(const WordCategoriesRequested()),
+        ),
+      ],
       child: const WordDetailsScreen(),
     ),
   );
@@ -116,6 +129,7 @@ class _WordCard extends StatelessWidget {
           Text(word.headword, style: theme.textTheme.headlineMedium),
           if (word.wasEnteredDifferently)
             Text('Entered as “${word.enteredWord}”', style: secondaryText),
+          const WordCategoriesRow(),
           if (!saved.isFinished)
             RunStateCard(
               run: saved.run!,
