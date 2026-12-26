@@ -268,3 +268,20 @@ SavedWord detailedRun({
     run: run,
   );
 }
+
+Word numberedWord(int number) => Word(
+  id: 'word-$number',
+  enteredWord: 'word$number',
+  lemma: 'word$number',
+  studiedLanguage: Language.en,
+  nativeLanguage: Language.ru,
+  groups: const [
+    WordGroup(
+      partOfSpeech: PartOfSpeech.verb,
+      transcription: '/wɜːd/',
+      senses: [runSense],
+    ),
+  ],
+  modelId: 'test-model',
+  createdAt: DateTime(2026, 1, 1, 0, number),
+);
