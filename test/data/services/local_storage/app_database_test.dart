@@ -89,6 +89,51 @@ CREATE TABLE pipeline_runs (
   UNIQUE (subject_type, subject_id, type)
 )''';
 
+const versionSevenWords = '''
+CREATE TABLE words (
+  id TEXT NOT NULL,
+  entered_word TEXT NOT NULL,
+  lemma TEXT NULL,
+  lemma_key TEXT NULL,
+  entered_key TEXT NOT NULL,
+  studied_lang TEXT NOT NULL,
+  native_lang TEXT NOT NULL,
+  groups_json TEXT NULL,
+  variants_json TEXT NULL,
+  model_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE (studied_lang, lemma_key)
+)''';
+
+const versionSevenPipelineRuns = '''
+CREATE TABLE pipeline_runs (
+  id TEXT NOT NULL,
+  subject_type TEXT NOT NULL,
+  subject_id TEXT NOT NULL,
+  type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  error_code TEXT NULL,
+  suggestion TEXT NULL,
+  lane TEXT NULL,
+  created_at INTEGER NOT NULL,
+  priority INTEGER NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE (subject_type, subject_id, type)
+)''';
+
+const versionSevenCategories = '''
+CREATE TABLE categories (
+  id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  language TEXT NOT NULL,
+  name_key TEXT NOT NULL,
+  icon TEXT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE (language, name_key)
+)''';
+
 const step = StepRow(
   runId: 'run',
   position: 0,
@@ -156,6 +201,8 @@ void main() {
     expect(await database.select(database.pipelineSteps).get(), isEmpty);
     expect(await database.select(database.categories).get(), isEmpty);
     expect(await database.select(database.wordCategories).get(), isEmpty);
+    expect(await database.select(database.contexts).get(), isEmpty);
+    expect(await database.select(database.wordContexts).get(), isEmpty);
 
     await database.into(database.words).insert(row);
     await database.into(database.pipelineRuns).insert(run);
@@ -247,6 +294,37 @@ void main() {
     );
 
     await expectRecreated(database);
+  });
+
+  test('upgrading from version 7 keeps words and categories', () async {
+    final database = open(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw
+            ..execute(versionSevenWords)
+            ..execute(versionSevenPipelineRuns)
+            ..execute(versionTwoSchema[2])
+            ..execute(versionSevenCategories)
+            ..execute(versionFourCategorySchema[1])
+            ..execute(
+              "INSERT INTO words VALUES ('id', 'ran', NULL, NULL, 'ran', "
+              "'en', 'ru', NULL, NULL, 'test-model', 1)",
+            )
+            ..execute(
+              "INSERT INTO categories VALUES "
+              "('food', 'Food', 'en', 'food', NULL, 1)",
+            )
+            ..execute("INSERT INTO word_categories VALUES ('id', 'food')")
+            ..execute('PRAGMA user_version = 7');
+        },
+      ),
+    );
+
+    expect(await database.select(database.words).get(), [row]);
+    expect(await database.select(database.categories).get(), hasLength(1));
+    expect(await database.select(database.wordCategories).get(), hasLength(1));
+    expect(await database.select(database.contexts).get(), isEmpty);
+    expect(await database.select(database.wordContexts).get(), isEmpty);
   });
 
   test('stores the variants of a word', () async {

@@ -2455,6 +2455,912 @@ class WordCategoriesCompanion extends UpdateCompanion<WordCategoryRow> {
   }
 }
 
+class $ContextsTable extends Contexts
+    with TableInfo<$ContextsTable, ContextRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ContextsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _studiedLangMeta = const VerificationMeta(
+    'studiedLang',
+  );
+  @override
+  late final GeneratedColumn<String> studiedLang = GeneratedColumn<String>(
+    'studied_lang',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nativeLangMeta = const VerificationMeta(
+    'nativeLang',
+  );
+  @override
+  late final GeneratedColumn<String> nativeLang = GeneratedColumn<String>(
+    'native_lang',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _translationMeta = const VerificationMeta(
+    'translation',
+  );
+  @override
+  late final GeneratedColumn<String> translation = GeneratedColumn<String>(
+    'translation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    studiedLang,
+    nativeLang,
+    content,
+    translation,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'contexts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ContextRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('studied_lang')) {
+      context.handle(
+        _studiedLangMeta,
+        studiedLang.isAcceptableOrUnknown(
+          data['studied_lang']!,
+          _studiedLangMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_studiedLangMeta);
+    }
+    if (data.containsKey('native_lang')) {
+      context.handle(
+        _nativeLangMeta,
+        nativeLang.isAcceptableOrUnknown(data['native_lang']!, _nativeLangMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nativeLangMeta);
+    }
+    if (data.containsKey('text')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['text']!, _contentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('translation')) {
+      context.handle(
+        _translationMeta,
+        translation.isAcceptableOrUnknown(
+          data['translation']!,
+          _translationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ContextRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ContextRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      studiedLang: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}studied_lang'],
+      )!,
+      nativeLang: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}native_lang'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text'],
+      )!,
+      translation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}translation'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ContextsTable createAlias(String alias) {
+    return $ContextsTable(attachedDatabase, alias);
+  }
+}
+
+class ContextRow extends DataClass implements Insertable<ContextRow> {
+  final String id;
+  final String studiedLang;
+  final String nativeLang;
+  final String content;
+  final String? translation;
+  final int createdAt;
+  const ContextRow({
+    required this.id,
+    required this.studiedLang,
+    required this.nativeLang,
+    required this.content,
+    this.translation,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['studied_lang'] = Variable<String>(studiedLang);
+    map['native_lang'] = Variable<String>(nativeLang);
+    map['text'] = Variable<String>(content);
+    if (!nullToAbsent || translation != null) {
+      map['translation'] = Variable<String>(translation);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  ContextsCompanion toCompanion(bool nullToAbsent) {
+    return ContextsCompanion(
+      id: Value(id),
+      studiedLang: Value(studiedLang),
+      nativeLang: Value(nativeLang),
+      content: Value(content),
+      translation: translation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(translation),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ContextRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ContextRow(
+      id: serializer.fromJson<String>(json['id']),
+      studiedLang: serializer.fromJson<String>(json['studiedLang']),
+      nativeLang: serializer.fromJson<String>(json['nativeLang']),
+      content: serializer.fromJson<String>(json['content']),
+      translation: serializer.fromJson<String?>(json['translation']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'studiedLang': serializer.toJson<String>(studiedLang),
+      'nativeLang': serializer.toJson<String>(nativeLang),
+      'content': serializer.toJson<String>(content),
+      'translation': serializer.toJson<String?>(translation),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  ContextRow copyWith({
+    String? id,
+    String? studiedLang,
+    String? nativeLang,
+    String? content,
+    Value<String?> translation = const Value.absent(),
+    int? createdAt,
+  }) => ContextRow(
+    id: id ?? this.id,
+    studiedLang: studiedLang ?? this.studiedLang,
+    nativeLang: nativeLang ?? this.nativeLang,
+    content: content ?? this.content,
+    translation: translation.present ? translation.value : this.translation,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ContextRow copyWithCompanion(ContextsCompanion data) {
+    return ContextRow(
+      id: data.id.present ? data.id.value : this.id,
+      studiedLang: data.studiedLang.present
+          ? data.studiedLang.value
+          : this.studiedLang,
+      nativeLang: data.nativeLang.present
+          ? data.nativeLang.value
+          : this.nativeLang,
+      content: data.content.present ? data.content.value : this.content,
+      translation: data.translation.present
+          ? data.translation.value
+          : this.translation,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContextRow(')
+          ..write('id: $id, ')
+          ..write('studiedLang: $studiedLang, ')
+          ..write('nativeLang: $nativeLang, ')
+          ..write('content: $content, ')
+          ..write('translation: $translation, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, studiedLang, nativeLang, content, translation, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ContextRow &&
+          other.id == this.id &&
+          other.studiedLang == this.studiedLang &&
+          other.nativeLang == this.nativeLang &&
+          other.content == this.content &&
+          other.translation == this.translation &&
+          other.createdAt == this.createdAt);
+}
+
+class ContextsCompanion extends UpdateCompanion<ContextRow> {
+  final Value<String> id;
+  final Value<String> studiedLang;
+  final Value<String> nativeLang;
+  final Value<String> content;
+  final Value<String?> translation;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const ContextsCompanion({
+    this.id = const Value.absent(),
+    this.studiedLang = const Value.absent(),
+    this.nativeLang = const Value.absent(),
+    this.content = const Value.absent(),
+    this.translation = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ContextsCompanion.insert({
+    required String id,
+    required String studiedLang,
+    required String nativeLang,
+    required String content,
+    this.translation = const Value.absent(),
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       studiedLang = Value(studiedLang),
+       nativeLang = Value(nativeLang),
+       content = Value(content),
+       createdAt = Value(createdAt);
+  static Insertable<ContextRow> custom({
+    Expression<String>? id,
+    Expression<String>? studiedLang,
+    Expression<String>? nativeLang,
+    Expression<String>? content,
+    Expression<String>? translation,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (studiedLang != null) 'studied_lang': studiedLang,
+      if (nativeLang != null) 'native_lang': nativeLang,
+      if (content != null) 'text': content,
+      if (translation != null) 'translation': translation,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ContextsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? studiedLang,
+    Value<String>? nativeLang,
+    Value<String>? content,
+    Value<String?>? translation,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return ContextsCompanion(
+      id: id ?? this.id,
+      studiedLang: studiedLang ?? this.studiedLang,
+      nativeLang: nativeLang ?? this.nativeLang,
+      content: content ?? this.content,
+      translation: translation ?? this.translation,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (studiedLang.present) {
+      map['studied_lang'] = Variable<String>(studiedLang.value);
+    }
+    if (nativeLang.present) {
+      map['native_lang'] = Variable<String>(nativeLang.value);
+    }
+    if (content.present) {
+      map['text'] = Variable<String>(content.value);
+    }
+    if (translation.present) {
+      map['translation'] = Variable<String>(translation.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContextsCompanion(')
+          ..write('id: $id, ')
+          ..write('studiedLang: $studiedLang, ')
+          ..write('nativeLang: $nativeLang, ')
+          ..write('content: $content, ')
+          ..write('translation: $translation, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WordContextsTable extends WordContexts
+    with TableInfo<$WordContextsTable, WordContextRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WordContextsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wordIdMeta = const VerificationMeta('wordId');
+  @override
+  late final GeneratedColumn<String> wordId = GeneratedColumn<String>(
+    'word_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES words (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _contextIdMeta = const VerificationMeta(
+    'contextId',
+  );
+  @override
+  late final GeneratedColumn<String> contextId = GeneratedColumn<String>(
+    'context_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES contexts (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _rangesJsonMeta = const VerificationMeta(
+    'rangesJson',
+  );
+  @override
+  late final GeneratedColumn<String> rangesJson = GeneratedColumn<String>(
+    'ranges_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _groupIndexMeta = const VerificationMeta(
+    'groupIndex',
+  );
+  @override
+  late final GeneratedColumn<int> groupIndex = GeneratedColumn<int>(
+    'group_index',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _senseIndexMeta = const VerificationMeta(
+    'senseIndex',
+  );
+  @override
+  late final GeneratedColumn<int> senseIndex = GeneratedColumn<int>(
+    'sense_index',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _matchedMeta = const VerificationMeta(
+    'matched',
+  );
+  @override
+  late final GeneratedColumn<bool> matched = GeneratedColumn<bool>(
+    'matched',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("matched" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    wordId,
+    contextId,
+    rangesJson,
+    groupIndex,
+    senseIndex,
+    matched,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'word_contexts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WordContextRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('word_id')) {
+      context.handle(
+        _wordIdMeta,
+        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wordIdMeta);
+    }
+    if (data.containsKey('context_id')) {
+      context.handle(
+        _contextIdMeta,
+        contextId.isAcceptableOrUnknown(data['context_id']!, _contextIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contextIdMeta);
+    }
+    if (data.containsKey('ranges_json')) {
+      context.handle(
+        _rangesJsonMeta,
+        rangesJson.isAcceptableOrUnknown(data['ranges_json']!, _rangesJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rangesJsonMeta);
+    }
+    if (data.containsKey('group_index')) {
+      context.handle(
+        _groupIndexMeta,
+        groupIndex.isAcceptableOrUnknown(data['group_index']!, _groupIndexMeta),
+      );
+    }
+    if (data.containsKey('sense_index')) {
+      context.handle(
+        _senseIndexMeta,
+        senseIndex.isAcceptableOrUnknown(data['sense_index']!, _senseIndexMeta),
+      );
+    }
+    if (data.containsKey('matched')) {
+      context.handle(
+        _matchedMeta,
+        matched.isAcceptableOrUnknown(data['matched']!, _matchedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_matchedMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {wordId, contextId},
+  ];
+  @override
+  WordContextRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WordContextRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      wordId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}word_id'],
+      )!,
+      contextId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}context_id'],
+      )!,
+      rangesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ranges_json'],
+      )!,
+      groupIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}group_index'],
+      ),
+      senseIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sense_index'],
+      ),
+      matched: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}matched'],
+      )!,
+    );
+  }
+
+  @override
+  $WordContextsTable createAlias(String alias) {
+    return $WordContextsTable(attachedDatabase, alias);
+  }
+}
+
+class WordContextRow extends DataClass implements Insertable<WordContextRow> {
+  final String id;
+  final String wordId;
+  final String contextId;
+  final String rangesJson;
+  final int? groupIndex;
+  final int? senseIndex;
+  final bool matched;
+  const WordContextRow({
+    required this.id,
+    required this.wordId,
+    required this.contextId,
+    required this.rangesJson,
+    this.groupIndex,
+    this.senseIndex,
+    required this.matched,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['word_id'] = Variable<String>(wordId);
+    map['context_id'] = Variable<String>(contextId);
+    map['ranges_json'] = Variable<String>(rangesJson);
+    if (!nullToAbsent || groupIndex != null) {
+      map['group_index'] = Variable<int>(groupIndex);
+    }
+    if (!nullToAbsent || senseIndex != null) {
+      map['sense_index'] = Variable<int>(senseIndex);
+    }
+    map['matched'] = Variable<bool>(matched);
+    return map;
+  }
+
+  WordContextsCompanion toCompanion(bool nullToAbsent) {
+    return WordContextsCompanion(
+      id: Value(id),
+      wordId: Value(wordId),
+      contextId: Value(contextId),
+      rangesJson: Value(rangesJson),
+      groupIndex: groupIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(groupIndex),
+      senseIndex: senseIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(senseIndex),
+      matched: Value(matched),
+    );
+  }
+
+  factory WordContextRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WordContextRow(
+      id: serializer.fromJson<String>(json['id']),
+      wordId: serializer.fromJson<String>(json['wordId']),
+      contextId: serializer.fromJson<String>(json['contextId']),
+      rangesJson: serializer.fromJson<String>(json['rangesJson']),
+      groupIndex: serializer.fromJson<int?>(json['groupIndex']),
+      senseIndex: serializer.fromJson<int?>(json['senseIndex']),
+      matched: serializer.fromJson<bool>(json['matched']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'wordId': serializer.toJson<String>(wordId),
+      'contextId': serializer.toJson<String>(contextId),
+      'rangesJson': serializer.toJson<String>(rangesJson),
+      'groupIndex': serializer.toJson<int?>(groupIndex),
+      'senseIndex': serializer.toJson<int?>(senseIndex),
+      'matched': serializer.toJson<bool>(matched),
+    };
+  }
+
+  WordContextRow copyWith({
+    String? id,
+    String? wordId,
+    String? contextId,
+    String? rangesJson,
+    Value<int?> groupIndex = const Value.absent(),
+    Value<int?> senseIndex = const Value.absent(),
+    bool? matched,
+  }) => WordContextRow(
+    id: id ?? this.id,
+    wordId: wordId ?? this.wordId,
+    contextId: contextId ?? this.contextId,
+    rangesJson: rangesJson ?? this.rangesJson,
+    groupIndex: groupIndex.present ? groupIndex.value : this.groupIndex,
+    senseIndex: senseIndex.present ? senseIndex.value : this.senseIndex,
+    matched: matched ?? this.matched,
+  );
+  WordContextRow copyWithCompanion(WordContextsCompanion data) {
+    return WordContextRow(
+      id: data.id.present ? data.id.value : this.id,
+      wordId: data.wordId.present ? data.wordId.value : this.wordId,
+      contextId: data.contextId.present ? data.contextId.value : this.contextId,
+      rangesJson: data.rangesJson.present
+          ? data.rangesJson.value
+          : this.rangesJson,
+      groupIndex: data.groupIndex.present
+          ? data.groupIndex.value
+          : this.groupIndex,
+      senseIndex: data.senseIndex.present
+          ? data.senseIndex.value
+          : this.senseIndex,
+      matched: data.matched.present ? data.matched.value : this.matched,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WordContextRow(')
+          ..write('id: $id, ')
+          ..write('wordId: $wordId, ')
+          ..write('contextId: $contextId, ')
+          ..write('rangesJson: $rangesJson, ')
+          ..write('groupIndex: $groupIndex, ')
+          ..write('senseIndex: $senseIndex, ')
+          ..write('matched: $matched')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    wordId,
+    contextId,
+    rangesJson,
+    groupIndex,
+    senseIndex,
+    matched,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WordContextRow &&
+          other.id == this.id &&
+          other.wordId == this.wordId &&
+          other.contextId == this.contextId &&
+          other.rangesJson == this.rangesJson &&
+          other.groupIndex == this.groupIndex &&
+          other.senseIndex == this.senseIndex &&
+          other.matched == this.matched);
+}
+
+class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
+  final Value<String> id;
+  final Value<String> wordId;
+  final Value<String> contextId;
+  final Value<String> rangesJson;
+  final Value<int?> groupIndex;
+  final Value<int?> senseIndex;
+  final Value<bool> matched;
+  final Value<int> rowid;
+  const WordContextsCompanion({
+    this.id = const Value.absent(),
+    this.wordId = const Value.absent(),
+    this.contextId = const Value.absent(),
+    this.rangesJson = const Value.absent(),
+    this.groupIndex = const Value.absent(),
+    this.senseIndex = const Value.absent(),
+    this.matched = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WordContextsCompanion.insert({
+    required String id,
+    required String wordId,
+    required String contextId,
+    required String rangesJson,
+    this.groupIndex = const Value.absent(),
+    this.senseIndex = const Value.absent(),
+    required bool matched,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       wordId = Value(wordId),
+       contextId = Value(contextId),
+       rangesJson = Value(rangesJson),
+       matched = Value(matched);
+  static Insertable<WordContextRow> custom({
+    Expression<String>? id,
+    Expression<String>? wordId,
+    Expression<String>? contextId,
+    Expression<String>? rangesJson,
+    Expression<int>? groupIndex,
+    Expression<int>? senseIndex,
+    Expression<bool>? matched,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (wordId != null) 'word_id': wordId,
+      if (contextId != null) 'context_id': contextId,
+      if (rangesJson != null) 'ranges_json': rangesJson,
+      if (groupIndex != null) 'group_index': groupIndex,
+      if (senseIndex != null) 'sense_index': senseIndex,
+      if (matched != null) 'matched': matched,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WordContextsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? wordId,
+    Value<String>? contextId,
+    Value<String>? rangesJson,
+    Value<int?>? groupIndex,
+    Value<int?>? senseIndex,
+    Value<bool>? matched,
+    Value<int>? rowid,
+  }) {
+    return WordContextsCompanion(
+      id: id ?? this.id,
+      wordId: wordId ?? this.wordId,
+      contextId: contextId ?? this.contextId,
+      rangesJson: rangesJson ?? this.rangesJson,
+      groupIndex: groupIndex ?? this.groupIndex,
+      senseIndex: senseIndex ?? this.senseIndex,
+      matched: matched ?? this.matched,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (wordId.present) {
+      map['word_id'] = Variable<String>(wordId.value);
+    }
+    if (contextId.present) {
+      map['context_id'] = Variable<String>(contextId.value);
+    }
+    if (rangesJson.present) {
+      map['ranges_json'] = Variable<String>(rangesJson.value);
+    }
+    if (groupIndex.present) {
+      map['group_index'] = Variable<int>(groupIndex.value);
+    }
+    if (senseIndex.present) {
+      map['sense_index'] = Variable<int>(senseIndex.value);
+    }
+    if (matched.present) {
+      map['matched'] = Variable<bool>(matched.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WordContextsCompanion(')
+          ..write('id: $id, ')
+          ..write('wordId: $wordId, ')
+          ..write('contextId: $contextId, ')
+          ..write('rangesJson: $rangesJson, ')
+          ..write('groupIndex: $groupIndex, ')
+          ..write('senseIndex: $senseIndex, ')
+          ..write('matched: $matched, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2463,6 +3369,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PipelineStepsTable pipelineSteps = $PipelineStepsTable(this);
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $WordCategoriesTable wordCategories = $WordCategoriesTable(this);
+  late final $ContextsTable contexts = $ContextsTable(this);
+  late final $WordContextsTable wordContexts = $WordContextsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2473,6 +3381,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pipelineSteps,
     categories,
     wordCategories,
+    contexts,
+    wordContexts,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2496,6 +3406,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('word_categories', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'words',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('word_contexts', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'contexts',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('word_contexts', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -2546,6 +3470,24 @@ final class $$WordsTableReferences
     ).filter((f) => f.wordId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_wordCategoriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$WordContextsTable, List<WordContextRow>>
+  _wordContextsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.wordContexts,
+    aliasName: 'words__id__word_contexts__word_id',
+  );
+
+  $$WordContextsTableProcessedTableManager get wordContextsRefs {
+    final manager = $$WordContextsTableTableManager(
+      $_db,
+      $_db.wordContexts,
+    ).filter((f) => f.wordId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_wordContextsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2631,6 +3573,31 @@ class $$WordsTableFilterComposer extends Composer<_$AppDatabase, $WordsTable> {
           }) => $$WordCategoriesTableFilterComposer(
             $db: $db,
             $table: $db.wordCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> wordContextsRefs(
+    Expression<bool> Function($$WordContextsTableFilterComposer f) f,
+  ) {
+    final $$WordContextsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.wordContexts,
+      getReferencedColumn: (t) => t.wordId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordContextsTableFilterComposer(
+            $db: $db,
+            $table: $db.wordContexts,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2784,6 +3751,31 @@ class $$WordsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> wordContextsRefs<T extends Object>(
+    Expression<T> Function($$WordContextsTableAnnotationComposer a) f,
+  ) {
+    final $$WordContextsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.wordContexts,
+      getReferencedColumn: (t) => t.wordId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordContextsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.wordContexts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$WordsTableTableManager
@@ -2799,7 +3791,10 @@ class $$WordsTableTableManager
           $$WordsTableUpdateCompanionBuilder,
           (WordRow, $$WordsTableReferences),
           WordRow,
-          PrefetchHooks Function({bool wordCategoriesRefs})
+          PrefetchHooks Function({
+            bool wordCategoriesRefs,
+            bool wordContextsRefs,
+          })
         > {
   $$WordsTableTableManager(_$AppDatabase db, $WordsTable table)
     : super(
@@ -2876,38 +3871,61 @@ class $$WordsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({wordCategoriesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (wordCategoriesRefs) db.wordCategories,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (wordCategoriesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      WordRow,
-                      $WordsTable,
-                      WordCategoryRow,
-                      $WordCategoriesTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$WordsTableReferences
-                          ._wordCategoriesRefsTable(db),
-                      managerFromTypedResult: (p0) => $$WordsTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).wordCategoriesRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'word_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({wordCategoriesRefs = false, wordContextsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (wordCategoriesRefs) db.wordCategories,
+                    if (wordContextsRefs) db.wordContexts,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (wordCategoriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          WordRow,
+                          $WordsTable,
+                          WordCategoryRow,
+                          $WordCategoriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$WordsTableReferences
+                              ._wordCategoriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$WordsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).wordCategoriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'word_id',
+                          typedResults: items,
+                        ),
+                      if (wordContextsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          WordRow,
+                          $WordsTable,
+                          WordContextRow,
+                          $WordContextsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$WordsTableReferences
+                              ._wordContextsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$WordsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).wordContextsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'word_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2924,7 +3942,7 @@ typedef $$WordsTableProcessedTableManager =
       $$WordsTableUpdateCompanionBuilder,
       (WordRow, $$WordsTableReferences),
       WordRow,
-      PrefetchHooks Function({bool wordCategoriesRefs})
+      PrefetchHooks Function({bool wordCategoriesRefs, bool wordContextsRefs})
     >;
 typedef $$PipelineRunsTableCreateCompanionBuilder =
     PipelineRunsCompanion Function({
@@ -4377,6 +5395,773 @@ typedef $$WordCategoriesTableProcessedTableManager =
       WordCategoryRow,
       PrefetchHooks Function({bool wordId, bool categoryId})
     >;
+typedef $$ContextsTableCreateCompanionBuilder = ContextsCompanion Function({
+  required String id,
+  required String studiedLang,
+  required String nativeLang,
+  required String content,
+  Value<String?> translation,
+  required int createdAt,
+  Value<int> rowid,
+});
+typedef $$ContextsTableUpdateCompanionBuilder = ContextsCompanion Function({
+  Value<String> id,
+  Value<String> studiedLang,
+  Value<String> nativeLang,
+  Value<String> content,
+  Value<String?> translation,
+  Value<int> createdAt,
+  Value<int> rowid,
+});
+
+final class $$ContextsTableReferences
+    extends BaseReferences<_$AppDatabase, $ContextsTable, ContextRow> {
+  $$ContextsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$WordContextsTable, List<WordContextRow>>
+  _wordContextsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.wordContexts,
+    aliasName: 'contexts__id__word_contexts__context_id',
+  );
+
+  $$WordContextsTableProcessedTableManager get wordContextsRefs {
+    final manager = $$WordContextsTableTableManager(
+      $_db,
+      $_db.wordContexts,
+    ).filter((f) => f.contextId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_wordContextsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ContextsTableFilterComposer
+    extends Composer<_$AppDatabase, $ContextsTable> {
+  $$ContextsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get studiedLang => $composableBuilder(
+    column: $table.studiedLang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nativeLang => $composableBuilder(
+    column: $table.nativeLang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> wordContextsRefs(
+    Expression<bool> Function($$WordContextsTableFilterComposer f) f,
+  ) {
+    final $$WordContextsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.wordContexts,
+      getReferencedColumn: (t) => t.contextId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordContextsTableFilterComposer(
+            $db: $db,
+            $table: $db.wordContexts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ContextsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ContextsTable> {
+  $$ContextsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get studiedLang => $composableBuilder(
+    column: $table.studiedLang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nativeLang => $composableBuilder(
+    column: $table.nativeLang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ContextsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ContextsTable> {
+  $$ContextsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get studiedLang => $composableBuilder(
+    column: $table.studiedLang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nativeLang => $composableBuilder(
+    column: $table.nativeLang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<String> get translation => $composableBuilder(
+    column: $table.translation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> wordContextsRefs<T extends Object>(
+    Expression<T> Function($$WordContextsTableAnnotationComposer a) f,
+  ) {
+    final $$WordContextsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.wordContexts,
+      getReferencedColumn: (t) => t.contextId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordContextsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.wordContexts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ContextsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ContextsTable,
+          ContextRow,
+          $$ContextsTableFilterComposer,
+          $$ContextsTableOrderingComposer,
+          $$ContextsTableAnnotationComposer,
+          $$ContextsTableCreateCompanionBuilder,
+          $$ContextsTableUpdateCompanionBuilder,
+          (ContextRow, $$ContextsTableReferences),
+          ContextRow,
+          PrefetchHooks Function({bool wordContextsRefs})
+        > {
+  $$ContextsTableTableManager(_$AppDatabase db, $ContextsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ContextsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ContextsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ContextsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> studiedLang = const Value.absent(),
+                Value<String> nativeLang = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<String?> translation = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ContextsCompanion(
+                id: id,
+                studiedLang: studiedLang,
+                nativeLang: nativeLang,
+                content: content,
+                translation: translation,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String studiedLang,
+                required String nativeLang,
+                required String content,
+                Value<String?> translation = const Value.absent(),
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ContextsCompanion.insert(
+                id: id,
+                studiedLang: studiedLang,
+                nativeLang: nativeLang,
+                content: content,
+                translation: translation,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ContextsTable, ContextRow>(table),
+                  $$ContextsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({wordContextsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (wordContextsRefs) db.wordContexts],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (wordContextsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      ContextRow,
+                      $ContextsTable,
+                      WordContextRow,
+                      $WordContextsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ContextsTableReferences
+                          ._wordContextsRefsTable(db),
+                      managerFromTypedResult: (p0) => $$ContextsTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).wordContextsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'context_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ContextsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ContextsTable,
+      ContextRow,
+      $$ContextsTableFilterComposer,
+      $$ContextsTableOrderingComposer,
+      $$ContextsTableAnnotationComposer,
+      $$ContextsTableCreateCompanionBuilder,
+      $$ContextsTableUpdateCompanionBuilder,
+      (ContextRow, $$ContextsTableReferences),
+      ContextRow,
+      PrefetchHooks Function({bool wordContextsRefs})
+    >;
+typedef $$WordContextsTableCreateCompanionBuilder =
+    WordContextsCompanion Function({
+      required String id,
+      required String wordId,
+      required String contextId,
+      required String rangesJson,
+      Value<int?> groupIndex,
+      Value<int?> senseIndex,
+      required bool matched,
+      Value<int> rowid,
+    });
+typedef $$WordContextsTableUpdateCompanionBuilder =
+    WordContextsCompanion Function({
+      Value<String> id,
+      Value<String> wordId,
+      Value<String> contextId,
+      Value<String> rangesJson,
+      Value<int?> groupIndex,
+      Value<int?> senseIndex,
+      Value<bool> matched,
+      Value<int> rowid,
+    });
+
+final class $$WordContextsTableReferences
+    extends BaseReferences<_$AppDatabase, $WordContextsTable, WordContextRow> {
+  $$WordContextsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $WordsTable _wordIdTable(_$AppDatabase db) =>
+      db.words.createAlias('word_contexts__word_id__words__id');
+
+  $$WordsTableProcessedTableManager get wordId {
+    final $_column = $_itemColumn<String>('word_id')!;
+
+    final manager = $$WordsTableTableManager(
+      $_db,
+      $_db.words,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_wordIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ContextsTable _contextIdTable(_$AppDatabase db) =>
+      db.contexts.createAlias('word_contexts__context_id__contexts__id');
+
+  $$ContextsTableProcessedTableManager get contextId {
+    final $_column = $_itemColumn<String>('context_id')!;
+
+    final manager = $$ContextsTableTableManager(
+      $_db,
+      $_db.contexts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_contextIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$WordContextsTableFilterComposer
+    extends Composer<_$AppDatabase, $WordContextsTable> {
+  $$WordContextsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rangesJson => $composableBuilder(
+    column: $table.rangesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get groupIndex => $composableBuilder(
+    column: $table.groupIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get senseIndex => $composableBuilder(
+    column: $table.senseIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get matched => $composableBuilder(
+    column: $table.matched,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$WordsTableFilterComposer get wordId {
+    final $$WordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.wordId,
+      referencedTable: $db.words,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordsTableFilterComposer(
+            $db: $db,
+            $table: $db.words,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ContextsTableFilterComposer get contextId {
+    final $$ContextsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.contextId,
+      referencedTable: $db.contexts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ContextsTableFilterComposer(
+            $db: $db,
+            $table: $db.contexts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WordContextsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WordContextsTable> {
+  $$WordContextsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rangesJson => $composableBuilder(
+    column: $table.rangesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get groupIndex => $composableBuilder(
+    column: $table.groupIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get senseIndex => $composableBuilder(
+    column: $table.senseIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get matched => $composableBuilder(
+    column: $table.matched,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$WordsTableOrderingComposer get wordId {
+    final $$WordsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.wordId,
+      referencedTable: $db.words,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordsTableOrderingComposer(
+            $db: $db,
+            $table: $db.words,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ContextsTableOrderingComposer get contextId {
+    final $$ContextsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.contextId,
+      referencedTable: $db.contexts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ContextsTableOrderingComposer(
+            $db: $db,
+            $table: $db.contexts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WordContextsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WordContextsTable> {
+  $$WordContextsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get rangesJson => $composableBuilder(
+    column: $table.rangesJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get groupIndex => $composableBuilder(
+    column: $table.groupIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get senseIndex => $composableBuilder(
+    column: $table.senseIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get matched =>
+      $composableBuilder(column: $table.matched, builder: (column) => column);
+
+  $$WordsTableAnnotationComposer get wordId {
+    final $$WordsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.wordId,
+      referencedTable: $db.words,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.words,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ContextsTableAnnotationComposer get contextId {
+    final $$ContextsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.contextId,
+      referencedTable: $db.contexts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ContextsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.contexts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WordContextsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WordContextsTable,
+          WordContextRow,
+          $$WordContextsTableFilterComposer,
+          $$WordContextsTableOrderingComposer,
+          $$WordContextsTableAnnotationComposer,
+          $$WordContextsTableCreateCompanionBuilder,
+          $$WordContextsTableUpdateCompanionBuilder,
+          (WordContextRow, $$WordContextsTableReferences),
+          WordContextRow,
+          PrefetchHooks Function({bool wordId, bool contextId})
+        > {
+  $$WordContextsTableTableManager(_$AppDatabase db, $WordContextsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WordContextsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WordContextsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WordContextsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> wordId = const Value.absent(),
+                Value<String> contextId = const Value.absent(),
+                Value<String> rangesJson = const Value.absent(),
+                Value<int?> groupIndex = const Value.absent(),
+                Value<int?> senseIndex = const Value.absent(),
+                Value<bool> matched = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WordContextsCompanion(
+                id: id,
+                wordId: wordId,
+                contextId: contextId,
+                rangesJson: rangesJson,
+                groupIndex: groupIndex,
+                senseIndex: senseIndex,
+                matched: matched,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String wordId,
+                required String contextId,
+                required String rangesJson,
+                Value<int?> groupIndex = const Value.absent(),
+                Value<int?> senseIndex = const Value.absent(),
+                required bool matched,
+                Value<int> rowid = const Value.absent(),
+              }) => WordContextsCompanion.insert(
+                id: id,
+                wordId: wordId,
+                contextId: contextId,
+                rangesJson: rangesJson,
+                groupIndex: groupIndex,
+                senseIndex: senseIndex,
+                matched: matched,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WordContextsTable, WordContextRow>(table),
+                  $$WordContextsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({wordId = false, contextId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (wordId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.wordId,
+                        referencedTable: $$WordContextsTableReferences
+                            ._wordIdTable(db),
+                        referencedColumn: $$WordContextsTableReferences
+                            ._wordIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (contextId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.contextId,
+                        referencedTable: $$WordContextsTableReferences
+                            ._contextIdTable(db),
+                        referencedColumn: $$WordContextsTableReferences
+                            ._contextIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$WordContextsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WordContextsTable,
+      WordContextRow,
+      $$WordContextsTableFilterComposer,
+      $$WordContextsTableOrderingComposer,
+      $$WordContextsTableAnnotationComposer,
+      $$WordContextsTableCreateCompanionBuilder,
+      $$WordContextsTableUpdateCompanionBuilder,
+      (WordContextRow, $$WordContextsTableReferences),
+      WordContextRow,
+      PrefetchHooks Function({bool wordId, bool contextId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4391,4 +6176,8 @@ class $AppDatabaseManager {
       $$CategoriesTableTableManager(_db, _db.categories);
   $$WordCategoriesTableTableManager get wordCategories =>
       $$WordCategoriesTableTableManager(_db, _db.wordCategories);
+  $$ContextsTableTableManager get contexts =>
+      $$ContextsTableTableManager(_db, _db.contexts);
+  $$WordContextsTableTableManager get wordContexts =>
+      $$WordContextsTableTableManager(_db, _db.wordContexts);
 }
