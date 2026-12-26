@@ -1,8 +1,10 @@
+import '../../../data/repositories/context_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../models/language_profile.dart';
 import '../../models/pipeline.dart';
 import '../../models/retry_policy.dart';
 import '../../models/word.dart';
+import '../../models/word_variant.dart';
 import '../../../utils/lookup_key.dart';
 import '../pipeline/step_handler.dart';
 import 'classify_parser.dart';
@@ -13,11 +15,13 @@ class ClassifyHandler implements StepHandler {
   const ClassifyHandler({
     required this._requests,
     required this._words,
+    required this._contexts,
     required this._onDuplicate,
   });
 
   final ModelRequests _requests;
   final WordRepository _words;
+  final ContextRepository _contexts;
   final void Function(String lemma) _onDuplicate;
 
   @override
@@ -28,13 +32,18 @@ class ClassifyHandler implements StepHandler {
     final word = await _words.findWord(run.subject.id);
     if (word == null) return const StepDiscarded();
     final studied = profileFor(word.studiedLanguage);
+    final newest = (await _contexts.findByWord(word.id)).firstOrNull;
+    final text = newest?.context.text;
     final prompt = ClassifyPrompt(
       studied: studied,
       native: word.nativeLanguage,
+      withText: text != null,
     );
     return _requests.send(
       systemInstruction: prompt.systemInstruction,
-      userMessage: word.enteredWord,
+      userMessage: text == null
+          ? word.enteredWord
+          : '${word.enteredWord}\nText: $text',
       responseSchema: prompt.responseSchema,
       onResponse: (response, modelId) =>
           switch (ClassifyParser(studied).parse(response)) {
@@ -42,14 +51,19 @@ class ClassifyHandler implements StepHandler {
               reason,
               suggestion: suggestion,
             ),
-            final ValidWord valid => _accept(word, valid, modelId),
+            final ValidWord valid => _accept(
+              word,
+              text == null ? valid.withoutTextMarks() : valid,
+              modelId,
+            ),
           },
     );
   }
 
   Future<StepResult> _accept(Word word, ValidWord valid, String modelId) async {
+    final chosen = valid.chosen;
     final lemmas = {
-      for (final variant in valid.variants)
+      for (final variant in chosen == null ? valid.variants : [chosen])
         lookupKey(variant.lemma): variant.lemma,
     };
     if (lemmas.length == 1) {
@@ -68,7 +82,7 @@ class ClassifyHandler implements StepHandler {
         );
       }
     }
-    if (valid.variants.length > 1) {
+    if (chosen == null) {
       return StepSucceeded(
         write: () => _words.updateWord(
           word.copyWith(variants: valid.variants, modelId: modelId),
@@ -76,11 +90,22 @@ class ClassifyHandler implements StepHandler {
         newSteps: const [NewStep(chooseStep)],
       );
     }
-    final variant = valid.variants.single;
-    final groups = expectingDetails(word.studiedLanguage, variant.groups);
+    final others = <WordVariant>[
+      for (final variant in valid.variants)
+        if (!identical(variant, chosen)) variant,
+    ];
+    final groups = expectingDetails(
+      word.studiedLanguage,
+      others.isEmpty ? chosen.groups : chosen.hintedGroups,
+    );
     return StepSucceeded(
       write: () => _words.updateWord(
-        word.copyWith(lemma: variant.lemma, groups: groups, modelId: modelId),
+        word.copyWith(
+          lemma: chosen.lemma,
+          groups: groups,
+          variants: others,
+          modelId: modelId,
+        ),
       ),
       newSteps: [...groupSteps(groups), ...detailsSteps(groups)],
     );

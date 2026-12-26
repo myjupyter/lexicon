@@ -51,6 +51,7 @@ LexiconApp buildApp() {
     model: gemini,
     settings: settingsRepository,
     words: wordRepository,
+    contexts: contextRepository,
     onDuplicate: duplicates.add,
   );
   final conjugation = conjugationPipeline(

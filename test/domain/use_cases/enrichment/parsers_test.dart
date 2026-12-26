@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/gender.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/languages/fr/profile.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word_group.dart';
@@ -26,6 +27,26 @@ void main() {
           .parse(jsonEncode(response));
 
   group('ClassifyParser', () {
+    for (final (name, used, chosen) in [
+      ('one', [false, true], 'suivre'),
+      ('several', [true, true], null),
+      ('no', [false, false], null),
+    ]) {
+      test('chooses by the text when $name variant is marked', () {
+        final response = variantsResponse([
+          for (final (index, lemma) in ['être', 'suivre'].indexed)
+            {...variantResponse(lemma: lemma), 'usedInText': used[index]},
+        ]);
+
+        final parsed = const ClassifyParser(
+          frenchProfile,
+        ).parse(jsonEncode(response)) as ValidWord;
+
+        expect(parsed.variants.map((each) => each.usedInText), used);
+        expect(parsed.chosen?.lemma, chosen);
+      });
+    }
+
     test('rejects a phrasal verb for a French word', () {
       final response = classifyResponse(
         lemma: 'penser à',

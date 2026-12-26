@@ -1,4 +1,4 @@
-enum JsonType { object, array, string }
+enum JsonType { object, array, string, boolean }
 
 class JsonSchema {
   const JsonSchema.object({
@@ -18,6 +18,15 @@ class JsonSchema {
        properties = null,
        required = const [],
        enumValues = null;
+
+  const JsonSchema.boolean()
+    : type = JsonType.boolean,
+      properties = null,
+      required = const [],
+      enumValues = null,
+      items = null,
+      minItems = null,
+      maxItems = null;
 
   const JsonSchema.string({this.enumValues})
     : type = JsonType.string,

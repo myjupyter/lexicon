@@ -97,6 +97,7 @@ void main() {
       model: model,
       settings: settings,
       words: words,
+      contexts: contexts,
       onDuplicate: duplicates.add,
     );
     worker = PipelineWorker(
@@ -249,6 +250,60 @@ void main() {
     test('saves nothing without a selection', () async {
       await expectLater(saveFrom(text, []), throwsA(isA<EmptyInput>()));
       expect(await saved(), isEmpty);
+    });
+  });
+
+  group('checking a word with its text', () {
+    const text = 'Je suis fatigué.';
+
+    Future<String> check(List<bool?> used) async {
+      final lemmas = ['être', 'suivre'];
+      model.respond = (message) => message.startsWith('Word:')
+          ? groupResponse()
+          : variantsResponse([
+              for (final (index, isUsed) in used.indexed)
+                {
+                  ...variantResponse(lemma: lemmas[index]),
+                  'usedInText': ?isUsed,
+                },
+            ]);
+      await saveFrom(text, ['suis']);
+      await queue.wake();
+      return idOf('suis');
+    }
+
+    test('sends the word with its newest text', () async {
+      await check([true]);
+
+      expect(model.requests, contains('suis, Text: $text'));
+      expect(model.instructions.join(), contains('usedInText'));
+    });
+
+    test('takes the only variant the text means', () async {
+      final word = await wordOf(await check([true, false]));
+
+      expect(word.lemma, 'être');
+      expect(word.variants.map((each) => each.lemma), ['suivre']);
+      expect(word.groups.single.senses, isNotNull);
+    });
+
+    for (final (name, used) in [
+      ('several variants', [true, true]),
+      ('none', [false, false]),
+    ]) {
+      test('asks which word when the text means $name', () async {
+        final id = await check(used);
+
+        expect((await runOf(id))!.error, StepError.ambiguous);
+        expect((await wordOf(id)).variants, hasLength(2));
+      });
+    }
+
+    test('sends a typed word alone', () async {
+      await addAndFinish('run');
+
+      expect(model.requests.first, 'run');
+      expect(model.instructions.first, isNot(contains('usedInText')));
     });
   });
 

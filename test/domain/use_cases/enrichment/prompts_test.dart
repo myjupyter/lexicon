@@ -12,6 +12,24 @@ import 'package:lexicon/domain/use_cases/enrichment/details_prompt.dart';
 import 'package:lexicon/domain/models/language_profile.dart';
 
 void main() {
+  test('asks to mark the variants the text means only with a text', () {
+    ClassifyPrompt prompt({required bool withText}) => ClassifyPrompt(
+      studied: profileFor(Language.fr),
+      native: Language.ru,
+      withText: withText,
+    );
+    String schema(ClassifyPrompt prompt) =>
+        jsonEncode(prompt.responseSchema.toMap());
+
+    final typed = prompt(withText: false);
+    final picked = prompt(withText: true);
+
+    expect(typed.systemInstruction, isNot(contains('usedInText')));
+    expect(schema(typed), isNot(contains('usedInText')));
+    expect(picked.systemInstruction, contains('"Text:"'));
+    expect(schema(picked), contains('"usedInText":{"type":"boolean"}'));
+  });
+
   const russian = GroupPrompt(studied: Language.en, native: Language.ru);
   const english = GroupPrompt(studied: Language.en, native: Language.en);
 

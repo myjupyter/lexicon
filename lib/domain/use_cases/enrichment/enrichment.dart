@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../../data/repositories/context_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../models/json_schema.dart';
@@ -46,6 +47,7 @@ PipelineDefinition enrichmentPipeline({
   required LanguageModel model,
   required SettingsRepository settings,
   required WordRepository words,
+  required ContextRepository contexts,
   required void Function(String lemma) onDuplicate,
 }) {
   final requests = ModelRequests(model: model, settings: settings);
@@ -57,6 +59,7 @@ PipelineDefinition enrichmentPipeline({
       classifyStep: ClassifyHandler(
         requests: requests,
         words: words,
+        contexts: contexts,
         onDuplicate: onDuplicate,
       ),
       chooseStep: const ChooseHandler(),

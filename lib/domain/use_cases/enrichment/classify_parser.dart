@@ -15,6 +15,21 @@ final class ValidWord extends Classification {
   const ValidWord(this.variants);
 
   final List<WordVariant> variants;
+
+  WordVariant? get chosen {
+    if (variants.length == 1) return variants.single;
+    final used = variants.where((variant) => variant.usedInText).toList();
+    return used.length == 1 ? used.single : null;
+  }
+
+  ValidWord withoutTextMarks() => ValidWord([
+    for (final variant in variants)
+      WordVariant(
+        lemma: variant.lemma,
+        hint: variant.hint,
+        groups: variant.groups,
+      ),
+  ]);
 }
 
 final class RejectedInput extends Classification {
@@ -55,6 +70,7 @@ class ClassifyParser {
     lemma: asText(json['lemma'], 'lemma'),
     hint: asText(json['hint'], 'hint'),
     groups: _parseGroups(json['groups']),
+    usedInText: json['usedInText'] == true,
   );
 
   List<WordGroup> _parseGroups(Object? value) {
