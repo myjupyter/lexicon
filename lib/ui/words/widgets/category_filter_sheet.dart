@@ -36,14 +36,14 @@ class CategoryFilterSheet extends StatelessWidget {
       builder: (context, state) {
         if (state is! WordsLoaded) return const SizedBox.shrink();
         return CategorySheet(
-          onCreate: () => CategoryDialog.show(context),
-          header: ListTile(
-            title: Text('Show', style: Theme.of(context).textTheme.titleMedium),
-            trailing: TextButton(
+          title: 'Show',
+          onAdd: () => CategoryDialog.show(context),
+          actions: [
+            TextButton(
               onPressed: () => _editCategories(context),
               child: const Text('Edit'),
             ),
-          ),
+          ],
           list: CategorySearchList(
             categories: state.categories,
             leading: [

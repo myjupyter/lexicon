@@ -135,7 +135,7 @@ void main() {
     await openFilter(tester);
     expect(find.byType(TextField), findsNothing);
 
-    await tester.tap(find.text('New category'));
+    await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sport');
     await tester.pump();

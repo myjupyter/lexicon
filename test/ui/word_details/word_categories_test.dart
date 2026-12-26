@@ -64,7 +64,7 @@ void main() {
     await openWord(tester, categories);
     await openSheet(tester);
 
-    await tester.tap(find.text('New category'));
+    await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sport');
     await tester.pump();

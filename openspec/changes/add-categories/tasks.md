@@ -26,6 +26,6 @@
 ## 5. Feedback
 
 - [x] 5.1 Label the icon field "Emoji Icon (optional)"
-- [x] 5.2 Add "New category" to the filter sheet; verify a widget test with no words
+- [x] 5.2 Add an "Add" action to the filter sheet header; verify a widget test with no words
 - [x] 5.3 Add category search to both sheets and the category screen; verify widget tests
 - [x] 5.4 Run `flutter analyze` and `flutter test`, then commit

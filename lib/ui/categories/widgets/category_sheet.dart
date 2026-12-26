@@ -3,14 +3,16 @@ import 'package:material_ui/material_ui.dart';
 class CategorySheet extends StatelessWidget {
   const CategorySheet({
     super.key,
+    required this.title,
     required this.list,
-    required this.onCreate,
-    this.header,
+    required this.onAdd,
+    this.actions = const [],
   });
 
-  final Widget? header;
+  final String title;
   final Widget list;
-  final VoidCallback onCreate;
+  final VoidCallback onAdd;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -19,13 +21,17 @@ class CategorySheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ?header,
-          Flexible(child: list),
           ListTile(
-            leading: const Icon(Icons.add),
-            title: const Text('New category'),
-            onTap: onCreate,
+            title: Text(title, style: Theme.of(context).textTheme.titleMedium),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextButton(onPressed: onAdd, child: const Text('Add')),
+                ...actions,
+              ],
+            ),
           ),
+          Flexible(child: list),
         ],
       ),
     );

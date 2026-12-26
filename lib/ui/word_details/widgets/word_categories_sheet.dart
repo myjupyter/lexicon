@@ -33,7 +33,8 @@ class WordCategoriesSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<WordCategoriesBloc, WordCategoriesState>(
       builder: (context, state) => CategorySheet(
-        onCreate: () => _createCategory(context),
+        title: 'Categories',
+        onAdd: () => _createCategory(context),
         list: CategorySearchList(
           categories: state.categories,
           itemBuilder: (context, category) => CheckboxListTile(
