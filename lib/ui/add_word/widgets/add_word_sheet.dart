@@ -8,20 +8,26 @@ import '../../core/language_flag.dart';
 import '../view_models/add_word_bloc.dart';
 
 class AddWordSheet extends StatefulWidget {
-  const AddWordSheet({super.key, required this.language});
+  const AddWordSheet({
+    super.key,
+    required this.language,
+    required this.onFromText,
+  });
 
   final Language language;
+  final VoidCallback onFromText;
 
   static Future<AddWordCompleted?> show(
     BuildContext context,
-    Language language,
-  ) => showModalBottomSheet<AddWordCompleted>(
+    Language language, {
+    required VoidCallback onFromText,
+  }) => showModalBottomSheet<AddWordCompleted>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (context) => BlocProvider(
       create: (context) => AddWordBloc(context.read<WordQueue>()),
-      child: AddWordSheet(language: language),
+      child: AddWordSheet(language: language, onFromText: onFromText),
     ),
   );
 
@@ -40,6 +46,11 @@ class _AddWordSheetState extends State<AddWordSheet> {
 
   void _submit() =>
       context.read<AddWordBloc>().add(AddWordSubmitted(_controller.text));
+
+  void _openFromText() {
+    Navigator.pop(context);
+    widget.onFromText();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +103,11 @@ class _AddWordSheetState extends State<AddWordSheet> {
                     : _submit,
                 child: const Text('Analyze'),
               ),
+            ),
+            TextButton.icon(
+              onPressed: state is AddWordSaving ? null : _openFromText,
+              icon: const Icon(Icons.notes),
+              label: const Text('From text'),
             ),
           ],
         ),

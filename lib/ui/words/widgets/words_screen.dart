@@ -7,10 +7,12 @@ import '../../../domain/models/word.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
 import '../../core/missing_key_dialog.dart';
+import '../../from_text/widgets/from_text_screen.dart';
 import '../../languages/widgets/language_drawer.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../../word_details/widgets/word_details_screen.dart';
 import '../view_models/words_bloc.dart';
+import 'add_button.dart';
 import 'category_filter_sheet.dart';
 import 'pause_banner.dart';
 import 'word_tile.dart';
@@ -26,11 +28,18 @@ class WordsScreen extends StatelessWidget {
     WordDetailsScreen.route(wordId, context.read<WordsBloc>().language),
   );
 
+  Future<void> _addFromText(BuildContext context) async {
+    final words = context.read<WordsBloc>();
+    final wasSaved = await FromTextScreen.open(context, words.language);
+    if (wasSaved && !words.isClosed) words.add(const WordsFilterCleared());
+  }
+
   Future<void> _addWord(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final completed = await AddWordSheet.show(
       context,
       context.read<WordsBloc>().language,
+      onFromText: () => _addFromText(context),
     );
     if (completed == null || !context.mounted) return;
     context.read<WordsBloc>().add(const WordsFilterCleared());
@@ -103,10 +112,9 @@ class WordsScreen extends StatelessWidget {
         },
         floatingActionButton: switch (state) {
           WordsLoading() => null,
-          WordsLoaded() => FloatingActionButton(
-            tooltip: 'Add word',
-            onPressed: () => _addWord(context),
-            child: const Icon(Icons.add),
+          WordsLoaded() => AddButton(
+            onAdd: () => _addWord(context),
+            onFromText: () => _addFromText(context),
           ),
         },
       ),

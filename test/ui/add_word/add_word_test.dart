@@ -77,6 +77,8 @@ void main() {
   });
 
   group('AddWordSheet', () {
+    var fromTextCount = 0;
+
     Future<void> openSheet(WidgetTester tester) async {
       await tester.pumpWidget(
         RepositoryProvider<WordQueue>.value(
@@ -84,7 +86,11 @@ void main() {
           child: MaterialApp(
             home: Builder(
               builder: (context) => TextButton(
-                onPressed: () => AddWordSheet.show(context, Language.fr),
+                onPressed: () => AddWordSheet.show(
+                  context,
+                  Language.fr,
+                  onFromText: () => fromTextCount++,
+                ),
                 child: const Text('Open'),
               ),
             ),
@@ -119,6 +125,17 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(queue.addedInputs, ['ran']);
+      expect(find.byType(AddWordSheet), findsNothing);
+    });
+
+    testWidgets('closes and offers to add from a text', (tester) async {
+      fromTextCount = 0;
+      await openSheet(tester);
+
+      await tester.tap(find.text('From text'));
+      await tester.pumpAndSettle();
+
+      expect(fromTextCount, 1);
       expect(find.byType(AddWordSheet), findsNothing);
     });
 

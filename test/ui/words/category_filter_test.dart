@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
+import 'package:lexicon/ui/words/widgets/add_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -142,7 +143,7 @@ void main() {
     await choose(tester, 'Travel');
     queue.onAdd = (_) async => const AddedWord('new-id');
 
-    await tester.tap(find.byTooltip('Add word'));
+    await tester.tap(find.byType(AddButton));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'ship');
     await tester.pump();

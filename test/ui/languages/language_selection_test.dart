@@ -4,6 +4,7 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_selection.dart';
 import 'package:lexicon/ui/core/language_flag.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
+import 'package:lexicon/ui/words/widgets/add_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -57,7 +58,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Add word'), findsOneWidget);
+    expect(find.byType(AddButton), findsOneWidget);
     expect(
       await LanguageRepository(preferences).selection(),
       const LanguageSelection(
@@ -69,6 +70,6 @@ void main() {
     await openApp(tester);
 
     expect(find.text('Continue'), findsNothing);
-    expect(find.byTooltip('Add word'), findsOneWidget);
+    expect(find.byType(AddButton), findsOneWidget);
   });
 }

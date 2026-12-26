@@ -4,6 +4,7 @@ import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
+import 'package:lexicon/ui/words/widgets/add_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -110,7 +111,7 @@ void main() {
     expect(find.textContaining('run  /rʌn/'), findsNothing);
     expect((await languages.selection()).active, Language.fr);
 
-    await tester.tap(find.byTooltip('Add word'));
+    await tester.tap(find.byType(AddButton));
     await tester.pumpAndSettle();
     expect(find.text('Add to Français'), findsOneWidget);
   });
