@@ -108,11 +108,15 @@ The system SHALL retry once automatically when the response is empty, truncated,
 - **THEN** a new analysis starts with its own single automatic retry
 
 ### Requirement: Non-retryable errors
-The system SHALL NOT immediately repeat a request that failed because of an invalid key, rate limit, unsupported region, no network, a safety block, or a provider server error, and SHALL report the reason.
+The system SHALL NOT immediately repeat a request that failed because of an invalid key or missing credit, an unavailable model, rate limit, unsupported region, no network, a safety block, or a provider server error, and SHALL report the reason.
 
 #### Scenario: Invalid key
-- **WHEN** the provider rejects the API key
-- **THEN** the user is told the key is invalid and offered to open settings
+- **WHEN** the provider rejects the API key or reports that payment is required
+- **THEN** the user is told the key is invalid or the balance has no money, and is offered to open settings
+
+#### Scenario: Unavailable model
+- **WHEN** the provider reports that the chosen model does not exist
+- **THEN** the user is told the model is unavailable and is offered to open settings
 
 #### Scenario: Rate limit
 - **WHEN** the provider reports that the rate or quota limit is exceeded
