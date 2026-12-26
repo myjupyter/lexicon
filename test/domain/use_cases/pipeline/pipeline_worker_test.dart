@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_definition.dart';
 import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
 import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
 
@@ -32,9 +33,21 @@ class FakeHandler implements StepHandler {
   RetryPolicy retryPolicyFor(StepError error) => policy;
 }
 
+PipelineDefinition definition(
+  String type,
+  String subjectType,
+  Map<String, StepHandler> handlers,
+) => PipelineDefinition(
+  type: type,
+  subjectType: subjectType,
+  firstSteps: const [NewStep('first')],
+  handlers: handlers,
+);
+
 void main() {
   late MemoryPipelineStore store;
   late FakeHandler handler;
+  late FakeHandler otherHandler;
   late PipelineWorker worker;
   late DateTime Function() now;
   var added = 0;
@@ -42,10 +55,14 @@ void main() {
   setUp(() {
     store = MemoryPipelineStore();
     handler = FakeHandler();
+    otherHandler = FakeHandler();
     now = () => DateTime(2026);
     worker = PipelineWorker(
       store: store,
-      handlers: {'first': handler, 'next': handler},
+      pipelines: [
+        definition('test', 'word', {'first': handler, 'next': handler}),
+        definition('other', 'category', {'first': otherHandler}),
+      ],
       now: () => now(),
     );
     addTearDown(worker.dispose);
@@ -137,6 +154,49 @@ void main() {
       await Future.wait([first, second]);
 
       expect(handler.calls, ['a:first', 'b:first']);
+    });
+  });
+
+  group('pipelines', () {
+    Future<void> addForCategory(String id, {String type = 'other'}) =>
+        store.insertRun(
+          PipelineRun(
+            id: id,
+            subject: Subject('category', id),
+            type: type,
+            createdAt: DateTime(2026),
+          ),
+          const [NewStep('first')],
+        );
+
+    test('runs a non-word subject with its own handlers', () async {
+      await addForCategory('c');
+      Subject? subject;
+      otherHandler.onExecute = (run, _) {
+        subject = run.subject;
+        return const StepSucceeded();
+      };
+
+      await worker.wake();
+
+      expect(subject, const Subject('category', 'c'));
+      expect(otherHandler.calls, ['c:first']);
+      expect(handler.calls, isEmpty);
+      expect(statusOf('c'), PipelineStatus.done);
+    });
+
+    test('an unknown pipeline fails only its run', () async {
+      await addForCategory('c', type: 'unknown');
+      await add('a');
+      final previous = FlutterError.onError;
+      FlutterError.onError = (_) {};
+      addTearDown(() => FlutterError.onError = previous);
+
+      await worker.wake();
+
+      expect(store.runs['c']!.error, StepError.unexpected);
+      expect(statusOf('c'), PipelineStatus.failed);
+      expect(statusOf('a'), PipelineStatus.done);
     });
   });
 

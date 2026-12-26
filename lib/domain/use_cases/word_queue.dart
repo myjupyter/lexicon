@@ -7,7 +7,7 @@ import '../../data/repositories/word_repository.dart';
 import '../models/pipeline.dart';
 import '../models/pipeline_store.dart';
 import '../models/word.dart';
-import 'enrichment/enrichment.dart';
+import 'pipeline/pipeline_definition.dart';
 import 'pipeline/pipeline_worker.dart';
 
 sealed class AddWordException implements Exception {
@@ -40,6 +40,7 @@ class WordQueue {
     required this._pipeline,
     required this._settings,
     required this._worker,
+    required this._enrichment,
     required this.duplicates,
     this._now = DateTime.now,
   });
@@ -50,6 +51,7 @@ class WordQueue {
   final PipelineStore _pipeline;
   final SettingsRepository _settings;
   final PipelineWorker _worker;
+  final PipelineDefinition _enrichment;
   final DateTime Function() _now;
   final Stream<String> duplicates;
 
@@ -82,11 +84,11 @@ class WordQueue {
       await _pipeline.insertRun(
         PipelineRun(
           id: const Uuid().v4(),
-          subject: Subject(wordSubjectType, word.id),
-          type: enrichPipeline,
+          subject: _subjectOf(word.id),
+          type: _enrichment.type,
           createdAt: word.createdAt,
         ),
-        const [NewStep(classifyStep)],
+        _enrichment.firstSteps,
       );
     });
     unawaited(wake());
@@ -125,8 +127,10 @@ class WordQueue {
     unawaited(wake());
   }
 
-  Future<PipelineRun?> _enrichmentRunOf(String wordId) => _pipeline
-      .findRunForSubject(Subject(wordSubjectType, wordId), enrichPipeline);
+  Future<PipelineRun?> _enrichmentRunOf(String wordId) =>
+      _pipeline.findRunForSubject(_subjectOf(wordId), _enrichment.type);
+
+  Subject _subjectOf(String wordId) => Subject(_enrichment.subjectType, wordId);
 
   Future<void> _requeue(PipelineRun run) async {
     for (final step in await _pipeline.stepsOf(run.id)) {

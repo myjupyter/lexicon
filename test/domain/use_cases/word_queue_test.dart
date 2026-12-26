@@ -57,15 +57,13 @@ void main() {
     pipeline = PipelineRepository(database);
     settings = fakeSettings(apiKey: apiKey);
     duplicates = [];
-    worker = PipelineWorker(
-      store: pipeline,
-      handlers: enrichmentHandlers(
-        model: model,
-        settings: settings,
-        words: words,
-        onDuplicate: duplicates.add,
-      ),
+    final enrichment = enrichmentPipeline(
+      model: model,
+      settings: settings,
+      words: words,
+      onDuplicate: duplicates.add,
     );
+    worker = PipelineWorker(store: pipeline, pipelines: [enrichment]);
     addTearDown(worker.dispose);
     var added = 0;
     queue = WordQueue(
@@ -73,6 +71,7 @@ void main() {
       pipeline: pipeline,
       settings: settings,
       worker: worker,
+      enrichment: enrichment,
       duplicates: const Stream.empty(),
       now: () => DateTime(2026, 1, 1, 0, added++),
     );

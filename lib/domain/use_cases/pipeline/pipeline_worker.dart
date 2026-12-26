@@ -5,17 +5,18 @@ import 'package:flutter/foundation.dart';
 import '../../models/pipeline.dart';
 import '../../models/pipeline_store.dart';
 import '../../models/retry_policy.dart';
+import 'pipeline_definition.dart';
 import 'step_handler.dart';
 
 class PipelineWorker {
   PipelineWorker({
     required this._store,
-    required this._handlers,
+    required List<PipelineDefinition> pipelines,
     this._now = DateTime.now,
-  });
+  }) : _pipelines = {for (final pipeline in pipelines) pipeline.type: pipeline};
 
   final PipelineStore _store;
-  final Map<String, StepHandler> _handlers;
+  final Map<String, PipelineDefinition> _pipelines;
   final DateTime Function() _now;
   final _pauseChanges = StreamController<StepError?>.broadcast();
 
@@ -103,7 +104,7 @@ class PipelineWorker {
         ),
       );
     });
-    final handler = _handlers[step.kind];
+    final handler = _pipelines[run.type]?.handlers[step.kind];
     final result = await _execute(handler, run, step);
     return _store.transaction(() => _record(handler, run, step, result));
   }

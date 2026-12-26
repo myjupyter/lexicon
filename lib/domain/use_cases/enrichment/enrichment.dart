@@ -6,28 +6,34 @@ import '../../models/json_schema.dart';
 import '../../models/language_model.dart';
 import '../../models/pipeline.dart';
 import '../../models/retry_policy.dart';
-import '../pipeline/step_handler.dart';
+import '../../models/word.dart';
+import '../pipeline/pipeline_definition.dart';
 import 'classify_handler.dart';
 import 'group_handler.dart';
 
 const classifyStep = 'classify';
 const groupStep = 'group';
 
-Map<String, StepHandler> enrichmentHandlers({
+PipelineDefinition enrichmentPipeline({
   required LanguageModel model,
   required SettingsRepository settings,
   required WordRepository words,
   required void Function(String lemma) onDuplicate,
 }) {
   final requests = ModelRequests(model: model, settings: settings);
-  return {
-    classifyStep: ClassifyHandler(
-      requests: requests,
-      words: words,
-      onDuplicate: onDuplicate,
-    ),
-    groupStep: GroupHandler(requests: requests, words: words),
-  };
+  return PipelineDefinition(
+    type: enrichPipeline,
+    subjectType: wordSubjectType,
+    firstSteps: const [NewStep(classifyStep)],
+    handlers: {
+      classifyStep: ClassifyHandler(
+        requests: requests,
+        words: words,
+        onDuplicate: onDuplicate,
+      ),
+      groupStep: GroupHandler(requests: requests, words: words),
+    },
+  );
 }
 
 class ModelRequests {

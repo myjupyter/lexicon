@@ -35,14 +35,15 @@ LexiconApp buildApp() {
   final wordRepository = WordRepository(database);
   final pipelineRepository = PipelineRepository(database);
   final duplicates = StreamController<String>.broadcast();
+  final enrichment = enrichmentPipeline(
+    model: gemini,
+    settings: settingsRepository,
+    words: wordRepository,
+    onDuplicate: duplicates.add,
+  );
   final worker = PipelineWorker(
     store: pipelineRepository,
-    handlers: enrichmentHandlers(
-      model: gemini,
-      settings: settingsRepository,
-      words: wordRepository,
-      onDuplicate: duplicates.add,
-    ),
+    pipelines: [enrichment],
   );
   final resumeTriggers = ResumeTriggers(
     worker: worker,
@@ -58,6 +59,7 @@ LexiconApp buildApp() {
       pipeline: pipelineRepository,
       settings: settingsRepository,
       worker: worker,
+      enrichment: enrichment,
       duplicates: duplicates.stream,
     ),
   );
