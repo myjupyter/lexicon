@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language.dart';
-import '../../../domain/models/part_of_speech.dart';
 import '../../../domain/models/word_group.dart';
+import '../../core/word_labels.dart';
 import 'word_group_section.dart';
 
 class WordGroups extends StatefulWidget {
@@ -29,13 +29,21 @@ class _WordGroupsState extends State<WordGroups> {
   });
 
   String _tabLabelFor(WordGroup group) {
-    final label = _labelFor(group.partOfSpeech);
-    final isShared =
-        widget.groups
-            .where((other) => other.partOfSpeech == group.partOfSpeech)
-            .length >
-        1;
-    return isShared ? '$label ${group.transcription}' : label;
+    final label = group.partOfSpeech.label;
+    final samePart = widget.groups.where(
+      (other) => other.partOfSpeech == group.partOfSpeech,
+    );
+    if (samePart.length == 1) return label;
+    final spoken = '$label ${group.transcription}';
+    final sameSound = samePart.where(
+      (other) => other.transcription == group.transcription,
+    );
+    if (sameSound.length == 1) return spoken;
+    final genders = {for (final other in sameSound) other.gender};
+    final mark = genders.length == sameSound.length
+        ? group.gender?.label ?? group.hint
+        : group.hint;
+    return mark == null ? spoken : '$spoken · $mark';
   }
 
   Widget _section(int groupIndex, {String? label}) => WordGroupSection(
@@ -52,7 +60,7 @@ class _WordGroupsState extends State<WordGroups> {
   Widget build(BuildContext context) {
     final groups = widget.groups;
     if (groups.length == 1) {
-      return _section(0, label: _labelFor(groups.single.partOfSpeech));
+      return _section(0, label: groups.single.partOfSpeech.label);
     }
     return DefaultTabController(
       length: groups.length,
@@ -78,19 +86,4 @@ class _WordGroupsState extends State<WordGroups> {
       ),
     );
   }
-
-  String _labelFor(PartOfSpeech partOfSpeech) => switch (partOfSpeech) {
-    PartOfSpeech.noun => 'Noun',
-    PartOfSpeech.verb => 'Verb',
-    PartOfSpeech.adjective => 'Adjective',
-    PartOfSpeech.adverb => 'Adverb',
-    PartOfSpeech.pronoun => 'Pronoun',
-    PartOfSpeech.preposition => 'Preposition',
-    PartOfSpeech.conjunction => 'Conjunction',
-    PartOfSpeech.interjection => 'Interjection',
-    PartOfSpeech.determiner => 'Determiner',
-    PartOfSpeech.phrasalVerb => 'Phrasal verb',
-    PartOfSpeech.idiom => 'Idiom',
-    PartOfSpeech.phrase => 'Phrase',
-  };
 }

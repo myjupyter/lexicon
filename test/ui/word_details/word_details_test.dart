@@ -1,10 +1,12 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/gender.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/word_details/view_models/word_details_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -419,4 +421,143 @@ void main() {
       const WordDetailsReplaced('receive-id'),
     ],
   );
+
+  Future<FakeWordQueue> openAmbiguous(
+    WidgetTester tester, {
+    ChoiceOutcome? outcome,
+  }) async {
+    final words = FakeWordRepository([ambiguousTour()]);
+    final queue = FakeWordQueue(words);
+    if (outcome != null) queue.onChoose = (_) async => outcome;
+    await tester.pumpWidget(
+      LexiconApp(
+        settingsRepository: fakeSettings(),
+        languageRepository: fakeLanguages([Language.fr]),
+        wordRepository: words,
+        categoryRepository: FakeCategoryRepository(),
+        wordQueue: queue,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Choose which word you meant'), findsOneWidget);
+    await tester.tap(find.text('tour'));
+    await tester.pumpAndSettle();
+    return queue;
+  }
+
+  FilledButton confirmButton(WidgetTester tester) =>
+      tester.widget(find.widgetWithText(FilledButton, 'Add selected'));
+
+  testWidgets('lists the variants and confirms the selected ones', (
+    tester,
+  ) async {
+    final queue = await openAmbiguous(tester);
+
+    expect(find.text('поворот\nNoun (masculine)'), findsOneWidget);
+    expect(find.text('башня\nNoun (feminine)'), findsOneWidget);
+    expect(confirmButton(tester).onPressed, isNull);
+
+    await tester.tap(find.byType(CheckboxListTile).first);
+    await tester.tap(find.byType(CheckboxListTile).last);
+    await tester.pump();
+    await tester.tap(find.text('Add selected'));
+    await tester.pump();
+
+    expect(queue.choices, [
+      [turnVariant, towerVariant],
+    ]);
+  });
+
+  testWidgets('cannot confirm once everything is unselected', (tester) async {
+    await openAmbiguous(tester);
+
+    await tester.tap(find.byType(CheckboxListTile).first);
+    await tester.pump();
+    expect(confirmButton(tester).onPressed, isNotNull);
+
+    await tester.tap(find.byType(CheckboxListTile).first);
+    await tester.pump();
+    expect(confirmButton(tester).onPressed, isNull);
+  });
+
+  testWidgets('says which chosen words were already saved', (tester) async {
+    await openAmbiguous(
+      tester,
+      outcome: const ChoiceOutcome('run-id', alreadySaved: ['tour']),
+    );
+
+    await tester.tap(find.byType(CheckboxListTile).first);
+    await tester.pump();
+    await tester.tap(find.text('Add selected'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('“tour” is already in your dictionary.'), findsOneWidget);
+  });
+
+  blocTest(
+    'choosing only saved words moves to a saved one',
+    build: () {
+      final words = FakeWordRepository([ambiguousTour()]);
+      final queue = FakeWordQueue(words);
+      queue.onChoose = (wordId) async {
+        await words.delete(wordId);
+        return const ChoiceOutcome('tour-id', alreadySaved: ['tour']);
+      };
+      return WordDetailsBloc(words: words, queue: queue, wordId: 'run-id');
+    },
+    act: (bloc) async {
+      bloc.add(const WordDetailsRequested());
+      await pumpEventQueue();
+      bloc.add(const WordVariantsChosen([turnVariant]));
+    },
+    expect: () => [
+      WordDetailsLoaded(ambiguousTour()),
+      const WordDetailsReplaced('tour-id', alreadySaved: ['tour']),
+    ],
+  );
+
+  WordGroup tourGroup(Gender? gender, String hint) => WordGroup(
+    partOfSpeech: PartOfSpeech.noun,
+    transcription: '/tuʁ/',
+    gender: gender,
+    hint: hint,
+    senses: const [runSense],
+  );
+
+  for (final (name, groups, tabs) in [
+    (
+      'gender',
+      [tourGroup(Gender.masculine, 'a'), tourGroup(Gender.feminine, 'b')],
+      ['Noun /tuʁ/ · masculine', 'Noun /tuʁ/ · feminine'],
+    ),
+    (
+      'hint',
+      [tourGroup(null, 'лежать'), tourGroup(null, 'лгать')],
+      ['Noun /tuʁ/ · лежать', 'Noun /tuʁ/ · лгать'],
+    ),
+  ]) {
+    testWidgets('tells groups that sound alike apart by $name', (tester) async {
+      await openUnfinished(
+        tester,
+        SavedWord(word: russianRun().word.copyWith(groups: groups)),
+      );
+
+      for (final tab in tabs) {
+        expect(find.widgetWithText(Tab, tab), findsOneWidget, reason: tab);
+      }
+    });
+  }
+
+  testWidgets('shows the gender of a noun group', (tester) async {
+    await openFrench(
+      tester,
+      SavedWord(
+        word: frenchWord().word.copyWith(
+          groups: [tourGroup(Gender.feminine, 'башня')],
+        ),
+      ),
+    );
+
+    expect(find.text('feminine'), findsOneWidget);
+  });
 }

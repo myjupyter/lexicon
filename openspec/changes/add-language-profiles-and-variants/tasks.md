@@ -19,8 +19,8 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 4. Card
 
-- [ ] 4.1 Add the variant selection list (Material 3 checkbox tiles and a filled button) to the card; verify widget tests for selecting, confirming, and the disabled button
-- [ ] 4.2 Tell tabs apart by gender or hint and show gender on noun groups; verify widget tests; commit
+- [x] 4.1 Add the variant selection list (Material 3 checkbox tiles and a filled button) to the card; verify widget tests for selecting, confirming, and the disabled button
+- [x] 4.2 Tell tabs apart by gender or hint and show gender on noun groups; verify widget tests; commit
 
 ## 5. Add a variant later
 

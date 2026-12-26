@@ -13,6 +13,7 @@ import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_cursor.dart';
+import 'package:lexicon/domain/models/word_variant.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -292,6 +293,8 @@ class FakeWordQueue extends Fake implements WordQueue {
   final acceptedIds = <String>[];
   Future<AddedWord> Function(String input)? onAdd;
   Future<String> Function(String wordId)? onAccept;
+  final choices = <List<WordVariant>>[];
+  Future<ChoiceOutcome> Function(String wordId)? onChoose;
   final pauses = StreamController<StepError?>.broadcast();
   final duplicateLemmas = StreamController<String>.broadcast();
   int wakeCount = 0;
@@ -319,6 +322,12 @@ class FakeWordQueue extends Fake implements WordQueue {
   Future<String> acceptSuggestion(String wordId) {
     acceptedIds.add(wordId);
     return onAccept?.call(wordId) ?? Future.value(wordId);
+  }
+
+  @override
+  Future<ChoiceOutcome> choose(String wordId, List<WordVariant> selected) {
+    choices.add(selected);
+    return onChoose?.call(wordId) ?? Future.value(ChoiceOutcome(wordId));
   }
 
   @override

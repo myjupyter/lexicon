@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/models/word.dart';
+import '../../../domain/models/word_variant.dart';
 import '../../../domain/use_cases/word_queue.dart';
 
 sealed class WordDetailsEvent {
@@ -25,6 +26,18 @@ final class WordSuggestionAccepted extends WordDetailsEvent {
   const WordSuggestionAccepted();
 }
 
+final class WordVariantsChosen extends WordDetailsEvent {
+  const WordVariantsChosen(this.variants);
+
+  final List<WordVariant> variants;
+}
+
+class AlreadySavedNotice {
+  const AlreadySavedNotice(this.lemmas);
+
+  final List<String> lemmas;
+}
+
 @immutable
 sealed class WordDetailsState {
   const WordDetailsState();
@@ -44,12 +57,13 @@ final class WordDetailsLoading extends WordDetailsState {
 }
 
 final class WordDetailsLoaded extends WordDetailsState {
-  const WordDetailsLoaded(this.saved);
+  const WordDetailsLoaded(this.saved, {this.notice});
 
   final SavedWord saved;
+  final AlreadySavedNotice? notice;
 
   @override
-  Object? get _fields => saved;
+  Object? get _fields => (saved, notice);
 }
 
 final class WordDetailsMissing extends WordDetailsState {
@@ -61,12 +75,13 @@ final class WordDetailsDeleted extends WordDetailsState {
 }
 
 final class WordDetailsReplaced extends WordDetailsState {
-  const WordDetailsReplaced(this.wordId);
+  const WordDetailsReplaced(this.wordId, {this.alreadySaved = const []});
 
   final String wordId;
+  final List<String> alreadySaved;
 
   @override
-  Object? get _fields => (runtimeType, wordId);
+  Object? get _fields => (runtimeType, wordId, alreadySaved.join('\n'));
 }
 
 class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
@@ -79,13 +94,15 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
     on<WordDeletionConfirmed>(_onDeletionConfirmed);
     on<WordRetryRequested>((event, emit) => _queue.retry(_wordId));
     on<WordSuggestionAccepted>(_onSuggestionAccepted);
+    on<WordVariantsChosen>(_onVariantsChosen);
   }
 
   final WordRepository _words;
   final WordQueue _queue;
   final String _wordId;
   bool _isDeleting = false;
-  bool _isAcceptingSuggestion = false;
+  bool _isReplacing = false;
+  AlreadySavedNotice? _notice;
 
   Future<void> _onRequested(
     WordDetailsRequested event,
@@ -93,8 +110,8 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
   ) => emit.forEach(
     _words.watchWord(_wordId),
     onData: (saved) {
-      if (saved != null) return WordDetailsLoaded(saved);
-      if (_isAcceptingSuggestion) return state;
+      if (saved != null) return WordDetailsLoaded(saved, notice: _notice);
+      if (_isReplacing) return state;
       return _isDeleting
           ? const WordDetailsDeleted()
           : const WordDetailsMissing();
@@ -114,12 +131,35 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
     WordSuggestionAccepted event,
     Emitter<WordDetailsState> emit,
   ) async {
-    _isAcceptingSuggestion = true;
+    _isReplacing = true;
     final shownId = await _queue.acceptSuggestion(_wordId);
     if (shownId == _wordId) {
-      _isAcceptingSuggestion = false;
+      _isReplacing = false;
     } else {
       emit(WordDetailsReplaced(shownId));
+    }
+  }
+
+  Future<void> _onVariantsChosen(
+    WordVariantsChosen event,
+    Emitter<WordDetailsState> emit,
+  ) async {
+    _isReplacing = true;
+    final outcome = await _queue.choose(_wordId, event.variants);
+    if (outcome.shownId != _wordId) {
+      emit(
+        WordDetailsReplaced(
+          outcome.shownId,
+          alreadySaved: outcome.alreadySaved,
+        ),
+      );
+      return;
+    }
+    _isReplacing = false;
+    if (outcome.alreadySaved.isEmpty) return;
+    _notice = AlreadySavedNotice(outcome.alreadySaved);
+    if (state case WordDetailsLoaded(:final saved)) {
+      emit(WordDetailsLoaded(saved, notice: _notice));
     }
   }
 }

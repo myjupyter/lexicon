@@ -1,8 +1,10 @@
+import 'package:lexicon/domain/models/gender.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/models/word_variant.dart';
 
 const runSense = WordSense(
   translations: ['бежать', 'бегать'],
@@ -191,4 +193,41 @@ SavedWord frenchWord({PipelineRun? run}) => SavedWord(
     createdAt: DateTime(2026),
   ),
   run: run,
+);
+
+const towerVariant = WordVariant(
+  lemma: 'tour',
+  hint: 'башня',
+  groups: [
+    WordGroup(
+      partOfSpeech: PartOfSpeech.noun,
+      transcription: '/tuʁ/',
+      gender: Gender.feminine,
+    ),
+  ],
+);
+
+const turnVariant = WordVariant(
+  lemma: 'tour',
+  hint: 'поворот',
+  groups: [
+    WordGroup(
+      partOfSpeech: PartOfSpeech.noun,
+      transcription: '/tuʁ/',
+      gender: Gender.masculine,
+    ),
+  ],
+);
+
+SavedWord ambiguousTour() => SavedWord(
+  word: Word(
+    id: 'run-id',
+    enteredWord: 'tour',
+    studiedLanguage: Language.fr,
+    nativeLanguage: Language.ru,
+    variants: const [turnVariant, towerVariant],
+    modelId: 'test-model',
+    createdAt: DateTime(2026),
+  ),
+  run: runState(PipelineStatus.needsInput, error: StepError.ambiguous),
 );

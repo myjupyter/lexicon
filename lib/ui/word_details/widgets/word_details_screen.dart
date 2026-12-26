@@ -12,6 +12,7 @@ import '../../settings/widgets/ai_model_screen.dart';
 import '../view_models/word_categories_bloc.dart';
 import '../view_models/word_details_bloc.dart';
 import 'run_state_card.dart';
+import 'variant_choice.dart';
 import 'word_categories_row.dart';
 import 'word_groups.dart';
 
@@ -52,27 +53,43 @@ class WordDetailsScreen extends StatelessWidget {
     }
   }
 
+  void _announceSaved(BuildContext context, List<String> lemmas) {
+    final quoted = [for (final lemma in lemmas) '“$lemma”'].join(', ');
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(switch (lemmas.length) {
+          0 => 'This word is already in your dictionary.',
+          1 => '$quoted is already in your dictionary.',
+          _ => '$quoted are already in your dictionary.',
+        }),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<WordDetailsBloc, WordDetailsState>(
-      listenWhen: (_, state) =>
-          state is WordDetailsDeleted || state is WordDetailsReplaced,
+      listenWhen: (previous, state) => switch (state) {
+        WordDetailsDeleted() || WordDetailsReplaced() => true,
+        WordDetailsLoaded(:final notice?) =>
+          previous is! WordDetailsLoaded || previous.notice != notice,
+        _ => false,
+      },
       listener: (context, state) {
-        if (state case WordDetailsReplaced(:final wordId)) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('This word is already in your dictionary.'),
-            ),
-          );
-          Navigator.pushReplacement(
-            context,
-            WordDetailsScreen.route(
-              wordId,
-              context.read<WordCategoriesBloc>().language,
-            ),
-          );
-        } else {
-          Navigator.pop(context);
+        switch (state) {
+          case WordDetailsReplaced(:final wordId, :final alreadySaved):
+            _announceSaved(context, alreadySaved);
+            Navigator.pushReplacement(
+              context,
+              WordDetailsScreen.route(
+                wordId,
+                context.read<WordCategoriesBloc>().language,
+              ),
+            );
+          case WordDetailsLoaded(:final notice?):
+            _announceSaved(context, notice.lemmas);
+          default:
+            Navigator.pop(context);
         }
       },
       builder: (context, state) => Scaffold(
@@ -151,6 +168,13 @@ class _WordCard extends StatelessWidget {
               ),
               onOpenSettings: () =>
                   Navigator.push(context, AiModelScreen.route()),
+            ),
+          if (saved.run?.error == StepError.ambiguous)
+            VariantChoice(
+              variants: word.variants,
+              onConfirmed: (variants) => context.read<WordDetailsBloc>().add(
+                WordVariantsChosen(variants),
+              ),
             ),
           if (word.groups.isNotEmpty)
             WordGroups(

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/word_group.dart';
+import '../../core/word_labels.dart';
 import 'sense_card.dart';
 
 class WordGroupSection extends StatelessWidget {
@@ -43,6 +44,13 @@ class WordGroupSection extends StatelessWidget {
                 accentLabel: profileFor(language).accentLabel,
               ),
             ),
+            if (group.gender case final gender?)
+              Text(
+                gender.label,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: secondaryColor,
+                ),
+              ),
           ],
         ),
         for (final (index, sense) in senses.indexed)
