@@ -4,12 +4,11 @@ import 'package:drift/drift.dart';
 class Words extends Table {
   TextColumn get id => text()();
   TextColumn get enteredWord => text()();
-  TextColumn get lemma => text()();
-  TextColumn get lemmaKey => text().unique()();
-  TextColumn get transcription => text()();
+  TextColumn get lemma => text().nullable()();
+  TextColumn get lemmaKey => text().nullable().unique()();
   TextColumn get studiedLang => text()();
   TextColumn get nativeLang => text()();
-  TextColumn get sensesJson => text()();
+  TextColumn get groupsJson => text().nullable()();
   TextColumn get modelId => text()();
   IntColumn get createdAt => integer()();
 

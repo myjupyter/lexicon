@@ -1,0 +1,89 @@
+import 'package:flutter/foundation.dart';
+
+import 'language.dart';
+import 'pipeline.dart';
+import 'word_group.dart';
+
+@immutable
+class Word {
+  const Word({
+    required this.id,
+    required this.enteredWord,
+    required this.studiedLanguage,
+    required this.nativeLanguage,
+    required this.modelId,
+    required this.createdAt,
+    this.lemma,
+    this.groups = const [],
+  });
+
+  final String id;
+  final String enteredWord;
+  final String? lemma;
+  final Language studiedLanguage;
+  final Language nativeLanguage;
+  final List<WordGroup> groups;
+  final String modelId;
+  final DateTime createdAt;
+
+  String get headword => lemma ?? enteredWord;
+
+  bool get wasEnteredDifferently =>
+      enteredWord.toLowerCase() != headword.toLowerCase();
+
+  Word copyWith({
+    String? enteredWord,
+    String? lemma,
+    List<WordGroup>? groups,
+  }) => Word(
+    id: id,
+    enteredWord: enteredWord ?? this.enteredWord,
+    lemma: lemma ?? this.lemma,
+    studiedLanguage: studiedLanguage,
+    nativeLanguage: nativeLanguage,
+    groups: groups ?? this.groups,
+    modelId: modelId,
+    createdAt: createdAt,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is Word &&
+      other.id == id &&
+      other.enteredWord == enteredWord &&
+      other.lemma == lemma &&
+      other.studiedLanguage == studiedLanguage &&
+      other.nativeLanguage == nativeLanguage &&
+      listEquals(other.groups, groups) &&
+      other.modelId == modelId &&
+      other.createdAt == createdAt;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    enteredWord,
+    lemma,
+    studiedLanguage,
+    nativeLanguage,
+    Object.hashAll(groups),
+    modelId,
+    createdAt,
+  );
+}
+
+@immutable
+class SavedWord {
+  const SavedWord({required this.word, this.run});
+
+  final Word word;
+  final PipelineRun? run;
+
+  bool get isFinished => run == null || run!.status == PipelineStatus.done;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SavedWord && other.word == word && other.run == run;
+
+  @override
+  int get hashCode => Object.hash(word, run);
+}

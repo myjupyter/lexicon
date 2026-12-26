@@ -1,0 +1,167 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/pipeline_repository.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/data/services/app_database.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+
+void main() {
+  late PipelineRepository pipeline;
+  late WordRepository words;
+
+  setUp(() {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    pipeline = PipelineRepository(database);
+    words = WordRepository(database);
+  });
+
+  Word word(String id, {String? entered, String? lemma, int minute = 0}) =>
+      Word(
+        id: id,
+        enteredWord: entered ?? id,
+        lemma: lemma,
+        studiedLanguage: Language.en,
+        nativeLanguage: Language.ru,
+        modelId: 'test-model',
+        createdAt: DateTime(2026, 1, 1, 0, minute),
+      );
+
+  PipelineRun run(String wordId, {int minute = 0}) => PipelineRun(
+    id: 'run-$wordId',
+    wordId: wordId,
+    type: 'enrich',
+    createdAt: DateTime(2026, 1, 1, 0, minute),
+  );
+
+  Future<void> add(String id, {int minute = 0}) async {
+    await words.insertWord(word(id, minute: minute));
+    await pipeline.insertRun(run(id, minute: minute), const [
+      NewStep('classify'),
+    ]);
+  }
+
+  test('stores a word with its groups', () async {
+    final filled = word('a', entered: 'ran', lemma: 'run').copyWith(
+      groups: const [
+        WordGroup(
+          partOfSpeech: PartOfSpeech.verb,
+          transcription: '/rʌn/',
+          senses: [WordSense(meaning: 'm', grammar: '', examples: [])],
+        ),
+      ],
+    );
+    await words.insertWord(word('a', entered: 'ran'));
+
+    await words.updateWord(filled);
+
+    expect(await words.findWord('a'), filled);
+    expect(await words.findWord('missing'), isNull);
+  });
+
+  test('finds other words by input or lemma', () async {
+    await words.insertWord(word('a', entered: 'Ran', lemma: 'Run'));
+    await words.insertWord(word('b', entered: 'record'));
+
+    expect(await words.findIdByInput('RUN'), 'a');
+    expect(await words.findIdByInput('ran'), 'a');
+    expect(await words.findIdByInput('record'), 'b');
+    expect(await words.findIdByInput('record', excludingId: 'b'), isNull);
+    expect(await words.findIdByLemma('run', excludingId: 'b'), 'a');
+    expect(await words.findIdByLemma('run', excludingId: 'a'), isNull);
+    expect(await words.findIdByLemma('record', excludingId: 'a'), isNull);
+  });
+
+  test('returns the oldest pending run and its steps in order', () async {
+    await add('b', minute: 2);
+    await add('a', minute: 1);
+    await pipeline.appendSteps('run-a', const [
+      NewStep('group', argument: '0'),
+      NewStep('group', argument: '1'),
+    ]);
+
+    expect(await pipeline.nextPendingRun(), run('a', minute: 1));
+    expect((await pipeline.stepsOf('run-a')).map((step) => step.argument), [
+      null,
+      '0',
+      '1',
+    ]);
+    expect(await pipeline.findRunForWord('b'), run('b', minute: 2));
+  });
+
+  test('recovers interrupted work and resets attempts', () async {
+    await add('a');
+    final step = (await pipeline.stepsOf('run-a')).single;
+    await pipeline.updateRun(run('a').withStatus(PipelineStatus.running));
+    await pipeline.updateStep(
+      step.withOutcome(
+        PipelineStatus.running,
+        error: StepError.network,
+        attempts: 2,
+        nextAttemptAt: DateTime(2026, 2),
+      ),
+    );
+
+    await pipeline.recoverInterrupted();
+    await pipeline.resetAttempts();
+
+    expect(await pipeline.findRun('run-a'), run('a'));
+    final recovered = (await pipeline.stepsOf('run-a')).single;
+    expect(recovered.status, PipelineStatus.pending);
+    expect(recovered.error, StepError.network);
+    expect(recovered.attempts, 0);
+    expect(recovered.nextAttemptAt, isNull);
+  });
+
+  test('rolls a failed step completion back as a whole', () async {
+    await add('a');
+
+    await expectLater(
+      pipeline.transaction(() async {
+        await words.updateWord(word('a', lemma: 'a'));
+        await pipeline.appendSteps('run-a', const [NewStep('group')]);
+        throw StateError('boom');
+      }),
+      throwsStateError,
+    );
+
+    expect((await words.findWord('a'))!.lemma, isNull);
+    expect(await pipeline.stepsOf('run-a'), hasLength(1));
+  });
+
+  test('watches words with their runs, newest first', () async {
+    await add('a', minute: 1);
+    final listed = <List<SavedWord>>[];
+    final subscription = words.watchNewestFirst().listen(listed.add);
+    addTearDown(subscription.cancel);
+    await pumpEventQueue();
+
+    await add('b', minute: 2);
+    await pumpEventQueue();
+    await pipeline.updateRun(
+      run('a', minute: 1).withStatus(PipelineStatus.failed),
+    );
+    await pumpEventQueue();
+
+    expect(listed.last.map((saved) => saved.word.id), ['b', 'a']);
+    expect(listed.last.last.run!.status, PipelineStatus.failed);
+  });
+
+  test('watching a deleted word reports nothing', () async {
+    await add('a');
+    final seen = <SavedWord?>[];
+    final subscription = words.watchWord('a').listen(seen.add);
+    addTearDown(subscription.cancel);
+    await pumpEventQueue();
+
+    await words.delete('a');
+    await pumpEventQueue();
+
+    expect(seen.first!.run, run('a'));
+    expect(seen.last, isNull);
+  });
+}
