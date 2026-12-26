@@ -115,11 +115,11 @@ class EnglishConjugation extends ConjugationBuilder {
     List<Tense> modal(String tab, String auxiliary) {
       final verbs = every(_word(auxiliary));
       return [
-        ...tenses(tab, 'Simple', [
+        ...tenses(tab, 'Simple · Continuous', [
           ('Simple', verbs, [base]),
           ('Continuous', verbs, [_word('be'), ing]),
         ]),
-        ...tenses(tab, 'Perfect', [
+        ...tenses(tab, 'Perfect · Continuous', [
           ('Perfect', verbs, [_word('have'), participle]),
           ('Perfect continuous', verbs, [_word('have'), been, ing]),
         ]),
@@ -127,19 +127,19 @@ class EnglishConjugation extends ConjugationBuilder {
     }
 
     return [
-      ...tenses('Present', 'Simple', [
+      ...tenses('Present', 'Simple · Continuous', [
         ('Simple', present, []),
         ('Continuous', be, [ing]),
       ]),
-      ...tenses('Present', 'Perfect', [
+      ...tenses('Present', 'Perfect · Continuous', [
         ('Perfect', have, [participle]),
         ('Perfect continuous', have, [been, ing]),
       ]),
-      ...tenses('Past', 'Simple', [
+      ...tenses('Past', 'Simple · Continuous', [
         ('Simple', past, []),
         ('Continuous', was, [ing]),
       ]),
-      ...tenses('Past', 'Perfect', [
+      ...tenses('Past', 'Perfect · Continuous', [
         ('Perfect', had, [participle]),
         ('Perfect continuous', had, [been, ing]),
       ]),

@@ -153,7 +153,7 @@ void main() {
     expectShown(['goes', 'is going']);
     expect(find.text('has gone'), findsNothing);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Perfect'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Perfect · Continuous'));
     await tester.pumpAndSettle();
     expectShown(['has gone', 'has been going']);
 
