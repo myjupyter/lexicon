@@ -82,10 +82,12 @@ void main() {
     await openApp(tester);
     await openDrawer(tester);
     expect(find.text('Français'), findsNothing);
+    expect(find.text('Manage languages'), findsNothing);
 
     await tapInDrawer(tester, 'Languages');
 
     expect(find.text('Français'), findsOneWidget);
+    expect(find.text('Manage languages'), findsOneWidget);
     expect(
       find.descendant(
         of: find.widgetWithText(ListTile, 'English'),
@@ -179,7 +181,8 @@ void main() {
     await openApp(tester);
     await switchTo(tester, 'Français');
 
-    await choose(tester, 'Manage languages');
+    await choose(tester, 'Languages');
+    await tapInDrawer(tester, 'Manage languages');
     expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
     await tester.tap(find.text('Français'));
     await tester.tap(find.text('Continue'));

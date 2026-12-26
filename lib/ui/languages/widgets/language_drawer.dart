@@ -32,47 +32,53 @@ class LanguageDrawer extends StatelessWidget {
       child: ListTileTheme.merge(
         shape: const StadiumBorder(),
         selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            12,
-            12 + MediaQuery.paddingOf(context).top,
-            12,
-            12,
-          ),
-          children: [
-            ExpansionTile(
-              leading: const Icon(Icons.school_outlined),
-              title: const Text('Languages'),
-              shape: const Border(),
-              collapsedShape: const StadiumBorder(),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
               children: [
-                for (final language in selection.studied)
-                  ListTile(
-                    leading: LanguageFlag(language),
-                    title: Text(profileFor(language).endonym),
-                    trailing: language == selection.active
-                        ? const Icon(Icons.check)
-                        : null,
-                    selected: language == selection.active,
-                    onTap: () => _switchTo(context, language),
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.zero,
+                    children: [
+                      ExpansionTile(
+                        leading: const Icon(Icons.school_outlined),
+                        title: const Text('Languages'),
+                        shape: const Border(),
+                        collapsedShape: const StadiumBorder(),
+                        children: [
+                          for (final language in selection.studied)
+                            ListTile(
+                              leading: LanguageFlag(language),
+                              title: Text(profileFor(language).endonym),
+                              trailing: language == selection.active
+                                  ? const Icon(Icons.check)
+                                  : null,
+                              selected: language == selection.active,
+                              onTap: () => _switchTo(context, language),
+                            ),
+                          ListTile(
+                            leading: const Icon(Icons.language),
+                            title: const Text('Manage languages'),
+                            onTap: () => _open(
+                              context,
+                              LanguageSelectionScreen.route(selection.studied),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.settings_outlined),
+                  title: const Text('Settings'),
+                  onTap: () => _open(context, SettingsScreen.route()),
+                ),
               ],
             ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.language),
-              title: const Text('Manage languages'),
-              onTap: () => _open(
-                context,
-                LanguageSelectionScreen.route(selection.studied),
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.settings_outlined),
-              title: const Text('Settings'),
-              onTap: () => _open(context, SettingsScreen.route()),
-            ),
-          ],
+          ),
         ),
       ),
     );
