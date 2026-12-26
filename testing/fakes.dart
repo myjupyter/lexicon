@@ -173,6 +173,12 @@ class FakeWordRepository extends Fake implements WordRepository {
       );
 
   @override
+  Future<List<Word>> findByLanguage(Language language) async => [
+    for (final saved in words)
+      if (saved.word.studiedLanguage == language) saved.word,
+  ];
+
+  @override
   Future<Word?> findWord(String id) async =>
       words.where((saved) => saved.word.id == id).firstOrNull?.word;
 

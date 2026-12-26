@@ -43,6 +43,12 @@ class WordRepository {
     return row == null ? null : _toWord(row);
   }
 
+  Future<List<Word>> findByLanguage(Language language) async {
+    final query = _database.select(_database.words)
+      ..where((words) => words.studiedLang.equals(language.code));
+    return (await query.get()).map(_toWord).toList();
+  }
+
   Future<String?> findIdByInput(
     String input, {
     required Language language,

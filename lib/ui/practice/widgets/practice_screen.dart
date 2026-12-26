@@ -7,6 +7,7 @@ import '../../../domain/models/language.dart';
 import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../view_models/practice_bloc.dart';
+import 'card_session_screen.dart';
 import 'schedule_screen.dart';
 
 String exerciseName(ExerciseType exercise) => switch (exercise) {
@@ -49,6 +50,13 @@ class _ExerciseCard extends StatelessWidget {
 
   final ExerciseStatus status;
 
+  void _start(BuildContext context, SessionKind kind) {
+    final language = context.read<PracticeBloc>().language;
+    Navigator.push(context, switch (status.exercise) {
+      ExerciseType.cards => CardSessionScreen.route(context, language, kind),
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -86,7 +94,9 @@ class _ExerciseCard extends StatelessWidget {
               Text('$answered of ${status.size}'),
               LinearProgressIndicator(value: answered / status.size),
               FilledButton(
-                onPressed: status.canStart ? () {} : null,
+                onPressed: status.canStart
+                    ? () => _start(context, SessionKind.today)
+                    : null,
                 child: const Text('Start'),
               ),
             ] else
@@ -97,11 +107,15 @@ class _ExerciseCard extends StatelessWidget {
               runSpacing: 8,
               children: [
                 OutlinedButton(
-                  onPressed: status.canExtra ? () {} : null,
+                  onPressed: status.canExtra
+                      ? () => _start(context, SessionKind.extra)
+                      : null,
                   child: const Text('Another portion'),
                 ),
                 OutlinedButton(
-                  onPressed: status.canRepeat ? () {} : null,
+                  onPressed: status.canRepeat
+                      ? () => _start(context, SessionKind.repeat)
+                      : null,
                   child: const Text('Repeat practised'),
                 ),
               ],

@@ -185,11 +185,7 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
     Emitter<CardSessionState> emit,
   ) async {
     final ids = await _practice.compose(_exercise, language, _kind);
-    _saved = [
-      for (final saved
-          in await _words.watchNewestFirst(language: language).first)
-        saved.word,
-    ];
+    _saved = await _words.findByLanguage(language);
     _turns.addAll([for (final id in ids) (wordId: id, isSecondLook: false)]);
     _total = ids.length;
     await _advance(emit);

@@ -1,0 +1,98 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/ui/lexicon_app.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../testing/fakes.dart';
+import '../../../testing/sample_words.dart';
+
+void main() {
+  late FakePracticeRepository repository;
+
+  Future<void> startSession(WidgetTester tester) async {
+    final words = FakeWordRepository([
+      for (var i = 4; i >= 0; i--) SavedWord(word: numberedWord(i)),
+    ]);
+    repository = FakePracticeRepository(words);
+    await tester.pumpWidget(
+      LexiconApp(
+        practice: fakePractice(repository),
+        textTranslator: FakeTextTranslator(),
+        contextRepository: FakeContextRepository(),
+        settingsRepository: fakeSettings(),
+        languageRepository: fakeLanguages(),
+        wordRepository: words,
+        categoryRepository: FakeCategoryRepository(),
+        wordQueue: FakeWordQueue(words),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Practice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, String label) async {
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> type(WidgetTester tester, String text) async {
+    await tester.enterText(find.byType(TextField), text);
+    await tap(tester, 'Check');
+  }
+
+  ReviewResult result() => repository.events.single.result;
+
+  testWidgets('accepts a typed word after a typo', (tester) async {
+    await startSession(tester);
+    expect(find.text('бежать, бегать'), findsOneWidget);
+    expect(find.text('word0'), findsNothing);
+
+    await type(tester, 'wrd0');
+    expect(find.text('Not quite, try again'), findsOneWidget);
+    expect(find.text('wrd0'), findsOneWidget);
+    await type(tester, 'word0');
+
+    expect(find.text('Correct'), findsOneWidget);
+    expect(find.text('/wɜːd/'), findsOneWidget);
+    expect(result(), ReviewResult.typed);
+  });
+
+  testWidgets('fills in a hinted letter', (tester) async {
+    await startSession(tester);
+
+    await tap(tester, 'Hint (2)');
+
+    expect(find.widgetWithText(TextField, 'w'), findsOneWidget);
+    expect(find.text('Hint (1)'), findsOneWidget);
+    await type(tester, 'word0');
+    expect(result(), ReviewResult.hinted);
+  });
+
+  testWidgets('offers a choice of words', (tester) async {
+    await startSession(tester);
+
+    await tap(tester, 'Choose from words');
+    expect(find.byType(TextField), findsNothing);
+    await tap(tester, 'word0');
+
+    expect(result(), ReviewResult.chosen);
+  });
+
+  testWidgets('reveals the answer and moves on', (tester) async {
+    await startSession(tester);
+
+    await tap(tester, 'Show answer');
+    expect(find.text('word0'), findsOneWidget);
+    expect(result(), ReviewResult.revealed);
+    await tap(tester, 'Next');
+
+    expect(find.text('2 of 5'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'word0'), findsNothing);
+  });
+}
