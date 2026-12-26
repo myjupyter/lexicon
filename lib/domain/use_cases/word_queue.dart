@@ -2,17 +2,23 @@ import 'dart:async';
 
 import 'package:uuid/uuid.dart';
 
+import '../../data/repositories/context_repository.dart';
 import '../../data/repositories/language_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../data/repositories/word_repository.dart';
+import '../models/language.dart';
 import '../models/language_profile.dart';
 import '../models/pipeline.dart';
 import '../models/pipeline_store.dart';
+import '../models/source_context.dart';
+import '../models/text_tokens.dart';
 import '../models/word.dart';
 import '../models/word_group.dart';
 import '../models/word_variant.dart';
 import '../../utils/lookup_key.dart';
 import 'conjugation/conjugation_pipeline.dart';
+import 'context/text_links.dart';
+import 'context/translation_pipeline.dart';
 import 'enrichment/enrichment.dart';
 import 'pipeline/pipeline_definition.dart';
 import 'pipeline/pipeline_worker.dart';
@@ -51,6 +57,8 @@ class ChoiceOutcome {
 class WordQueue {
   WordQueue({
     required this._words,
+    required this._contexts,
+    required this._links,
     required this._pipeline,
     required this._settings,
     required this._languages,
@@ -64,6 +72,8 @@ class WordQueue {
   static const _requestedByUser = 1;
 
   final WordRepository _words;
+  final ContextRepository _contexts;
+  final TextLinks _links;
   final PipelineStore _pipeline;
   final SettingsRepository _settings;
   final LanguageRepository _languages;
@@ -89,10 +99,9 @@ class WordQueue {
     final savedId = await _words.findIdByInput(entered, language: language);
     if (savedId != null) return AddedWord(savedId, wasAlreadySaved: true);
 
-    final word = Word(
-      id: const Uuid().v4(),
-      enteredWord: entered,
-      studiedLanguage: language,
+    final word = _newWord(
+      entered,
+      language: language,
       nativeLanguage: await _settings.nativeLanguage(),
       modelId: await _settings.modelId(),
       createdAt: _now(),
@@ -100,6 +109,53 @@ class WordQueue {
     await _pipeline.transaction(() => _insert(word, _enrichment.firstSteps));
     unawaited(wake());
     return AddedWord(word.id, needsApiKey: !await _settings.hasApiKey());
+  }
+
+  Future<bool> addFromText({
+    required Language language,
+    required String text,
+    required List<SelectedExpression> expressions,
+    String? translation,
+  }) async {
+    if (expressions.isEmpty) throw const EmptyInput();
+    if (expressions.any((each) => each.text.runes.length > maxInputLength)) {
+      throw const InputTooLong();
+    }
+
+    final nativeLanguage = await _settings.nativeLanguage();
+    final modelId = await _settings.modelId();
+    final context = SourceContext(
+      id: const Uuid().v4(),
+      studiedLanguage: language,
+      nativeLanguage: nativeLanguage,
+      text: text,
+      translation: translation,
+      createdAt: _now(),
+    );
+    await _pipeline.transaction(() async {
+      await _contexts.save(context);
+      if (context.awaitsTranslation) await _queueTranslation(context);
+      for (final expression in expressions) {
+        var wordId = await _words.findIdByInput(
+          expression.text,
+          language: language,
+        );
+        if (wordId == null) {
+          final word = _newWord(
+            expression.text,
+            language: language,
+            nativeLanguage: nativeLanguage,
+            modelId: modelId,
+            createdAt: context.createdAt,
+          );
+          await _insert(word, _enrichment.firstSteps);
+          wordId = word.id;
+        }
+        await _links.attach(wordId, context.id, expression.spans);
+      }
+    });
+    unawaited(wake());
+    return !await _settings.hasApiKey();
   }
 
   Future<void> retry(String wordId) async {
@@ -169,6 +225,32 @@ class WordQueue {
     await _words.delete(wordId);
     unawaited(wake());
   }
+
+  Word _newWord(
+    String entered, {
+    required Language language,
+    required Language nativeLanguage,
+    required String modelId,
+    required DateTime createdAt,
+  }) => Word(
+    id: const Uuid().v4(),
+    enteredWord: entered,
+    studiedLanguage: language,
+    nativeLanguage: nativeLanguage,
+    modelId: modelId,
+    createdAt: createdAt,
+  );
+
+  Future<void> _queueTranslation(SourceContext context) => _pipeline.insertRun(
+    PipelineRun(
+      id: const Uuid().v4(),
+      subject: Subject(contextSubjectType, context.id),
+      type: translatePipeline,
+      createdAt: context.createdAt,
+      lane: context.studiedLanguage.code,
+    ),
+    const [NewStep(translateStep)],
+  );
 
   Future<void> _queueConjugation(String wordId, int groupIndex) async {
     final word = await _words.findWord(wordId);

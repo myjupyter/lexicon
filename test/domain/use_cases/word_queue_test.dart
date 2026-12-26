@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/data/repositories/pipeline_repository.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
@@ -13,8 +14,13 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/language_profile.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/source_context.dart';
+import 'package:lexicon/domain/models/text_tokens.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/use_cases/conjugation/conjugation_pipeline.dart';
+import 'package:lexicon/domain/use_cases/context/text_links.dart';
+import 'package:lexicon/domain/use_cases/context/text_translator.dart';
+import 'package:lexicon/domain/use_cases/context/translation_pipeline.dart';
 import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
 import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
 import 'package:lexicon/domain/use_cases/resume_triggers.dart';
@@ -34,6 +40,10 @@ class ScriptedModel implements LanguageModel {
   FutureOr<Map<String, dynamic>> Function(String message, JsonSchema schema)
   conjugate = (_, schema) => conjugationResponse(schema);
 
+  FutureOr<Map<String, dynamic>> Function(String text) translate = (_) => {
+    'translation': 'Перевод.',
+  };
+
   @override
   Future<String> generateJson({
     required String modelId,
@@ -43,8 +53,10 @@ class ScriptedModel implements LanguageModel {
   }) async {
     final isDetails = responseSchema.properties!.containsKey('forms');
     final isConjugation = responseSchema.properties!.containsKey('present');
+    final isTranslation = responseSchema.properties!.containsKey('translation');
     final request = userMessage.split('\n').take(2).join(', ');
     requests.add(switch (null) {
+      _ when isTranslation => 'Translation of $request',
       _ when isDetails => 'Details of $request',
       _ when isConjugation => 'Conjugation of $request',
       _ => request,
@@ -52,6 +64,7 @@ class ScriptedModel implements LanguageModel {
     instructions.add(systemInstruction);
     modelIds.add(modelId);
     return jsonEncode(switch (null) {
+      _ when isTranslation => await translate(userMessage),
       _ when isDetails => await describe(userMessage, responseSchema),
       _ when isConjugation => await conjugate(userMessage, responseSchema),
       _ => await respond(userMessage),
@@ -62,6 +75,7 @@ class ScriptedModel implements LanguageModel {
 void main() {
   late ScriptedModel model;
   late WordRepository words;
+  late ContextRepository contexts;
   late PipelineRepository pipeline;
   late SettingsRepository settings;
   late LanguageRepository languages;
@@ -74,6 +88,7 @@ void main() {
     addTearDown(database.close);
     model = ScriptedModel();
     words = WordRepository(database);
+    contexts = ContextRepository(database);
     pipeline = PipelineRepository(database);
     settings = fakeSettings(apiKey: apiKey);
     languages = LanguageRepository(FakePreferences());
@@ -89,6 +104,12 @@ void main() {
       pipelines: [
         enrichment,
         conjugationPipeline(model: model, settings: settings, words: words),
+        translationPipeline(
+          translator: TextTranslator(
+            ModelRequests(model: model, settings: settings),
+          ),
+          contexts: contexts,
+        ),
       ],
       heldLanes: () async => {
         for (final language in await languages.hidden()) language.code,
@@ -98,6 +119,8 @@ void main() {
     var added = 0;
     queue = WordQueue(
       words: words,
+      contexts: contexts,
+      links: TextLinks(contexts: contexts),
       pipeline: pipeline,
       settings: settings,
       languages: languages,
@@ -131,6 +154,103 @@ void main() {
   );
 
   Future<Word> wordOf(String wordId) async => (await words.findWord(wordId))!;
+
+  SelectedExpression selected(String text, String word) {
+    final token = tokenize(text).firstWhere((each) => each.text == word);
+    return SelectedExpression.of([token]);
+  }
+
+  Future<bool> saveFrom(
+    String text,
+    List<String> selection, {
+    String? translation,
+  }) => queue.addFromText(
+    language: Language.en,
+    text: text,
+    expressions: [for (final word in selection) selected(text, word)],
+    translation: translation,
+  );
+
+  Future<List<SavedWord>> saved() =>
+      words.watchNewestFirst(language: Language.en).first;
+
+  Future<String> idOf(String input) async =>
+      (await words.findIdByInput(input, language: Language.en))!;
+
+  group('saving from a text', () {
+    const text = 'They run and jump.';
+
+    setUp(
+      () => model.respond = (message) => switch (message) {
+        _ when message.startsWith('Word:') => groupResponse(),
+        _ => classifyResponse(lemma: message.split('\n').first),
+      },
+    );
+
+    test('saves every word with the text and queues them', () async {
+      final needsApiKey = await saveFrom(text, ['run', 'jump']);
+
+      expect(needsApiKey, isFalse);
+      expect((await saved()).map((each) => each.word.enteredWord), [
+        'jump',
+        'run',
+      ]);
+      final link = (await contexts.findByWord(await idOf('jump'))).single;
+      expect(link.context.text, text);
+      expect(link.link.spans, const [WordSpan(13, 17)]);
+      await queue.wake();
+      expect(model.requests.first, 'Translation of $text');
+      expect((await contexts.find(link.context.id))!.translation, 'Перевод.');
+    });
+
+    test('keeps a translation that was already received', () async {
+      await saveFrom(text, ['run'], translation: 'Готово.');
+      await queue.wake();
+
+      final link = (await contexts.findByWord(await idOf('run'))).single;
+      expect(link.context.translation, 'Готово.');
+      expect(model.requests, isNot(contains('Translation of $text')));
+    });
+
+    test('adds the text to a saved word instead of a second one', () async {
+      final id = await addAndFinish('run');
+
+      await saveFrom(text, ['run']);
+      await queue.wake();
+
+      expect(await saved(), hasLength(1));
+      expect(await contexts.findByWord(id), hasLength(1));
+    });
+
+    test('links a word selected twice once', () async {
+      const repeated = 'Run, run!';
+      await queue.addFromText(
+        language: Language.en,
+        text: repeated,
+        expressions: [
+          for (final token in tokenize(repeated))
+            SelectedExpression.of([token]),
+        ],
+      );
+
+      expect(await saved(), hasLength(1));
+      final link = (await contexts.findByWord(await idOf('run'))).single;
+      expect(link.link.spans, const [WordSpan(0, 3), WordSpan(5, 8)]);
+    });
+
+    test('saves without a key and says it is missing', () async {
+      build(apiKey: null);
+      await languages.choose({Language.en});
+
+      expect(await saveFrom(text, ['run']), isTrue);
+      expect(await saved(), hasLength(1));
+    });
+
+    test('saves nothing without a selection', () async {
+      await expectLater(saveFrom(text, []), throwsA(isA<EmptyInput>()));
+      expect(await saved(), isEmpty);
+    });
+  });
 
   test('adds to the active language with its run lane', () async {
     await languages.choose({Language.en, Language.fr});

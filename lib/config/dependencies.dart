@@ -16,6 +16,7 @@ import '../data/services/connectivity/connectivity_source.dart';
 import '../data/services/ai/gemini_model.dart';
 import '../data/services/local_storage/key_store.dart';
 import '../domain/use_cases/conjugation/conjugation_pipeline.dart';
+import '../domain/use_cases/context/text_links.dart';
 import '../domain/use_cases/context/text_translator.dart';
 import '../domain/use_cases/context/translation_pipeline.dart';
 import '../domain/use_cases/enrichment/enrichment.dart';
@@ -82,6 +83,8 @@ LexiconApp buildApp() {
     categoryRepository: CategoryRepository(database),
     wordQueue: WordQueue(
       words: wordRepository,
+      contexts: contextRepository,
+      links: TextLinks(contexts: contextRepository),
       pipeline: pipelineRepository,
       settings: settingsRepository,
       languages: languageRepository,
