@@ -50,20 +50,48 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> choose(WidgetTester tester, String destination) async {
+  Future<void> openDrawer(WidgetTester tester) async {
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
+  }
+
+  Future<void> tapInDrawer(WidgetTester tester, String item) async {
     await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationDrawer),
-        matching: find.text(destination),
-      ),
+      find.descendant(of: find.byType(Drawer), matching: find.text(item)),
     );
     await tester.pumpAndSettle();
   }
 
+  Future<void> choose(WidgetTester tester, String item) async {
+    await openDrawer(tester);
+    await tapInDrawer(tester, item);
+  }
+
+  Future<void> switchTo(WidgetTester tester, String language) async {
+    await choose(tester, 'Languages');
+    await tapInDrawer(tester, language);
+  }
+
   Finder title(String text) =>
       find.descendant(of: find.byType(AppBar), matching: find.text(text));
+
+  testWidgets('lists the studied languages under Languages', (tester) async {
+    await openApp(tester);
+    await openDrawer(tester);
+    expect(find.text('Français'), findsNothing);
+
+    await tapInDrawer(tester, 'Languages');
+
+    expect(find.text('Français'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'English'),
+        matching: find.byIcon(Icons.check),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.check), findsOneWidget);
+  });
 
   testWidgets('switches the list and the add flow to a language', (
     tester,
@@ -73,9 +101,9 @@ void main() {
     expect(find.textContaining('run  /rʌn/'), findsOneWidget);
     expect(find.text('pain'), findsNothing);
 
-    await choose(tester, 'Français');
+    await switchTo(tester, 'Français');
 
-    expect(find.byType(NavigationDrawer), findsNothing);
+    expect(find.byType(Drawer), findsNothing);
     expect(title('Français'), findsOneWidget);
     expect(find.text('pain'), findsOneWidget);
     expect(find.textContaining('run  /rʌn/'), findsNothing);
@@ -83,7 +111,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Add word'));
     await tester.pumpAndSettle();
-    expect(find.text('Add to 🇫🇷 Français'), findsOneWidget);
+    expect(find.text('Add to Français'), findsOneWidget);
   });
 
   testWidgets('switching resets the category filter', (tester) async {
@@ -97,7 +125,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Filter'), findsOneWidget);
 
-    await choose(tester, 'Français');
+    await switchTo(tester, 'Français');
 
     expect(find.text('All words'), findsOneWidget);
     expect(find.text('pain'), findsOneWidget);
@@ -111,7 +139,7 @@ void main() {
     tester,
   ) async {
     await openApp(tester);
-    await choose(tester, 'Français');
+    await switchTo(tester, 'Français');
 
     await tester.tap(find.text('pain'));
     await tester.pumpAndSettle();
@@ -146,7 +174,7 @@ void main() {
     tester,
   ) async {
     await openApp(tester);
-    await choose(tester, 'Français');
+    await switchTo(tester, 'Français');
 
     await choose(tester, 'Manage languages');
     expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
@@ -155,8 +183,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(title('English'), findsOneWidget);
-    await tester.tap(find.byTooltip('Open navigation menu'));
-    await tester.pumpAndSettle();
+    await choose(tester, 'Languages');
     expect(find.text('Français'), findsNothing);
   });
 

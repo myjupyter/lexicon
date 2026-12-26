@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_selection.dart';
+import 'package:lexicon/ui/core/language_flag.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,9 +33,8 @@ void main() {
   testWidgets('cannot continue until a language is selected', (tester) async {
     await openApp(tester);
 
-    expect(find.text('🇺🇸'), findsOneWidget);
+    expect(find.byType(LanguageFlag), findsNWidgets(2));
     expect(find.text('English'), findsOneWidget);
-    expect(find.text('🇫🇷'), findsOneWidget);
     expect(find.text('Français'), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsNothing);
     expect(continueButton(tester).onPressed, isNull);

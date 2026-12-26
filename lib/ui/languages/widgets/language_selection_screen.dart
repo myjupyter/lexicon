@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language.dart';
+import '../../core/language_flag.dart';
 import '../../core/language_labels.dart';
 import '../view_models/languages_bloc.dart';
 
@@ -92,7 +93,7 @@ class _LanguageCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 8,
                 children: [
-                  Text(language.flag, style: theme.textTheme.displayMedium),
+                  LanguageFlag(language, width: 64),
                   Text(language.endonym, style: theme.textTheme.titleMedium),
                 ],
               ),

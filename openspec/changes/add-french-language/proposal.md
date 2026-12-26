@@ -7,7 +7,7 @@ Lexicon only supports English. A user who also studies French needs to keep both
 ## What Changes
 
 - Add French as a second studied language next to English.
-- On first launch, show a grid of language cards (flag emoji and native name: 🇺🇸 English, 🇫🇷 Français). One or both can be selected.
+- On first launch, show a grid of language cards (flag and native name: English, Français). One or both can be selected.
 - Add a Material 3 navigation drawer to the word list. It switches the active language, opens the language grid to manage languages, and opens Settings.
 - Give each language its own words and categories. Duplicate detection and category names are scoped to the language.
 - Hiding a language hides its words and categories without deleting them. Its unfinished words stay pending until the language is added back.

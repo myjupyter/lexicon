@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language.dart';
 import '../../../domain/use_cases/word_queue.dart';
+import '../../core/language_flag.dart';
 import '../../core/language_labels.dart';
 import '../view_models/add_word_bloc.dart';
 
@@ -57,9 +58,15 @@ class _AddWordSheetState extends State<AddWordSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            Text(
-              'Add to ${widget.language.flag} ${widget.language.endonym}',
-              style: Theme.of(context).textTheme.titleMedium,
+            Row(
+              spacing: 8,
+              children: [
+                LanguageFlag(widget.language),
+                Text(
+                  'Add to ${widget.language.endonym}',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ],
             ),
             TextField(
               controller: _controller,

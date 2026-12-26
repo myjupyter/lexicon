@@ -17,13 +17,13 @@ Words already store their studied and native language, and both prompts take the
 
 ## Decisions
 
-**Language model.** `Language` gains `fr`, and the studiable set is `en` and `fr`. The native picker keeps offering `ru` and `en`. Flag and endonym are presentation and live in `ui/core`. A separate `StudiedLanguage` type was rejected: it would duplicate `en`.
+**Language model.** `Language` gains `fr`, and the studiable set is `en` and `fr`. The native picker keeps offering `ru` and `en`. Flag and endonym are presentation and live in `ui/core`. Flags are painted by a widget, because emoji do not render on some iOS simulators. A separate `StudiedLanguage` type was rejected: it would duplicate `en`.
 
 **Selection storage.** A `LanguageRepository` keeps the selected list and the active language in shared preferences and exposes a stream. An empty selection means the selection screen is shown. It replaces `SettingsRepository.studiedLanguage`.
 
 **Switching.** The `WordsBloc` provider is keyed by the active language. A switch creates a new bloc, which resets filters and paging with no extra state handling. Handling a language change inside the bloc was rejected as more code for the same result.
 
-**Drawer.** A Material 3 `NavigationDrawer` is the only switcher; the app bar title shows the active language. A title dropdown was deferred until two taps prove annoying.
+**Drawer.** A Material 3 `Drawer` is the only switcher: an expandable "Languages" item lists the studied languages, collapsed by default. The app bar title shows the active language. A `NavigationDrawer` was rejected because its destinations cannot nest. A title dropdown was deferred until the extra taps prove annoying.
 
 **Selection screen.** One screen serves first launch and "Manage languages". If the active language is deselected, the first selected one becomes active.
 

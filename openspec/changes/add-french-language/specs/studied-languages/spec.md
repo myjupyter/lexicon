@@ -7,11 +7,11 @@ Lets the user choose which languages they study, switch between them, and keep e
 ## ADDED Requirements
 
 ### Requirement: Choose languages on first launch
-The system SHALL show a language selection screen until the user has chosen at least one studied language. It SHALL offer English and French as a grid of cards, each with a flag emoji and the language's own name, and SHALL allow selecting several.
+The system SHALL show a language selection screen until the user has chosen at least one studied language. It SHALL offer English and French as a grid of cards, each with a flag and the language's own name, and SHALL allow selecting several.
 
 #### Scenario: Cards
 - **WHEN** the app is launched for the first time
-- **THEN** cards "🇺🇸 English" and "🇫🇷 Français" are shown, neither selected
+- **THEN** cards "English" and "Français" are shown with their flags, neither selected
 
 #### Scenario: Nothing selected
 - **WHEN** no card is selected
@@ -26,7 +26,11 @@ The system SHALL show a language selection screen until the user has chosen at l
 - **THEN** the word list opens without asking again
 
 ### Requirement: Switch the active language
-The system SHALL provide a drawer on the word list with the studied languages, marking the active one, and SHALL let the user switch with one tap. The word list SHALL name the active language, and the choice SHALL persist.
+The system SHALL provide a drawer on the word list with a "Languages" item that expands to the studied languages, marking the active one, and SHALL let the user switch by tapping one. The word list SHALL name the active language, and the choice SHALL persist.
+
+#### Scenario: Show languages
+- **WHEN** the user taps "Languages" in the drawer
+- **THEN** the studied languages are listed with the active one marked
 
 #### Scenario: Switch
 - **WHEN** French is chosen in the drawer
