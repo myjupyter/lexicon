@@ -5,8 +5,9 @@ import '../../../domain/models/category.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
+import '../../core/language_labels.dart';
+import '../../languages/widgets/language_drawer.dart';
 import '../../settings/widgets/ai_model_screen.dart';
-import '../../settings/widgets/settings_screen.dart';
 import '../../word_details/widgets/word_details_screen.dart';
 import '../view_models/words_bloc.dart';
 import 'category_filter_sheet.dart';
@@ -15,9 +16,6 @@ import 'word_tile.dart';
 
 class WordsScreen extends StatelessWidget {
   const WordsScreen({super.key});
-
-  Future<void> _openSettings(BuildContext context) =>
-      Navigator.push(context, SettingsScreen.route());
 
   Future<void> _openAiModel(BuildContext context) =>
       Navigator.push(context, AiModelScreen.route());
@@ -29,7 +27,10 @@ class WordsScreen extends StatelessWidget {
 
   Future<void> _addWord(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    final completed = await AddWordSheet.show(context);
+    final completed = await AddWordSheet.show(
+      context,
+      context.read<WordsBloc>().language,
+    );
     if (completed == null || !context.mounted) return;
     context.read<WordsBloc>().add(const WordsFilterCleared());
     if (completed.wasAlreadySaved) {
@@ -59,16 +60,8 @@ class WordsScreen extends StatelessWidget {
         );
       },
       builder: (context, state) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Lexicon'),
-          actions: [
-            IconButton(
-              tooltip: 'Settings',
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () => _openSettings(context),
-            ),
-          ],
-        ),
+        appBar: AppBar(title: Text(context.read<WordsBloc>().language.endonym)),
+        drawer: const LanguageDrawer(),
         body: switch (state) {
           WordsLoading() => const Center(child: CircularProgressIndicator()),
           WordsLoaded(

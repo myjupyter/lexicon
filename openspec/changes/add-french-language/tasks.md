@@ -28,10 +28,10 @@ Read `docs/arch_guide.md` first. Each group ends with `flutter analyze` and `flu
 
 ## 5. Drawer and per-language screens
 
-- [ ] 5.1 Add the drawer (languages, "Manage languages", "Settings"), the title, and the keyed `WordsBloc`; remove the gear icon; verify widget tests for switching and filter reset
-- [ ] 5.2 Show the target language in the add sheet and pass the language to category screens and sheets; verify widget tests
-- [ ] 5.3 Remove the studied language row from Settings; verify settings tests
-- [ ] 5.4 Commit
+- [x] 5.1 Add the drawer (languages, "Manage languages", "Settings"), the title, and the keyed `WordsBloc`; remove the gear icon; verify widget tests for switching and filter reset
+- [x] 5.2 Show the target language in the add sheet and pass the language to category screens and sheets; verify widget tests
+- [x] 5.3 Remove the studied language row from Settings; verify settings tests
+- [x] 5.4 Commit
 
 ## 6. French analysis
 

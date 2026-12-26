@@ -1,22 +1,28 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/language.dart';
 import '../../../domain/use_cases/word_queue.dart';
+import '../../core/language_labels.dart';
 import '../view_models/add_word_bloc.dart';
 
 class AddWordSheet extends StatefulWidget {
-  const AddWordSheet({super.key});
+  const AddWordSheet({super.key, required this.language});
 
-  static Future<AddWordCompleted?> show(BuildContext context) =>
-      showModalBottomSheet<AddWordCompleted>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        builder: (context) => BlocProvider(
-          create: (context) => AddWordBloc(context.read<WordQueue>()),
-          child: const AddWordSheet(),
-        ),
-      );
+  final Language language;
+
+  static Future<AddWordCompleted?> show(
+    BuildContext context,
+    Language language,
+  ) => showModalBottomSheet<AddWordCompleted>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => BlocProvider(
+      create: (context) => AddWordBloc(context.read<WordQueue>()),
+      child: AddWordSheet(language: language),
+    ),
+  );
 
   @override
   State<AddWordSheet> createState() => _AddWordSheetState();
@@ -51,6 +57,10 @@ class _AddWordSheetState extends State<AddWordSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
+            Text(
+              'Add to ${widget.language.flag} ${widget.language.endonym}',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             TextField(
               controller: _controller,
               autofocus: true,

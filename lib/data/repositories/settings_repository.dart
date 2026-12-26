@@ -14,7 +14,6 @@ class SettingsRepository {
     required this._modelCatalog,
   });
 
-  static const studiedLanguage = Language.en;
   static const defaultModelId = 'gemini-3.5-flash-lite';
   static const _modelEntry = 'model_id';
   static const _nativeLanguageEntry = 'native_lang';

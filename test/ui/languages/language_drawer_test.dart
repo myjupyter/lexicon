@@ -1,0 +1,170 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/language_repository.dart';
+import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/ui/lexicon_app.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../testing/fakes.dart';
+import '../../../testing/sample_words.dart';
+
+SavedWord frenchPain() => SavedWord(
+  word: Word(
+    id: 'pain-id',
+    enteredWord: 'pain',
+    studiedLanguage: Language.fr,
+    nativeLanguage: Language.ru,
+    modelId: 'test-model',
+    createdAt: DateTime(2026),
+  ),
+);
+
+void main() {
+  late LanguageRepository languages;
+
+  Future<void> openApp(WidgetTester tester) async {
+    languages = fakeLanguages([Language.en, Language.fr]);
+    final categories = FakeCategoryRepository(
+      categories: const [
+        Category(id: 'travel', name: 'Travel'),
+        Category(id: 'cuisine', name: 'Cuisine'),
+      ],
+      languages: {'cuisine': Language.fr},
+      assignments: {
+        'run-id': {'travel'},
+      },
+    );
+    await tester.pumpWidget(
+      LexiconApp(
+        settingsRepository: fakeSettings(),
+        languageRepository: languages,
+        wordRepository: FakeWordRepository([
+          russianRun(),
+          frenchPain(),
+        ], categories),
+        categoryRepository: categories,
+        wordQueue: FakeWordQueue(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> choose(WidgetTester tester, String destination) async {
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationDrawer),
+        matching: find.text(destination),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Finder title(String text) =>
+      find.descendant(of: find.byType(AppBar), matching: find.text(text));
+
+  testWidgets('switches the list and the add flow to a language', (
+    tester,
+  ) async {
+    await openApp(tester);
+    expect(title('English'), findsOneWidget);
+    expect(find.textContaining('run  /rʌn/'), findsOneWidget);
+    expect(find.text('pain'), findsNothing);
+
+    await choose(tester, 'Français');
+
+    expect(find.byType(NavigationDrawer), findsNothing);
+    expect(title('Français'), findsOneWidget);
+    expect(find.text('pain'), findsOneWidget);
+    expect(find.textContaining('run  /rʌn/'), findsNothing);
+    expect((await languages.selection()).active, Language.fr);
+
+    await tester.tap(find.byTooltip('Add word'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add to 🇫🇷 Français'), findsOneWidget);
+  });
+
+  testWidgets('switching resets the category filter', (tester) async {
+    await openApp(tester);
+    await tester.tap(find.byTooltip('Filter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cuisine'), findsNothing);
+    await tester.tap(find.text('Travel'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('Filter'), findsOneWidget);
+
+    await choose(tester, 'Français');
+
+    expect(find.text('All words'), findsOneWidget);
+    expect(find.text('pain'), findsOneWidget);
+    await tester.tap(find.byTooltip('Filter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cuisine'), findsOneWidget);
+    expect(find.text('Travel'), findsNothing);
+  });
+
+  testWidgets('category screen and word sheet follow the language', (
+    tester,
+  ) async {
+    await openApp(tester);
+    await choose(tester, 'Français');
+
+    await tester.tap(find.text('pain'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Categories'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cuisine'), findsOneWidget);
+    expect(find.text('Travel'), findsNothing);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Filter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cuisine'), findsOneWidget);
+    expect(find.text('Travel'), findsNothing);
+
+    await tester.tap(find.byTooltip('New category'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Travel');
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('This name is taken.'), findsNothing);
+    expect(find.text('Travel'), findsOneWidget);
+  });
+
+  testWidgets('hides the active language through Manage languages', (
+    tester,
+  ) async {
+    await openApp(tester);
+    await choose(tester, 'Français');
+
+    await choose(tester, 'Manage languages');
+    expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
+    await tester.tap(find.text('Français'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(title('English'), findsOneWidget);
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Français'), findsNothing);
+  });
+
+  testWidgets('opens settings', (tester) async {
+    await openApp(tester);
+
+    await choose(tester, 'Settings');
+
+    expect(find.text('Native language'), findsOneWidget);
+  });
+}

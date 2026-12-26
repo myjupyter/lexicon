@@ -29,14 +29,6 @@ class SettingsScreen extends StatelessWidget {
             : ListView(
                 children: [
                   const SectionTitle('Languages'),
-                  ListTile(
-                    leading: const Icon(Icons.school_outlined),
-                    title: const Text('Studied language'),
-                    subtitle: Text(
-                      SettingsRepository.studiedLanguage.englishName,
-                    ),
-                    trailing: const Icon(Icons.lock_outline),
-                  ),
                   _NativeLanguagePicker(selected: state.nativeLanguage!),
                   const Divider(),
                   ListTile(

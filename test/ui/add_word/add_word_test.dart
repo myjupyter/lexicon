@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/add_word/view_models/add_word_bloc.dart';
 import 'package:lexicon/ui/add_word/widgets/add_word_sheet.dart';
@@ -83,7 +84,7 @@ void main() {
           child: MaterialApp(
             home: Builder(
               builder: (context) => TextButton(
-                onPressed: () => AddWordSheet.show(context),
+                onPressed: () => AddWordSheet.show(context, Language.fr),
                 child: const Text('Open'),
               ),
             ),
