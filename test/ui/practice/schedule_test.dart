@@ -110,7 +110,7 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
-    expect((await saved(Language.en)).reminderMinutes, 7 * 60);
+    expect((await saved(Language.en)).reminderFromMinutes, 7 * 60);
   });
 
   testWidgets('keeps the reminder off when refused', (tester) async {
@@ -127,4 +127,38 @@ void main() {
     expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
     expect((await saved(Language.en)).reminderEnabled, isFalse);
   });
+
+  testWidgets('spreads several reminders over an interval', (tester) async {
+    await open(tester, Language.en, gateway: FakeNotificationGateway());
+    await tester.tap(find.text('Reminder'));
+    await tester.pumpAndSettle();
+    expect(find.text('Once a day at 7:00 PM'), findsOneWidget);
+    expect(find.text('To'), findsNothing);
+
+    await tester.tap(find.text('3×'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('From'), findsOneWidget);
+    expect(find.text('To'), findsOneWidget);
+    expect(
+      find.text('3 times a day: 7:00 PM, 8:00 PM, 9:00 PM'),
+      findsOneWidget,
+    );
+    expect((await saved(Language.en)).reminderCount, 3);
+  });
+
+  blocTest(
+    'keeps the end of the interval after its start',
+    build: () => bloc(Language.en),
+    act: (bloc) async {
+      bloc.add(const ScheduleRequested());
+      await Future<void>.delayed(Duration.zero);
+      bloc
+        ..add(const ReminderCountSelected(2))
+        ..add(const ReminderStartSelected(22 * 60));
+    },
+    verify: (_) async {
+      expect((await saved(Language.en)).reminderTimes, [22 * 60, 23 * 60 + 59]);
+    },
+  );
 }

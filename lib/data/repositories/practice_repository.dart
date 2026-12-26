@@ -65,7 +65,9 @@ class PracticeRepository {
             weekdays: _weekdayMask(schedule.weekdays),
             batchSize: schedule.batchSize,
             reminderEnabled: schedule.reminderEnabled,
-            reminderMinutes: schedule.reminderMinutes,
+            reminderFromMinutes: schedule.reminderFromMinutes,
+            reminderToMinutes: schedule.reminderToMinutes,
+            reminderCount: schedule.reminderCount,
             checkLearnedDays: schedule.checkLearnedDays,
           ),
         );
@@ -213,7 +215,9 @@ class PracticeRepository {
     },
     batchSize: row.batchSize,
     reminderEnabled: row.reminderEnabled,
-    reminderMinutes: row.reminderMinutes,
+    reminderFromMinutes: row.reminderFromMinutes,
+    reminderToMinutes: row.reminderToMinutes,
+    reminderCount: row.reminderCount,
     checkLearnedDays: row.checkLearnedDays,
   );
 

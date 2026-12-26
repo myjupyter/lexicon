@@ -96,26 +96,21 @@ class _Reminder extends StatelessWidget {
   final PracticeSchedule schedule;
   final bool isPermissionRefused;
 
-  Future<void> _pickTime(BuildContext context, TimeOfDay current) async {
-    final bloc = context.read<ScheduleBloc>();
-    final picked = await showTimePicker(context: context, initialTime: current);
-    if (picked != null && !bloc.isClosed) {
-      bloc.add(
-        ReminderTimeSelected(
-          picked.hour * TimeOfDay.minutesPerHour + picked.minute,
-        ),
-      );
-    }
-  }
+  static TimeOfDay _timeOf(int minutes) => TimeOfDay(
+    hour: minutes ~/ TimeOfDay.minutesPerHour,
+    minute: minutes % TimeOfDay.minutesPerHour,
+  );
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final time = TimeOfDay(
-      hour: schedule.reminderMinutes ~/ TimeOfDay.minutesPerHour,
-      minute: schedule.reminderMinutes % TimeOfDay.minutesPerHour,
-    );
+    final count = schedule.reminderCount;
+    final times = [
+      for (final minutes in schedule.reminderTimes)
+        _timeOf(minutes).format(context),
+    ].join(', ');
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SwitchListTile(
           title: const Text('Reminder'),
@@ -130,17 +125,76 @@ class _Reminder extends StatelessWidget {
           onChanged: (isOn) =>
               context.read<ScheduleBloc>().add(ReminderToggled(isOn: isOn)),
         ),
-        if (schedule.reminderEnabled)
-          ListTile(
-            leading: const Icon(Icons.schedule),
-            title: const Text('Time'),
-            trailing: Text(
-              time.format(context),
-              style: theme.textTheme.titleMedium,
-            ),
-            onTap: () => _pickTime(context, time),
+        if (schedule.reminderEnabled) ...[
+          const SectionTitle('Times a day'),
+          _Choices(
+            values: [
+              for (var i = 1; i <= PracticeSchedule.maxReminderCount; i++) i,
+            ],
+            selected: count,
+            label: (value) => '$value×',
+            onSelected: (value) =>
+                context.read<ScheduleBloc>().add(ReminderCountSelected(value)),
           ),
+          _TimeTile(
+            title: count == 1 ? 'Time' : 'From',
+            time: _timeOf(schedule.reminderFromMinutes),
+            onPicked: ReminderStartSelected.new,
+          ),
+          if (count > 1)
+            _TimeTile(
+              title: 'To',
+              time: _timeOf(schedule.reminderToMinutes),
+              onPicked: ReminderEndSelected.new,
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(
+              count == 1
+                  ? 'Once a day at $times'
+                  : '$count times a day: $times',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
       ],
+    );
+  }
+}
+
+class _TimeTile extends StatelessWidget {
+  const _TimeTile({
+    required this.title,
+    required this.time,
+    required this.onPicked,
+  });
+
+  final String title;
+  final TimeOfDay time;
+  final ScheduleEvent Function(int minutes) onPicked;
+
+  Future<void> _pick(BuildContext context) async {
+    final bloc = context.read<ScheduleBloc>();
+    final picked = await showTimePicker(context: context, initialTime: time);
+    if (picked != null && !bloc.isClosed) {
+      bloc.add(
+        onPicked(picked.hour * TimeOfDay.minutesPerHour + picked.minute),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(Icons.schedule),
+      title: Text(title),
+      trailing: Text(
+        time.format(context),
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+      onTap: () => _pick(context),
     );
   }
 }

@@ -79,6 +79,30 @@ void main() {
     expect(weekdaysOf('fr'), hasLength(2));
   });
 
+  test('schedules every time of each day', () async {
+    arrange();
+    await reminders.start();
+
+    await practice.saveSchedule(
+      const PracticeSchedule(
+        exercise: ExerciseType.cards,
+        language: Language.en,
+        weekdays: {DateTime.monday, DateTime.friday},
+        reminderEnabled: true,
+        reminderFromMinutes: 10 * 60,
+        reminderToMinutes: 20 * 60,
+        reminderCount: 3,
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(gateway.scheduled, hasLength(6));
+    expect(
+      {for (final reminder in gateway.scheduled.values) reminder.minutes},
+      {10 * 60, 15 * 60, 20 * 60},
+    );
+  });
+
   Future<void> pumpApp(WidgetTester tester) async {
     await tester.pumpWidget(
       LexiconApp(

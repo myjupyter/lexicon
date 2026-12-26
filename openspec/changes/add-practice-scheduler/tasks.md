@@ -34,3 +34,8 @@ Commit each numbered task with a short message after `flutter analyze` and `flut
 ## 6. Integration
 
 - [ ] 6.1 On a device, upgrade an existing install, run a session offline, and receive and tap a reminder with the app closed
+
+## 7. Several reminders a day
+
+- [x] 7.1 Add the reminder count and end time with schema 10, and schedule a notification per time; verify with a migration test from version 9, unit tests for the spread times and reminder service tests
+- [x] 7.2 Add the count, start and end controls with a summary of the times to the schedule editor; verify with widget tests

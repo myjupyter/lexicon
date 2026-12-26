@@ -4538,16 +4538,39 @@ class $PracticeSchedulesTable extends PracticeSchedules
       'CHECK ("reminder_enabled" IN (0, 1))',
     ),
   );
-  static const VerificationMeta _reminderMinutesMeta = const VerificationMeta(
-    'reminderMinutes',
-  );
+  static const VerificationMeta _reminderFromMinutesMeta =
+      const VerificationMeta('reminderFromMinutes');
   @override
-  late final GeneratedColumn<int> reminderMinutes = GeneratedColumn<int>(
+  late final GeneratedColumn<int> reminderFromMinutes = GeneratedColumn<int>(
     'reminder_minutes',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reminderToMinutesMeta = const VerificationMeta(
+    'reminderToMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> reminderToMinutes = GeneratedColumn<int>(
+    'reminder_to_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(21 * 60),
+  );
+  static const VerificationMeta _reminderCountMeta = const VerificationMeta(
+    'reminderCount',
+  );
+  @override
+  late final GeneratedColumn<int> reminderCount = GeneratedColumn<int>(
+    'reminder_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
   );
   static const VerificationMeta _checkLearnedDaysMeta = const VerificationMeta(
     'checkLearnedDays',
@@ -4567,7 +4590,9 @@ class $PracticeSchedulesTable extends PracticeSchedules
     weekdays,
     batchSize,
     reminderEnabled,
-    reminderMinutes,
+    reminderFromMinutes,
+    reminderToMinutes,
+    reminderCount,
     checkLearnedDays,
   ];
   @override
@@ -4633,14 +4658,32 @@ class $PracticeSchedulesTable extends PracticeSchedules
     }
     if (data.containsKey('reminder_minutes')) {
       context.handle(
-        _reminderMinutesMeta,
-        reminderMinutes.isAcceptableOrUnknown(
+        _reminderFromMinutesMeta,
+        reminderFromMinutes.isAcceptableOrUnknown(
           data['reminder_minutes']!,
-          _reminderMinutesMeta,
+          _reminderFromMinutesMeta,
         ),
       );
     } else if (isInserting) {
-      context.missing(_reminderMinutesMeta);
+      context.missing(_reminderFromMinutesMeta);
+    }
+    if (data.containsKey('reminder_to_minutes')) {
+      context.handle(
+        _reminderToMinutesMeta,
+        reminderToMinutes.isAcceptableOrUnknown(
+          data['reminder_to_minutes']!,
+          _reminderToMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reminder_count')) {
+      context.handle(
+        _reminderCountMeta,
+        reminderCount.isAcceptableOrUnknown(
+          data['reminder_count']!,
+          _reminderCountMeta,
+        ),
+      );
     }
     if (data.containsKey('check_learned_days')) {
       context.handle(
@@ -4680,9 +4723,17 @@ class $PracticeSchedulesTable extends PracticeSchedules
         DriftSqlType.bool,
         data['${effectivePrefix}reminder_enabled'],
       )!,
-      reminderMinutes: attachedDatabase.typeMapping.read(
+      reminderFromMinutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}reminder_minutes'],
+      )!,
+      reminderToMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminder_to_minutes'],
+      )!,
+      reminderCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminder_count'],
       )!,
       checkLearnedDays: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -4704,7 +4755,9 @@ class PracticeScheduleRow extends DataClass
   final int weekdays;
   final int batchSize;
   final bool reminderEnabled;
-  final int reminderMinutes;
+  final int reminderFromMinutes;
+  final int reminderToMinutes;
+  final int reminderCount;
   final int? checkLearnedDays;
   const PracticeScheduleRow({
     required this.exerciseType,
@@ -4712,7 +4765,9 @@ class PracticeScheduleRow extends DataClass
     required this.weekdays,
     required this.batchSize,
     required this.reminderEnabled,
-    required this.reminderMinutes,
+    required this.reminderFromMinutes,
+    required this.reminderToMinutes,
+    required this.reminderCount,
     this.checkLearnedDays,
   });
   @override
@@ -4723,7 +4778,9 @@ class PracticeScheduleRow extends DataClass
     map['weekdays'] = Variable<int>(weekdays);
     map['batch_size'] = Variable<int>(batchSize);
     map['reminder_enabled'] = Variable<bool>(reminderEnabled);
-    map['reminder_minutes'] = Variable<int>(reminderMinutes);
+    map['reminder_minutes'] = Variable<int>(reminderFromMinutes);
+    map['reminder_to_minutes'] = Variable<int>(reminderToMinutes);
+    map['reminder_count'] = Variable<int>(reminderCount);
     if (!nullToAbsent || checkLearnedDays != null) {
       map['check_learned_days'] = Variable<int>(checkLearnedDays);
     }
@@ -4737,7 +4794,9 @@ class PracticeScheduleRow extends DataClass
       weekdays: Value(weekdays),
       batchSize: Value(batchSize),
       reminderEnabled: Value(reminderEnabled),
-      reminderMinutes: Value(reminderMinutes),
+      reminderFromMinutes: Value(reminderFromMinutes),
+      reminderToMinutes: Value(reminderToMinutes),
+      reminderCount: Value(reminderCount),
       checkLearnedDays: checkLearnedDays == null && nullToAbsent
           ? const Value.absent()
           : Value(checkLearnedDays),
@@ -4755,7 +4814,11 @@ class PracticeScheduleRow extends DataClass
       weekdays: serializer.fromJson<int>(json['weekdays']),
       batchSize: serializer.fromJson<int>(json['batchSize']),
       reminderEnabled: serializer.fromJson<bool>(json['reminderEnabled']),
-      reminderMinutes: serializer.fromJson<int>(json['reminderMinutes']),
+      reminderFromMinutes: serializer.fromJson<int>(
+        json['reminderFromMinutes'],
+      ),
+      reminderToMinutes: serializer.fromJson<int>(json['reminderToMinutes']),
+      reminderCount: serializer.fromJson<int>(json['reminderCount']),
       checkLearnedDays: serializer.fromJson<int?>(json['checkLearnedDays']),
     );
   }
@@ -4768,7 +4831,9 @@ class PracticeScheduleRow extends DataClass
       'weekdays': serializer.toJson<int>(weekdays),
       'batchSize': serializer.toJson<int>(batchSize),
       'reminderEnabled': serializer.toJson<bool>(reminderEnabled),
-      'reminderMinutes': serializer.toJson<int>(reminderMinutes),
+      'reminderFromMinutes': serializer.toJson<int>(reminderFromMinutes),
+      'reminderToMinutes': serializer.toJson<int>(reminderToMinutes),
+      'reminderCount': serializer.toJson<int>(reminderCount),
       'checkLearnedDays': serializer.toJson<int?>(checkLearnedDays),
     };
   }
@@ -4779,7 +4844,9 @@ class PracticeScheduleRow extends DataClass
     int? weekdays,
     int? batchSize,
     bool? reminderEnabled,
-    int? reminderMinutes,
+    int? reminderFromMinutes,
+    int? reminderToMinutes,
+    int? reminderCount,
     Value<int?> checkLearnedDays = const Value.absent(),
   }) => PracticeScheduleRow(
     exerciseType: exerciseType ?? this.exerciseType,
@@ -4787,7 +4854,9 @@ class PracticeScheduleRow extends DataClass
     weekdays: weekdays ?? this.weekdays,
     batchSize: batchSize ?? this.batchSize,
     reminderEnabled: reminderEnabled ?? this.reminderEnabled,
-    reminderMinutes: reminderMinutes ?? this.reminderMinutes,
+    reminderFromMinutes: reminderFromMinutes ?? this.reminderFromMinutes,
+    reminderToMinutes: reminderToMinutes ?? this.reminderToMinutes,
+    reminderCount: reminderCount ?? this.reminderCount,
     checkLearnedDays: checkLearnedDays.present
         ? checkLearnedDays.value
         : this.checkLearnedDays,
@@ -4805,9 +4874,15 @@ class PracticeScheduleRow extends DataClass
       reminderEnabled: data.reminderEnabled.present
           ? data.reminderEnabled.value
           : this.reminderEnabled,
-      reminderMinutes: data.reminderMinutes.present
-          ? data.reminderMinutes.value
-          : this.reminderMinutes,
+      reminderFromMinutes: data.reminderFromMinutes.present
+          ? data.reminderFromMinutes.value
+          : this.reminderFromMinutes,
+      reminderToMinutes: data.reminderToMinutes.present
+          ? data.reminderToMinutes.value
+          : this.reminderToMinutes,
+      reminderCount: data.reminderCount.present
+          ? data.reminderCount.value
+          : this.reminderCount,
       checkLearnedDays: data.checkLearnedDays.present
           ? data.checkLearnedDays.value
           : this.checkLearnedDays,
@@ -4822,7 +4897,9 @@ class PracticeScheduleRow extends DataClass
           ..write('weekdays: $weekdays, ')
           ..write('batchSize: $batchSize, ')
           ..write('reminderEnabled: $reminderEnabled, ')
-          ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('reminderFromMinutes: $reminderFromMinutes, ')
+          ..write('reminderToMinutes: $reminderToMinutes, ')
+          ..write('reminderCount: $reminderCount, ')
           ..write('checkLearnedDays: $checkLearnedDays')
           ..write(')'))
         .toString();
@@ -4835,7 +4912,9 @@ class PracticeScheduleRow extends DataClass
     weekdays,
     batchSize,
     reminderEnabled,
-    reminderMinutes,
+    reminderFromMinutes,
+    reminderToMinutes,
+    reminderCount,
     checkLearnedDays,
   );
   @override
@@ -4847,7 +4926,9 @@ class PracticeScheduleRow extends DataClass
           other.weekdays == this.weekdays &&
           other.batchSize == this.batchSize &&
           other.reminderEnabled == this.reminderEnabled &&
-          other.reminderMinutes == this.reminderMinutes &&
+          other.reminderFromMinutes == this.reminderFromMinutes &&
+          other.reminderToMinutes == this.reminderToMinutes &&
+          other.reminderCount == this.reminderCount &&
           other.checkLearnedDays == this.checkLearnedDays);
 }
 
@@ -4857,7 +4938,9 @@ class PracticeSchedulesCompanion extends UpdateCompanion<PracticeScheduleRow> {
   final Value<int> weekdays;
   final Value<int> batchSize;
   final Value<bool> reminderEnabled;
-  final Value<int> reminderMinutes;
+  final Value<int> reminderFromMinutes;
+  final Value<int> reminderToMinutes;
+  final Value<int> reminderCount;
   final Value<int?> checkLearnedDays;
   final Value<int> rowid;
   const PracticeSchedulesCompanion({
@@ -4866,7 +4949,9 @@ class PracticeSchedulesCompanion extends UpdateCompanion<PracticeScheduleRow> {
     this.weekdays = const Value.absent(),
     this.batchSize = const Value.absent(),
     this.reminderEnabled = const Value.absent(),
-    this.reminderMinutes = const Value.absent(),
+    this.reminderFromMinutes = const Value.absent(),
+    this.reminderToMinutes = const Value.absent(),
+    this.reminderCount = const Value.absent(),
     this.checkLearnedDays = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -4876,7 +4961,9 @@ class PracticeSchedulesCompanion extends UpdateCompanion<PracticeScheduleRow> {
     required int weekdays,
     required int batchSize,
     required bool reminderEnabled,
-    required int reminderMinutes,
+    required int reminderFromMinutes,
+    this.reminderToMinutes = const Value.absent(),
+    this.reminderCount = const Value.absent(),
     this.checkLearnedDays = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : exerciseType = Value(exerciseType),
@@ -4884,14 +4971,16 @@ class PracticeSchedulesCompanion extends UpdateCompanion<PracticeScheduleRow> {
        weekdays = Value(weekdays),
        batchSize = Value(batchSize),
        reminderEnabled = Value(reminderEnabled),
-       reminderMinutes = Value(reminderMinutes);
+       reminderFromMinutes = Value(reminderFromMinutes);
   static Insertable<PracticeScheduleRow> custom({
     Expression<String>? exerciseType,
     Expression<String>? studiedLang,
     Expression<int>? weekdays,
     Expression<int>? batchSize,
     Expression<bool>? reminderEnabled,
-    Expression<int>? reminderMinutes,
+    Expression<int>? reminderFromMinutes,
+    Expression<int>? reminderToMinutes,
+    Expression<int>? reminderCount,
     Expression<int>? checkLearnedDays,
     Expression<int>? rowid,
   }) {
@@ -4901,7 +4990,9 @@ class PracticeSchedulesCompanion extends UpdateCompanion<PracticeScheduleRow> {
       if (weekdays != null) 'weekdays': weekdays,
       if (batchSize != null) 'batch_size': batchSize,
       if (reminderEnabled != null) 'reminder_enabled': reminderEnabled,
-      if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
+      if (reminderFromMinutes != null) 'reminder_minutes': reminderFromMinutes,
+      if (reminderToMinutes != null) 'reminder_to_minutes': reminderToMinutes,
+      if (reminderCount != null) 'reminder_count': reminderCount,
       if (checkLearnedDays != null) 'check_learned_days': checkLearnedDays,
       if (rowid != null) 'rowid': rowid,
     });
@@ -4913,7 +5004,9 @@ class PracticeSchedulesCompanion extends UpdateCompanion<PracticeScheduleRow> {
     Value<int>? weekdays,
     Value<int>? batchSize,
     Value<bool>? reminderEnabled,
-    Value<int>? reminderMinutes,
+    Value<int>? reminderFromMinutes,
+    Value<int>? reminderToMinutes,
+    Value<int>? reminderCount,
     Value<int?>? checkLearnedDays,
     Value<int>? rowid,
   }) {
@@ -4923,7 +5016,9 @@ class PracticeSchedulesCompanion extends UpdateCompanion<PracticeScheduleRow> {
       weekdays: weekdays ?? this.weekdays,
       batchSize: batchSize ?? this.batchSize,
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
-      reminderMinutes: reminderMinutes ?? this.reminderMinutes,
+      reminderFromMinutes: reminderFromMinutes ?? this.reminderFromMinutes,
+      reminderToMinutes: reminderToMinutes ?? this.reminderToMinutes,
+      reminderCount: reminderCount ?? this.reminderCount,
       checkLearnedDays: checkLearnedDays ?? this.checkLearnedDays,
       rowid: rowid ?? this.rowid,
     );
@@ -4947,8 +5042,14 @@ class PracticeSchedulesCompanion extends UpdateCompanion<PracticeScheduleRow> {
     if (reminderEnabled.present) {
       map['reminder_enabled'] = Variable<bool>(reminderEnabled.value);
     }
-    if (reminderMinutes.present) {
-      map['reminder_minutes'] = Variable<int>(reminderMinutes.value);
+    if (reminderFromMinutes.present) {
+      map['reminder_minutes'] = Variable<int>(reminderFromMinutes.value);
+    }
+    if (reminderToMinutes.present) {
+      map['reminder_to_minutes'] = Variable<int>(reminderToMinutes.value);
+    }
+    if (reminderCount.present) {
+      map['reminder_count'] = Variable<int>(reminderCount.value);
     }
     if (checkLearnedDays.present) {
       map['check_learned_days'] = Variable<int>(checkLearnedDays.value);
@@ -4967,7 +5068,9 @@ class PracticeSchedulesCompanion extends UpdateCompanion<PracticeScheduleRow> {
           ..write('weekdays: $weekdays, ')
           ..write('batchSize: $batchSize, ')
           ..write('reminderEnabled: $reminderEnabled, ')
-          ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('reminderFromMinutes: $reminderFromMinutes, ')
+          ..write('reminderToMinutes: $reminderToMinutes, ')
+          ..write('reminderCount: $reminderCount, ')
           ..write('checkLearnedDays: $checkLearnedDays, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -8797,7 +8900,9 @@ typedef $$PracticeSchedulesTableCreateCompanionBuilder =
       required int weekdays,
       required int batchSize,
       required bool reminderEnabled,
-      required int reminderMinutes,
+      required int reminderFromMinutes,
+      Value<int> reminderToMinutes,
+      Value<int> reminderCount,
       Value<int?> checkLearnedDays,
       Value<int> rowid,
     });
@@ -8808,7 +8913,9 @@ typedef $$PracticeSchedulesTableUpdateCompanionBuilder =
       Value<int> weekdays,
       Value<int> batchSize,
       Value<bool> reminderEnabled,
-      Value<int> reminderMinutes,
+      Value<int> reminderFromMinutes,
+      Value<int> reminderToMinutes,
+      Value<int> reminderCount,
       Value<int?> checkLearnedDays,
       Value<int> rowid,
     });
@@ -8847,8 +8954,18 @@ class $$PracticeSchedulesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get reminderMinutes => $composableBuilder(
-    column: $table.reminderMinutes,
+  ColumnFilters<int> get reminderFromMinutes => $composableBuilder(
+    column: $table.reminderFromMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reminderToMinutes => $composableBuilder(
+    column: $table.reminderToMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reminderCount => $composableBuilder(
+    column: $table.reminderCount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8892,8 +9009,18 @@ class $$PracticeSchedulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get reminderMinutes => $composableBuilder(
-    column: $table.reminderMinutes,
+  ColumnOrderings<int> get reminderFromMinutes => $composableBuilder(
+    column: $table.reminderFromMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reminderToMinutes => $composableBuilder(
+    column: $table.reminderToMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reminderCount => $composableBuilder(
+    column: $table.reminderCount,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8933,8 +9060,18 @@ class $$PracticeSchedulesTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get reminderMinutes => $composableBuilder(
-    column: $table.reminderMinutes,
+  GeneratedColumn<int> get reminderFromMinutes => $composableBuilder(
+    column: $table.reminderFromMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reminderToMinutes => $composableBuilder(
+    column: $table.reminderToMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reminderCount => $composableBuilder(
+    column: $table.reminderCount,
     builder: (column) => column,
   );
 
@@ -8989,7 +9126,9 @@ class $$PracticeSchedulesTableTableManager
                 Value<int> weekdays = const Value.absent(),
                 Value<int> batchSize = const Value.absent(),
                 Value<bool> reminderEnabled = const Value.absent(),
-                Value<int> reminderMinutes = const Value.absent(),
+                Value<int> reminderFromMinutes = const Value.absent(),
+                Value<int> reminderToMinutes = const Value.absent(),
+                Value<int> reminderCount = const Value.absent(),
                 Value<int?> checkLearnedDays = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PracticeSchedulesCompanion(
@@ -8998,7 +9137,9 @@ class $$PracticeSchedulesTableTableManager
                 weekdays: weekdays,
                 batchSize: batchSize,
                 reminderEnabled: reminderEnabled,
-                reminderMinutes: reminderMinutes,
+                reminderFromMinutes: reminderFromMinutes,
+                reminderToMinutes: reminderToMinutes,
+                reminderCount: reminderCount,
                 checkLearnedDays: checkLearnedDays,
                 rowid: rowid,
               ),
@@ -9009,7 +9150,9 @@ class $$PracticeSchedulesTableTableManager
                 required int weekdays,
                 required int batchSize,
                 required bool reminderEnabled,
-                required int reminderMinutes,
+                required int reminderFromMinutes,
+                Value<int> reminderToMinutes = const Value.absent(),
+                Value<int> reminderCount = const Value.absent(),
                 Value<int?> checkLearnedDays = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PracticeSchedulesCompanion.insert(
@@ -9018,7 +9161,9 @@ class $$PracticeSchedulesTableTableManager
                 weekdays: weekdays,
                 batchSize: batchSize,
                 reminderEnabled: reminderEnabled,
-                reminderMinutes: reminderMinutes,
+                reminderFromMinutes: reminderFromMinutes,
+                reminderToMinutes: reminderToMinutes,
+                reminderCount: reminderCount,
                 checkLearnedDays: checkLearnedDays,
                 rowid: rowid,
               ),

@@ -32,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onDevice() : super(LazyDatabase(_openFile));
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   static const _oldestKeptVersion = 7;
 
@@ -47,12 +47,24 @@ class AppDatabase extends _$AppDatabase {
   Future<void> _upgrade(Migrator migrator, int from) async {
     if (from < 8) await _addContexts(migrator);
     if (from < 9) await _addPractice(migrator);
+    if (from == 9) await _addReminderRange(migrator);
   }
 
   Future<void> _addPractice(Migrator migrator) async {
     await migrator.createTable(wordProgressEntries);
     await migrator.createTable(reviewEvents);
     await migrator.createTable(practiceSchedules);
+  }
+
+  Future<void> _addReminderRange(Migrator migrator) async {
+    await migrator.addColumn(
+      practiceSchedules,
+      practiceSchedules.reminderToMinutes,
+    );
+    await migrator.addColumn(
+      practiceSchedules,
+      practiceSchedules.reminderCount,
+    );
   }
 
   Future<void> _addContexts(Migrator migrator) async {

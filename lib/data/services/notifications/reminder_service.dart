@@ -60,17 +60,20 @@ class ReminderService {
         continue;
       }
       for (final weekday in schedule.weekdays) {
-        await _gateway.scheduleWeekly(
-          id:
-              schedule.exercise.index * 100 +
-              schedule.language.index * 10 +
-              weekday,
-          weekday: weekday,
-          minutes: schedule.reminderMinutes,
-          title: _title,
-          body: _body,
-          payload: schedule.language.code,
-        );
+        for (final (slot, minutes) in schedule.reminderTimes.indexed) {
+          await _gateway.scheduleWeekly(
+            id:
+                schedule.exercise.index * 1000 +
+                schedule.language.index * 100 +
+                weekday * 10 +
+                slot,
+            weekday: weekday,
+            minutes: minutes,
+            title: _title,
+            body: _body,
+            payload: schedule.language.code,
+          );
+        }
       }
     }
   }

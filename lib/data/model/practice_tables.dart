@@ -45,7 +45,10 @@ class PracticeSchedules extends Table {
   IntColumn get weekdays => integer()();
   IntColumn get batchSize => integer()();
   BoolColumn get reminderEnabled => boolean()();
-  IntColumn get reminderMinutes => integer()();
+  IntColumn get reminderFromMinutes => integer().named('reminder_minutes')();
+  IntColumn get reminderToMinutes =>
+      integer().withDefault(const Constant(21 * 60))();
+  IntColumn get reminderCount => integer().withDefault(const Constant(1))();
   IntColumn get checkLearnedDays => integer().nullable()();
 
   @override

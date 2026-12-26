@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -38,8 +40,20 @@ final class ReminderToggled extends ScheduleEvent {
   final bool isOn;
 }
 
-final class ReminderTimeSelected extends ScheduleEvent {
-  const ReminderTimeSelected(this.minutes);
+final class ReminderCountSelected extends ScheduleEvent {
+  const ReminderCountSelected(this.count);
+
+  final int count;
+}
+
+final class ReminderStartSelected extends ScheduleEvent {
+  const ReminderStartSelected(this.minutes);
+
+  final int minutes;
+}
+
+final class ReminderEndSelected extends ScheduleEvent {
+  const ReminderEndSelected(this.minutes);
 
   final int minutes;
 }
@@ -96,13 +110,32 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
       ),
     );
     on<ReminderToggled>(_onReminderToggled);
-    on<ReminderTimeSelected>(
+    on<ReminderCountSelected>(
       (event, emit) => _change(
         emit,
-        (schedule) => schedule.copyWith(reminderMinutes: event.minutes),
+        (schedule) =>
+            _keepingEndLater(schedule.copyWith(reminderCount: event.count)),
+      ),
+    );
+    on<ReminderStartSelected>(
+      (event, emit) => _change(
+        emit,
+        (schedule) => _keepingEndLater(
+          schedule.copyWith(reminderFromMinutes: event.minutes),
+        ),
+      ),
+    );
+    on<ReminderEndSelected>(
+      (event, emit) => _change(
+        emit,
+        (schedule) => _keepingStartEarlier(
+          schedule.copyWith(reminderToMinutes: event.minutes),
+        ),
       ),
     );
   }
+
+  static const _defaultRange = 2 * Duration.minutesPerHour;
 
   final Practice _practice;
   final ReminderService _reminders;
@@ -122,6 +155,28 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
     await _change(
       emit,
       (schedule) => schedule.copyWith(reminderEnabled: event.isOn),
+    );
+  }
+
+  PracticeSchedule _keepingEndLater(PracticeSchedule schedule) {
+    if (schedule.reminderCount == 1 ||
+        schedule.reminderToMinutes > schedule.reminderFromMinutes) {
+      return schedule;
+    }
+    return schedule.copyWith(
+      reminderToMinutes: min(
+        schedule.reminderFromMinutes + _defaultRange,
+        Duration.minutesPerDay - 1,
+      ),
+    );
+  }
+
+  PracticeSchedule _keepingStartEarlier(PracticeSchedule schedule) {
+    if (schedule.reminderToMinutes > schedule.reminderFromMinutes) {
+      return schedule;
+    }
+    return schedule.copyWith(
+      reminderFromMinutes: max(schedule.reminderToMinutes - _defaultRange, 0),
     );
   }
 

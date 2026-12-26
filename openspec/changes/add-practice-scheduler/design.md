@@ -22,7 +22,7 @@ No practice feature exists. Data is local in Drift (schema 8), settings in share
 |---|---|---|
 | `word_progress` | word_id, exercise_type, half_points, full_streak, due_day, last_scored_day, learned_at | (word_id, exercise_type) |
 | `review_events` | id, word_id, exercise_type, created_at, result, score_halves, half_points_before, half_points_after, mode (null for "Forgot"), is_check | id |
-| `practice_schedules` | exercise_type, studied_lang, weekdays, batch_size, reminder_enabled, reminder_minutes, check_learned_days (null = off) | (exercise_type, studied_lang) |
+| `practice_schedules` | exercise_type, studied_lang, weekdays, batch_size, reminder_enabled, reminder_minutes (start), reminder_to_minutes, reminder_count, check_learned_days (null = off) | (exercise_type, studied_lang) |
 
 Both word tables reference `words` with cascade delete.
 
@@ -38,7 +38,7 @@ Both word tables reference `words` with cascade delete.
 
 **Wrong options from the user's own words.** Model-generated options were rejected for now: they cost requests and need a new pipeline step.
 
-**Reminders** use `flutter_local_notifications` with `timezone` and `flutter_timezone`: one weekly repeating, inexact notification per language and weekday (at most 14, below the iOS limit of 64). A `ReminderService` in `lib/data/services` reschedules on schedule or language changes and at startup. The text is generic because the word count is unknown when scheduling. Check the current plugin documentation before wiring platforms.
+**Reminders** use `flutter_local_notifications` with `timezone` and `flutter_timezone`: one weekly repeating, inexact notification per language, weekday and time (at most 4 times, so at most 56, below the iOS limit of 64). Reminders do not depend on progress, so nothing has to be cancelled when a portion is done. A `ReminderService` in `lib/data/services` reschedules on schedule or language changes and at startup. The text is generic because the word count is unknown when scheduling. Check the current plugin documentation before wiring platforms.
 
 ## Risks / Trade-offs
 
@@ -49,4 +49,4 @@ Both word tables reference `words` with cascade delete.
 
 ## Migration Plan
 
-Bump the schema to 9 and run steps per version: below 7 recreate; below 8 add context tables; below 9 add practice tables. `_recreate` drops the new tables first. No data conversion. Rolling back the app after upgrade is unsupported.
+Bump the schema to 10 and run steps per version: below 7 recreate; below 8 add context tables; below 9 add practice tables; at 9 add the reminder end time and count, so a saved reminder stays once a day at its time. `_recreate` drops the new tables first. No data conversion. Rolling back the app after upgrade is unsupported.

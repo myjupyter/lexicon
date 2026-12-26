@@ -7,7 +7,7 @@ Lexicon saves words but offers no way to memorise them. The user needs practice 
 ## What Changes
 
 - A scheduler that keeps, per word and exercise type, the progress and the next day to practise, and builds a portion of words from it.
-- A schedule per exercise type and studied language: days, reminder time, words per portion, and an optional control check of learned words.
+- A schedule per exercise type and studied language: days, reminder times, words per portion, and an optional control check of learned words.
 - Local reminder notifications at the chosen days and time.
 - A first exercise, cards: type the word, with up to three letter hints, a choice of up to eight words, or the answer shown. Full answers score 1, helped answers 0.5, shown answers 0.
 - Practice outside the schedule: another portion, or a repeat of words already practised.

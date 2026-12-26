@@ -395,6 +395,35 @@ void main() {
     await expectEmptyPracticeTables(database);
   });
 
+  test('upgrading from version 9 keeps a reminder once a day', () async {
+    final database = open(
+      NativeDatabase.memory(
+        setup: (raw) => raw
+          ..execute(
+            'CREATE TABLE practice_schedules ('
+            'exercise_type TEXT NOT NULL, studied_lang TEXT NOT NULL, '
+            'weekdays INTEGER NOT NULL, batch_size INTEGER NOT NULL, '
+            'reminder_enabled INTEGER NOT NULL, '
+            'reminder_minutes INTEGER NOT NULL, '
+            'check_learned_days INTEGER NULL, '
+            'PRIMARY KEY (exercise_type, studied_lang))',
+          )
+          ..execute(
+            "INSERT INTO practice_schedules VALUES "
+            "('cards', 'en', 127, 10, 1, 480, NULL)",
+          )
+          ..execute('PRAGMA user_version = 9'),
+      ),
+    );
+
+    final schedule = await database
+        .select(database.practiceSchedules)
+        .getSingle();
+
+    expect(schedule.reminderFromMinutes, 480);
+    expect(schedule.reminderCount, 1);
+  });
+
   test('stores the variants of a word', () async {
     final database = open(NativeDatabase.memory());
     final stored = row.copyWith(variantsJson: const Value('[]'));
