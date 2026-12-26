@@ -101,4 +101,25 @@ void main() {
     await tapInSheet(tester, '🍎 Food');
     expect(chip('🍎 Food'), findsOneWidget);
   });
+
+  testWidgets('many categories stay in one row', (tester) async {
+    final many = [
+      for (var index = 0; index < 20; index++)
+        Category(id: '$index', name: 'Category $index'),
+    ];
+    await openWord(
+      tester,
+      FakeCategoryRepository(
+        categories: many,
+        assignments: {
+          'run-id': {for (final category in many) category.id},
+        },
+      ),
+    );
+
+    expect(
+      tester.getTopLeft(chip('Category 19')).dy,
+      tester.getTopLeft(chip('Category 0')).dy,
+    );
+  });
 }
