@@ -255,10 +255,16 @@ void main() {
       await confirm(tester);
 
       await tapWord(tester, 'He');
-      await tester.tap(find.text('Expression'));
+      final hint = find.textContaining('into one expression');
+      expect(hint, findsNothing);
+      await tester.tap(find.text('Select expression'));
       await tester.pumpAndSettle();
+      expect(hint, findsOneWidget);
       await tapWord(tester, 'gave');
       await tapWord(tester, 'up');
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(hint, findsNothing);
       expect(find.widgetWithText(InputChip, 'gave up'), findsOneWidget);
       await tester.tap(
         find.descendant(

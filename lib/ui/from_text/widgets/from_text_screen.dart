@@ -146,9 +146,7 @@ class _Selection extends StatelessWidget {
               spacing: 16,
               children: [
                 Text(
-                  state.isExpressionMode
-                      ? 'Tap the words of one expression.'
-                      : 'Tap the words you don’t know.',
+                  'Tap the words you don’t know.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -166,31 +164,35 @@ class _Selection extends StatelessWidget {
           ),
         ),
         const Divider(height: 1),
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height / 4,
-          ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                FilterChip(
-                  label: const Text('Expression'),
-                  selected: state.isExpressionMode,
-                  onSelected: (_) =>
-                      bloc.add(const FromTextExpressionModeToggled()),
-                ),
-                for (final (index, expression) in state.expressions.indexed)
-                  InputChip(
-                    label: Text(expression.text),
-                    onDeleted: () => bloc.add(FromTextSelectionRemoved(index)),
-                  ),
-              ],
-            ),
+        if (state.isExpressionMode) const _ExpressionHint(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _ExpressionButton(isActive: state.isExpressionMode),
           ),
         ),
+        if (state.items.isNotEmpty)
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height / 4,
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final (index, expression) in state.expressions.indexed)
+                    InputChip(
+                      label: Text(expression.text),
+                      onDeleted: () =>
+                          bloc.add(FromTextSelectionRemoved(index)),
+                    ),
+                ],
+              ),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: Column(
@@ -219,6 +221,51 @@ class _Selection extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ExpressionButton extends StatelessWidget {
+  const _ExpressionButton({required this.isActive});
+
+  final bool isActive;
+
+  @override
+  Widget build(BuildContext context) {
+    void toggle() =>
+        context.read<FromTextBloc>().add(const FromTextExpressionModeToggled());
+    return isActive
+        ? FilledButton.icon(
+            onPressed: toggle,
+            icon: const Icon(Icons.check),
+            label: const Text('Done'),
+          )
+        : OutlinedButton.icon(
+            onPressed: toggle,
+            icon: const Icon(Icons.link),
+            label: const Text('Select expression'),
+          );
+  }
+}
+
+class _ExpressionHint extends StatelessWidget {
+  const _ExpressionHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: Text(
+          'Tap several words to join them into one expression, even if they '
+          'are apart. Tap “Done” when you are finished.',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.primary,
+          ),
+        ),
+      ),
     );
   }
 }
