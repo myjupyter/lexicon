@@ -184,8 +184,16 @@ When several variants are reported, the card SHALL list them with lemma, hint, p
 - **THEN** the new word is removed and an existing card opens with a notice
 
 ### Requirement: Add a variant later
-The card SHALL offer the unselected variants that share its lemma and SHALL let the user add any of them.
+The card SHALL offer the unselected variants that share its lemma and, for a word saved from a text, the other words with the same spelling, and SHALL let the user add any of them. A variant with the card's lemma SHALL join the card; one with another lemma SHALL be saved as its own word. When that lemma is already saved, no word SHALL be added and the user SHALL be told.
 
 #### Scenario: Add the other noun
 - **WHEN** only "le tour" was selected and the user adds "la tour" from the card
 - **THEN** its groups appear on the card and are filled, and the filled groups are unchanged
+
+#### Scenario: Add a word with another lemma
+- **WHEN** the text resolved "suis" to "être" and the user adds "suivre" from the card
+- **THEN** "suivre" is saved as its own word and filled, and the "être" card no longer offers it
+
+#### Scenario: Added lemma already saved
+- **WHEN** "suivre" is saved and the user adds "suivre" from the "être" card
+- **THEN** no second word is created and the user is told "suivre" is already saved
