@@ -77,18 +77,7 @@ class WordsScreen extends StatelessWidget {
                   onRetry: () => context.read<WordQueue>().resume(),
                   onOpenSettings: () => _openAiModel(context),
                 ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: ActionChip(
-                    avatar: const Icon(Icons.filter_list),
-                    label: Text(_filterLabel(filters)),
-                    tooltip: 'Filter',
-                    onPressed: () => CategoryFilterSheet.show(context),
-                  ),
-                ),
-              ),
+              _FilterBar(filters: filters),
               Expanded(
                 child: words.isEmpty
                     ? filters.isEmpty
@@ -115,11 +104,33 @@ class WordsScreen extends StatelessWidget {
   }
 }
 
-String _filterLabel(List<Category> filters) => switch (filters) {
-  [] => 'All words',
-  [final category] => category.label,
-  _ => '${filters.length} categories',
-};
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({required this.filters});
+
+  final List<Category> filters;
+
+  @override
+  Widget build(BuildContext context) {
+    void openFilter() => CategoryFilterSheet.show(context);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        spacing: 8,
+        children: [
+          ActionChip(
+            avatar: const Icon(Icons.filter_list),
+            label: Text(filters.isEmpty ? 'All words' : 'Filter'),
+            tooltip: 'Filter',
+            onPressed: openFilter,
+          ),
+          for (final category in filters)
+            ActionChip(label: Text(category.label), onPressed: openFilter),
+        ],
+      ),
+    );
+  }
+}
 
 class _WordList extends StatelessWidget {
   const _WordList({required this.words, required this.onWordTap});

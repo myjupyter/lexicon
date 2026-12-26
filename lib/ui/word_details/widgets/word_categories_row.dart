@@ -14,13 +14,16 @@ class WordCategoriesRow extends StatelessWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final category in state.assigned)
-            Chip(label: Text(category.label)),
           ActionChip(
-            avatar: const Icon(Icons.label_outline),
+            avatar: Icon(
+              Icons.label_outline,
+              color: Theme.of(context).colorScheme.error,
+            ),
             label: const Text('Categories'),
             onPressed: () => WordCategoriesSheet.show(context),
           ),
+          for (final category in state.assigned)
+            Chip(label: Text(category.label)),
         ],
       ),
     );

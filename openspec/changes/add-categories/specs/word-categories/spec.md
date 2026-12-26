@@ -37,7 +37,7 @@ The system SHALL let the user add and remove any number of categories on a saved
 - **THEN** the categories remain and their word counts decrease
 
 ### Requirement: Filter the word list
-The system SHALL let the user show all words or only those in any of the chosen categories, choosing one or several from a list with the number of words in each. It SHALL start with all words.
+The system SHALL let the user show all words or only those in any of the chosen categories, choosing one or several from a list with the number of words in each. It SHALL start with all words and SHALL show every chosen category above the list, in a row that scrolls sideways.
 
 #### Scenario: Filtered list
 - **WHEN** the user chooses "Food"

@@ -31,3 +31,5 @@
 - [x] 5.4 Run `flutter analyze` and `flutter test`, then commit
 - [x] 5.5 Open category search from a magnifier button; verify widget tests
 - [x] 5.6 Filter by several categories; verify a widget test
+- [x] 5.7 Show chosen categories in a scrolling row; verify a widget test
+- [x] 5.8 Put the categories button first on the word card with a red icon

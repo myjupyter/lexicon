@@ -86,11 +86,13 @@ void main() {
 
     await choose(tester, '🍎 Food');
     await choose(tester, 'Travel');
-    expect(find.widgetWithText(ActionChip, '2 categories'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, '🍎 Food'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Travel'), findsOneWidget);
     expect(run, findsOneWidget);
     expect(receive, findsOneWidget);
 
     await choose(tester, '🍎 Food');
+    expect(find.widgetWithText(ActionChip, '🍎 Food'), findsNothing);
     expect(find.widgetWithText(ActionChip, 'Travel'), findsOneWidget);
     expect(run, findsNothing);
     expect(receive, findsOneWidget);
