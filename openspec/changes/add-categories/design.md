@@ -1,0 +1,43 @@
+# Design
+
+## Context
+
+The app has one main screen (the word list) with settings in its app bar. See proposal.md.
+
+## Goals / Non-Goals
+
+**Goals:** category writes go through one repository, where sync marking can be added later.
+
+**Non-Goals:** category pipelines. These are local writes with nothing to run until sync exists.
+
+## Decisions
+
+### Data
+
+```
+categories       id, name, name_key (unique), icon?, created_at
+word_categories  word_id (cascade), category_id (cascade), primary key both
+```
+
+`name_key` is lower-cased in Dart, because SQLite `lower()` does not handle Cyrillic. Ids are UUIDs. Categories are listed oldest first.
+
+### Reading
+
+`CategoryRepository` streams the categories and the assignments; blocs filter and count in memory. *Alternative:* joining assignments into word queries, rejected because it multiplies rows and couples `SavedWord` to categories.
+
+### Icon
+
+A text field limited to one grapheme cluster, filled from the system emoji keyboard. *Alternative:* a picker package or a Material icon set; more code for the same result. Other single characters are not rejected.
+
+### Navigation
+
+No bottom bar. A filter button above the list opens a sheet with all words and each category; its "Edit" action opens the category screen (create, edit, delete). The word card has its own assignment sheet.
+
+## Risks / Trade-offs
+
+- [A duplicate removed after analysis loses categories assigned meanwhile] → accepted; the window is short.
+- [No emoji key on a desktop keyboard] → the system emoji picker works in the field.
+
+## Migration Plan
+
+Schema version 4 only creates the two tables.
