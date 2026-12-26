@@ -69,27 +69,35 @@ class WordsScreen extends StatelessWidget {
         ),
         body: switch (state) {
           WordsLoading() => const Center(child: CircularProgressIndicator()),
-          WordsLoaded(:final words, :final filters, :final pause) => Column(
-            children: [
-              if (pause != null)
-                PauseBanner(
-                  reason: pause,
-                  onRetry: () => context.read<WordQueue>().resume(),
-                  onOpenSettings: () => _openAiModel(context),
+          WordsLoaded(
+            :final words,
+            :final filters,
+            :final hasMore,
+            :final pause,
+          ) =>
+            Column(
+              children: [
+                if (pause != null)
+                  PauseBanner(
+                    reason: pause,
+                    onRetry: () => context.read<WordQueue>().resume(),
+                    onOpenSettings: () => _openAiModel(context),
+                  ),
+                _FilterBar(filters: filters),
+                Expanded(
+                  child: words.isEmpty && !hasMore
+                      ? filters.isEmpty
+                            ? const _EmptyLibrary()
+                            : _EmptyFilter(categoryCount: filters.length)
+                      : _WordList(
+                          words: words,
+                          hasMore: hasMore,
+                          onWordTap: (saved) =>
+                              _openWord(context, saved.word.id),
+                        ),
                 ),
-              _FilterBar(filters: filters),
-              Expanded(
-                child: words.isEmpty
-                    ? filters.isEmpty
-                          ? const _EmptyLibrary()
-                          : _EmptyFilter(categoryCount: filters.length)
-                    : _WordList(
-                        words: words,
-                        onWordTap: (saved) => _openWord(context, saved.word.id),
-                      ),
-              ),
-            ],
-          ),
+              ],
+            ),
         },
         floatingActionButton: switch (state) {
           WordsLoading() => null,
@@ -112,41 +120,73 @@ class _FilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     void openFilter() => CategoryFilterSheet.show(context);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        spacing: 8,
-        children: [
-          ActionChip(
-            avatar: const Icon(Icons.filter_list),
-            label: Text(filters.isEmpty ? 'All words' : 'Filter'),
-            tooltip: 'Filter',
-            onPressed: openFilter,
-          ),
-          for (final category in filters)
-            ActionChip(label: Text(category.label), onPressed: openFilter),
-        ],
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          spacing: 8,
+          children: [
+            ActionChip(
+              avatar: const Icon(Icons.filter_list),
+              label: Text(filters.isEmpty ? 'All words' : 'Filter'),
+              tooltip: 'Filter',
+              onPressed: openFilter,
+            ),
+            for (final category in filters)
+              ActionChip(label: Text(category.label), onPressed: openFilter),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _WordList extends StatelessWidget {
-  const _WordList({required this.words, required this.onWordTap});
+  const _WordList({
+    required this.words,
+    required this.hasMore,
+    required this.onWordTap,
+  });
 
   static const _spaceForAddButton = 88.0;
 
   final List<SavedWord> words;
+  final bool hasMore;
   final ValueChanged<SavedWord> onWordTap;
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: _spaceForAddButton),
-      itemCount: words.length,
-      itemBuilder: (context, index) =>
-          WordTile(saved: words[index], onTap: () => onWordTap(words[index])),
+      itemCount: words.length + (hasMore ? 1 : 0),
+      itemBuilder: (context, index) => index == words.length
+          ? _NextPageLoader(key: ValueKey(words.length))
+          : WordTile(saved: words[index], onTap: () => onWordTap(words[index])),
+    );
+  }
+}
+
+class _NextPageLoader extends StatefulWidget {
+  const _NextPageLoader({super.key});
+
+  @override
+  State<_NextPageLoader> createState() => _NextPageLoaderState();
+}
+
+class _NextPageLoaderState extends State<_NextPageLoader> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<WordsBloc>().add(const WordsNextPageRequested());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(16),
+      child: Center(child: CircularProgressIndicator()),
     );
   }
 }

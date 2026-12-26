@@ -10,6 +10,7 @@ import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_cursor.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -77,12 +78,20 @@ SettingsRepository fakeSettings({String? apiKey = 'secret-1234'}) =>
     );
 
 class FakeWordRepository extends Fake implements WordRepository {
-  FakeWordRepository([List<SavedWord> words = const []]) : words = [...words];
+  FakeWordRepository([List<SavedWord> words = const [], this.categories])
+    : words = [...words] {
+    for (final saved in words.reversed) {
+      _rowIds[saved.word.id] = _rowIds.length;
+    }
+  }
 
   final List<SavedWord> words;
+  final FakeCategoryRepository? categories;
   final _changes = StreamController<void>.broadcast();
+  final _rowIds = <String, int>{};
 
   void add(SavedWord saved) {
+    _rowIds[saved.word.id] = _rowIds.length;
     words.insert(0, saved);
     _changes.add(null);
   }
@@ -94,7 +103,42 @@ class FakeWordRepository extends Fake implements WordRepository {
   }
 
   @override
-  Stream<List<SavedWord>> watchNewestFirst() => _watch(() => [...words]);
+  Stream<List<SavedWord>> watchNewestFirst({
+    WordCursor? until,
+    Set<String> categoryIds = const {},
+  }) => _watch(
+    () => [
+      for (final saved in _matching(categoryIds))
+        if (until == null || _rowIds[saved.word.id]! >= until.rowId) saved,
+    ],
+  );
+
+  @override
+  Future<WordCursor?> findPageEnd({
+    required int pageSize,
+    WordCursor? after,
+    Set<String> categoryIds = const {},
+  }) async {
+    final end = _matching(categoryIds)
+        .where(
+          (saved) => after == null || _rowIds[saved.word.id]! < after.rowId,
+        )
+        .skip(pageSize - 1)
+        .firstOrNull;
+    return end == null
+        ? null
+        : WordCursor(createdAt: 0, rowId: _rowIds[end.word.id]!);
+  }
+
+  @override
+  Stream<int> watchCount() => _watch(() => words.length);
+
+  Iterable<SavedWord> _matching(Set<String> categoryIds) => words.where(
+    (saved) =>
+        categoryIds.isEmpty ||
+        (categories?.assignments[saved.word.id]?.any(categoryIds.contains) ??
+            false),
+  );
 
   @override
   Stream<SavedWord?> watchWord(String id) =>

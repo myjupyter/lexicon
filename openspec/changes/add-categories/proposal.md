@@ -23,7 +23,7 @@ None.
 
 ## Impact
 
-Two new tables (schema version 4), a category repository, new screens under `lib/ui/categories/`, changes to the word list and word card. No new dependencies. Apply after `generalize-pipeline`.
+Two new tables (schema version 4), a category repository, new screens under `lib/ui/categories/`, changes to the word list (now loaded in pages) and word card. No new dependencies. Apply after `generalize-pipeline`.
 
 ## Out of Scope
 

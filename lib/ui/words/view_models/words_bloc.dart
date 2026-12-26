@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show immutable, listEquals, mapEquals;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -6,6 +8,7 @@ import '../../../data/repositories/word_repository.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
+import '../../../domain/models/word_cursor.dart';
 import '../../../domain/use_cases/word_queue.dart';
 
 sealed class WordsEvent {
@@ -24,6 +27,17 @@ final class WordsFilterToggled extends WordsEvent {
 
 final class WordsFilterCleared extends WordsEvent {
   const WordsFilterCleared();
+}
+
+final class WordsNextPageRequested extends WordsEvent {
+  const WordsNextPageRequested();
+}
+
+final class _WordsReceived extends WordsEvent {
+  const _WordsReceived(this.words, this.generation);
+
+  final List<SavedWord> words;
+  final int generation;
 }
 
 @immutable
@@ -53,6 +67,7 @@ final class WordsLoaded extends WordsState {
     this.categories = const [],
     this.wordCounts = const {},
     this.totalCount = 0,
+    this.hasMore = false,
     this.filters = const [],
     this.pause,
     this.duplicate,
@@ -62,6 +77,7 @@ final class WordsLoaded extends WordsState {
   final List<Category> categories;
   final Map<String, int> wordCounts;
   final int totalCount;
+  final bool hasMore;
   final List<Category> filters;
   final StepError? pause;
   final DuplicateNotice? duplicate;
@@ -73,6 +89,7 @@ final class WordsLoaded extends WordsState {
       listEquals(other.categories, categories) &&
       mapEquals(other.wordCounts, wordCounts) &&
       other.totalCount == totalCount &&
+      other.hasMore == hasMore &&
       listEquals(other.filters, filters) &&
       other.pause == pause &&
       other.duplicate == duplicate;
@@ -83,6 +100,7 @@ final class WordsLoaded extends WordsState {
     Object.hashAll(categories),
     Object.hashAll(wordCounts.values),
     totalCount,
+    hasMore,
     Object.hashAll(filters),
     pause,
     duplicate,
@@ -94,22 +112,40 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     required this._words,
     required this._categories,
     required this._queue,
+    this._pageSize = defaultPageSize,
   }) : super(const WordsLoading()) {
     on<WordsRequested>(_onRequested);
+    on<WordsNextPageRequested>(_onNextPageRequested);
     on<WordsFilterToggled>(_onFilterToggled);
     on<WordsFilterCleared>(_onFilterCleared);
+    on<_WordsReceived>(_onWordsReceived);
   }
+
+  static const defaultPageSize = 30;
 
   final WordRepository _words;
   final CategoryRepository _categories;
   final WordQueue _queue;
+  final int _pageSize;
 
-  List<SavedWord>? _allWords;
+  StreamSubscription<List<SavedWord>>? _pageSubscription;
+  int _generation = 0;
+  bool _isLoadingPage = false;
+  WordCursor? _pageEnd;
+  List<SavedWord>? _loadedWords;
   List<Category>? _allCategories;
   CategoryAssignments? _assignments;
+  int? _totalCount;
   Set<String> _filterIds = {};
   StepError? _pause;
   DuplicateNotice? _duplicate;
+
+  @override
+  Future<void> close() async {
+    _generation++;
+    await _pageSubscription?.cancel();
+    return super.close();
+  }
 
   Future<void> _onRequested(
     WordsRequested event,
@@ -117,10 +153,11 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
   ) async {
     _pause = _queue.pause;
     await Future.wait([
+      _loadFirstPage(),
       emit.onEach(
-        _words.watchNewestFirst(),
-        onData: (words) {
-          _allWords = words;
+        _words.watchCount(),
+        onData: (count) {
+          _totalCount = count;
           _emitLoaded(emit);
         },
       ),
@@ -128,6 +165,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
         _categories.watchCategories(),
         onData: (categories) {
           _allCategories = categories;
+          _dropDeletedFilters(categories);
           _emitLoaded(emit);
         },
       ),
@@ -155,43 +193,105 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     ]);
   }
 
-  void _onFilterToggled(WordsFilterToggled event, Emitter<WordsState> emit) {
-    if (!_filterIds.remove(event.categoryId)) _filterIds.add(event.categoryId);
-    _emitLoaded(emit);
+  Future<void> _onNextPageRequested(
+    WordsNextPageRequested event,
+    Emitter<WordsState> emit,
+  ) async {
+    final pageEnd = _pageEnd;
+    if (_isLoadingPage || pageEnd == null) return;
+    await _loadPage(after: pageEnd);
   }
 
-  void _onFilterCleared(WordsFilterCleared event, Emitter<WordsState> emit) {
-    _filterIds.clear();
+  Future<void> _onFilterToggled(
+    WordsFilterToggled event,
+    Emitter<WordsState> emit,
+  ) {
+    _filterIds = {..._filterIds};
+    if (!_filterIds.remove(event.categoryId)) _filterIds.add(event.categoryId);
+    return _loadFirstPage();
+  }
+
+  Future<void> _onFilterCleared(
+    WordsFilterCleared event,
+    Emitter<WordsState> emit,
+  ) async {
+    if (_filterIds.isEmpty) return;
+    _filterIds = {};
+    await _loadFirstPage();
+  }
+
+  void _dropDeletedFilters(List<Category> categories) {
+    final remaining = _filterIds.intersection({
+      for (final category in categories) category.id,
+    });
+    if (remaining.length == _filterIds.length) return;
+    _filterIds = remaining;
+    unawaited(_loadFirstPage());
+  }
+
+  Future<void> _loadFirstPage() {
+    _generation++;
+    _loadedWords = null;
+    return _loadPage();
+  }
+
+  Future<void> _loadPage({WordCursor? after}) async {
+    final generation = _generation;
+    final categoryIds = _filterIds;
+    _isLoadingPage = true;
+    final pageEnd = await _words.findPageEnd(
+      pageSize: _pageSize,
+      after: after,
+      categoryIds: categoryIds,
+    );
+    if (generation != _generation) return;
+    _pageEnd = pageEnd;
+    unawaited(_pageSubscription?.cancel());
+    _pageSubscription = _words
+        .watchNewestFirst(until: pageEnd, categoryIds: categoryIds)
+        .listen(
+          (words) => add(_WordsReceived(words, generation)),
+          onError: addError,
+        );
+  }
+
+  void _onWordsReceived(_WordsReceived event, Emitter<WordsState> emit) {
+    if (event.generation != _generation) return;
+    _loadedWords = event.words;
+    _isLoadingPage = false;
     _emitLoaded(emit);
   }
 
   void _emitLoaded(Emitter<WordsState> emit) {
-    final words = _allWords;
+    final words = _loadedWords;
     final categories = _allCategories;
     final assignments = _assignments;
-    if (words == null || categories == null || assignments == null) return;
-    final filters = [
-      for (final category in categories)
-        if (_filterIds.contains(category.id)) category,
-    ];
-    _filterIds = {for (final category in filters) category.id};
+    final totalCount = _totalCount;
+    if (words == null ||
+        categories == null ||
+        assignments == null ||
+        totalCount == null) {
+      return;
+    }
+    final matchingCount = _filterIds.isEmpty
+        ? totalCount
+        : assignments.values
+              .where((ids) => ids.any(_filterIds.contains))
+              .length;
     emit(
       WordsLoaded(
-        words: filters.isEmpty
-            ? words
-            : [
-                for (final saved in words)
-                  if (assignments[saved.word.id]?.any(_filterIds.contains) ??
-                      false)
-                    saved,
-              ],
+        words: words,
         categories: categories,
         wordCounts: {
           for (final category in categories)
             category.id: assignments.wordCount(category.id),
         },
-        totalCount: words.length,
-        filters: filters,
+        totalCount: totalCount,
+        hasMore: _pageEnd != null && matchingCount > words.length,
+        filters: [
+          for (final category in categories)
+            if (_filterIds.contains(category.id)) category,
+        ],
         pause: _pause,
         duplicate: _duplicate,
       ),

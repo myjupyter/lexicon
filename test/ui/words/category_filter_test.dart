@@ -15,13 +15,16 @@ void main() {
   late FakeWordQueue queue;
 
   Future<void> openApp(WidgetTester tester) async {
-    final words = FakeWordRepository([englishReceive(), russianRun()]);
     categories = FakeCategoryRepository(
       categories: [food, travel],
       assignments: {
         'run-id': {food.id},
       },
     );
+    final words = FakeWordRepository([
+      englishReceive(),
+      russianRun(),
+    ], categories);
     queue = FakeWordQueue(words);
     await tester.pumpWidget(
       LexiconApp(
@@ -96,6 +99,13 @@ void main() {
     expect(find.widgetWithText(ActionChip, 'Travel'), findsOneWidget);
     expect(run, findsNothing);
     expect(receive, findsOneWidget);
+  });
+
+  testWidgets('the filter row starts at the left edge', (tester) async {
+    await openApp(tester);
+    await choose(tester, '🍎 Food');
+
+    expect(tester.getTopLeft(find.byTooltip('Filter')).dx, closeTo(16, 2));
   });
 
   testWidgets('tells that a category has no words', (tester) async {

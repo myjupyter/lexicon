@@ -33,3 +33,6 @@
 - [x] 5.6 Filter by several categories; verify a widget test
 - [x] 5.7 Show chosen categories in a scrolling row; verify a widget test
 - [x] 5.8 Put the categories button first on the word card with a red icon
+- [x] 5.9 Load the word list in pages by cursor, filtering in the query; verify repository, bloc and widget tests
+- [x] 5.10 Align the filter row to the left; verify a widget test
+- [x] 5.11 Keep the word card's categories in one scrolling row; verify a widget test

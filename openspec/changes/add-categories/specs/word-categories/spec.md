@@ -73,6 +73,17 @@ The system SHALL let the user search categories by part of the name, regardless 
 - **WHEN** no category name contains the search text
 - **THEN** the list says that no categories match
 
+### Requirement: Load the word list in pages
+The system SHALL load the word list newest first in pages, continuing after the last loaded word as the user scrolls, with the chosen categories applied to every page.
+
+#### Scenario: Scrolling to the end
+- **WHEN** more words match than are loaded and the user reaches the end of the list
+- **THEN** the next older words are appended
+
+#### Scenario: Filtered pages
+- **WHEN** a category is chosen whose words are older than the first page of all words
+- **THEN** they are listed
+
 ### Requirement: Edit a category
 The system SHALL let the user change the name and icon of a category, keeping its words.
 

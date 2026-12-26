@@ -23,7 +23,11 @@ word_categories  word_id (cascade), category_id (cascade), primary key both
 
 ### Reading
 
-`CategoryRepository` streams the categories and the assignments; blocs filter and count in memory. *Alternative:* joining assignments into word queries, rejected because it multiplies rows and couples `SavedWord` to categories.
+`CategoryRepository` streams the categories and the assignments; blocs count in memory. `WordRepository` filters by category with an `IN` subquery, which does not multiply rows.
+
+### Pagination
+
+Keyset cursor on `(created_at, rowid)`, 30 words a page. `WordsBloc` finds the cursor that ends the next page and watches everything at least that new, so loaded words stay live. *Alternative:* a growing `LIMIT`, rejected because a cursor was asked for.
 
 ### Icon
 
@@ -31,7 +35,7 @@ A text field limited to one grapheme cluster, filled from the system emoji keybo
 
 ### Navigation
 
-No bottom bar. A filter button above the list opens a sheet with all words and a checkbox per category; the list shows words in any checked one. Checked categories appear as chips in a horizontally scrolling row beside the filter button. On the word card, the categories button comes before the assigned chips. Its "Edit" action opens the category screen (create, edit, delete). The word card has its own assignment sheet. Both sheets have an "Add" action in their header.
+No bottom bar. A filter button above the list opens a sheet with all words and a checkbox per category; the list shows words in any checked one. Checked categories appear as chips in a horizontally scrolling row beside the filter button. On the word card, the categories button comes before the assigned chips, in one horizontally scrolling row. Its "Edit" action opens the category screen (create, edit, delete). The word card has its own assignment sheet. Both sheets have an "Add" action in their header.
 
 ### Search
 

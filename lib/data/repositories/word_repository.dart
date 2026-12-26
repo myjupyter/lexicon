@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../../domain/models/language.dart';
 import '../../domain/models/word.dart';
+import '../../domain/models/word_cursor.dart';
 import '../../domain/models/word_group.dart';
 import '../services/local_storage/app_database.dart';
 import 'run_rows.dart';
@@ -65,13 +66,62 @@ class WordRepository {
     return (await query.getSingleOrNull())?.id;
   }
 
-  Stream<List<SavedWord>> watchNewestFirst() {
-    final query = _savedWords()
-      ..orderBy([
-        OrderingTerm.desc(_database.words.createdAt),
-        OrderingTerm.desc(_database.words.rowId),
-      ]);
+  Stream<List<SavedWord>> watchNewestFirst({
+    WordCursor? until,
+    Set<String> categoryIds = const {},
+  }) {
+    final query = _savedWords()..orderBy(_newestFirst);
+    if (categoryIds.isNotEmpty) query.where(_isInAny(categoryIds));
+    if (until != null) query.where(_isOlder(until).not());
     return query.watch().map((rows) => rows.map(_toSavedWord).toList());
+  }
+
+  Future<WordCursor?> findPageEnd({
+    required int pageSize,
+    WordCursor? after,
+    Set<String> categoryIds = const {},
+  }) async {
+    final words = _database.words;
+    final query = _database.selectOnly(words)
+      ..addColumns([words.createdAt, words.rowId])
+      ..orderBy(_newestFirst)
+      ..limit(1, offset: pageSize - 1);
+    if (categoryIds.isNotEmpty) query.where(_isInAny(categoryIds));
+    if (after != null) query.where(_isOlder(after));
+    final row = await query.getSingleOrNull();
+    return row == null
+        ? null
+        : WordCursor(
+            createdAt: row.read(words.createdAt)!,
+            rowId: row.read(words.rowId)!,
+          );
+  }
+
+  Stream<int> watchCount() {
+    final count = _database.words.id.count();
+    final query = _database.selectOnly(_database.words)..addColumns([count]);
+    return query.watchSingle().map((row) => row.read(count)!);
+  }
+
+  List<OrderingTerm> get _newestFirst => [
+    OrderingTerm.desc(_database.words.createdAt),
+    OrderingTerm.desc(_database.words.rowId),
+  ];
+
+  Expression<bool> _isInAny(Set<String> categoryIds) {
+    final assignments = _database.wordCategories;
+    return _database.words.id.isInQuery(
+      _database.selectOnly(assignments)
+        ..addColumns([assignments.wordId])
+        ..where(assignments.categoryId.isIn(categoryIds)),
+    );
+  }
+
+  Expression<bool> _isOlder(WordCursor cursor) {
+    final words = _database.words;
+    return words.createdAt.isSmallerThanValue(cursor.createdAt) |
+        (words.createdAt.equals(cursor.createdAt) &
+            words.rowId.isSmallerThanValue(cursor.rowId));
   }
 
   Stream<SavedWord?> watchWord(String id) {

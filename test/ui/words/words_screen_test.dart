@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/words/view_models/words_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +40,36 @@ void main() {
     },
     expect: () => [
       const WordsLoaded(words: []),
+      isA<WordsLoaded>(),
       WordsLoaded(words: [russianRun()], totalCount: 1),
+    ],
+  );
+
+  List<SavedWord> numberedWords(int count) => [
+    for (var index = 0; index < count; index++)
+      russianRun(id: 'word-$index', enteredWord: 'word-$index'),
+  ];
+
+  blocTest(
+    'WordsBloc loads words page by page',
+    build: () => WordsBloc(
+      words: FakeWordRepository(numberedWords(5)),
+      categories: FakeCategoryRepository(),
+      queue: FakeWordQueue(),
+      pageSize: 2,
+    ),
+    act: (bloc) async {
+      bloc.add(const WordsRequested());
+      for (var page = 0; page < 3; page++) {
+        await pumpEventQueue();
+        bloc.add(const WordsNextPageRequested());
+      }
+    },
+    expect: () => [
+      for (final (length, hasMore) in [(2, true), (4, true), (5, false)])
+        isA<WordsLoaded>()
+            .having((state) => state.words.length, 'words', length)
+            .having((state) => state.hasMore, 'hasMore', hasMore),
     ],
   );
 
@@ -54,6 +84,18 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('scrolling to the end loads the older words', (tester) async {
+    await openApp(tester, FakeWordRepository(numberedWords(70)));
+
+    for (var swipe = 0; swipe < 30; swipe++) {
+      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+    }
+
+    final list = tester.widget<ListView>(find.byType(ListView));
+    expect(list.childrenDelegate.estimatedChildCount, 70);
+  });
 
   testWidgets('an empty library hints at the add button', (tester) async {
     await openApp(tester, FakeWordRepository());
