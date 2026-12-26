@@ -6,6 +6,7 @@ import '../../../domain/models/category.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
+import '../../core/missing_key_dialog.dart';
 import '../../languages/widgets/language_drawer.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../../word_details/widgets/word_details_screen.dart';
@@ -41,7 +42,11 @@ class WordsScreen extends StatelessWidget {
       );
       await _openWord(context, completed.wordId);
     } else if (completed.needsApiKey) {
-      final shouldOpenSettings = await _MissingKeyDialog.show(context);
+      final shouldOpenSettings = await MissingKeyDialog.show(
+        context,
+        savedMessage:
+            'Your word is saved and will be filled once you add a key.',
+      );
       if (shouldOpenSettings && context.mounted) await _openAiModel(context);
     }
   }
@@ -235,38 +240,6 @@ class _EmptyFilter extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
       ),
-    );
-  }
-}
-
-class _MissingKeyDialog extends StatelessWidget {
-  const _MissingKeyDialog();
-
-  static Future<bool> show(BuildContext context) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (_) => const _MissingKeyDialog(),
-      ) ??
-      false;
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Add a Gemini API key'),
-      content: const Text(
-        'Lexicon uses your own Gemini API key to explain words. '
-        'Your word is saved and will be filled once you add a key.',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Open settings'),
-        ),
-      ],
     );
   }
 }

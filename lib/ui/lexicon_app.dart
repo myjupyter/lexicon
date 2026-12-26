@@ -7,6 +7,7 @@ import '../data/repositories/category_repository.dart';
 import '../data/repositories/language_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
+import '../domain/use_cases/context/text_translator.dart';
 import '../domain/use_cases/word_queue.dart';
 import 'core/theme.dart';
 import 'languages/view_models/languages_bloc.dart';
@@ -22,6 +23,7 @@ class LexiconApp extends StatefulWidget {
     required this.wordRepository,
     required this.categoryRepository,
     required this.wordQueue,
+    required this.textTranslator,
   });
 
   final SettingsRepository settingsRepository;
@@ -29,6 +31,7 @@ class LexiconApp extends StatefulWidget {
   final WordRepository wordRepository;
   final CategoryRepository categoryRepository;
   final WordQueue wordQueue;
+  final TextTranslator textTranslator;
 
   @override
   State<LexiconApp> createState() => _LexiconAppState();
@@ -59,6 +62,7 @@ class _LexiconAppState extends State<LexiconApp> {
         RepositoryProvider.value(value: widget.wordRepository),
         RepositoryProvider.value(value: widget.categoryRepository),
         RepositoryProvider.value(value: widget.wordQueue),
+        RepositoryProvider.value(value: widget.textTranslator),
       ],
       child: BlocProvider(
         create: (_) =>

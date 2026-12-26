@@ -20,6 +20,7 @@ void main() {
     final words = FakeWordRepository([saved ?? russianRun()]);
     await tester.pumpWidget(
       LexiconApp(
+        textTranslator: FakeTextTranslator(),
         settingsRepository: fakeSettings(),
         languageRepository: fakeLanguages(),
         wordRepository: words,

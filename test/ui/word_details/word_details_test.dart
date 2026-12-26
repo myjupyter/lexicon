@@ -45,6 +45,7 @@ void main() {
     final words = FakeWordRepository([englishReceive(), russianRun()]);
     await tester.pumpWidget(
       LexiconApp(
+        textTranslator: FakeTextTranslator(),
         settingsRepository: fakeSettings(),
         languageRepository: fakeLanguages(),
         wordRepository: words,
@@ -65,6 +66,7 @@ void main() {
     final queue = FakeWordQueue(words);
     await tester.pumpWidget(
       LexiconApp(
+        textTranslator: FakeTextTranslator(),
         settingsRepository: fakeSettings(),
         languageRepository: fakeLanguages(),
         wordRepository: words,
@@ -104,6 +106,7 @@ void main() {
     final words = FakeWordRepository([saved]);
     await tester.pumpWidget(
       LexiconApp(
+        textTranslator: FakeTextTranslator(),
         settingsRepository: fakeSettings(),
         languageRepository: fakeLanguages([Language.fr]),
         wordRepository: words,
@@ -454,6 +457,7 @@ void main() {
     if (outcome != null) queue.onChoose = (_) async => outcome;
     await tester.pumpWidget(
       LexiconApp(
+        textTranslator: FakeTextTranslator(),
         settingsRepository: fakeSettings(),
         languageRepository: fakeLanguages([Language.fr]),
         wordRepository: words,

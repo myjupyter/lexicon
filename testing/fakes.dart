@@ -11,9 +11,11 @@ import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/text_tokens.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_cursor.dart';
 import 'package:lexicon/domain/models/word_variant.dart';
+import 'package:lexicon/domain/use_cases/context/text_translator.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -283,6 +285,22 @@ class FakeCategoryRepository extends Fake implements CategoryRepository {
   }
 }
 
+class FakeTextTranslator extends Fake implements TextTranslator {
+  final translatedTexts = <String>[];
+  Future<TextTranslation> Function(String text) onTranslate = (_) async =>
+      const Translated('Перевод текста.');
+
+  @override
+  Future<TextTranslation> translate(
+    String text, {
+    required Language studied,
+    required Language native,
+  }) {
+    translatedTexts.add(text);
+    return onTranslate(text);
+  }
+}
+
 class FakeWordQueue extends Fake implements WordQueue {
   FakeWordQueue([FakeWordRepository? repository])
     : repository = repository ?? FakeWordRepository();
@@ -356,6 +374,25 @@ class FakeWordQueue extends Fake implements WordQueue {
   Future<AddedWord> add(String input) {
     addedInputs.add(input);
     return onAdd!(input);
+  }
+
+  final textSaves =
+      <({String text, List<String> words, String? translation})>[];
+  bool needsApiKey = false;
+
+  @override
+  Future<bool> addFromText({
+    required Language language,
+    required String text,
+    required List<SelectedExpression> expressions,
+    String? translation,
+  }) async {
+    textSaves.add((
+      text: text,
+      words: [for (final each in expressions) each.text],
+      translation: translation,
+    ));
+    return needsApiKey;
   }
 
   @override

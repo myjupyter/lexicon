@@ -22,8 +22,8 @@ Every task ends with `flutter analyze` and `flutter test` clean and a short comm
 
 ## 4. UI
 
-- [ ] 4.1 Build the text screen bloc and input with the 2000 character limit and translation states; verify with bloc and widget tests
-- [ ] 4.2 Add word selection, expression mode, chips and saving, including the missing-key dialog; verify with widget tests
+- [x] 4.1 Build the text screen bloc and input with the 2000 character limit and translation states; verify with bloc and widget tests
+- [x] 4.2 Add word selection, expression mode, chips and saving, including the missing-key dialog; verify with widget tests
 - [ ] 4.3 Add the long-press target on the add button and "From text" in the add-word sheet; verify with widget tests for release on and off the target
 - [ ] 4.4 Show texts with highlights and the matched sense mark on the word card; verify with widget tests for one, several and no texts
 
