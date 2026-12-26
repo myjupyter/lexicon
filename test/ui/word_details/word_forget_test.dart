@@ -1,0 +1,67 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/ui/lexicon_app.dart';
+
+import '../../../testing/fakes.dart';
+import '../../../testing/sample_words.dart';
+
+void main() {
+  final now = DateTime(2026, 3, 10);
+  const key = ('run-id', ExerciseType.cards);
+
+  Future<FakePracticeRepository> openWord(
+    WidgetTester tester, {
+    required bool isPractised,
+  }) async {
+    final words = FakeWordRepository([russianRun()]);
+    final repository = FakePracticeRepository(words);
+    if (isPractised) {
+      repository.progress[key] = WordProgress(
+        wordId: 'run-id',
+        exercise: ExerciseType.cards,
+        halfPoints: 10,
+        fullStreak: 2,
+        dueDay: practiceDay(now) + 21,
+        learnedAt: now,
+      );
+    }
+    await tester.pumpWidget(
+      LexiconApp(
+        practice: fakePractice(repository, () => now),
+        textTranslator: FakeTextTranslator(),
+        contextRepository: FakeContextRepository(),
+        settingsRepository: fakeSettings(),
+        languageRepository: fakeLanguages(),
+        wordRepository: words,
+        categoryRepository: FakeCategoryRepository(),
+        wordQueue: FakeWordQueue(words),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('run  /'));
+    await tester.pumpAndSettle();
+    return repository;
+  }
+
+  testWidgets('restarts a learned word after confirmation', (tester) async {
+    final repository = await openWord(tester, isPractised: true);
+
+    await tester.tap(find.text('Forgot'));
+    await tester.pumpAndSettle();
+    expect(repository.progress[key]!.halfPoints, 10);
+    await tester.tap(find.text('Start again'));
+    await tester.pumpAndSettle();
+
+    final progress = repository.progress[key]!;
+    expect(progress.halfPoints, 0);
+    expect(progress.isLearned, isFalse);
+    expect(progress.dueDay, practiceDay(now));
+    expect(repository.events.single.result, ReviewResult.forgotten);
+  });
+
+  testWidgets('offers nothing to forget for a new word', (tester) async {
+    await openWord(tester, isPractised: false);
+
+    expect(find.text('Forgot'), findsNothing);
+  });
+}

@@ -8,12 +8,14 @@ import '../../../domain/models/language.dart';
 import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/models/word_group.dart';
+import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../conjugation/widgets/conjugation_screen.dart';
 import '../../core/run_state_text.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../view_models/word_categories_bloc.dart';
 import '../view_models/word_details_bloc.dart';
+import '../view_models/word_practice_bloc.dart';
 import '../view_models/word_texts_bloc.dart';
 import 'other_variants.dart';
 import 'run_state_card.dart';
@@ -49,6 +51,12 @@ class WordDetailsScreen extends StatelessWidget {
                 wordId: wordId,
               )..add(const WordTextsRequested()),
             ),
+            BlocProvider(
+              create: (context) => WordPracticeBloc(
+                practice: context.read<Practice>(),
+                wordId: wordId,
+              )..add(const WordPracticeRequested()),
+            ),
           ],
           child: const WordDetailsScreen(),
         ),
@@ -62,6 +70,17 @@ class WordDetailsScreen extends StatelessWidget {
     );
     if ((isConfirmed ?? false) && !bloc.isClosed) {
       bloc.add(const WordDeletionConfirmed());
+    }
+  }
+
+  Future<void> _confirmForgetting(BuildContext context, String lemma) async {
+    final bloc = context.read<WordPracticeBloc>();
+    final isConfirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => _ForgetDialog(lemma: lemma),
+    );
+    if ((isConfirmed ?? false) && !bloc.isClosed) {
+      bloc.add(const WordForgetConfirmed());
     }
   }
 
@@ -116,6 +135,13 @@ class WordDetailsScreen extends StatelessWidget {
       builder: (context, state) => Scaffold(
         appBar: AppBar(
           actions: [
+            if (state case WordDetailsLoaded(:final saved)
+                when context.watch<WordPracticeBloc>().state.isPractised)
+              TextButton(
+                onPressed: () =>
+                    _confirmForgetting(context, saved.word.headword),
+                child: const Text('Forgot'),
+              ),
             if (state case WordDetailsLoaded(:final saved))
               IconButton(
                 tooltip: 'Delete',
@@ -244,6 +270,30 @@ class _WordCard extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _ForgetDialog extends StatelessWidget {
+  const _ForgetDialog({required this.lemma});
+
+  final String lemma;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Forgot “$lemma”?'),
+      content: const Text('Practice of this word will start again from zero.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Start again'),
+        ),
+      ],
     );
   }
 }
