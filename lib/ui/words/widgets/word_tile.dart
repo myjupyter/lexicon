@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/models/word_group.dart';
+import '../../core/run_state_text.dart';
 
 class WordTile extends StatelessWidget {
   const WordTile({super.key, required this.saved, required this.onTap});
@@ -43,10 +45,49 @@ class WordTile extends StatelessWidget {
           ],
         ),
       ),
-      subtitle: preview == null
+      subtitle: preview == null && saved.isFinished
           ? null
-          : Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (preview != null)
+                  Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis),
+                if (!saved.isFinished) _StateMark(run: saved.run!),
+              ],
+            ),
       onTap: onTap,
+    );
+  }
+}
+
+class _StateMark extends StatelessWidget {
+  const _StateMark({required this.run});
+
+  final PipelineRun run;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final (icon, color) = switch (run.status) {
+      PipelineStatus.failed => (Icons.error_outline, colors.error),
+      PipelineStatus.needsInput => (Icons.help_outline, colors.error),
+      PipelineStatus.running => (Icons.autorenew, colors.primary),
+      PipelineStatus.pending ||
+      PipelineStatus.done => (Icons.schedule, colors.onSurfaceVariant),
+    };
+    return Row(
+      spacing: 4,
+      children: [
+        Icon(icon, size: 16, color: color),
+        Flexible(
+          child: Text(
+            runStateText(run),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: color),
+          ),
+        ),
+      ],
     );
   }
 }

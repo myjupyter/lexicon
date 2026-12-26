@@ -93,7 +93,19 @@ class FakeWordQueue extends Fake implements WordQueue {
 
   final FakeWordRepository repository;
   final addedInputs = <String>[];
+  final retriedIds = <String>[];
+  final acceptedIds = <String>[];
   Future<AddedWord> Function(String input)? onAdd;
+  Future<String> Function(String wordId)? onAccept;
+
+  @override
+  Future<void> retry(String wordId) async => retriedIds.add(wordId);
+
+  @override
+  Future<String> acceptSuggestion(String wordId) {
+    acceptedIds.add(wordId);
+    return onAccept?.call(wordId) ?? Future.value(wordId);
+  }
 
   @override
   Future<AddedWord> add(String input) {

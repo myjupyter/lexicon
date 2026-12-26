@@ -5,9 +5,10 @@ import '../../../domain/models/word_group.dart';
 import 'sense_card.dart';
 
 class WordGroupSection extends StatelessWidget {
-  const WordGroupSection({super.key, required this.group});
+  const WordGroupSection({super.key, required this.group, this.stateText});
 
   final WordGroup group;
+  final String? stateText;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +33,13 @@ class WordGroupSection extends StatelessWidget {
         ),
         for (final sense in group.senses ?? const <WordSense>[])
           SenseCard(sense: sense),
+        if (stateText case final stateText?)
+          Text(
+            stateText,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
       ],
     );
   }

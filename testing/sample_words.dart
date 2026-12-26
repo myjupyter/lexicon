@@ -71,3 +71,55 @@ SavedWord englishReceive() => SavedWord(
     createdAt: DateTime(2026, 1, 2),
   ),
 );
+
+PipelineRun runState(
+  PipelineStatus status, {
+  String wordId = 'run-id',
+  StepError? error,
+  String? suggestion,
+}) => PipelineRun(
+  id: 'pipeline-$wordId',
+  wordId: wordId,
+  type: 'enrich',
+  status: status,
+  error: error,
+  suggestion: suggestion,
+  createdAt: DateTime(2026),
+);
+
+SavedWord unfilledWord(
+  PipelineRun run, {
+  String id = 'run-id',
+  String enteredWord = 'recieve',
+}) => SavedWord(
+  word: Word(
+    id: id,
+    enteredWord: enteredWord,
+    studiedLanguage: Language.en,
+    nativeLanguage: Language.ru,
+    modelId: 'test-model',
+    createdAt: DateTime(2026),
+  ),
+  run: run,
+);
+
+SavedWord partlyFilledRecord(PipelineRun run) => SavedWord(
+  word: Word(
+    id: 'run-id',
+    enteredWord: 'record',
+    lemma: 'record',
+    studiedLanguage: Language.en,
+    nativeLanguage: Language.ru,
+    groups: const [
+      WordGroup(
+        partOfSpeech: PartOfSpeech.noun,
+        transcription: '/ˈrɛkərd/',
+        senses: [runSense],
+      ),
+      WordGroup(partOfSpeech: PartOfSpeech.verb, transcription: '/rɪˈkɔrd/'),
+    ],
+    modelId: 'test-model',
+    createdAt: DateTime(2026),
+  ),
+  run: run,
+);

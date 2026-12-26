@@ -17,6 +17,14 @@ final class WordDeletionConfirmed extends WordDetailsEvent {
   const WordDeletionConfirmed();
 }
 
+final class WordRetryRequested extends WordDetailsEvent {
+  const WordRetryRequested();
+}
+
+final class WordSuggestionAccepted extends WordDetailsEvent {
+  const WordSuggestionAccepted();
+}
+
 @immutable
 sealed class WordDetailsState {
   const WordDetailsState();
@@ -52,6 +60,15 @@ final class WordDetailsDeleted extends WordDetailsState {
   const WordDetailsDeleted();
 }
 
+final class WordDetailsReplaced extends WordDetailsState {
+  const WordDetailsReplaced(this.wordId);
+
+  final String wordId;
+
+  @override
+  Object? get _fields => (runtimeType, wordId);
+}
+
 class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
   WordDetailsBloc({
     required this._words,
@@ -60,12 +77,15 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
   }) : super(const WordDetailsLoading()) {
     on<WordDetailsRequested>(_onRequested);
     on<WordDeletionConfirmed>(_onDeletionConfirmed);
+    on<WordRetryRequested>((event, emit) => _queue.retry(_wordId));
+    on<WordSuggestionAccepted>(_onSuggestionAccepted);
   }
 
   final WordRepository _words;
   final WordQueue _queue;
   final String _wordId;
   bool _isDeleting = false;
+  bool _isAcceptingSuggestion = false;
 
   Future<void> _onRequested(
     WordDetailsRequested event,
@@ -74,6 +94,7 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
     _words.watchWord(_wordId),
     onData: (saved) {
       if (saved != null) return WordDetailsLoaded(saved);
+      if (_isAcceptingSuggestion) return state;
       return _isDeleting
           ? const WordDetailsDeleted()
           : const WordDetailsMissing();
@@ -87,5 +108,18 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
     _isDeleting = true;
     await _queue.delete(_wordId);
     emit(const WordDetailsDeleted());
+  }
+
+  Future<void> _onSuggestionAccepted(
+    WordSuggestionAccepted event,
+    Emitter<WordDetailsState> emit,
+  ) async {
+    _isAcceptingSuggestion = true;
+    final shownId = await _queue.acceptSuggestion(_wordId);
+    if (shownId == _wordId) {
+      _isAcceptingSuggestion = false;
+    } else {
+      emit(WordDetailsReplaced(shownId));
+    }
   }
 }

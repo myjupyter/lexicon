@@ -1,0 +1,33 @@
+import '../../domain/models/pipeline.dart';
+
+String runStateText(PipelineRun run) => switch (run.status) {
+  PipelineStatus.pending => switch (run.error) {
+    final error? => 'Waiting · ${stepErrorText(error)}',
+    null => 'Waiting',
+  },
+  PipelineStatus.running => 'In progress',
+  PipelineStatus.failed => 'Failed · ${stepErrorText(run.error!)}',
+  PipelineStatus.needsInput => switch (run.suggestion) {
+    final suggestion? => 'Did you mean “$suggestion”?',
+    null => stepErrorText(run.error!),
+  },
+  PipelineStatus.done => '',
+};
+
+String stepErrorText(StepError error) => switch (error) {
+  StepError.invalidOutput => 'The model returned an invalid response',
+  StepError.serverError => 'Gemini is having problems',
+  StepError.rateLimited => 'The free limit is reached',
+  StepError.network => 'Needs an internet connection',
+  StepError.invalidKey => 'Your Gemini API key is invalid',
+  StepError.missingKey => 'Needs a Gemini API key',
+  StepError.regionUnsupported => 'Gemini is unavailable in your region',
+  StepError.blocked => 'Blocked by safety filters',
+  StepError.misspelled => 'This looks misspelled',
+  StepError.wrongLanguage => 'This is not an English word',
+  StepError.notAWord => 'This does not look like a word',
+  StepError.unexpected => 'Something went wrong',
+};
+
+bool isFixedInSettings(StepError? error) =>
+    error == StepError.invalidKey || error == StepError.missingKey;

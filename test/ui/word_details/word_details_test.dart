@@ -1,5 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/word_details/view_models/word_details_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,4 +104,108 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('run  /'), findsOneWidget);
   });
+
+  Future<FakeWordQueue> openUnfinished(
+    WidgetTester tester,
+    SavedWord saved,
+  ) async {
+    final words = FakeWordRepository([saved, englishReceive()]);
+    final queue = FakeWordQueue(words);
+    await tester.pumpWidget(
+      LexiconApp(
+        settingsRepository: fakeSettings(),
+        wordRepository: words,
+        wordQueue: queue,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining(saved.word.headword));
+    await tester.pumpAndSettle();
+    return queue;
+  }
+
+  testWidgets('shows filled groups and the state of the others', (
+    tester,
+  ) async {
+    final queue = await openUnfinished(
+      tester,
+      partlyFilledRecord(
+        runState(PipelineStatus.failed, error: StepError.invalidOutput),
+      ),
+    );
+
+    expect(find.text('/ˈrɛkərd/'), findsWidgets);
+    expect(find.text('/rɪˈkɔrd/'), findsOneWidget);
+    expect(find.text('Быстро двигаться на ногах.'), findsOneWidget);
+    expect(
+      find.text('Failed · The model returned an invalid response'),
+      findsNWidgets(2),
+    );
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    expect(queue.retriedIds, ['run-id']);
+  });
+
+  testWidgets('offers the suggestion and deletion for a misspelled word', (
+    tester,
+  ) async {
+    final queue = await openUnfinished(
+      tester,
+      unfilledWord(
+        runState(
+          PipelineStatus.needsInput,
+          error: StepError.misspelled,
+          suggestion: 'receipt',
+        ),
+      ),
+    );
+
+    expect(find.text('Retry'), findsNothing);
+    await tester.tap(find.text('Use “receipt”'));
+    await tester.pump();
+    expect(queue.acceptedIds, ['run-id']);
+
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(queue.repository.words, [englishReceive()]);
+  });
+
+  testWidgets('an invalid key leads to settings', (tester) async {
+    await openUnfinished(
+      tester,
+      unfilledWord(
+        runState(PipelineStatus.pending, error: StepError.invalidKey),
+      ),
+    );
+
+    await tester.tap(find.text('Open settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Studied language'), findsOneWidget);
+  });
+
+  blocTest(
+    'accepting an already saved suggestion moves to that word',
+    build: () {
+      final words = FakeWordRepository([russianRun()]);
+      final queue = FakeWordQueue(words);
+      queue.onAccept = (wordId) async {
+        await words.delete(wordId);
+        return 'receive-id';
+      };
+      return WordDetailsBloc(words: words, queue: queue, wordId: 'run-id');
+    },
+    act: (bloc) async {
+      bloc.add(const WordDetailsRequested());
+      await pumpEventQueue();
+      bloc.add(const WordSuggestionAccepted());
+    },
+    expect: () => [
+      WordDetailsLoaded(russianRun()),
+      const WordDetailsReplaced('receive-id'),
+    ],
+  );
 }

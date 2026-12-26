@@ -2,9 +2,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/word_repository.dart';
+import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/use_cases/word_queue.dart';
+import '../../core/run_state_text.dart';
+import '../../settings/widgets/settings_screen.dart';
 import '../view_models/word_details_bloc.dart';
+import 'run_state_card.dart';
 import 'word_group_section.dart';
 
 class WordDetailsScreen extends StatelessWidget {
@@ -35,8 +39,20 @@ class WordDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<WordDetailsBloc, WordDetailsState>(
-      listenWhen: (_, state) => state is WordDetailsDeleted,
-      listener: (context, _) => Navigator.pop(context),
+      listenWhen: (_, state) =>
+          state is WordDetailsDeleted || state is WordDetailsReplaced,
+      listener: (context, state) {
+        if (state case WordDetailsReplaced(:final wordId)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('This word is already in your dictionary.'),
+            ),
+          );
+          Navigator.pushReplacement(context, WordDetailsScreen.route(wordId));
+        } else {
+          Navigator.pop(context);
+        }
+      },
       builder: (context, state) => Scaffold(
         appBar: AppBar(
           actions: [
@@ -55,7 +71,8 @@ class WordDetailsScreen extends StatelessWidget {
           WordDetailsMissing() => const Center(
             child: Text('This word is no longer saved.'),
           ),
-          WordDetailsDeleted() => const SizedBox.shrink(),
+          WordDetailsDeleted() ||
+          WordDetailsReplaced() => const SizedBox.shrink(),
           WordDetailsLoaded(:final saved) => _WordCard(saved: saved),
         },
       ),
@@ -67,6 +84,16 @@ class _WordCard extends StatelessWidget {
   const _WordCard({required this.saved});
 
   final SavedWord saved;
+
+  String? _stateTextFor(int index) {
+    final groups = saved.word.groups;
+    final run = saved.run;
+    if (groups[index].senses != null || run == null) return null;
+    if (index == groups.indexWhere((group) => group.senses == null)) {
+      return runStateText(run);
+    }
+    return run.status == PipelineStatus.failed ? 'Not filled yet' : 'Waiting';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +116,20 @@ class _WordCard extends StatelessWidget {
           Text(word.headword, style: theme.textTheme.headlineMedium),
           if (word.wasEnteredDifferently)
             Text('Entered as “${word.enteredWord}”', style: secondaryText),
-          for (final group in word.groups) WordGroupSection(group: group),
+          if (!saved.isFinished)
+            RunStateCard(
+              run: saved.run!,
+              onRetry: () => context.read<WordDetailsBloc>().add(
+                const WordRetryRequested(),
+              ),
+              onAcceptSuggestion: () => context.read<WordDetailsBloc>().add(
+                const WordSuggestionAccepted(),
+              ),
+              onOpenSettings: () =>
+                  Navigator.push(context, SettingsScreen.route()),
+            ),
+          for (final (index, group) in word.groups.indexed)
+            WordGroupSection(group: group, stateText: _stateTextFor(index)),
         ],
       ),
     );
