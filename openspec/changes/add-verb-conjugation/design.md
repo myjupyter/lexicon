@@ -23,7 +23,7 @@ Builds on details from `add-word-details` (verb type, auxiliary, participles, pr
 
 **Storage.** Only fetched tables are saved, as `WordGroup.conjugation` (`{tense: [cells]}`) in `groupsJson`. Built tenses are computed on display.
 
-**Screen.** A separate screen lists tenses grouped by mood.
+**Screen.** A separate screen has a tab per mood (French) or time (English). Each tab shows one table with persons as rows and related tenses as columns, such as a simple tense and its compound; chips switch the table when a tab has more than one.
 
 ## Risks / Trade-offs
 

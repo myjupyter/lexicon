@@ -10,7 +10,7 @@ const _tables = [
     'present',
     'présent de l\'indicatif',
     _persons,
-    Mood.indicative,
+    'Indicative',
     'Présent',
     'Passé composé',
   ),
@@ -18,7 +18,7 @@ const _tables = [
     'imparfait',
     'imparfait de l\'indicatif',
     _persons,
-    Mood.indicative,
+    'Indicative',
     'Imparfait',
     'Plus-que-parfait',
   ),
@@ -26,7 +26,7 @@ const _tables = [
     'passe_simple',
     'passé simple',
     _persons,
-    Mood.indicative,
+    'Indicative',
     'Passé simple',
     'Passé antérieur',
   ),
@@ -34,7 +34,7 @@ const _tables = [
     'futur',
     'futur simple',
     _persons,
-    Mood.indicative,
+    'Indicative',
     'Futur simple',
     'Futur antérieur',
   ),
@@ -42,7 +42,7 @@ const _tables = [
     'conditionnel',
     'conditionnel présent',
     _persons,
-    Mood.conditional,
+    'Conditional',
     'Présent',
     'Passé',
   ),
@@ -50,7 +50,7 @@ const _tables = [
     'subjonctif_present',
     'subjonctif présent',
     _persons,
-    Mood.subjunctive,
+    'Subjunctive',
     'Présent',
     'Passé',
   ),
@@ -58,7 +58,7 @@ const _tables = [
     'subjonctif_imparfait',
     'subjonctif imparfait',
     _persons,
-    Mood.subjunctive,
+    'Subjunctive',
     'Imparfait',
     'Plus-que-parfait',
   ),
@@ -66,7 +66,7 @@ const _tables = [
     _imperative,
     'impératif présent',
     _imperativePersons,
-    Mood.imperative,
+    'Imperative',
     'Présent',
     'Passé',
   ),
@@ -121,12 +121,12 @@ class _Table extends TableSpec {
     super.key,
     super.name,
     super.persons,
-    this.mood,
+    this.tab,
     this.label,
     this.compoundLabel,
   );
 
-  final Mood mood;
+  final String tab;
   final String label;
   final String compoundLabel;
 }
@@ -164,42 +164,38 @@ class FrenchConjugation extends ConjugationBuilder {
             if (cell.isNotEmpty) table.persons[index],
     };
     return [
-      for (final mood in Mood.values)
-        for (final table in _tables.where((table) => table.mood == mood)) ...[
-          ?_tense(mood, table.label, fetched[table.key] ?? const []),
-          if (participle != null)
-            for (final auxiliary in auxiliaries)
-              ?_tense(
-                mood,
-                auxiliaries.length == 1
-                    ? table.compoundLabel
-                    : '${table.compoundLabel} ($auxiliary)',
-                table.key == _imperative
-                    ? _compoundImperative(
-                        auxiliary,
-                        participle,
-                        fetched[table.key] ?? const [],
-                        isPronominal: isPronominal,
-                      )
-                    : _compound(
-                        table,
-                        auxiliary,
-                        participle,
-                        existingPersons,
-                        isPronominal: isPronominal,
-                      ),
-              ),
-        ],
+      for (final table in _tables) ...[
+        ?_tense(table, table.label, fetched[table.key] ?? const []),
+        if (participle != null)
+          for (final auxiliary in auxiliaries)
+            ?_tense(
+              table,
+              auxiliaries.length == 1
+                  ? table.compoundLabel
+                  : '${table.compoundLabel} ($auxiliary)',
+              table.key == _imperative
+                  ? _compoundImperative(
+                      auxiliary,
+                      participle,
+                      fetched[table.key] ?? const [],
+                      isPronominal: isPronominal,
+                    )
+                  : _compound(
+                      table,
+                      auxiliary,
+                      participle,
+                      existingPersons,
+                      isPronominal: isPronominal,
+                    ),
+            ),
+      ],
     ];
   }
 
-  Tense? _tense(Mood mood, String name, List<String> cells) {
-    final existing = [
-      for (final cell in cells)
-        if (cell.isNotEmpty) cell,
-    ];
-    return existing.isEmpty ? null : Tense(mood, name, existing);
-  }
+  Tense? _tense(_Table table, String name, List<String> cells) =>
+      cells.every((cell) => cell.isEmpty)
+      ? null
+      : Tense(tab: table.tab, group: table.label, name: name, cells: cells);
 
   List<String> _compound(
     _Table table,
@@ -222,7 +218,9 @@ class FrenchConjugation extends ConjugationBuilder {
               _auxiliaryForms[auxiliary]![table.key]![index],
             _agreed(participle, person, auxiliary),
           ].join(' '),
-        ),
+        )
+      else
+        '',
   ];
 
   List<String> _compoundImperative(
@@ -233,9 +231,10 @@ class FrenchConjugation extends ConjugationBuilder {
   }) => [
     if (!isPronominal)
       for (final (index, cell) in simpleCells.indexed)
-        if (cell.isNotEmpty)
-          '${_auxiliaryForms[auxiliary]![_imperative]![index]} '
-              '${_agreed(participle, _imperativePersons[index], auxiliary)}',
+        cell.isEmpty
+            ? ''
+            : '${_auxiliaryForms[auxiliary]![_imperative]![index]} '
+                  '${_agreed(participle, _imperativePersons[index], auxiliary)}',
   ];
 
   String _withSubject(String person, String rest) =>

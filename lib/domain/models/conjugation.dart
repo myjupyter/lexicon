@@ -2,8 +2,6 @@ import 'package:flutter/foundation.dart';
 
 import 'word_group.dart';
 
-enum Mood { indicative, conditional, subjunctive, imperative }
-
 @immutable
 class TableSpec {
   const TableSpec(this.key, this.name, this.persons);
@@ -17,21 +15,28 @@ typedef ConjugationTables = Map<String, List<String>>;
 
 @immutable
 class Tense {
-  const Tense(this.mood, this.name, this.cells);
+  const Tense({
+    required this.tab,
+    required this.group,
+    required this.name,
+    required this.cells,
+  });
 
-  final Mood mood;
+  final String tab;
+  final String group;
   final String name;
   final List<String> cells;
 
   @override
   bool operator ==(Object other) =>
       other is Tense &&
-      other.mood == mood &&
+      other.tab == tab &&
+      other.group == group &&
       other.name == name &&
       listEquals(other.cells, cells);
 
   @override
-  int get hashCode => Object.hash(mood, name, Object.hashAll(cells));
+  int get hashCode => Object.hash(tab, group, name, Object.hashAll(cells));
 }
 
 abstract class ConjugationBuilder {

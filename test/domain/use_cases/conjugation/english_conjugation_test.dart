@@ -23,7 +23,7 @@ void main() {
 
   Map<String, List<String>> build(String lemma, GroupDetails details) => {
     for (final tense in builder.build(lemma: lemma, details: details))
-      tense.name: tense.cells,
+      '${tense.tab} ${tense.name}': tense.cells,
   };
 
   test('builds every tense of a regular verb without a request', () {
@@ -39,19 +39,19 @@ void main() {
 
     expect(builder.requestedTables, isEmpty);
     expect(tenses, hasLength(16));
-    expect(tenses['Present simple'], [
+    expect(tenses['Present Simple'], [
       'I walk',
       'you walk',
       'she walks',
       'we walk',
       'they walk',
     ]);
-    expect(tenses['Present continuous']!.first, 'I am walking');
-    expect(tenses['Past perfect continuous']!.first, 'I had been walking');
-    expect(tenses['Future simple']!.first, 'I will walk');
-    expect(tenses['Future perfect']![2], 'she will have walked');
+    expect(tenses['Present Continuous']!.first, 'I am walking');
+    expect(tenses['Past Perfect continuous']!.first, 'I had been walking');
+    expect(tenses['Future Simple']!.first, 'I will walk');
+    expect(tenses['Future Perfect']![2], 'she will have walked');
     expect(
-      tenses['Conditional perfect continuous']!.first,
+      tenses['Conditional Perfect continuous']!.first,
       'I would have been walking',
     );
   });
@@ -68,8 +68,8 @@ void main() {
       ),
     );
 
-    expect(tenses['Past simple']![2], 'she went');
-    expect(tenses['Present perfect']![2], 'she has gone');
+    expect(tenses['Past Simple']![2], 'she went');
+    expect(tenses['Present Perfect']![2], 'she has gone');
   });
 
   test('conjugates be', () {
@@ -84,9 +84,9 @@ void main() {
       ),
     );
 
-    expect(tenses['Present simple']!.take(3), ['I am', 'you are', 'she is']);
-    expect(tenses['Past simple']!.take(3), ['I was', 'you were', 'she was']);
-    expect(tenses['Future simple']!.first, 'I will be');
+    expect(tenses['Present Simple']!.take(3), ['I am', 'you are', 'she is']);
+    expect(tenses['Past Simple']!.take(3), ['I was', 'you were', 'she was']);
+    expect(tenses['Future Simple']!.first, 'I will be');
   });
 
   test('does not cover a modal verb', () {

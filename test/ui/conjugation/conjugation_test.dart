@@ -5,6 +5,7 @@ import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
 import '../../../testing/sample_words.dart';
@@ -103,22 +104,51 @@ void main() {
     expect(find.text('Conjugation'), findsNothing);
   });
 
-  testWidgets('shows every English tense without waiting', (tester) async {
+  void expectShown(List<String> texts) {
+    for (final text in texts) {
+      expect(find.text(text), findsAtLeastNWidgets(1), reason: text);
+    }
+  }
+
+  testWidgets('shows English tenses in a tab for each time', (tester) async {
     await openConjugation(tester, verb('go', details: englishDetails()));
 
-    for (final text in [
-      'Indicative',
-      'Conditional',
-      'Present simple',
-      'she goes',
-      'she has gone',
-      'Conditional perfect continuous',
-    ]) {
-      expect(find.text(text), findsOneWidget, reason: text);
-    }
+    expectShown(['Present', 'Past', 'Future', 'Conditional']);
+    expectShown(['she goes', 'she is going']);
+    expect(find.text('she has gone'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Perfect'));
+    await tester.pumpAndSettle();
+    expectShown(['she has gone', 'she has been going']);
+
+    await tester.tap(find.widgetWithText(Tab, 'Past'));
+    await tester.pumpAndSettle();
+    expectShown(['she went', 'she was going']);
   });
 
-  testWidgets('shows a saved French conjugation', (tester) async {
+  testWidgets('fits a tense table on a phone without scrolling', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openConjugation(tester, verb('go', details: englishDetails()));
+
+    final page = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byType(TabBarView),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        ),
+      ),
+    );
+
+    expect(page.position.maxScrollExtent, 0);
+  });
+
+  testWidgets('shows a saved French conjugation as a table', (tester) async {
     await openConjugation(
       tester,
       verb(
@@ -131,9 +161,14 @@ void main() {
       ),
     );
 
-    for (final text in ['Présent', 'j\'aime', 'Passé composé', 'j\'ai aimé']) {
-      expect(find.text(text), findsOneWidget, reason: text);
-    }
+    expect(find.byType(Table), findsOneWidget);
+    expectShown([
+      'Indicative',
+      'Présent',
+      'j\'aime',
+      'Passé composé',
+      'j\'ai aimé',
+    ]);
   });
 
   testWidgets('shows progress until a French conjugation arrives', (

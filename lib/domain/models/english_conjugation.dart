@@ -45,55 +45,53 @@ class EnglishConjugation extends ConjugationBuilder {
         ? _be['past']!
         : [for (final _ in _persons) form('past')];
 
-    List<String> cells(List<String> verbs, [String rest = '']) => [
-      for (final (index, person) in _persons.indexed)
-        '$person ${verbs[index]}$rest',
-    ];
     List<String> every(String verb) => [for (final _ in _persons) verb];
-    Tense tense(
-      Mood mood,
-      String name,
-      List<String> verbs, [
-      String rest = '',
-    ]) => Tense(mood, name, cells(verbs, rest));
-    List<Tense> modal(Mood mood, String prefix, String auxiliary) => [
-      tense(mood, '$prefix simple', every(auxiliary), ' $lemma'),
-      tense(mood, '$prefix continuous', every(auxiliary), ' be $ing'),
-      tense(mood, '$prefix perfect', every(auxiliary), ' have $participle'),
-      tense(
-        mood,
-        '$prefix perfect continuous',
-        every(auxiliary),
-        ' have been $ing',
-      ),
+    List<Tense> tenses(
+      String tab,
+      String group,
+      List<(String, List<String>, String)> columns,
+    ) => [
+      for (final (name, verbs, rest) in columns)
+        Tense(
+          tab: tab,
+          group: group,
+          name: name,
+          cells: [
+            for (final (index, person) in _persons.indexed)
+              '$person ${verbs[index]}$rest',
+          ],
+        ),
+    ];
+    List<Tense> modal(String tab, String auxiliary) => [
+      ...tenses(tab, 'Simple', [
+        ('Simple', every(auxiliary), ' $lemma'),
+        ('Continuous', every(auxiliary), ' be $ing'),
+      ]),
+      ...tenses(tab, 'Perfect', [
+        ('Perfect', every(auxiliary), ' have $participle'),
+        ('Perfect continuous', every(auxiliary), ' have been $ing'),
+      ]),
     ];
 
     return [
-      tense(Mood.indicative, 'Present simple', present),
-      tense(Mood.indicative, 'Present continuous', _be['present']!, ' $ing'),
-      tense(
-        Mood.indicative,
-        'Present perfect',
-        _have['present']!,
-        ' $participle',
-      ),
-      tense(
-        Mood.indicative,
-        'Present perfect continuous',
-        _have['present']!,
-        ' been $ing',
-      ),
-      tense(Mood.indicative, 'Past simple', past),
-      tense(Mood.indicative, 'Past continuous', _be['past']!, ' $ing'),
-      tense(Mood.indicative, 'Past perfect', _have['past']!, ' $participle'),
-      tense(
-        Mood.indicative,
-        'Past perfect continuous',
-        _have['past']!,
-        ' been $ing',
-      ),
-      ...modal(Mood.indicative, 'Future', 'will'),
-      ...modal(Mood.conditional, 'Conditional', 'would'),
+      ...tenses('Present', 'Simple', [
+        ('Simple', present, ''),
+        ('Continuous', _be['present']!, ' $ing'),
+      ]),
+      ...tenses('Present', 'Perfect', [
+        ('Perfect', _have['present']!, ' $participle'),
+        ('Perfect continuous', _have['present']!, ' been $ing'),
+      ]),
+      ...tenses('Past', 'Simple', [
+        ('Simple', past, ''),
+        ('Continuous', _be['past']!, ' $ing'),
+      ]),
+      ...tenses('Past', 'Perfect', [
+        ('Perfect', _have['past']!, ' $participle'),
+        ('Perfect continuous', _have['past']!, ' been $ing'),
+      ]),
+      ...modal('Future', 'will'),
+      ...modal('Conditional', 'would'),
     ];
   }
 }

@@ -6,7 +6,7 @@ French verbs change with person and tense, and learners need the whole paradigm 
 
 ## What Changes
 
-- A verb group gets a "Conjugation" action that opens all tenses at once.
+- A verb group gets a "Conjugation" action that opens all tenses on one screen, as tables in tabs.
 - French: on first use, one request fetches the simple tenses; compound tenses are built in the app from the auxiliary and past participle. The result is saved.
 - English: all tenses are built in the app from the saved forms, with no request.
 - A requested conjugation runs before other waiting work.

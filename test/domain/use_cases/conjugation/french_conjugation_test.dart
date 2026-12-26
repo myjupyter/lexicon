@@ -30,13 +30,13 @@ void main() {
           details: details,
           fetched: fetched(only: only),
         ))
-          '${tense.mood.name} ${tense.name}': tense.cells,
+          '${tense.tab} ${tense.name}': tense.cells,
       };
 
   test('builds compound tenses with avoir', () {
     final tenses = build(details('aimé'));
 
-    expect(tenses['indicative Passé composé'], [
+    expect(tenses['Indicative Passé composé'], [
       'j\'ai aimé',
       'tu as aimé',
       'il a aimé',
@@ -44,17 +44,17 @@ void main() {
       'vous avez aimé',
       'ils ont aimé',
     ]);
-    expect(tenses['indicative Plus-que-parfait']!.first, 'j\'avais aimé');
-    expect(tenses['indicative Passé antérieur']!.first, 'j\'eus aimé');
-    expect(tenses['indicative Futur antérieur']!.first, 'j\'aurai aimé');
-    expect(tenses['conditional Passé']!.first, 'j\'aurais aimé');
-    expect(tenses['subjunctive Passé']!.first, 'j\'aie aimé');
-    expect(tenses['subjunctive Plus-que-parfait']!.first, 'j\'eusse aimé');
-    expect(tenses['imperative Passé'], ['aie aimé', 'ayons aimé', 'ayez aimé']);
+    expect(tenses['Indicative Plus-que-parfait']!.first, 'j\'avais aimé');
+    expect(tenses['Indicative Passé antérieur']!.first, 'j\'eus aimé');
+    expect(tenses['Indicative Futur antérieur']!.first, 'j\'aurai aimé');
+    expect(tenses['Conditional Passé']!.first, 'j\'aurais aimé');
+    expect(tenses['Subjunctive Passé']!.first, 'j\'aie aimé');
+    expect(tenses['Subjunctive Plus-que-parfait']!.first, 'j\'eusse aimé');
+    expect(tenses['Imperative Passé'], ['aie aimé', 'ayons aimé', 'ayez aimé']);
     expect(tenses, hasLength(16));
   });
 
-  test('keeps the fetched cells and groups the tenses by mood', () {
+  test('pairs each simple tense with its compound tense', () {
     final tenses = builder.build(
       lemma: 'aimer',
       details: details('aimé'),
@@ -62,15 +62,20 @@ void main() {
     );
 
     expect(tenses.first.cells.first, 'je present');
-    expect([
-      for (final tense in tenses) tense.mood.index,
-    ], orderedEquals([for (final tense in tenses) tense.mood.index]..sort()));
+    expect(
+      [for (final tense in tenses.take(2)) (tense.group, tense.name)],
+      [('Présent', 'Présent'), ('Présent', 'Passé composé')],
+    );
+    expect(
+      {for (final tense in tenses) tense.tab},
+      ['Indicative', 'Conditional', 'Subjunctive', 'Imperative'],
+    );
   });
 
   test('agrees the participle with être', () {
     final tenses = build(details('allé', auxiliary: 'être'));
 
-    expect(tenses['indicative Passé composé'], [
+    expect(tenses['Indicative Passé composé'], [
       'je suis allé(e)',
       'tu es allé(e)',
       'il est allé',
@@ -78,13 +83,13 @@ void main() {
       'vous êtes allé(e)(s)',
       'ils sont allés',
     ]);
-    expect(tenses['imperative Passé']!.first, 'sois allé(e)');
+    expect(tenses['Imperative Passé']!.first, 'sois allé(e)');
   });
 
   test('does not add a second plural s', () {
     final tenses = build(details('assis', auxiliary: 'être'));
 
-    expect(tenses['indicative Passé composé']!.sublist(3), [
+    expect(tenses['Indicative Passé composé']!.sublist(3), [
       'nous sommes assis(e)',
       'vous êtes assis(e)',
       'ils sont assis',
@@ -94,9 +99,9 @@ void main() {
   test('labels each auxiliary of a verb that takes either', () {
     final tenses = build(details('monté', auxiliary: 'both'));
 
-    expect(tenses['indicative Passé composé (avoir)']!.first, 'j\'ai monté');
+    expect(tenses['Indicative Passé composé (avoir)']!.first, 'j\'ai monté');
     expect(
-      tenses['indicative Passé composé (être)']!.first,
+      tenses['Indicative Passé composé (être)']!.first,
       'je suis monté(e)',
     );
   });
@@ -104,7 +109,7 @@ void main() {
   test('uses être and reflexive pronouns for a pronominal verb', () {
     final tenses = build(details('souvenu', pronominal: 'yes'));
 
-    expect(tenses['indicative Passé composé'], [
+    expect(tenses['Indicative Passé composé'], [
       'je me suis souvenu(e)',
       'tu t\'es souvenu(e)',
       'il s\'est souvenu',
@@ -113,19 +118,26 @@ void main() {
       'ils se sont souvenus',
     ]);
     expect(
-      tenses['indicative Plus-que-parfait']!.first,
+      tenses['Indicative Plus-que-parfait']!.first,
       'je m\'étais souvenu(e)',
     );
-    expect(tenses, isNot(contains('imperative Passé')));
+    expect(tenses, isNot(contains('Imperative Passé')));
   });
 
   test('shows only the persons of an impersonal verb', () {
     final tenses = build(details('fallu'), only: {'il'});
 
-    expect(tenses['indicative Présent'], ['il present']);
-    expect(tenses['indicative Passé composé'], ['il a fallu']);
-    expect(tenses, isNot(contains('imperative Présent')));
-    expect(tenses, isNot(contains('imperative Passé')));
+    expect(tenses['Indicative Présent'], ['', '', 'il present', '', '', '']);
+    expect(tenses['Indicative Passé composé'], [
+      '',
+      '',
+      'il a fallu',
+      '',
+      '',
+      '',
+    ]);
+    expect(tenses, isNot(contains('Imperative Présent')));
+    expect(tenses, isNot(contains('Imperative Passé')));
   });
 
   test('leaves compound tenses out without a participle', () {
