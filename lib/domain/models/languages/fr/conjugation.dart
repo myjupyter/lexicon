@@ -144,6 +144,8 @@ const _pronounTranscriptions = {
 
 const _liaisonPronouns = {'nous', 'vous', 'ils'};
 
+const _pronounsBeforeInfinitive = {'se', 's\'en', 's\'y'};
+
 const _reflexivePronouns = {
   'je': 'me',
   'tu': 'te',
@@ -152,6 +154,8 @@ const _reflexivePronouns = {
   'vous': 'vous',
   'ils': 'se',
 };
+
+typedef _Participle = ({WordForm form, WordForm? complement});
 
 final _startsWithVowel = RegExp('^[aàâeéèêiîoôuûh]');
 
@@ -181,7 +185,8 @@ class FrenchConjugation extends ConjugationBuilder {
 - with the subject pronoun, elided where required ("j'aime", "je hais");
 - with the reflexive pronoun of a pronominal verb ("tu te souviens");
 - in the imperative, without a subject pronoun ("aime", "souviens-toi");
-- in the subjunctive, without "que".
+- in the subjunctive, without "que";
+- with the preposition after it when the verb is given with one ("je pense à").
 Use "il" for the third person singular and "ils" for the plural.''';
 
   @override
@@ -200,13 +205,7 @@ Use "il" for the third person singular and "ils" for the plural.''';
     final saved = details.forms['past_participle'];
     final participle = saved == null
         ? null
-        : WordForm(
-            text: saved.text.split('/').first.trim(),
-            transcription: switch (saved.transcription) {
-              final transcription? => bareTranscription(transcription),
-              null => null,
-            },
-          );
+        : _participle(saved, _complement(lemma, transcription));
     final isPronominal = details.attributes['pronominal'] == 'yes';
     final auxiliaries = switch (details.attributes['auxiliary']) {
       _ when isPronominal => const ['être'],
@@ -274,7 +273,7 @@ Use "il" for the third person singular and "ils" for the plural.''';
   List<WordForm> _compound(
     _Table table,
     String auxiliary,
-    WordForm participle,
+    _Participle participle,
     Set<String> existingPersons, {
     required bool isPronominal,
   }) => [
@@ -297,18 +296,14 @@ Use "il" for the third person singular and "ils" for the plural.''';
     String auxiliary,
     String tense,
     int index,
-    WordForm participle, {
+    _Participle participle, {
     required bool isPronominal,
   }) {
     var phrase = _auxiliaryForm(auxiliary, tense, index);
     if (isPronominal) {
       phrase = _preceded(_reflexivePronouns[person]!, phrase);
     }
-    phrase = _followed(
-      phrase,
-      _agreed(participle.text, person, auxiliary),
-      participle.transcription,
-    );
+    phrase = _completed(phrase, participle, person, auxiliary);
     final spoken = _preceded(person, phrase);
     return WordForm(
       text: person == 'je' ? spoken.text : '$person ${phrase.text}',
@@ -318,7 +313,7 @@ Use "il" for the third person singular and "ils" for the plural.''';
 
   List<WordForm> _compoundImperative(
     String auxiliary,
-    WordForm participle,
+    _Participle participle,
     List<WordForm> simpleCells, {
     required bool isPronominal,
   }) => [
@@ -328,13 +323,68 @@ Use "il" for the third person singular and "ils" for the plural.''';
           absentForm
         else
           _spoken(
-            _followed(
+            _completed(
               _auxiliaryForm(auxiliary, _imperative, index),
-              _agreed(participle.text, _imperativePersons[index], auxiliary),
-              participle.transcription,
+              participle,
+              _imperativePersons[index],
+              auxiliary,
             ),
           ),
   ];
+
+  WordForm? _complement(String lemma, String? transcription) {
+    final words = lemma.split(' ');
+    final beforeComplement = _pronounsBeforeInfinitive.contains(words.first)
+        ? 2
+        : 1;
+    final rest = words.skip(beforeComplement).toList();
+    if (rest.isEmpty) return null;
+    final sounds = transcription == null
+        ? const <String>[]
+        : bareTranscription(transcription).split(' ');
+    return WordForm(
+      text: rest.join(' '),
+      transcription: sounds.length > rest.length
+          ? sounds.sublist(sounds.length - rest.length).join(' ')
+          : null,
+    );
+  }
+
+  _Participle _participle(WordForm saved, WordForm? complement) {
+    var text = saved.text.split('/').first.trim();
+    var sounds = switch (saved.transcription) {
+      final transcription? => bareTranscription(transcription).split(' '),
+      null => null,
+    };
+    if (complement != null && text.endsWith(' ${complement.text}')) {
+      text = text.substring(0, text.length - complement.text.length - 1);
+      final count = complement.text.split(' ').length;
+      if (sounds != null && sounds.length > count) {
+        sounds = sounds.sublist(0, sounds.length - count);
+      }
+    }
+    return (
+      form: WordForm(text: text, transcription: sounds?.join(' ')),
+      complement: complement,
+    );
+  }
+
+  WordForm _completed(
+    WordForm auxiliary,
+    _Participle participle,
+    String person,
+    String auxiliaryName,
+  ) {
+    final (:form, :complement) = participle;
+    final phrase = _followed(
+      auxiliary,
+      _agreed(form.text, person, auxiliaryName),
+      form.transcription,
+    );
+    return complement == null
+        ? phrase
+        : _followed(phrase, complement.text, complement.transcription);
+  }
 
   WordForm _auxiliaryForm(String auxiliary, String tense, int index) =>
       WordForm(

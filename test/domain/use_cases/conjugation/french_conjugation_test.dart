@@ -169,4 +169,42 @@ void main() {
     expect(pronominal[1], '/ty tɛ suv.ny/');
     expect(pronominal[4], '/vu vu.z‿ɛt suv.ny/');
   });
+
+  Tense compoundOf(List<Tense> tenses) =>
+      tenses.firstWhere((tense) => tense.name == 'Passé composé');
+
+  test('keeps the preposition of a verb in compound tenses', () {
+    for (final participle in ['pensé', 'pensé à']) {
+      final tenses = builder.build(
+        lemma: 'penser à',
+        transcription: '/pɑ̃.se a/',
+        details: details(participle),
+        fetched: fetched(),
+      );
+
+      expect(compoundOf(tenses).cells.first.text, 'j\'ai pensé à');
+      expect(compoundOf(tenses).cells.first.transcription, endsWith(' a/'));
+      expect(tenses.last.cells.first.text, 'aie pensé à');
+    }
+  });
+
+  test('keeps the preposition of a pronominal verb', () {
+    final tenses = builder.build(
+      lemma: 'se souvenir de',
+      details: details('souvenu', pronominal: 'yes'),
+      fetched: fetched(),
+    );
+
+    expect(compoundOf(tenses).cells.first.text, 'me suis souvenu(e) de');
+  });
+
+  test('takes the pronoun before an infinitive for no preposition', () {
+    final tenses = builder.build(
+      lemma: 's\'en aller',
+      details: details('allé', pronominal: 'yes'),
+      fetched: fetched(),
+    );
+
+    expect(compoundOf(tenses).cells.first.text, 'me suis allé(e)');
+  });
 }
