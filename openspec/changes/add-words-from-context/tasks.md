@@ -10,7 +10,7 @@ Every task ends with `flutter analyze` and `flutter test` clean and a short comm
 ## 2. Text and translation
 
 - [x] 2.1 Add tokenization; verify with unit tests for English and French (elision, hyphens, line breaks, "gave ... up" ranges)
-- [ ] 2.2 Add translation prompt, parser and direct request; verify with tests for an empty translation, same native language and model errors
+- [x] 2.2 Add translation prompt, parser and direct request; verify with tests for an empty translation, same native language and model errors
 - [ ] 2.3 Add the queued `context` translate pipeline and register it; verify with worker tests for offline save and resume
 
 ## 3. Words from a text
