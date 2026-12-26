@@ -86,6 +86,28 @@ void main() {
     expect(result(), ReviewResult.chosen);
   });
 
+  testWidgets('keeps the actions at the bottom', (tester) async {
+    await startSession(tester);
+
+    final screen = tester.getSize(find.byType(Scaffold).last);
+    expect(
+      tester.getBottomLeft(find.text('Show answer')).dy,
+      greaterThan(screen.height - 48),
+    );
+  });
+
+  testWidgets('lays the choice out in two columns', (tester) async {
+    await startSession(tester);
+
+    await tap(tester, 'Choose from words');
+
+    final corners = [
+      for (var i = 0; i < 5; i++) tester.getCenter(find.text('word$i')),
+    ];
+    expect({for (final corner in corners) corner.dx}, hasLength(2));
+    expect({for (final corner in corners) corner.dy}, hasLength(3));
+  });
+
   testWidgets('reveals the answer and moves on', (tester) async {
     await startSession(tester);
 
