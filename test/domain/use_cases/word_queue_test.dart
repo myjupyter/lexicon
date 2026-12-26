@@ -160,6 +160,23 @@ void main() {
     expect((await runOf(id))!.status, PipelineStatus.pending);
   });
 
+  for (final (failure, error) in const [
+    (InvalidKey(), StepError.invalidKey),
+    (ModelUnavailable(), StepError.modelUnavailable),
+  ]) {
+    test('pauses after one attempt on ${failure.runtimeType}', () async {
+      model.respond = (_) => throw failure;
+
+      final first = await addAndFinish('run');
+      final second = await queue.add('record');
+      await queue.wake();
+
+      expect(queue.pause, error);
+      expect((await runOf(first))!.status, PipelineStatus.pending);
+      expect((await runOf(second.wordId))!.status, PipelineStatus.pending);
+    });
+  }
+
   test('marks a blocked word failed', () async {
     model.respond = (_) => throw const Blocked();
 

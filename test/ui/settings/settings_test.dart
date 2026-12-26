@@ -131,7 +131,10 @@ void main() {
       await openSettings(tester);
 
       await submitKey(tester, 'bad-key');
-      expect(find.text('This API key is invalid.'), findsOneWidget);
+      expect(
+        find.text('This API key is invalid or the balance has no money.'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();

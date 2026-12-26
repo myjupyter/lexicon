@@ -106,13 +106,14 @@ class _ApiKeyDialogState extends State<ApiKeyDialog> {
 
   String? _errorText(LanguageModelException? error) => switch (error) {
     null => null,
-    InvalidKey() => 'This API key is invalid.',
+    InvalidKey() => 'This API key is invalid or the balance has no money.',
     RegionUnsupported() => 'Gemini is unavailable in your region.',
     Network() => 'An internet connection is needed to verify the key.',
     RateLimited() => 'Too many requests. Try again later.',
     Blocked() ||
     Truncated() ||
     EmptyResponse() ||
+    ModelUnavailable() ||
     ServerError() => 'The key could not be verified. Try again later.',
   };
 }

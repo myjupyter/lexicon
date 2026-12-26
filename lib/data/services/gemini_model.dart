@@ -8,7 +8,7 @@ import '../../domain/models/json_schema.dart';
 import '../../domain/models/language_model.dart';
 import 'key_store.dart';
 
-class GeminiModel implements LanguageModel, ApiKeyVerifier {
+class GeminiModel implements LanguageModel, ApiKeyVerifier, ModelCatalog {
   GeminiModel({
     required this._client,
     required this._keyStore,
@@ -19,6 +19,18 @@ class GeminiModel implements LanguageModel, ApiKeyVerifier {
     'generativelanguage.googleapis.com',
     '/v1beta/models',
   );
+  static const _modelsPerPage = '1000';
+  static const _textModelPrefix = 'gemini-';
+  static const _nonTextModelMarkers = [
+    'image',
+    'tts',
+    'audio',
+    'live',
+    'embedding',
+    'robotics',
+    'computer-use',
+    'omni',
+  ];
   static final _headerSafeKey = RegExp(r'^[\x21-\x7E]+$');
   static const _safetyFinishReasons = {
     'SAFETY',
@@ -38,47 +50,110 @@ class GeminiModel implements LanguageModel, ApiKeyVerifier {
     required String userMessage,
     required JsonSchema responseSchema,
   }) async {
-    final apiKey = await _keyStore.read();
-    if (apiKey == null) throw const InvalidKey();
-    final response = await _send(
-      apiKey,
-      (headers) => _client.post(
-        _modelsUri.replace(path: '${_modelsUri.path}/$modelId:generateContent'),
-        headers: {...headers, 'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'systemInstruction': {
-            'parts': [
-              {'text': systemInstruction},
-            ],
-          },
-          'contents': [
-            {
-              'role': 'user',
-              'parts': [
-                {'text': userMessage},
-              ],
-            },
-          ],
-          'generationConfig': {
-            'temperature': 0.2,
-            'maxOutputTokens': 4096,
-            'responseMimeType': 'application/json',
-            'responseSchema': _toGeminiSchema(responseSchema),
-          },
-        }),
-      ),
-    );
+    final response = await _generate(await _savedKey(), modelId, {
+      'systemInstruction': {
+        'parts': [
+          {'text': systemInstruction},
+        ],
+      },
+      'contents': [_userContent(userMessage)],
+      'generationConfig': {
+        'temperature': 0.2,
+        'maxOutputTokens': 4096,
+        'responseMimeType': 'application/json',
+        'responseSchema': _toGeminiSchema(responseSchema),
+      },
+    });
     return _extractText(_decodeBody(response));
+  }
+
+  @override
+  Future<List<String>> listTextModels() async {
+    final apiKey = await _savedKey();
+    final modelIds = <String>[];
+    String? pageToken;
+    do {
+      final page = _modelsUri.replace(
+        queryParameters: {'pageSize': _modelsPerPage, 'pageToken': ?pageToken},
+      );
+      final body = _decodeBody(
+        await _send(apiKey, (headers) => _client.get(page, headers: headers)),
+      );
+      if (body is! Map<String, dynamic>) throw const EmptyResponse();
+      modelIds.addAll(_textModelIds(body));
+      pageToken = body['nextPageToken'] as String?;
+    } while (pageToken != null);
+    return modelIds;
+  }
+
+  @override
+  Future<void> checkModel(String modelId) async {
+    await _generate(await _savedKey(), modelId, {
+      'contents': [_userContent('ping')],
+      'generationConfig': {
+        'maxOutputTokens': 16,
+        'responseMimeType': 'application/json',
+        'responseSchema': _toGeminiSchema(
+          const JsonSchema.object(
+            required: ['reply'],
+            properties: {'reply': JsonSchema.string()},
+          ),
+        ),
+      },
+    }, onBadRequest: const ModelUnavailable());
   }
 
   @override
   Future<void> verifyKey(String apiKey) =>
       _send(apiKey, (headers) => _client.get(_modelsUri, headers: headers));
 
+  Future<String> _savedKey() async =>
+      await _keyStore.read() ?? (throw const InvalidKey());
+
+  Map<String, dynamic> _userContent(String text) => {
+    'role': 'user',
+    'parts': [
+      {'text': text},
+    ],
+  };
+
+  Future<http.Response> _generate(
+    String apiKey,
+    String modelId,
+    Map<String, dynamic> body, {
+    LanguageModelException onBadRequest = const ServerError(),
+  }) => _send(
+    apiKey,
+    (headers) => _client.post(
+      _modelsUri.replace(path: '${_modelsUri.path}/$modelId:generateContent'),
+      headers: {...headers, 'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    ),
+    onBadRequest: onBadRequest,
+  );
+
+  Iterable<String> _textModelIds(Map<String, dynamic> page) sync* {
+    for (final model in page['models'] as List<dynamic>? ?? const []) {
+      if (model
+          case {
+            'name': final String name,
+            'supportedGenerationMethods': final List<dynamic> methods,
+          }
+          when methods.contains('generateContent')) {
+        final id = name.split('/').last;
+        if (_isTextModel(id)) yield id;
+      }
+    }
+  }
+
+  bool _isTextModel(String id) =>
+      id.startsWith(_textModelPrefix) && !_nonTextModelMarkers.any(id.contains);
+
   Future<http.Response> _send(
     String apiKey,
-    Future<http.Response> Function(Map<String, String> headers) request,
-  ) async {
+    Future<http.Response> Function(Map<String, String> headers) request, {
+    LanguageModelException onBadRequest = const ServerError(),
+  }) async {
     if (!_headerSafeKey.hasMatch(apiKey)) throw const InvalidKey();
     final http.Response response;
     try {
@@ -90,11 +165,16 @@ class GeminiModel implements LanguageModel, ApiKeyVerifier {
     } on http.ClientException {
       throw const Network();
     }
-    if (response.statusCode != HttpStatus.ok) throw _errorFor(response);
+    if (response.statusCode != HttpStatus.ok) {
+      throw _errorFor(response, onBadRequest);
+    }
     return response;
   }
 
-  LanguageModelException _errorFor(http.Response response) {
+  LanguageModelException _errorFor(
+    http.Response response,
+    LanguageModelException onBadRequest,
+  ) {
     final body = utf8.decode(response.bodyBytes, allowMalformed: true);
     final isRegionError =
         body.contains('User location is not supported') ||
@@ -102,7 +182,9 @@ class GeminiModel implements LanguageModel, ApiKeyVerifier {
     return switch (response.statusCode) {
       400 when body.contains('API_KEY_INVALID') => const InvalidKey(),
       400 when isRegionError => const RegionUnsupported(),
-      401 || 403 => const InvalidKey(),
+      400 => onBadRequest,
+      401 || HttpStatus.paymentRequired || 403 => const InvalidKey(),
+      404 => const ModelUnavailable(),
       429 => const RateLimited(),
       _ => const ServerError(),
     };

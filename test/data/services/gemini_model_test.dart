@@ -149,6 +149,18 @@ void main() {
         modelReturning(403, error('Denied', 'PERMISSION_DENIED')),
         isA<InvalidKey>(),
       ),
+      '402': (
+        modelReturning(402, error('Pay', 'PAYMENT_REQUIRED')),
+        isA<InvalidKey>(),
+      ),
+      '404': (
+        modelReturning(404, error('No model', 'NOT_FOUND')),
+        isA<ModelUnavailable>(),
+      ),
+      'other bad request': (
+        modelReturning(400, error('Bad', 'INVALID_ARGUMENT')),
+        isA<ServerError>(),
+      ),
       'unsupported location': (
         modelReturning(
           400,
@@ -168,7 +180,7 @@ void main() {
         isA<ServerError>(),
       ),
       'unknown error': (
-        modelReturning(404, error('No model', 'NOT_FOUND')),
+        modelReturning(418, error('Teapot', 'UNKNOWN')),
         isA<ServerError>(),
       ),
       'socket failure': (
@@ -251,6 +263,134 @@ void main() {
     test('reports being offline', () {
       final model = modelWith((_) => throw const SocketException('offline'));
       expect(model.verifyKey(apiKey), throwsA(isA<Network>()));
+    });
+  });
+
+  group('model list', () {
+    Map<String, dynamic> listed(
+      String id, [
+      List<String> methods = const ['generateContent'],
+    ]) => {'name': 'models/$id', 'supportedGenerationMethods': methods};
+
+    test('keeps only text models', () async {
+      final model = modelReturning(200, {
+        'models': [
+          listed('gemini-3.5-flash'),
+          listed('gemini-3.5-flash-image'),
+          listed('gemini-3.5-flash-tts'),
+          listed('gemini-3.5-native-audio'),
+          listed('gemini-3.5-live'),
+          listed('gemini-embedding-2', ['embedContent']),
+          listed('gemini-embedding-exp'),
+          listed('gemini-robotics-er'),
+          listed('gemini-computer-use'),
+          listed('gemini-omni'),
+          listed('gemini-3.5-batch', ['batchGenerateContent']),
+          listed('gemma-4'),
+          listed('gemini-3.5-pro'),
+        ],
+      });
+
+      expect(await model.listTextModels(), [
+        'gemini-3.5-flash',
+        'gemini-3.5-pro',
+      ]);
+    });
+
+    test('reads every page', () async {
+      final sent = <Uri>[];
+      final model = modelWith((request) async {
+        sent.add(request.url);
+        final isFirst = !request.url.queryParameters.containsKey('pageToken');
+        return http.Response(
+          jsonEncode({
+            'models': [listed(isFirst ? 'gemini-a' : 'gemini-b')],
+            if (isFirst) 'nextPageToken': 'second',
+          }),
+          200,
+        );
+      });
+
+      expect(await model.listTextModels(), ['gemini-a', 'gemini-b']);
+      expect(sent.map((url) => url.queryParameters['pageToken']), [
+        null,
+        'second',
+      ]);
+    });
+
+    test('reports a failed page', () {
+      final model = modelReturning(503, error('Down', 'UNAVAILABLE'));
+      expect(model.listTextModels(), throwsA(isA<ServerError>()));
+    });
+  });
+
+  group('connection check', () {
+    test('sends one small structured request to the model', () async {
+      final sent = <http.Request>[];
+      final model = modelWith((request) async {
+        sent.add(request);
+        return http.Response(jsonEncode(candidate('{}')), 200);
+      });
+
+      await model.checkModel('gemini-test');
+
+      final request = sent.single;
+      expect(request.url.path, '/v1beta/models/gemini-test:generateContent');
+      expect(request.headers['x-goog-api-key'], apiKey);
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['generationConfig'], containsPair('maxOutputTokens', 16));
+      expect(body['generationConfig'], contains('responseSchema'));
+    });
+
+    test('passes a truncated reply', () {
+      final model = modelReturning(
+        200,
+        candidate('{"re', finishReason: 'MAX_TOKENS'),
+      );
+      expect(model.checkModel('gemini-test'), completes);
+    });
+
+    final failures = <String, (GeminiModel, TypeMatcher<Object>)>{
+      'rejected key': (
+        modelReturning(403, error('Denied', 'PERMISSION_DENIED')),
+        isA<InvalidKey>(),
+      ),
+      'no credit': (
+        modelReturning(402, error('Pay', 'PAYMENT_REQUIRED')),
+        isA<InvalidKey>(),
+      ),
+      'missing model': (
+        modelReturning(404, error('No model', 'NOT_FOUND')),
+        isA<ModelUnavailable>(),
+      ),
+      'rejected request': (
+        modelReturning(400, error('Bad', 'INVALID_ARGUMENT')),
+        isA<ModelUnavailable>(),
+      ),
+      'region': (
+        modelReturning(400, error('No', 'FAILED_PRECONDITION')),
+        isA<RegionUnsupported>(),
+      ),
+      'limit': (
+        modelReturning(429, error('Quota', 'RESOURCE_EXHAUSTED')),
+        isA<RateLimited>(),
+      ),
+      'provider': (
+        modelReturning(503, error('Down', 'UNAVAILABLE')),
+        isA<ServerError>(),
+      ),
+      'offline': (
+        modelWith((_) => throw const SocketException('offline')),
+        isA<Network>(),
+      ),
+    };
+
+    failures.forEach((name, expectation) {
+      final (model, matcher) = expectation;
+      test(
+        'reports $name',
+        () => expect(model.checkModel('gemini-test'), throwsA(matcher)),
+      );
     });
   });
 }

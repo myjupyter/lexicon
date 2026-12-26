@@ -19,7 +19,9 @@ String stepErrorText(StepError error) => switch (error) {
   StepError.serverError => 'Gemini is having problems',
   StepError.rateLimited => 'The free limit is reached',
   StepError.network => 'Needs an internet connection',
-  StepError.invalidKey => 'Your Gemini API key is invalid',
+  StepError.invalidKey =>
+    'Your Gemini API key is invalid or the balance has no money',
+  StepError.modelUnavailable => 'The chosen model is unavailable',
   StepError.missingKey => 'Needs a Gemini API key',
   StepError.regionUnsupported => 'Gemini is unavailable in your region',
   StepError.blocked => 'Blocked by safety filters',
@@ -29,5 +31,9 @@ String stepErrorText(StepError error) => switch (error) {
   StepError.unexpected => 'Something went wrong',
 };
 
-bool isFixedInSettings(StepError? error) =>
-    error == StepError.invalidKey || error == StepError.missingKey;
+bool isFixedInSettings(StepError? error) => switch (error) {
+  StepError.invalidKey ||
+  StepError.missingKey ||
+  StepError.modelUnavailable => true,
+  _ => false,
+};

@@ -9,6 +9,7 @@ enum StepError {
   network,
   invalidKey,
   missingKey,
+  modelUnavailable,
   regionUnsupported,
   blocked,
   misspelled,

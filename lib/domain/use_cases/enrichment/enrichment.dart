@@ -72,6 +72,7 @@ class ModelRequests {
     Network() => const QueueFailure(StepError.network),
     RateLimited() => const QueueFailure(StepError.rateLimited),
     InvalidKey() => const QueueFailure(StepError.invalidKey),
+    ModelUnavailable() => const QueueFailure(StepError.modelUnavailable),
     RegionUnsupported() => const QueueFailure(StepError.regionUnsupported),
     ServerError() => const QueueFailure(StepError.serverError),
   };

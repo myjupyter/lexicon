@@ -13,12 +13,21 @@ abstract interface class ApiKeyVerifier {
   Future<void> verifyKey(String apiKey);
 }
 
+abstract interface class ModelCatalog {
+  Future<List<String>> listTextModels();
+  Future<void> checkModel(String modelId);
+}
+
 sealed class LanguageModelException implements Exception {
   const LanguageModelException();
 }
 
 final class InvalidKey extends LanguageModelException {
   const InvalidKey();
+}
+
+final class ModelUnavailable extends LanguageModelException {
+  const ModelUnavailable();
 }
 
 final class RateLimited extends LanguageModelException {

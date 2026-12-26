@@ -187,6 +187,21 @@ void main() {
     expect(find.text('Studied language'), findsOneWidget);
   });
 
+  testWidgets('an unavailable model leads to settings', (tester) async {
+    await openUnfinished(
+      tester,
+      unfilledWord(
+        runState(PipelineStatus.pending, error: StepError.modelUnavailable),
+      ),
+    );
+
+    expect(
+      find.text('Waiting · The chosen model is unavailable'),
+      findsOneWidget,
+    );
+    expect(find.text('Open settings'), findsOneWidget);
+  });
+
   blocTest(
     'accepting an already saved suggestion moves to that word',
     build: () {
