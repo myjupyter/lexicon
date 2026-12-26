@@ -22,6 +22,7 @@ French verbs change with person and tense, and learners need the whole paradigm 
 ### Modified Capabilities
 
 - `word-enrichment`: a user request can go ahead of waiting words.
+- `word-grammar`: conjugable verbs show their attributes instead of a details view.
 
 ## Impact
 

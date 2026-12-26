@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/word_group.dart';
+import '../../core/detail_labels.dart';
 import '../../core/word_labels.dart';
 import 'details_block.dart';
 import 'sense_card.dart';
@@ -20,7 +21,7 @@ class WordGroupSection extends StatelessWidget {
     this.label,
     this.stateText,
     this.detailsStateText,
-    this.onConjugate,
+    required this.onConjugate,
   });
 
   final Language language;
@@ -33,14 +34,16 @@ class WordGroupSection extends StatelessWidget {
   final String? label;
   final String? stateText;
   final String? detailsStateText;
-  final VoidCallback? onConjugate;
+  final VoidCallback onConjugate;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final secondaryColor = theme.colorScheme.onSurfaceVariant;
     final senses = group.senses ?? const <WordSense>[];
-    final hasDetails = group.details != null || detailsStateText != null;
+    final isConjugable = conjugationFor(language, group) != null;
+    final hasDetails =
+        !isConjugable && (group.details != null || detailsStateText != null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -65,15 +68,24 @@ class WordGroupSection extends StatelessWidget {
               ),
           ],
         ),
-        if (onConjugate case final onConjugate?
-            when conjugationFor(language, group) != null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FilledButton.tonalIcon(
-              onPressed: onConjugate,
-              icon: const Icon(Icons.table_chart_outlined),
-              label: const Text('Conjugation'),
-            ),
+        if (isConjugable)
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: onConjugate,
+                icon: const Icon(Icons.table_chart_outlined),
+                label: const Text('Conjugation'),
+              ),
+              Text(
+                attributeSummary(group.details!.attributes).join(' · '),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: secondaryColor,
+                ),
+              ),
+            ],
           ),
         if (hasDetails)
           SegmentedButton<bool>(

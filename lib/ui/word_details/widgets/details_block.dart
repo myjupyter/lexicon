@@ -16,10 +16,7 @@ class DetailsBlock extends StatelessWidget {
     final secondary = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final attributes = [
-      for (final MapEntry(:key, :value) in (details?.attributes ?? {}).entries)
-        attributeLabel(key, value) ?? value,
-    ];
+    final attributes = attributeSummary(details?.attributes ?? const {});
     final forms = details?.forms ?? const <String, WordForm>{};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

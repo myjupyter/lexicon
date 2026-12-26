@@ -42,4 +42,9 @@ const _formLabels = {
 String? attributeLabel(String key, String value) =>
     _attributeLabels[key]?[value];
 
+List<String> attributeSummary(Map<String, String> attributes) => [
+  for (final MapEntry(:key, :value) in attributes.entries)
+    attributeLabel(key, value) ?? value,
+];
+
 String? formLabel(String key) => _formLabels[key];

@@ -101,6 +101,15 @@ void main() {
     expect(queue.requestedConjugations, isEmpty);
   });
 
+  testWidgets('shows the labels instead of details for such a verb', (
+    tester,
+  ) async {
+    await openWord(tester, verb('go', details: englishDetails()));
+
+    expect(find.text('irregular'), findsOneWidget);
+    expect(find.text('Details'), findsNothing);
+  });
+
   testWidgets('offers no conjugation for a modal verb', (tester) async {
     await openWord(
       tester,
@@ -108,6 +117,7 @@ void main() {
     );
 
     expect(find.text('Conjugation'), findsNothing);
+    expect(find.text('Details'), findsOneWidget);
   });
 
   testWidgets('offers no conjugation without details', (tester) async {
