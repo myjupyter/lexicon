@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
+import '../../core/adaptive_grid.dart';
 import '../view_models/practice_bloc.dart';
 import 'card_session_screen.dart';
 import 'schedule_screen.dart';
@@ -33,11 +34,18 @@ class PracticeScreen extends StatelessWidget {
       body: BlocBuilder<PracticeBloc, PracticeState>(
         builder: (context, state) => switch (state.exercises) {
           null => const Center(child: CircularProgressIndicator()),
-          final exercises => ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              for (final status in exercises) _ExerciseCard(status: status),
-            ],
+          final exercises => SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              16 + MediaQuery.paddingOf(context).bottom,
+            ),
+            child: AdaptiveGrid(
+              children: [
+                for (final status in exercises) _ExerciseCard(status: status),
+              ],
+            ),
           ),
         },
       ),
