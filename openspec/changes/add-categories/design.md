@@ -35,7 +35,7 @@ No bottom bar. A filter button above the list opens a sheet with all words and e
 
 ### Search
 
-One search list widget, shared by both sheets and the category screen, filters the loaded categories by name in memory.
+One search widget, shared by both sheets and the category screen, filters the loaded categories by name in memory. A magnifier button opens the field and closes it again, clearing the text.
 
 ## Risks / Trade-offs
 

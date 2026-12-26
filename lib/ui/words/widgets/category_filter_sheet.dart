@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../categories/widgets/categories_screen.dart';
 import '../../categories/widgets/category_dialog.dart';
-import '../../categories/widgets/category_search_list.dart';
 import '../../categories/widgets/category_sheet.dart';
 import '../view_models/words_bloc.dart';
 
@@ -44,22 +43,20 @@ class CategoryFilterSheet extends StatelessWidget {
               child: const Text('Edit'),
             ),
           ],
-          list: CategorySearchList(
-            categories: state.categories,
-            leading: [
-              _FilterTile(
-                label: 'All words',
-                wordCount: state.totalCount,
-                isChosen: state.filter == null,
-                onTap: () => _choose(context, null),
-              ),
-            ],
-            itemBuilder: (context, category) => _FilterTile(
-              label: category.label,
-              wordCount: state.wordCounts[category.id]!,
-              isChosen: state.filter?.id == category.id,
-              onTap: () => _choose(context, category.id),
+          categories: state.categories,
+          leading: [
+            _FilterTile(
+              label: 'All words',
+              wordCount: state.totalCount,
+              isChosen: state.filter == null,
+              onTap: () => _choose(context, null),
             ),
+          ],
+          itemBuilder: (context, category) => _FilterTile(
+            label: category.label,
+            wordCount: state.wordCounts[category.id]!,
+            isChosen: state.filter?.id == category.id,
+            onTap: () => _choose(context, category.id),
           ),
         );
       },

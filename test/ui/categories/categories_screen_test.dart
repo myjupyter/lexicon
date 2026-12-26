@@ -142,6 +142,8 @@ void main() {
   testWidgets('searches categories on the screen', (tester) async {
     await open(tester, FakeCategoryRepository(categories: [food, meals]));
 
+    await tester.tap(find.byTooltip('Search categories'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'ЕД');
     await tester.pumpAndSettle();
 

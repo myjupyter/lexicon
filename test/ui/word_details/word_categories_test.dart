@@ -91,6 +91,8 @@ void main() {
   testWidgets('searches categories in the sheet', (tester) async {
     await openWord(tester, FakeCategoryRepository(categories: [food, travel]));
     await openSheet(tester);
+    await tester.tap(find.byTooltip('Search categories'));
+    await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'foo');
     await tester.pumpAndSettle();

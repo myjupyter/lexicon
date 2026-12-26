@@ -5,7 +5,7 @@ import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
 import '../view_models/categories_bloc.dart';
 import 'category_dialog.dart';
-import 'category_search_list.dart';
+import 'category_search.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
@@ -36,42 +36,53 @@ class CategoriesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Categories')),
-      body: BlocBuilder<CategoriesBloc, CategoriesState>(
-        builder: (context, state) => switch (state) {
-          CategoriesLoading() => const Center(
-            child: CircularProgressIndicator(),
+    return BlocBuilder<CategoriesBloc, CategoriesState>(
+      builder: (context, state) {
+        final (categories, wordCounts) = switch (state) {
+          CategoriesLoading() => (const <Category>[], const <String, int>{}),
+          CategoriesLoaded(:final categories, :final wordCounts) => (
+            categories,
+            wordCounts,
           ),
-          CategoriesLoaded(categories: []) => const Center(
-            child: Text('No categories yet'),
-          ),
-          CategoriesLoaded(:final categories, :final wordCounts) =>
-            CategorySearchList(
-              categories: categories,
-              padding: const EdgeInsets.only(bottom: 88),
-              itemBuilder: (context, category) {
-                final wordCount = wordCounts[category.id]!;
-                return ListTile(
-                  title: Text(category.label),
-                  subtitle: Text(_wordsText(wordCount)),
-                  onTap: () => CategoryDialog.show(context, edited: category),
-                  trailing: IconButton(
-                    tooltip: 'Delete ${category.name}',
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () =>
-                        _confirmDeletion(context, category, wordCount),
-                  ),
-                );
-              },
+        };
+        return CategorySearch(
+          categories: categories,
+          padding: const EdgeInsets.only(bottom: 88),
+          itemBuilder: (context, category) {
+            final wordCount = wordCounts[category.id]!;
+            return ListTile(
+              title: Text(category.label),
+              subtitle: Text(_wordsText(wordCount)),
+              onTap: () => CategoryDialog.show(context, edited: category),
+              trailing: IconButton(
+                tooltip: 'Delete ${category.name}',
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => _confirmDeletion(context, category, wordCount),
+              ),
+            );
+          },
+          builder: (context, searchToggle, list) => Scaffold(
+            appBar: AppBar(
+              title: const Text('Categories'),
+              actions: [?searchToggle],
             ),
-        },
-      ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'New category',
-        onPressed: () => CategoryDialog.show(context),
-        child: const Icon(Icons.add),
-      ),
+            body: switch (state) {
+              CategoriesLoading() => const Center(
+                child: CircularProgressIndicator(),
+              ),
+              CategoriesLoaded(categories: []) => const Center(
+                child: Text('No categories yet'),
+              ),
+              CategoriesLoaded() => list,
+            },
+            floatingActionButton: FloatingActionButton(
+              tooltip: 'New category',
+              onPressed: () => CategoryDialog.show(context),
+              child: const Icon(Icons.add),
+            ),
+          ),
+        );
+      },
     );
   }
 }

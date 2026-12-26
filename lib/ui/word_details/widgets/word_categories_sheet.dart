@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../categories/widgets/category_dialog.dart';
-import '../../categories/widgets/category_search_list.dart';
 import '../../categories/widgets/category_sheet.dart';
 import '../view_models/word_categories_bloc.dart';
 
@@ -35,14 +34,12 @@ class WordCategoriesSheet extends StatelessWidget {
       builder: (context, state) => CategorySheet(
         title: 'Categories',
         onAdd: () => _createCategory(context),
-        list: CategorySearchList(
-          categories: state.categories,
-          itemBuilder: (context, category) => CheckboxListTile(
-            title: Text(category.label),
-            value: state.assignedIds.contains(category.id),
-            onChanged: (isAssigned) => context.read<WordCategoriesBloc>().add(
-              WordCategoryToggled(category.id, isAssigned: isAssigned!),
-            ),
+        categories: state.categories,
+        itemBuilder: (context, category) => CheckboxListTile(
+          title: Text(category.label),
+          value: state.assignedIds.contains(category.id),
+          onChanged: (isAssigned) => context.read<WordCategoriesBloc>().add(
+            WordCategoryToggled(category.id, isAssigned: isAssigned!),
           ),
         ),
       ),
