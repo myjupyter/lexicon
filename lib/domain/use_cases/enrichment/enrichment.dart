@@ -10,7 +10,6 @@ import '../pipeline/step_handler.dart';
 import 'classify_handler.dart';
 import 'group_handler.dart';
 
-const enrichPipeline = 'enrich';
 const classifyStep = 'classify';
 const groupStep = 'group';
 

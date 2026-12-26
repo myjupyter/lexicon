@@ -86,7 +86,10 @@ void main() {
     return added.wordId;
   }
 
-  Future<PipelineRun?> runOf(String wordId) => pipeline.findRunForWord(wordId);
+  Future<PipelineRun?> runOf(String wordId) => pipeline.findRunForSubject(
+    Subject(wordSubjectType, wordId),
+    enrichPipeline,
+  );
 
   Future<Word> wordOf(String wordId) async => (await words.findWord(wordId))!;
 
@@ -247,6 +250,7 @@ void main() {
 
     expect(await queue.acceptSuggestion(misspelled), saved);
     expect(await words.findWord(misspelled), isNull);
+    expect(await runOf(misspelled), isNull);
   });
 
   test('a word deleted during its request does not reappear', () async {
@@ -260,6 +264,7 @@ void main() {
     await queue.wake();
 
     expect(await words.findWord(added.wordId), isNull);
+    expect(await runOf(added.wordId), isNull);
     expect(model.requests, ['run']);
   });
 

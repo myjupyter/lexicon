@@ -79,7 +79,7 @@ PipelineRun runState(
   String? suggestion,
 }) => PipelineRun(
   id: 'pipeline-$wordId',
-  wordId: wordId,
+  subject: Subject(wordSubjectType, wordId),
   type: 'enrich',
   status: status,
   error: error,

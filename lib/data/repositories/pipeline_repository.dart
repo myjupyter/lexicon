@@ -17,6 +17,9 @@ class PipelineRepository implements PipelineStore {
   @override
   Future<void> insertRun(PipelineRun run, List<NewStep> steps) =>
       transaction(() async {
+        await (_database.delete(
+          _database.pipelineRuns,
+        )..where((runs) => _targets(runs, run.subject, run.type))).go();
         await _database.into(_database.pipelineRuns).insert(toRunRow(run));
         await appendSteps(run.id, steps);
       });
@@ -43,9 +46,9 @@ class PipelineRepository implements PipelineStore {
   }
 
   @override
-  Future<PipelineRun?> findRunForWord(String wordId) async {
+  Future<PipelineRun?> findRunForSubject(Subject subject, String type) async {
     final query = _database.select(_database.pipelineRuns)
-      ..where((runs) => runs.wordId.equals(wordId));
+      ..where((runs) => _targets(runs, subject, type));
     final row = await query.getSingleOrNull();
     return row == null ? null : toRun(row);
   }
@@ -116,6 +119,15 @@ class PipelineRepository implements PipelineStore {
               nextAttemptAt: Value(null),
             ),
           );
+
+  Expression<bool> _targets(
+    $PipelineRunsTable runs,
+    Subject subject,
+    String type,
+  ) =>
+      runs.subjectType.equals(subject.type) &
+      runs.subjectId.equals(subject.id) &
+      runs.type.equals(type);
 
   PipelineStep _toStep(StepRow row) => PipelineStep(
     runId: row.runId,

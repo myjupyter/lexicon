@@ -10,6 +10,11 @@ class MemoryPipelineStore implements PipelineStore {
 
   @override
   Future<void> insertRun(PipelineRun run, List<NewStep> steps) async {
+    runs.removeWhere((id, saved) {
+      final isReplaced = saved.subject == run.subject && saved.type == run.type;
+      if (isReplaced) this.steps.remove(id);
+      return isReplaced;
+    });
     runs[run.id] = run;
     this.steps[run.id] = [];
     await appendSteps(run.id, steps);
@@ -28,8 +33,10 @@ class MemoryPipelineStore implements PipelineStore {
   Future<PipelineRun?> findRun(String runId) async => runs[runId];
 
   @override
-  Future<PipelineRun?> findRunForWord(String wordId) async =>
-      runs.values.where((run) => run.wordId == wordId).firstOrNull;
+  Future<PipelineRun?> findRunForSubject(Subject subject, String type) async =>
+      runs.values
+          .where((run) => run.subject == subject && run.type == type)
+          .firstOrNull;
 
   @override
   Future<List<PipelineStep>> stepsOf(String runId) async => [...?steps[runId]];

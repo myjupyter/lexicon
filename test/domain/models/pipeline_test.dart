@@ -4,7 +4,7 @@ import 'package:lexicon/domain/models/pipeline.dart';
 void main() {
   final run = PipelineRun(
     id: 'run',
-    wordId: 'word',
+    subject: const Subject('word', 'word'),
     type: 'enrich',
     createdAt: DateTime(2026),
   );

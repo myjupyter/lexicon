@@ -5,7 +5,7 @@ abstract interface class PipelineStore {
   Future<void> insertRun(PipelineRun run, List<NewStep> steps);
   Future<PipelineRun?> nextPendingRun();
   Future<PipelineRun?> findRun(String runId);
-  Future<PipelineRun?> findRunForWord(String wordId);
+  Future<PipelineRun?> findRunForSubject(Subject subject, String type);
   Future<List<PipelineStep>> stepsOf(String runId);
   Future<void> updateRun(PipelineRun run);
   Future<void> updateStep(PipelineStep step);

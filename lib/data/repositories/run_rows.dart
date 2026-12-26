@@ -3,7 +3,7 @@ import '../services/local_storage/app_database.dart';
 
 PipelineRun toRun(RunRow row) => PipelineRun(
   id: row.id,
-  wordId: row.wordId,
+  subject: Subject(row.subjectType, row.subjectId),
   type: row.type,
   status: PipelineStatus.values.byName(row.status),
   error: toStepError(row.errorCode),
@@ -13,7 +13,8 @@ PipelineRun toRun(RunRow row) => PipelineRun(
 
 RunRow toRunRow(PipelineRun run) => RunRow(
   id: run.id,
-  wordId: run.wordId,
+  subjectType: run.subject.type,
+  subjectId: run.subject.id,
   type: run.type,
   status: run.status.name,
   errorCode: run.error?.name,

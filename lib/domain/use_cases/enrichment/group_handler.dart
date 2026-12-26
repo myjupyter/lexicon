@@ -18,7 +18,7 @@ class GroupHandler implements StepHandler {
 
   @override
   Future<StepResult> execute(PipelineRun run, PipelineStep step) async {
-    final word = await _words.findWord(run.wordId);
+    final word = await _words.findWord(run.subject.id);
     if (word == null) return const StepDiscarded();
     final index = int.parse(step.argument!);
     final prompt = GroupPrompt(

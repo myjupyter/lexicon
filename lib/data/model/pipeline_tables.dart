@@ -1,12 +1,10 @@
 import 'package:drift/drift.dart';
 
-import 'words_table.dart';
-
 @DataClassName('RunRow')
 class PipelineRuns extends Table {
   TextColumn get id => text()();
-  TextColumn get wordId =>
-      text().references(Words, #id, onDelete: KeyAction.cascade)();
+  TextColumn get subjectType => text()();
+  TextColumn get subjectId => text()();
   TextColumn get type => text()();
   TextColumn get status => text()();
   TextColumn get errorCode => text().nullable()();
@@ -15,6 +13,11 @@ class PipelineRuns extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {subjectType, subjectId, type},
+  ];
 }
 
 @DataClassName('StepRow')

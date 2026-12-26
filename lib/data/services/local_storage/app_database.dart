@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../domain/models/word.dart';
 import '../../model/pipeline_tables.dart';
 import '../../model/words_table.dart';
 
@@ -16,15 +17,30 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onDevice() : super(LazyDatabase(_openFile));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
-      await migrator.deleteTable(words.actualTableName);
-      await migrator.createAll();
+      if (from < 2) {
+        await migrator.deleteTable(words.actualTableName);
+        await migrator.createAll();
+      } else if (from < 3) {
+        await _targetRunsAtSubjects(migrator);
+      }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+  );
+
+  Future<void> _targetRunsAtSubjects(Migrator migrator) => migrator.alterTable(
+    TableMigration(
+      pipelineRuns,
+      newColumns: [pipelineRuns.subjectType, pipelineRuns.subjectId],
+      columnTransformer: {
+        pipelineRuns.subjectType: const Constant(wordSubjectType),
+        pipelineRuns.subjectId: const CustomExpression<String>('word_id'),
+      },
+    ),
   );
 
   static Future<QueryExecutor> _openFile() async {

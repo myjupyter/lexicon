@@ -19,10 +19,25 @@ enum StepError {
 }
 
 @immutable
+class Subject {
+  const Subject(this.type, this.id);
+
+  final String type;
+  final String id;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Subject && other.type == type && other.id == id;
+
+  @override
+  int get hashCode => Object.hash(type, id);
+}
+
+@immutable
 class PipelineRun {
   const PipelineRun({
     required this.id,
-    required this.wordId,
+    required this.subject,
     required this.type,
     required this.createdAt,
     this.status = PipelineStatus.pending,
@@ -31,7 +46,7 @@ class PipelineRun {
   });
 
   final String id;
-  final String wordId;
+  final Subject subject;
   final String type;
   final DateTime createdAt;
   final PipelineStatus status;
@@ -44,7 +59,7 @@ class PipelineRun {
     String? suggestion,
   }) => PipelineRun(
     id: id,
-    wordId: wordId,
+    subject: subject,
     type: type,
     createdAt: createdAt,
     status: status,
@@ -53,7 +68,7 @@ class PipelineRun {
   );
 
   Object get _fields =>
-      (id, wordId, type, createdAt, status, error, suggestion);
+      (id, subject, type, createdAt, status, error, suggestion);
 
   @override
   bool operator ==(Object other) =>

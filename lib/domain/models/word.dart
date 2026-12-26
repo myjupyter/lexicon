@@ -4,6 +4,9 @@ import 'language.dart';
 import 'pipeline.dart';
 import 'word_group.dart';
 
+const wordSubjectType = 'word';
+const enrichPipeline = 'enrich';
+
 @immutable
 class Word {
   const Word({

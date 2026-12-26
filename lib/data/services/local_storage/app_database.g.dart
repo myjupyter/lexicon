@@ -593,17 +593,27 @@ class $PipelineRunsTable extends PipelineRuns
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _wordIdMeta = const VerificationMeta('wordId');
+  static const VerificationMeta _subjectTypeMeta = const VerificationMeta(
+    'subjectType',
+  );
   @override
-  late final GeneratedColumn<String> wordId = GeneratedColumn<String>(
-    'word_id',
+  late final GeneratedColumn<String> subjectType = GeneratedColumn<String>(
+    'subject_type',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES words (id) ON DELETE CASCADE',
-    ),
+  );
+  static const VerificationMeta _subjectIdMeta = const VerificationMeta(
+    'subjectId',
+  );
+  @override
+  late final GeneratedColumn<String> subjectId = GeneratedColumn<String>(
+    'subject_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
@@ -659,7 +669,8 @@ class $PipelineRunsTable extends PipelineRuns
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    wordId,
+    subjectType,
+    subjectId,
     type,
     status,
     errorCode,
@@ -683,13 +694,24 @@ class $PipelineRunsTable extends PipelineRuns
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('word_id')) {
+    if (data.containsKey('subject_type')) {
       context.handle(
-        _wordIdMeta,
-        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
+        _subjectTypeMeta,
+        subjectType.isAcceptableOrUnknown(
+          data['subject_type']!,
+          _subjectTypeMeta,
+        ),
       );
     } else if (isInserting) {
-      context.missing(_wordIdMeta);
+      context.missing(_subjectTypeMeta);
+    }
+    if (data.containsKey('subject_id')) {
+      context.handle(
+        _subjectIdMeta,
+        subjectId.isAcceptableOrUnknown(data['subject_id']!, _subjectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_subjectIdMeta);
     }
     if (data.containsKey('type')) {
       context.handle(
@@ -733,6 +755,10 @@ class $PipelineRunsTable extends PipelineRuns
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {subjectType, subjectId, type},
+  ];
+  @override
   RunRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return RunRow(
@@ -740,9 +766,13 @@ class $PipelineRunsTable extends PipelineRuns
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      wordId: attachedDatabase.typeMapping.read(
+      subjectType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}word_id'],
+        data['${effectivePrefix}subject_type'],
+      )!,
+      subjectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subject_id'],
       )!,
       type: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -775,7 +805,8 @@ class $PipelineRunsTable extends PipelineRuns
 
 class RunRow extends DataClass implements Insertable<RunRow> {
   final String id;
-  final String wordId;
+  final String subjectType;
+  final String subjectId;
   final String type;
   final String status;
   final String? errorCode;
@@ -783,7 +814,8 @@ class RunRow extends DataClass implements Insertable<RunRow> {
   final int createdAt;
   const RunRow({
     required this.id,
-    required this.wordId,
+    required this.subjectType,
+    required this.subjectId,
     required this.type,
     required this.status,
     this.errorCode,
@@ -794,7 +826,8 @@ class RunRow extends DataClass implements Insertable<RunRow> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['word_id'] = Variable<String>(wordId);
+    map['subject_type'] = Variable<String>(subjectType);
+    map['subject_id'] = Variable<String>(subjectId);
     map['type'] = Variable<String>(type);
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || errorCode != null) {
@@ -810,7 +843,8 @@ class RunRow extends DataClass implements Insertable<RunRow> {
   PipelineRunsCompanion toCompanion(bool nullToAbsent) {
     return PipelineRunsCompanion(
       id: Value(id),
-      wordId: Value(wordId),
+      subjectType: Value(subjectType),
+      subjectId: Value(subjectId),
       type: Value(type),
       status: Value(status),
       errorCode: errorCode == null && nullToAbsent
@@ -830,7 +864,8 @@ class RunRow extends DataClass implements Insertable<RunRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return RunRow(
       id: serializer.fromJson<String>(json['id']),
-      wordId: serializer.fromJson<String>(json['wordId']),
+      subjectType: serializer.fromJson<String>(json['subjectType']),
+      subjectId: serializer.fromJson<String>(json['subjectId']),
       type: serializer.fromJson<String>(json['type']),
       status: serializer.fromJson<String>(json['status']),
       errorCode: serializer.fromJson<String?>(json['errorCode']),
@@ -843,7 +878,8 @@ class RunRow extends DataClass implements Insertable<RunRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'wordId': serializer.toJson<String>(wordId),
+      'subjectType': serializer.toJson<String>(subjectType),
+      'subjectId': serializer.toJson<String>(subjectId),
       'type': serializer.toJson<String>(type),
       'status': serializer.toJson<String>(status),
       'errorCode': serializer.toJson<String?>(errorCode),
@@ -854,7 +890,8 @@ class RunRow extends DataClass implements Insertable<RunRow> {
 
   RunRow copyWith({
     String? id,
-    String? wordId,
+    String? subjectType,
+    String? subjectId,
     String? type,
     String? status,
     Value<String?> errorCode = const Value.absent(),
@@ -862,7 +899,8 @@ class RunRow extends DataClass implements Insertable<RunRow> {
     int? createdAt,
   }) => RunRow(
     id: id ?? this.id,
-    wordId: wordId ?? this.wordId,
+    subjectType: subjectType ?? this.subjectType,
+    subjectId: subjectId ?? this.subjectId,
     type: type ?? this.type,
     status: status ?? this.status,
     errorCode: errorCode.present ? errorCode.value : this.errorCode,
@@ -872,7 +910,10 @@ class RunRow extends DataClass implements Insertable<RunRow> {
   RunRow copyWithCompanion(PipelineRunsCompanion data) {
     return RunRow(
       id: data.id.present ? data.id.value : this.id,
-      wordId: data.wordId.present ? data.wordId.value : this.wordId,
+      subjectType: data.subjectType.present
+          ? data.subjectType.value
+          : this.subjectType,
+      subjectId: data.subjectId.present ? data.subjectId.value : this.subjectId,
       type: data.type.present ? data.type.value : this.type,
       status: data.status.present ? data.status.value : this.status,
       errorCode: data.errorCode.present ? data.errorCode.value : this.errorCode,
@@ -887,7 +928,8 @@ class RunRow extends DataClass implements Insertable<RunRow> {
   String toString() {
     return (StringBuffer('RunRow(')
           ..write('id: $id, ')
-          ..write('wordId: $wordId, ')
+          ..write('subjectType: $subjectType, ')
+          ..write('subjectId: $subjectId, ')
           ..write('type: $type, ')
           ..write('status: $status, ')
           ..write('errorCode: $errorCode, ')
@@ -898,14 +940,23 @@ class RunRow extends DataClass implements Insertable<RunRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, wordId, type, status, errorCode, suggestion, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    subjectType,
+    subjectId,
+    type,
+    status,
+    errorCode,
+    suggestion,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is RunRow &&
           other.id == this.id &&
-          other.wordId == this.wordId &&
+          other.subjectType == this.subjectType &&
+          other.subjectId == this.subjectId &&
           other.type == this.type &&
           other.status == this.status &&
           other.errorCode == this.errorCode &&
@@ -915,7 +966,8 @@ class RunRow extends DataClass implements Insertable<RunRow> {
 
 class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
   final Value<String> id;
-  final Value<String> wordId;
+  final Value<String> subjectType;
+  final Value<String> subjectId;
   final Value<String> type;
   final Value<String> status;
   final Value<String?> errorCode;
@@ -924,7 +976,8 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
   final Value<int> rowid;
   const PipelineRunsCompanion({
     this.id = const Value.absent(),
-    this.wordId = const Value.absent(),
+    this.subjectType = const Value.absent(),
+    this.subjectId = const Value.absent(),
     this.type = const Value.absent(),
     this.status = const Value.absent(),
     this.errorCode = const Value.absent(),
@@ -934,7 +987,8 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
   });
   PipelineRunsCompanion.insert({
     required String id,
-    required String wordId,
+    required String subjectType,
+    required String subjectId,
     required String type,
     required String status,
     this.errorCode = const Value.absent(),
@@ -942,13 +996,15 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
     required int createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       wordId = Value(wordId),
+       subjectType = Value(subjectType),
+       subjectId = Value(subjectId),
        type = Value(type),
        status = Value(status),
        createdAt = Value(createdAt);
   static Insertable<RunRow> custom({
     Expression<String>? id,
-    Expression<String>? wordId,
+    Expression<String>? subjectType,
+    Expression<String>? subjectId,
     Expression<String>? type,
     Expression<String>? status,
     Expression<String>? errorCode,
@@ -958,7 +1014,8 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (wordId != null) 'word_id': wordId,
+      if (subjectType != null) 'subject_type': subjectType,
+      if (subjectId != null) 'subject_id': subjectId,
       if (type != null) 'type': type,
       if (status != null) 'status': status,
       if (errorCode != null) 'error_code': errorCode,
@@ -970,7 +1027,8 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
 
   PipelineRunsCompanion copyWith({
     Value<String>? id,
-    Value<String>? wordId,
+    Value<String>? subjectType,
+    Value<String>? subjectId,
     Value<String>? type,
     Value<String>? status,
     Value<String?>? errorCode,
@@ -980,7 +1038,8 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
   }) {
     return PipelineRunsCompanion(
       id: id ?? this.id,
-      wordId: wordId ?? this.wordId,
+      subjectType: subjectType ?? this.subjectType,
+      subjectId: subjectId ?? this.subjectId,
       type: type ?? this.type,
       status: status ?? this.status,
       errorCode: errorCode ?? this.errorCode,
@@ -996,8 +1055,11 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (wordId.present) {
-      map['word_id'] = Variable<String>(wordId.value);
+    if (subjectType.present) {
+      map['subject_type'] = Variable<String>(subjectType.value);
+    }
+    if (subjectId.present) {
+      map['subject_id'] = Variable<String>(subjectId.value);
     }
     if (type.present) {
       map['type'] = Variable<String>(type.value);
@@ -1024,7 +1086,8 @@ class PipelineRunsCompanion extends UpdateCompanion<RunRow> {
   String toString() {
     return (StringBuffer('PipelineRunsCompanion(')
           ..write('id: $id, ')
-          ..write('wordId: $wordId, ')
+          ..write('subjectType: $subjectType, ')
+          ..write('subjectId: $subjectId, ')
           ..write('type: $type, ')
           ..write('status: $status, ')
           ..write('errorCode: $errorCode, ')
@@ -1579,13 +1642,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'words',
-        limitUpdateKind: UpdateKind.delete,
-      ),
-      result: [TableUpdate('pipeline_runs', kind: UpdateKind.delete)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
         'pipeline_runs',
         limitUpdateKind: UpdateKind.delete,
       ),
@@ -1618,29 +1674,6 @@ typedef $$WordsTableUpdateCompanionBuilder = WordsCompanion Function({
   Value<int> createdAt,
   Value<int> rowid,
 });
-
-final class $$WordsTableReferences
-    extends BaseReferences<_$AppDatabase, $WordsTable, WordRow> {
-  $$WordsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$PipelineRunsTable, List<RunRow>>
-  _pipelineRunsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.pipelineRuns,
-    aliasName: 'words__id__pipeline_runs__word_id',
-  );
-
-  $$PipelineRunsTableProcessedTableManager get pipelineRunsRefs {
-    final manager = $$PipelineRunsTableTableManager(
-      $_db,
-      $_db.pipelineRuns,
-    ).filter((f) => f.wordId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_pipelineRunsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
 
 class $$WordsTableFilterComposer extends Composer<_$AppDatabase, $WordsTable> {
   $$WordsTableFilterComposer({
@@ -1694,31 +1727,6 @@ class $$WordsTableFilterComposer extends Composer<_$AppDatabase, $WordsTable> {
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
-
-  Expression<bool> pipelineRunsRefs(
-    Expression<bool> Function($$PipelineRunsTableFilterComposer f) f,
-  ) {
-    final $$PipelineRunsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.pipelineRuns,
-      getReferencedColumn: (t) => t.wordId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$PipelineRunsTableFilterComposer(
-            $db: $db,
-            $table: $db.pipelineRuns,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$WordsTableOrderingComposer
@@ -1819,31 +1827,6 @@ class $$WordsTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  Expression<T> pipelineRunsRefs<T extends Object>(
-    Expression<T> Function($$PipelineRunsTableAnnotationComposer a) f,
-  ) {
-    final $$PipelineRunsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.pipelineRuns,
-      getReferencedColumn: (t) => t.wordId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$PipelineRunsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.pipelineRuns,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$WordsTableTableManager
@@ -1857,9 +1840,9 @@ class $$WordsTableTableManager
           $$WordsTableAnnotationComposer,
           $$WordsTableCreateCompanionBuilder,
           $$WordsTableUpdateCompanionBuilder,
-          (WordRow, $$WordsTableReferences),
+          (WordRow, BaseReferences<_$AppDatabase, $WordsTable, WordRow>),
           WordRow,
-          PrefetchHooks Function({bool pipelineRunsRefs})
+          PrefetchHooks Function()
         > {
   $$WordsTableTableManager(_$AppDatabase db, $WordsTable table)
     : super(
@@ -1924,40 +1907,15 @@ class $$WordsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$WordsTable, WordRow>(table),
-                  $$WordsTableReferences(db, table, e),
+                  BaseReferences<_$AppDatabase, $WordsTable, WordRow>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({pipelineRunsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (pipelineRunsRefs) db.pipelineRuns],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (pipelineRunsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      WordRow,
-                      $WordsTable,
-                      RunRow,
-                      $PipelineRunsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$WordsTableReferences
-                          ._pipelineRunsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$WordsTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).pipelineRunsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'word_id',
-                      typedResults: items,
-                    ),
-                ];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ),
       );
 }
@@ -1972,14 +1930,15 @@ typedef $$WordsTableProcessedTableManager =
       $$WordsTableAnnotationComposer,
       $$WordsTableCreateCompanionBuilder,
       $$WordsTableUpdateCompanionBuilder,
-      (WordRow, $$WordsTableReferences),
+      (WordRow, BaseReferences<_$AppDatabase, $WordsTable, WordRow>),
       WordRow,
-      PrefetchHooks Function({bool pipelineRunsRefs})
+      PrefetchHooks Function()
     >;
 typedef $$PipelineRunsTableCreateCompanionBuilder =
     PipelineRunsCompanion Function({
       required String id,
-      required String wordId,
+      required String subjectType,
+      required String subjectId,
       required String type,
       required String status,
       Value<String?> errorCode,
@@ -1990,7 +1949,8 @@ typedef $$PipelineRunsTableCreateCompanionBuilder =
 typedef $$PipelineRunsTableUpdateCompanionBuilder =
     PipelineRunsCompanion Function({
       Value<String> id,
-      Value<String> wordId,
+      Value<String> subjectType,
+      Value<String> subjectId,
       Value<String> type,
       Value<String> status,
       Value<String?> errorCode,
@@ -2002,23 +1962,6 @@ typedef $$PipelineRunsTableUpdateCompanionBuilder =
 final class $$PipelineRunsTableReferences
     extends BaseReferences<_$AppDatabase, $PipelineRunsTable, RunRow> {
   $$PipelineRunsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $WordsTable _wordIdTable(_$AppDatabase db) =>
-      db.words.createAlias('pipeline_runs__word_id__words__id');
-
-  $$WordsTableProcessedTableManager get wordId {
-    final $_column = $_itemColumn<String>('word_id')!;
-
-    final manager = $$WordsTableTableManager(
-      $_db,
-      $_db.words,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_wordIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
 
   static MultiTypedResultKey<$PipelineStepsTable, List<StepRow>>
   _pipelineStepsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -2053,6 +1996,16 @@ class $$PipelineRunsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get subjectType => $composableBuilder(
+    column: $table.subjectType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subjectId => $composableBuilder(
+    column: $table.subjectId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get type => $composableBuilder(
     column: $table.type,
     builder: (column) => ColumnFilters(column),
@@ -2077,29 +2030,6 @@ class $$PipelineRunsTableFilterComposer
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
-
-  $$WordsTableFilterComposer get wordId {
-    final $$WordsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.wordId,
-      referencedTable: $db.words,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WordsTableFilterComposer(
-            $db: $db,
-            $table: $db.words,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 
   Expression<bool> pipelineStepsRefs(
     Expression<bool> Function($$PipelineStepsTableFilterComposer f) f,
@@ -2141,6 +2071,16 @@ class $$PipelineRunsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get subjectType => $composableBuilder(
+    column: $table.subjectType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subjectId => $composableBuilder(
+    column: $table.subjectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get type => $composableBuilder(
     column: $table.type,
     builder: (column) => ColumnOrderings(column),
@@ -2165,29 +2105,6 @@ class $$PipelineRunsTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  $$WordsTableOrderingComposer get wordId {
-    final $$WordsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.wordId,
-      referencedTable: $db.words,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WordsTableOrderingComposer(
-            $db: $db,
-            $table: $db.words,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$PipelineRunsTableAnnotationComposer
@@ -2201,6 +2118,14 @@ class $$PipelineRunsTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get subjectType => $composableBuilder(
+    column: $table.subjectType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get subjectId =>
+      $composableBuilder(column: $table.subjectId, builder: (column) => column);
 
   GeneratedColumn<String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
@@ -2218,29 +2143,6 @@ class $$PipelineRunsTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  $$WordsTableAnnotationComposer get wordId {
-    final $$WordsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.wordId,
-      referencedTable: $db.words,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WordsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.words,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 
   Expression<T> pipelineStepsRefs<T extends Object>(
     Expression<T> Function($$PipelineStepsTableAnnotationComposer a) f,
@@ -2281,7 +2183,7 @@ class $$PipelineRunsTableTableManager
           $$PipelineRunsTableUpdateCompanionBuilder,
           (RunRow, $$PipelineRunsTableReferences),
           RunRow,
-          PrefetchHooks Function({bool wordId, bool pipelineStepsRefs})
+          PrefetchHooks Function({bool pipelineStepsRefs})
         > {
   $$PipelineRunsTableTableManager(_$AppDatabase db, $PipelineRunsTable table)
     : super(
@@ -2297,7 +2199,8 @@ class $$PipelineRunsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> wordId = const Value.absent(),
+                Value<String> subjectType = const Value.absent(),
+                Value<String> subjectId = const Value.absent(),
                 Value<String> type = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> errorCode = const Value.absent(),
@@ -2306,7 +2209,8 @@ class $$PipelineRunsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => PipelineRunsCompanion(
                 id: id,
-                wordId: wordId,
+                subjectType: subjectType,
+                subjectId: subjectId,
                 type: type,
                 status: status,
                 errorCode: errorCode,
@@ -2317,7 +2221,8 @@ class $$PipelineRunsTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                required String wordId,
+                required String subjectType,
+                required String subjectId,
                 required String type,
                 required String status,
                 Value<String?> errorCode = const Value.absent(),
@@ -2326,7 +2231,8 @@ class $$PipelineRunsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => PipelineRunsCompanion.insert(
                 id: id,
-                wordId: wordId,
+                subjectType: subjectType,
+                subjectId: subjectId,
                 type: type,
                 status: status,
                 errorCode: errorCode,
@@ -2342,42 +2248,13 @@ class $$PipelineRunsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({wordId = false, pipelineStepsRefs = false}) {
+          prefetchHooksCallback: ({pipelineStepsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
                 if (pipelineStepsRefs) db.pipelineSteps,
               ],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (wordId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.wordId,
-                        referencedTable: $$PipelineRunsTableReferences
-                            ._wordIdTable(db),
-                        referencedColumn: $$PipelineRunsTableReferences
-                            ._wordIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
+              addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (pipelineStepsRefs)
@@ -2420,7 +2297,7 @@ typedef $$PipelineRunsTableProcessedTableManager =
       $$PipelineRunsTableUpdateCompanionBuilder,
       (RunRow, $$PipelineRunsTableReferences),
       RunRow,
-      PrefetchHooks Function({bool wordId, bool pipelineStepsRefs})
+      PrefetchHooks Function({bool pipelineStepsRefs})
     >;
 typedef $$PipelineStepsTableCreateCompanionBuilder =
     PipelineStepsCompanion Function({

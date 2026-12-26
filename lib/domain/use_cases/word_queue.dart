@@ -82,7 +82,7 @@ class WordQueue {
       await _pipeline.insertRun(
         PipelineRun(
           id: const Uuid().v4(),
-          wordId: word.id,
+          subject: Subject(wordSubjectType, word.id),
           type: enrichPipeline,
           createdAt: word.createdAt,
         ),
@@ -95,14 +95,14 @@ class WordQueue {
 
   Future<void> retry(String wordId) async {
     await _pipeline.transaction(() async {
-      final run = await _pipeline.findRunForWord(wordId);
+      final run = await _enrichmentRunOf(wordId);
       if (run?.status == PipelineStatus.failed) await _requeue(run!);
     });
     unawaited(resume());
   }
 
   Future<String> acceptSuggestion(String wordId) async {
-    final run = await _pipeline.findRunForWord(wordId);
+    final run = await _enrichmentRunOf(wordId);
     final suggestion = run?.suggestion;
     final word = await _words.findWord(wordId);
     if (suggestion == null || word == null) return wordId;
@@ -124,6 +124,9 @@ class WordQueue {
     await _words.delete(wordId);
     unawaited(wake());
   }
+
+  Future<PipelineRun?> _enrichmentRunOf(String wordId) => _pipeline
+      .findRunForSubject(Subject(wordSubjectType, wordId), enrichPipeline);
 
   Future<void> _requeue(PipelineRun run) async {
     for (final step in await _pipeline.stepsOf(run.id)) {

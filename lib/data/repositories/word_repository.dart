@@ -13,9 +13,17 @@ class WordRepository {
 
   final AppDatabase _database;
 
-  Future<void> delete(String id) => (_database.delete(
-    _database.words,
-  )..where((words) => words.id.equals(id))).go();
+  Future<void> delete(String id) => _database.transaction(() async {
+    await (_database.delete(_database.pipelineRuns)..where(
+          (runs) =>
+              runs.subjectType.equals(wordSubjectType) &
+              runs.subjectId.equals(id),
+        ))
+        .go();
+    await (_database.delete(
+      _database.words,
+    )..where((words) => words.id.equals(id))).go();
+  });
 
   Future<void> insertWord(Word word) =>
       _database.into(_database.words).insert(_wordRow(word));
@@ -77,7 +85,9 @@ class WordRepository {
       _database.select(_database.words).join([
         leftOuterJoin(
           _database.pipelineRuns,
-          _database.pipelineRuns.wordId.equalsExp(_database.words.id),
+          _database.pipelineRuns.subjectId.equalsExp(_database.words.id) &
+              _database.pipelineRuns.subjectType.equals(wordSubjectType) &
+              _database.pipelineRuns.type.equals(enrichPipeline),
         ),
       ]);
 

@@ -54,7 +54,7 @@ void main() {
   Future<void> add(String id) => store.insertRun(
     PipelineRun(
       id: id,
-      wordId: id,
+      subject: Subject('word', id),
       type: 'test',
       createdAt: DateTime(2026).add(Duration(seconds: added++)),
     ),

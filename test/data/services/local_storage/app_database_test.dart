@@ -16,6 +16,53 @@ CREATE TABLE words (
   created_at INTEGER NOT NULL
 )''';
 
+const versionTwoSchema = [
+  '''
+CREATE TABLE words (
+  id TEXT NOT NULL,
+  entered_word TEXT NOT NULL,
+  lemma TEXT NULL,
+  lemma_key TEXT NULL UNIQUE,
+  studied_lang TEXT NOT NULL,
+  native_lang TEXT NOT NULL,
+  groups_json TEXT NULL,
+  model_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (id)
+)''',
+  '''
+CREATE TABLE pipeline_runs (
+  id TEXT NOT NULL,
+  word_id TEXT NOT NULL REFERENCES words (id) ON DELETE CASCADE,
+  type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  error_code TEXT NULL,
+  suggestion TEXT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (id)
+)''',
+  '''
+CREATE TABLE pipeline_steps (
+  run_id TEXT NOT NULL REFERENCES pipeline_runs (id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  argument TEXT NULL,
+  status TEXT NOT NULL,
+  error_code TEXT NULL,
+  attempts INTEGER NOT NULL,
+  next_attempt_at INTEGER NULL,
+  PRIMARY KEY (run_id, position)
+)''',
+];
+
+const step = StepRow(
+  runId: 'run',
+  position: 0,
+  kind: 'classify',
+  status: 'pending',
+  attempts: 0,
+);
+
 const row = WordRow(
   id: 'id',
   enteredWord: 'ran',
@@ -27,7 +74,8 @@ const row = WordRow(
 
 const run = RunRow(
   id: 'run',
-  wordId: 'id',
+  subjectType: 'word',
+  subjectId: 'id',
   type: 'enrich',
   status: 'pending',
   createdAt: 1,
@@ -48,28 +96,6 @@ void main() {
     expect(await database.select(database.words).get(), [row]);
   });
 
-  test('deleting a word deletes its run and steps', () async {
-    final database = open(NativeDatabase.memory());
-    await database.into(database.words).insert(row);
-    await database.into(database.pipelineRuns).insert(run);
-    await database
-        .into(database.pipelineSteps)
-        .insert(
-          const StepRow(
-            runId: 'run',
-            position: 0,
-            kind: 'classify',
-            status: 'pending',
-            attempts: 0,
-          ),
-        );
-
-    await database.delete(database.words).go();
-
-    expect(await database.select(database.pipelineRuns).get(), isEmpty);
-    expect(await database.select(database.pipelineSteps).get(), isEmpty);
-  });
-
   test('upgrading from version 1 drops old words and adds tables', () async {
     final database = open(
       NativeDatabase.memory(
@@ -87,5 +113,36 @@ void main() {
     await database.into(database.words).insert(row);
     await database.into(database.pipelineRuns).insert(run);
     expect(await database.select(database.pipelineRuns).get(), [run]);
+  });
+
+  test('upgrading from version 2 keeps words, runs and steps', () async {
+    final database = open(
+      NativeDatabase.memory(
+        setup: (raw) {
+          versionTwoSchema.forEach(raw.execute);
+          raw
+            ..execute(
+              "INSERT INTO words VALUES ('id', 'ran', NULL, NULL, "
+              "'en', 'ru', NULL, 'test-model', 1)",
+            )
+            ..execute(
+              "INSERT INTO pipeline_runs VALUES "
+              "('run', 'id', 'enrich', 'pending', NULL, NULL, 1)",
+            )
+            ..execute(
+              "INSERT INTO pipeline_steps VALUES "
+              "('run', 0, 'classify', NULL, 'pending', NULL, 0, NULL)",
+            )
+            ..execute('PRAGMA user_version = 2');
+        },
+      ),
+    );
+
+    expect(await database.select(database.words).get(), [row]);
+    expect(await database.select(database.pipelineRuns).get(), [run]);
+    expect(await database.select(database.pipelineSteps).get(), [step]);
+
+    await database.delete(database.pipelineRuns).go();
+    expect(await database.select(database.pipelineSteps).get(), isEmpty);
   });
 }

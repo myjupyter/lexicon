@@ -33,7 +33,7 @@ void main() {
 
   PipelineRun run(String wordId, {int minute = 0}) => PipelineRun(
     id: 'run-$wordId',
-    wordId: wordId,
+    subject: Subject('word', wordId),
     type: 'enrich',
     createdAt: DateTime(2026, 1, 1, 0, minute),
   );
@@ -97,7 +97,10 @@ void main() {
       '0',
       '1',
     ]);
-    expect(await pipeline.findRunForWord('b'), run('b', minute: 2));
+    expect(
+      await pipeline.findRunForSubject(const Subject('word', 'b'), 'enrich'),
+      run('b', minute: 2),
+    );
   });
 
   test('recovers interrupted work and resets attempts', () async {
@@ -165,6 +168,67 @@ void main() {
       words.insertWord(word('b', lemma: 'RUN')),
       throwsA(isA<SqliteException>()),
     );
+  });
+
+  PipelineRun otherRun(String id, String type) => PipelineRun(
+    id: id,
+    subject: const Subject('word', 'a'),
+    type: type,
+    createdAt: DateTime(2026),
+  );
+
+  test('keeps one run per subject and pipeline type', () async {
+    await add('a');
+    await pipeline.insertRun(otherRun('other', 'other'), const [
+      NewStep('first'),
+    ]);
+
+    await pipeline.insertRun(otherRun('again', 'enrich'), const [
+      NewStep('classify'),
+    ]);
+
+    const subject = Subject('word', 'a');
+    expect((await pipeline.findRunForSubject(subject, 'enrich'))!.id, 'again');
+    expect((await pipeline.findRunForSubject(subject, 'other'))!.id, 'other');
+    expect(await pipeline.findRun('run-a'), isNull);
+    expect(await pipeline.stepsOf('run-a'), isEmpty);
+  });
+
+  test('shows a word once, with the state of its enrichment', () async {
+    await add('a');
+    await pipeline.insertRun(otherRun('other', 'other'), const [
+      NewStep('first'),
+    ]);
+
+    final listed = await words.watchNewestFirst().first;
+
+    expect(listed.single.run, run('a'));
+  });
+
+  test('deleting a word deletes only its runs and their steps', () async {
+    await add('a');
+    await add('b');
+    await pipeline.insertRun(otherRun('other', 'other'), const [
+      NewStep('first'),
+    ]);
+    await pipeline.insertRun(
+      PipelineRun(
+        id: 'category',
+        subject: const Subject('category', 'a'),
+        type: 'other',
+        createdAt: DateTime(2026),
+      ),
+      const [NewStep('first')],
+    );
+
+    await words.delete('a');
+
+    expect(await pipeline.findRun('run-a'), isNull);
+    expect(await pipeline.findRun('other'), isNull);
+    expect(await pipeline.stepsOf('run-a'), isEmpty);
+    expect(await pipeline.stepsOf('other'), isEmpty);
+    expect(await pipeline.findRun('run-b'), isNotNull);
+    expect(await pipeline.findRun('category'), isNotNull);
   });
 
   test('watching a deleted word reports nothing', () async {
