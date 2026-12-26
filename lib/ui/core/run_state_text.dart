@@ -1,20 +1,22 @@
+import '../../domain/models/language.dart';
 import '../../domain/models/pipeline.dart';
 
-String runStateText(PipelineRun run) => switch (run.status) {
+String runStateText(PipelineRun run, Language language) => switch (run.status) {
   PipelineStatus.pending => switch (run.error) {
-    final error? => 'Waiting · ${stepErrorText(error)}',
+    final error? => 'Waiting · ${stepErrorText(error, language: language)}',
     null => 'Waiting',
   },
   PipelineStatus.running => 'In progress',
-  PipelineStatus.failed => 'Failed · ${stepErrorText(run.error!)}',
+  PipelineStatus.failed =>
+    'Failed · ${stepErrorText(run.error!, language: language)}',
   PipelineStatus.needsInput => switch (run.suggestion) {
     final suggestion? => 'Did you mean “$suggestion”?',
-    null => stepErrorText(run.error!),
+    null => stepErrorText(run.error!, language: language),
   },
   PipelineStatus.done => '',
 };
 
-String stepErrorText(StepError error) => switch (error) {
+String stepErrorText(StepError error, {Language? language}) => switch (error) {
   StepError.invalidOutput => 'The model returned an invalid response',
   StepError.serverError => 'Gemini is having problems',
   StepError.rateLimited => 'The free limit is reached',
@@ -26,7 +28,11 @@ String stepErrorText(StepError error) => switch (error) {
   StepError.regionUnsupported => 'Gemini is unavailable in your region',
   StepError.blocked => 'Blocked by safety filters',
   StepError.misspelled => 'This looks misspelled',
-  StepError.wrongLanguage => 'This is not an English word',
+  StepError.wrongLanguage => switch (language) {
+    Language.en => 'This is not an English word',
+    Language.fr => 'This is not a French word',
+    Language.ru || null => 'This word is in another language',
+  },
   StepError.notAWord => 'This does not look like a word',
   StepError.unexpected => 'Something went wrong',
 };

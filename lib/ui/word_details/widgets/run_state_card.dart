@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/language.dart';
 import '../../../domain/models/pipeline.dart';
 import '../../core/run_state_text.dart';
 
@@ -7,12 +8,14 @@ class RunStateCard extends StatelessWidget {
   const RunStateCard({
     super.key,
     required this.run,
+    required this.language,
     required this.onRetry,
     required this.onAcceptSuggestion,
     required this.onOpenSettings,
   });
 
   final PipelineRun run;
+  final Language language;
   final VoidCallback onRetry;
   final VoidCallback onAcceptSuggestion;
   final VoidCallback onOpenSettings;
@@ -43,7 +46,10 @@ class RunStateCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
             children: [
-              Text(runStateText(run), style: TextStyle(color: foreground)),
+              Text(
+                runStateText(run, language),
+                style: TextStyle(color: foreground),
+              ),
               if (run.status == PipelineStatus.running)
                 const LinearProgressIndicator(),
               OverflowBar(

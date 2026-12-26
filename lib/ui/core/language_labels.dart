@@ -7,6 +7,12 @@ extension LanguageLabels on Language {
     Language.ru => '🇷🇺',
   };
 
+  String get accentLabel => switch (this) {
+    Language.en => 'US',
+    Language.fr => 'FR',
+    Language.ru => 'RU',
+  };
+
   String get endonym => switch (this) {
     Language.en => 'English',
     Language.fr => 'Français',

@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
@@ -94,6 +95,43 @@ void main() {
     final translation = find.text('Я бегаю каждое утро.');
     final colors = Theme.of(tester.element(translation)).colorScheme;
     expect(tester.widget<Text>(translation).style?.color, colors.secondary);
+  });
+
+  Future<void> openFrench(WidgetTester tester, SavedWord saved) async {
+    final words = FakeWordRepository([saved]);
+    await tester.pumpWidget(
+      LexiconApp(
+        settingsRepository: fakeSettings(),
+        languageRepository: fakeLanguages([Language.fr]),
+        wordRepository: words,
+        categoryRepository: FakeCategoryRepository(),
+        wordQueue: FakeWordQueue(words),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining(saved.word.headword));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('labels a French transcription with its accent', (tester) async {
+    await openFrench(tester, frenchWord());
+
+    expect(find.text('FR'), findsOneWidget);
+    expect(find.text('US'), findsNothing);
+  });
+
+  testWidgets('names the language a word does not belong to', (tester) async {
+    await openFrench(
+      tester,
+      frenchWord(
+        run: runState(
+          PipelineStatus.needsInput,
+          error: StepError.wrongLanguage,
+        ),
+      ),
+    );
+
+    expect(find.text('This is not a French word'), findsOneWidget);
   });
 
   testWidgets('collapses each of several senses', (tester) async {

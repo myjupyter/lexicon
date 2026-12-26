@@ -35,9 +35,9 @@ Read `docs/arch_guide.md` first. Each group ends with `flutter analyze` and `flu
 
 ## 6. French analysis
 
-- [ ] 6.1 Add French transcription, accent, and elision rules to the classification prompt; verify prompt tests for both languages
-- [ ] 6.2 Show the `US` or `FR` badge and name the language in the wrong-language message; verify widget tests
-- [ ] 6.3 Commit
+- [x] 6.1 Add French transcription, accent, and elision rules to the classification prompt; verify prompt tests for both languages
+- [x] 6.2 Show the `US` or `FR` badge and name the language in the wrong-language message; verify widget tests
+- [x] 6.3 Commit
 
 ## 7. Integration check
 

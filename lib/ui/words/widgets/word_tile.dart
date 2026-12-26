@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/language.dart';
 import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/models/word_group.dart';
@@ -52,7 +53,8 @@ class WordTile extends StatelessWidget {
               children: [
                 if (preview != null)
                   Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis),
-                if (!saved.isFinished) _StateMark(run: saved.run!),
+                if (!saved.isFinished)
+                  _StateMark(run: saved.run!, language: word.studiedLanguage),
               ],
             ),
       onTap: onTap,
@@ -61,9 +63,10 @@ class WordTile extends StatelessWidget {
 }
 
 class _StateMark extends StatelessWidget {
-  const _StateMark({required this.run});
+  const _StateMark({required this.run, required this.language});
 
   final PipelineRun run;
+  final Language language;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +84,7 @@ class _StateMark extends StatelessWidget {
         Icon(icon, size: 16, color: color),
         Flexible(
           child: Text(
-            runStateText(run),
+            runStateText(run, language),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(color: color),

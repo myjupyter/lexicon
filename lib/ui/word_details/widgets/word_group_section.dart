@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/language.dart';
 import '../../../domain/models/word_group.dart';
+import '../../core/language_labels.dart';
 import 'sense_card.dart';
 
 class WordGroupSection extends StatelessWidget {
   const WordGroupSection({
     super.key,
+    required this.language,
     required this.group,
     required this.isToggled,
     required this.onToggle,
@@ -13,6 +16,7 @@ class WordGroupSection extends StatelessWidget {
     this.stateText,
   });
 
+  final Language language;
   final WordGroup group;
   final bool Function(int senseIndex) isToggled;
   final ValueChanged<int> onToggle;
@@ -33,7 +37,12 @@ class WordGroupSection extends StatelessWidget {
           children: [
             if (label case final label?)
               Text(label, style: theme.textTheme.titleMedium),
-            Flexible(child: _Transcription(group.transcription)),
+            Flexible(
+              child: _Transcription(
+                group.transcription,
+                accentLabel: language.accentLabel,
+              ),
+            ),
           ],
         ),
         for (final (index, sense) in senses.indexed)
@@ -53,9 +62,10 @@ class WordGroupSection extends StatelessWidget {
 }
 
 class _Transcription extends StatelessWidget {
-  const _Transcription(this.text);
+  const _Transcription(this.text, {required this.accentLabel});
 
   final String text;
+  final String accentLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +75,7 @@ class _Transcription extends StatelessWidget {
       spacing: 8,
       children: [
         Badge(
-          label: const Text('US'),
+          label: Text(accentLabel),
           backgroundColor: theme.colorScheme.secondaryContainer,
           textColor: theme.colorScheme.onSecondaryContainer,
         ),

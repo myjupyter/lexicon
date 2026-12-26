@@ -21,6 +21,27 @@ void main() {
     expect(schema, isNot(contains('meaning')));
   });
 
+  test('English classification asks for General American', () {
+    const prompt = ClassifyPrompt(studied: Language.en, native: Language.ru);
+
+    expect(prompt.systemInstruction, contains('studying English'));
+    expect(prompt.systemInstruction, contains('General American'));
+    expect(prompt.systemInstruction, contains('British and American'));
+    expect(prompt.systemInstruction, isNot(contains('French')));
+    expect(prompt.systemInstruction, isNot(contains('accents')));
+  });
+
+  test('French classification adds accent and elision rules', () {
+    const prompt = ClassifyPrompt(studied: Language.fr, native: Language.ru);
+
+    expect(prompt.systemInstruction, contains('studying French'));
+    expect(prompt.systemInstruction, contains('standard French'));
+    expect(prompt.systemInstruction, contains('"ecole" -> "école"'));
+    expect(prompt.systemInstruction, contains("l'école"));
+    expect(prompt.systemInstruction, isNot(contains('General American')));
+    expect(prompt.systemInstruction, isNot(contains('British')));
+  });
+
   test('a group request names the word, part of speech and sound', () {
     const group = WordGroup(
       partOfSpeech: PartOfSpeech.noun,

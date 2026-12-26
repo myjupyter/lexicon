@@ -1,12 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/language.dart';
 import '../../../domain/models/part_of_speech.dart';
 import '../../../domain/models/word_group.dart';
 import 'word_group_section.dart';
 
 class WordGroups extends StatefulWidget {
-  const WordGroups({super.key, required this.groups, required this.stateTexts});
+  const WordGroups({
+    super.key,
+    required this.language,
+    required this.groups,
+    required this.stateTexts,
+  });
 
+  final Language language;
   final List<WordGroup> groups;
   final List<String?> stateTexts;
 
@@ -32,6 +39,7 @@ class _WordGroupsState extends State<WordGroups> {
   }
 
   Widget _section(int groupIndex, {String? label}) => WordGroupSection(
+    language: widget.language,
     group: widget.groups[groupIndex],
     label: label,
     stateText: widget.stateTexts[groupIndex],

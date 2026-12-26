@@ -112,7 +112,7 @@ class _WordCard extends StatelessWidget {
     final run = saved.run;
     if (groups[index].senses != null || run == null) return null;
     if (index == groups.indexWhere((group) => group.senses == null)) {
-      return runStateText(run);
+      return runStateText(run, saved.word.studiedLanguage);
     }
     return run.status == PipelineStatus.failed ? 'Not filled yet' : 'Waiting';
   }
@@ -142,6 +142,7 @@ class _WordCard extends StatelessWidget {
           if (!saved.isFinished)
             RunStateCard(
               run: saved.run!,
+              language: word.studiedLanguage,
               onRetry: () => context.read<WordDetailsBloc>().add(
                 const WordRetryRequested(),
               ),
@@ -153,6 +154,7 @@ class _WordCard extends StatelessWidget {
             ),
           if (word.groups.isNotEmpty)
             WordGroups(
+              language: word.studiedLanguage,
               groups: word.groups,
               stateTexts: [
                 for (var index = 0; index < word.groups.length; index++)

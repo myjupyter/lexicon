@@ -172,3 +172,23 @@ SavedWord partlyFilledRecord(PipelineRun run) => SavedWord(
   ),
   run: run,
 );
+
+SavedWord frenchWord({PipelineRun? run}) => SavedWord(
+  word: Word(
+    id: 'run-id',
+    enteredWord: 'école',
+    lemma: 'école',
+    studiedLanguage: Language.fr,
+    nativeLanguage: Language.ru,
+    groups: const [
+      WordGroup(
+        partOfSpeech: PartOfSpeech.noun,
+        transcription: '/e.kɔl/',
+        senses: [runSense],
+      ),
+    ],
+    modelId: 'test-model',
+    createdAt: DateTime(2026),
+  ),
+  run: run,
+);
