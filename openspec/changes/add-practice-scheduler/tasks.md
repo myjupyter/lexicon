@@ -29,7 +29,7 @@ Commit each numbered task with a short message after `flutter analyze` and `flut
 
 - [x] 5.1 Add notification dependencies and Android, iOS and macOS configuration from current plugin documentation; verify each platform builds
 - [x] 5.2 Implement `ReminderService` with rescheduling on schedule and language changes and tap navigation; verify with tests against a fake notification gateway
-- [ ] 5.3 Add the reminder switch and time to the schedule editor with permission handling; verify with widget tests for granted and refused
+- [x] 5.3 Add the reminder switch and time to the schedule editor with permission handling; verify with widget tests for granted and refused
 
 ## 6. Integration
 

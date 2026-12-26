@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/services/notifications/reminder_service.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
@@ -24,6 +25,7 @@ class ScheduleScreen extends StatelessWidget {
     builder: (context) => BlocProvider(
       create: (context) => ScheduleBloc(
         practice: context.read<Practice>(),
+        reminders: context.read<ReminderService>(),
         exercise: exercise,
         language: language,
       )..add(const ScheduleRequested()),
@@ -53,6 +55,13 @@ class ScheduleScreen extends StatelessWidget {
                 onSelected: (size) =>
                     context.read<ScheduleBloc>().add(BatchSizeSelected(size)),
               ),
+              if (context.read<ScheduleBloc>().canRemind) ...[
+                const Divider(),
+                _Reminder(
+                  schedule: schedule,
+                  isPermissionRefused: state.isPermissionRefused,
+                ),
+              ],
               const Divider(),
               SwitchListTile(
                 title: const Text('Check learned words'),
@@ -77,6 +86,61 @@ class ScheduleScreen extends StatelessWidget {
           ),
         },
       ),
+    );
+  }
+}
+
+class _Reminder extends StatelessWidget {
+  const _Reminder({required this.schedule, required this.isPermissionRefused});
+
+  final PracticeSchedule schedule;
+  final bool isPermissionRefused;
+
+  Future<void> _pickTime(BuildContext context, TimeOfDay current) async {
+    final bloc = context.read<ScheduleBloc>();
+    final picked = await showTimePicker(context: context, initialTime: current);
+    if (picked != null && !bloc.isClosed) {
+      bloc.add(
+        ReminderTimeSelected(
+          picked.hour * TimeOfDay.minutesPerHour + picked.minute,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final time = TimeOfDay(
+      hour: schedule.reminderMinutes ~/ TimeOfDay.minutesPerHour,
+      minute: schedule.reminderMinutes % TimeOfDay.minutesPerHour,
+    );
+    return Column(
+      children: [
+        SwitchListTile(
+          title: const Text('Reminder'),
+          subtitle: isPermissionRefused
+              ? Text(
+                  'Notifications are not allowed. Allow them for Lexicon in '
+                  'your system settings, then switch the reminder on again.',
+                  style: TextStyle(color: theme.colorScheme.error),
+                )
+              : const Text('Notify on practice days.'),
+          value: schedule.reminderEnabled,
+          onChanged: (isOn) =>
+              context.read<ScheduleBloc>().add(ReminderToggled(isOn: isOn)),
+        ),
+        if (schedule.reminderEnabled)
+          ListTile(
+            leading: const Icon(Icons.schedule),
+            title: const Text('Time'),
+            trailing: Text(
+              time.format(context),
+              style: theme.textTheme.titleMedium,
+            ),
+            onTap: () => _pickTime(context, time),
+          ),
+      ],
     );
   }
 }

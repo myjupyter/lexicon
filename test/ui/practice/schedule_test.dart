@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/services/notifications/reminder_service.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/use_cases/practice/practice.dart';
@@ -17,6 +18,7 @@ void main() {
 
   ScheduleBloc bloc(Language language) => ScheduleBloc(
     practice: fakePractice(repository),
+    reminders: fakeReminders(),
     exercise: ExerciseType.cards,
     language: language,
   );
@@ -42,10 +44,19 @@ void main() {
     },
   );
 
-  Future<void> open(WidgetTester tester, Language language) async {
+  Future<void> open(
+    WidgetTester tester,
+    Language language, {
+    FakeNotificationGateway? gateway,
+  }) async {
     await tester.pumpWidget(
-      RepositoryProvider<Practice>.value(
-        value: fakePractice(repository),
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<Practice>.value(value: fakePractice(repository)),
+          RepositoryProvider<ReminderService>.value(
+            value: fakeReminders(gateway: gateway),
+          ),
+        ],
         child: MaterialApp(
           home: Builder(
             builder: (context) => TextButton(
@@ -79,5 +90,41 @@ void main() {
     expect(french.weekdays, isNot(contains(DateTime.monday)));
     expect(french.checkLearnedDays, 60);
     expect((await saved(Language.en)).checkLearnedDays, isNull);
+  });
+
+  testWidgets('switches the reminder on when allowed', (tester) async {
+    final gateway = FakeNotificationGateway();
+    await open(tester, Language.en, gateway: gateway);
+    expect((await saved(Language.en)).reminderEnabled, isFalse);
+
+    await tester.tap(find.text('Reminder'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.permissionRequests, 1);
+    expect((await saved(Language.en)).reminderEnabled, isTrue);
+    expect(find.text('7:00 PM'), findsOneWidget);
+
+    await tester.tap(find.text('Time'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AM'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect((await saved(Language.en)).reminderMinutes, 7 * 60);
+  });
+
+  testWidgets('keeps the reminder off when refused', (tester) async {
+    final gateway = FakeNotificationGateway()..isAllowed = false;
+    await open(tester, Language.en, gateway: gateway);
+
+    await tester.tap(find.text('Reminder'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Notifications are not allowed'),
+      findsOneWidget,
+    );
+    expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
+    expect((await saved(Language.en)).reminderEnabled, isFalse);
   });
 }
