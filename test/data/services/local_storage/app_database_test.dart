@@ -55,6 +55,24 @@ CREATE TABLE pipeline_steps (
 )''',
 ];
 
+final versionThreeSchema = [
+  versionTwoSchema[0],
+  '''
+CREATE TABLE pipeline_runs (
+  id TEXT NOT NULL,
+  subject_type TEXT NOT NULL,
+  subject_id TEXT NOT NULL,
+  type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  error_code TEXT NULL,
+  suggestion TEXT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE (subject_type, subject_id, type)
+)''',
+  versionTwoSchema[2],
+];
+
 const step = StepRow(
   runId: 'run',
   position: 0,
@@ -144,5 +162,30 @@ void main() {
 
     await database.delete(database.pipelineRuns).go();
     expect(await database.select(database.pipelineSteps).get(), isEmpty);
+  });
+
+  test('upgrading from version 3 keeps words and runs', () async {
+    final database = open(
+      NativeDatabase.memory(
+        setup: (raw) {
+          versionThreeSchema.forEach(raw.execute);
+          raw
+            ..execute(
+              "INSERT INTO words VALUES ('id', 'ran', NULL, NULL, "
+              "'en', 'ru', NULL, 'test-model', 1)",
+            )
+            ..execute(
+              "INSERT INTO pipeline_runs VALUES "
+              "('run', 'word', 'id', 'enrich', 'pending', NULL, NULL, 1)",
+            )
+            ..execute('PRAGMA user_version = 3');
+        },
+      ),
+    );
+
+    expect(await database.select(database.words).get(), [row]);
+    expect(await database.select(database.pipelineRuns).get(), [run]);
+    expect(await database.select(database.categories).get(), isEmpty);
+    expect(await database.select(database.wordCategories).get(), isEmpty);
   });
 }

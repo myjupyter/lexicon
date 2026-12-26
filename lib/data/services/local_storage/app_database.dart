@@ -5,19 +5,22 @@ import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../domain/models/word.dart';
+import '../../model/category_tables.dart';
 import '../../model/pipeline_tables.dart';
 import '../../model/words_table.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Words, PipelineRuns, PipelineSteps])
+@DriftDatabase(
+  tables: [Words, PipelineRuns, PipelineSteps, Categories, WordCategories],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   AppDatabase.onDevice() : super(LazyDatabase(_openFile));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -25,8 +28,12 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         await migrator.deleteTable(words.actualTableName);
         await migrator.createAll();
-      } else if (from < 3) {
-        await _targetRunsAtSubjects(migrator);
+        return;
+      }
+      if (from < 3) await _targetRunsAtSubjects(migrator);
+      if (from < 4) {
+        await migrator.createTable(categories);
+        await migrator.createTable(wordCategories);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

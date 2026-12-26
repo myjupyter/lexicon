@@ -2,9 +2,9 @@
 
 ## 1. Data
 
-- [ ] 1.1 Add both tables and the version 4 migration; verify a test that a version 3 database keeps its words and runs
-- [ ] 1.2 Add the `Category` model and `CategoryRepository` (create, edit, delete, assign, watch); verify tests for Cyrillic duplicate names and both cascades
-- [ ] 1.3 Run `flutter analyze` and `flutter test`, then commit
+- [x] 1.1 Add both tables and the version 4 migration; verify a test that a version 3 database keeps its words and runs
+- [x] 1.2 Add the `Category` model and `CategoryRepository` (create, edit, delete, assign, watch); verify tests for Cyrillic duplicate names and both cascades
+- [x] 1.3 Run `flutter analyze` and `flutter test`, then commit
 
 ## 2. Managing categories
 
