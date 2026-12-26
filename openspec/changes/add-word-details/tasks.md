@@ -4,8 +4,8 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 1. Specs and storage
 
-- [ ] 1.1 Add `DetailsSpec` and declare English and French specs in the profiles; verify tests for which parts of speech have one
-- [ ] 1.2 Add `WordGroup.details`; verify JSON round-trip tests, including a group saved without details; commit
+- [x] 1.1 Add `DetailsSpec` and declare English and French specs in the profiles; verify tests for which parts of speech have one
+- [x] 1.2 Add `WordGroup.details`; verify JSON round-trip tests, including a group saved without details; commit
 
 ## 2. Step
 

@@ -79,6 +79,34 @@ class WordSense {
 }
 
 @immutable
+class GroupDetails {
+  const GroupDetails({this.attributes = const {}, this.forms = const {}});
+
+  factory GroupDetails.fromJson(Map<String, dynamic> json) => GroupDetails(
+    attributes: (json['attributes'] as Map).cast<String, String>(),
+    forms: (json['forms'] as Map).cast<String, String>(),
+  );
+
+  final Map<String, String> attributes;
+  final Map<String, String> forms;
+
+  Map<String, dynamic> toJson() => {'attributes': attributes, 'forms': forms};
+
+  @override
+  bool operator ==(Object other) =>
+      other is GroupDetails &&
+      mapEquals(other.attributes, attributes) &&
+      mapEquals(other.forms, forms);
+
+  @override
+  int get hashCode => Object.hash(_hashOf(attributes), _hashOf(forms));
+
+  static int _hashOf(Map<String, String> map) => Object.hashAllUnordered(
+    map.entries.map((entry) => Object.hash(entry.key, entry.value)),
+  );
+}
+
+@immutable
 class WordGroup {
   const WordGroup({
     required this.partOfSpeech,
@@ -86,6 +114,7 @@ class WordGroup {
     this.gender,
     this.hint,
     this.senses,
+    this.details,
   });
 
   factory WordGroup.fromJson(Map<String, dynamic> json) => WordGroup(
@@ -99,6 +128,10 @@ class WordGroup {
     senses: (json['senses'] as List?)
         ?.map((sense) => WordSense.fromJson(sense as Map<String, dynamic>))
         .toList(),
+    details: switch (json['details'] as Map<String, dynamic>?) {
+      final details? => GroupDetails.fromJson(details),
+      null => null,
+    },
   );
 
   final PartOfSpeech partOfSpeech;
@@ -106,21 +139,25 @@ class WordGroup {
   final Gender? gender;
   final String? hint;
   final List<WordSense>? senses;
+  final GroupDetails? details;
 
-  WordGroup withSenses(List<WordSense> senses) => WordGroup(
+  WordGroup withSenses(List<WordSense> senses) => _copyWith(senses: senses);
+
+  WordGroup withHint(String hint) => _copyWith(hint: hint);
+
+  WordGroup withDetails(GroupDetails details) => _copyWith(details: details);
+
+  WordGroup _copyWith({
+    String? hint,
+    List<WordSense>? senses,
+    GroupDetails? details,
+  }) => WordGroup(
     partOfSpeech: partOfSpeech,
     transcription: transcription,
     gender: gender,
-    hint: hint,
-    senses: senses,
-  );
-
-  WordGroup withHint(String hint) => WordGroup(
-    partOfSpeech: partOfSpeech,
-    transcription: transcription,
-    gender: gender,
-    hint: hint,
-    senses: senses,
+    hint: hint ?? this.hint,
+    senses: senses ?? this.senses,
+    details: details ?? this.details,
   );
 
   Map<String, dynamic> toJson() => {
@@ -129,6 +166,7 @@ class WordGroup {
     'gender': ?gender?.code,
     'hint': ?hint,
     'senses': ?senses?.map((sense) => sense.toJson()).toList(),
+    'details': ?details?.toJson(),
   };
 
   @override
@@ -138,7 +176,8 @@ class WordGroup {
       other.transcription == transcription &&
       other.gender == gender &&
       other.hint == hint &&
-      listEquals(other.senses, senses);
+      listEquals(other.senses, senses) &&
+      other.details == details;
 
   @override
   int get hashCode => Object.hash(
@@ -147,5 +186,6 @@ class WordGroup {
     gender,
     hint,
     senses == null ? null : Object.hashAll(senses!),
+    details,
   );
 }

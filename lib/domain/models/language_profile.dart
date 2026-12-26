@@ -1,4 +1,6 @@
+import 'details_spec.dart';
 import 'language.dart';
+import 'part_of_speech.dart';
 
 class LanguageProfile {
   const LanguageProfile({
@@ -10,6 +12,7 @@ class LanguageProfile {
     required this.accent,
     required this.accentLabel,
     required this.hasNounGender,
+    required this._details,
   });
 
   final String acceptedExamples;
@@ -20,6 +23,9 @@ class LanguageProfile {
   final String accent;
   final String accentLabel;
   final bool hasNounGender;
+  final Map<PartOfSpeech, DetailsSpec> _details;
+
+  DetailsSpec? detailsFor(PartOfSpeech partOfSpeech) => _details[partOfSpeech];
 }
 
 LanguageProfile profileFor(Language language) => switch (language) {
@@ -27,6 +33,8 @@ LanguageProfile profileFor(Language language) => switch (language) {
   Language.fr => _french,
   Language.ru => throw UnsupportedError('Russian is not a studied language'),
 };
+
+const _counterpart = 'the noun for the same role or animal of the other gender';
 
 const _english = LanguageProfile(
   acceptedExamples: 'e.g. "ran", "give up", "break a leg"',
@@ -39,6 +47,35 @@ const _english = LanguageProfile(
   accent: 'General American',
   accentLabel: 'US',
   hasNounGender: false,
+  details: {
+    PartOfSpeech.verb: DetailsSpec(
+      attributes: [
+        AttributeSpec('type', ['regular', 'irregular', 'modal']),
+        AttributeSpec('transitivity', ['transitive', 'intransitive', 'both']),
+      ],
+      forms: [
+        FormSpec('past', 'the past simple'),
+        FormSpec('past_participle', 'the past participle'),
+        FormSpec('third_person', 'the third person singular present'),
+        FormSpec('ing', 'the -ing form'),
+      ],
+    ),
+    PartOfSpeech.noun: DetailsSpec(
+      attributes: [
+        AttributeSpec('countability', ['countable', 'uncountable', 'both']),
+      ],
+      forms: [
+        FormSpec('plural', 'the plural'),
+        FormSpec('counterpart', _counterpart),
+      ],
+    ),
+    PartOfSpeech.adjective: DetailsSpec(
+      forms: [
+        FormSpec('comparative', 'the comparative'),
+        FormSpec('superlative', 'the superlative'),
+      ],
+    ),
+  },
 );
 
 const _french = LanguageProfile(
@@ -58,4 +95,31 @@ const _french = LanguageProfile(
   accent: 'standard French as spoken in France',
   accentLabel: 'FR',
   hasNounGender: true,
+  details: {
+    PartOfSpeech.verb: DetailsSpec(
+      attributes: [
+        AttributeSpec('group', ['first', 'second', 'third']),
+        AttributeSpec('auxiliary', ['avoir', 'être', 'both']),
+        AttributeSpec('pronominal', ['yes', 'no']),
+      ],
+      forms: [
+        FormSpec('past_participle', 'the past participle'),
+        FormSpec('present_participle', 'the present participle'),
+      ],
+    ),
+    PartOfSpeech.noun: DetailsSpec(
+      forms: [
+        FormSpec('plural', 'the plural'),
+        FormSpec('counterpart', _counterpart),
+      ],
+    ),
+    PartOfSpeech.adjective: DetailsSpec(
+      forms: [
+        FormSpec('masculine_singular', 'the masculine singular'),
+        FormSpec('feminine_singular', 'the feminine singular'),
+        FormSpec('masculine_plural', 'the masculine plural'),
+        FormSpec('feminine_plural', 'the feminine plural'),
+      ],
+    ),
+  },
 );

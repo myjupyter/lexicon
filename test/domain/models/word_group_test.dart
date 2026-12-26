@@ -34,4 +34,26 @@ void main() {
     expect(roundTrip(filled), filled);
     expect(filled, isNot(unfilled));
   });
+
+  test('survives a round trip with details', () {
+    final detailed = unfilled.withDetails(
+      const GroupDetails(
+        attributes: {'countability': 'countable'},
+        forms: {'plural': 'records'},
+      ),
+    );
+
+    expect(roundTrip(detailed), detailed);
+    expect(detailed, isNot(unfilled));
+  });
+
+  test('reads a group saved without details', () {
+    final saved = WordGroup.fromJson(const {
+      'partOfSpeech': 'noun',
+      'transcription': '/ˈrɛkərd/',
+    });
+
+    expect(saved.details, isNull);
+    expect(saved, unfilled);
+  });
 }
