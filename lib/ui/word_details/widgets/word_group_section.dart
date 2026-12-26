@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language.dart';
+import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/word_group.dart';
-import '../../core/language_labels.dart';
 import 'sense_card.dart';
 
 class WordGroupSection extends StatelessWidget {
@@ -40,7 +40,7 @@ class WordGroupSection extends StatelessWidget {
             Flexible(
               child: _Transcription(
                 group.transcription,
-                accentLabel: language.accentLabel,
+                accentLabel: profileFor(language).accentLabel,
               ),
             ),
           ],

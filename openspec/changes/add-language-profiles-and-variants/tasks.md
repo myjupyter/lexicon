@@ -4,7 +4,7 @@ Every task group ends with `flutter analyze` and `flutter test` passing and a co
 
 ## 1. Language profiles
 
-- [ ] 1.1 Add `LanguageProfile` and `profileFor`, move classify rules and accent label into profiles; verify existing prompt tests pass unchanged; commit
+- [x] 1.1 Add `LanguageProfile` and `profileFor`, move classify rules and accent label into profiles; verify existing prompt tests pass unchanged; commit
 
 ## 2. Variants in the word check
 
