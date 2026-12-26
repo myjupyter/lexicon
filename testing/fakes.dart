@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/category_repository.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
@@ -11,6 +12,7 @@ import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/models/text_tokens.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_cursor.dart';
@@ -283,6 +285,16 @@ class FakeCategoryRepository extends Fake implements CategoryRepository {
       icon: icon == null || icon.trim().isEmpty ? null : icon.trim(),
     );
   }
+}
+
+class FakeContextRepository extends Fake implements ContextRepository {
+  FakeContextRepository([this.texts = const {}]);
+
+  final Map<String, List<WordContext>> texts;
+
+  @override
+  Stream<List<WordContext>> watchByWord(String wordId) =>
+      Stream.value(texts[wordId] ?? const []);
 }
 
 class FakeTextTranslator extends Fake implements TextTranslator {

@@ -85,6 +85,7 @@ LexiconApp buildApp() {
   unawaited(resumeTriggers.start());
   return LexiconApp(
     textTranslator: translator,
+    contextRepository: contextRepository,
     settingsRepository: settingsRepository,
     languageRepository: languageRepository,
     wordRepository: wordRepository,

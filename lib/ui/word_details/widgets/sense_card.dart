@@ -9,11 +9,13 @@ class SenseCard extends StatelessWidget {
     required this.sense,
     required this.isExpanded,
     required this.onToggle,
+    this.isMet = false,
   });
 
   final WordSense sense;
   final bool isExpanded;
   final VoidCallback onToggle;
+  final bool isMet;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,7 @@ class SenseCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12,
               children: [
+                if (isMet) const _MetInText(),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 12,
@@ -64,6 +67,29 @@ class SenseCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _MetInText extends StatelessWidget {
+  const _MetInText();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.primary;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        Icon(Icons.bookmark, size: 16, color: color),
+        Flexible(
+          child: Text(
+            'Met in your text',
+            style: theme.textTheme.labelMedium?.copyWith(color: color),
+          ),
+        ),
+      ],
     );
   }
 }

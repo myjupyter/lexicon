@@ -15,6 +15,7 @@ class WordGroupSection extends StatelessWidget {
     required this.group,
     required this.isToggled,
     required this.onToggle,
+    required this.isMet,
     required this.hasTranslations,
     required this.showsDetails,
     required this.onViewChanged,
@@ -28,6 +29,7 @@ class WordGroupSection extends StatelessWidget {
   final WordGroup group;
   final bool Function(int senseIndex) isToggled;
   final ValueChanged<int> onToggle;
+  final bool Function(int senseIndex) isMet;
   final bool hasTranslations;
   final bool showsDetails;
   final ValueChanged<bool> onViewChanged;
@@ -115,6 +117,7 @@ class WordGroupSection extends StatelessWidget {
               sense: sense,
               isExpanded: (senses.length == 1) != isToggled(index),
               onToggle: () => onToggle(index),
+              isMet: isMet(index),
             ),
           if (stateText case final stateText?)
             Text(

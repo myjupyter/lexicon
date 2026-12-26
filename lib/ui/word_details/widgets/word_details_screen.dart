@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/category_repository.dart';
+import '../../../data/repositories/context_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/pipeline.dart';
@@ -13,11 +14,13 @@ import '../../core/run_state_text.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../view_models/word_categories_bloc.dart';
 import '../view_models/word_details_bloc.dart';
+import '../view_models/word_texts_bloc.dart';
 import 'other_variants.dart';
 import 'run_state_card.dart';
 import 'variant_choice.dart';
 import 'word_categories_row.dart';
 import 'word_groups.dart';
+import 'word_texts.dart';
 
 class WordDetailsScreen extends StatelessWidget {
   const WordDetailsScreen({super.key});
@@ -39,6 +42,12 @@ class WordDetailsScreen extends StatelessWidget {
                 wordId: wordId,
                 language: language,
               )..add(const WordCategoriesRequested()),
+            ),
+            BlocProvider(
+              create: (context) => WordTextsBloc(
+                contexts: context.read<ContextRepository>(),
+                wordId: wordId,
+              )..add(const WordTextsRequested()),
             ),
           ],
           child: const WordDetailsScreen(),
@@ -170,6 +179,7 @@ class _WordCard extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final word = saved.word;
+    final texts = context.watch<WordTextsBloc>().state;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         16,
@@ -210,6 +220,7 @@ class _WordCard extends StatelessWidget {
               language: word.studiedLanguage,
               hasTranslations: word.studiedLanguage != word.nativeLanguage,
               groups: word.groups,
+              metSenses: texts.metSenses,
               stateTexts: [
                 for (var index = 0; index < word.groups.length; index++)
                   _stateTextFor(index),
@@ -223,6 +234,7 @@ class _WordCard extends StatelessWidget {
                 ConjugationScreen.route(word.id, groupIndex),
               ),
             ),
+          if (texts.texts.isNotEmpty) WordTexts(texts: texts.texts),
           if (word.lemma != null && word.variants.isNotEmpty)
             OtherVariants(
               variants: word.variants,

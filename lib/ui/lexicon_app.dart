@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/repositories/category_repository.dart';
+import '../data/repositories/context_repository.dart';
 import '../data/repositories/language_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
@@ -24,6 +25,7 @@ class LexiconApp extends StatefulWidget {
     required this.categoryRepository,
     required this.wordQueue,
     required this.textTranslator,
+    required this.contextRepository,
   });
 
   final SettingsRepository settingsRepository;
@@ -32,6 +34,7 @@ class LexiconApp extends StatefulWidget {
   final CategoryRepository categoryRepository;
   final WordQueue wordQueue;
   final TextTranslator textTranslator;
+  final ContextRepository contextRepository;
 
   @override
   State<LexiconApp> createState() => _LexiconAppState();
@@ -63,6 +66,7 @@ class _LexiconAppState extends State<LexiconApp> {
         RepositoryProvider.value(value: widget.categoryRepository),
         RepositoryProvider.value(value: widget.wordQueue),
         RepositoryProvider.value(value: widget.textTranslator),
+        RepositoryProvider.value(value: widget.contextRepository),
       ],
       child: BlocProvider(
         create: (_) =>
