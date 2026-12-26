@@ -48,6 +48,13 @@ class AddedWord {
   final bool needsApiKey;
 }
 
+class SeparateVariant {
+  const SeparateVariant(this.lemma, {this.wasAlreadySaved = false});
+
+  final String lemma;
+  final bool wasAlreadySaved;
+}
+
 class ChoiceOutcome {
   const ChoiceOutcome(this.shownId, {this.alreadySaved = const []});
 
@@ -207,9 +214,15 @@ class WordQueue {
     return outcome;
   }
 
-  Future<void> addVariant(String wordId, WordVariant variant) async {
-    await _pipeline.transaction(() => _append(wordId, variant));
+  Future<SeparateVariant?> addVariant(
+    String wordId,
+    WordVariant variant,
+  ) async {
+    final separate = await _pipeline.transaction(
+      () => _append(wordId, variant),
+    );
     unawaited(wake());
+    return separate;
   }
 
   Future<void> requestConjugation(String wordId, int groupIndex) async {
@@ -363,11 +376,16 @@ class WordQueue {
     ...all.where((variants) => !_isUsedInText(variants)),
   ];
 
-  Future<void> _append(String wordId, WordVariant variant) async {
+  Future<SeparateVariant?> _append(String wordId, WordVariant variant) async {
     final word = await _words.findWord(wordId);
     final run = await _enrichmentRunOf(wordId);
-    if (word == null || run == null || !word.variants.contains(variant)) return;
-    if (run.error == StepError.ambiguous) return;
+    if (word == null || run == null || !word.variants.contains(variant)) {
+      return null;
+    }
+    if (run.error == StepError.ambiguous) return null;
+    if (lookupKey(variant.lemma) != lookupKey(word.headword)) {
+      return _addAsOwnWord(word, variant);
+    }
 
     final added = expectingDetails(word.studiedLanguage, variant.hintedGroups);
     await _words.updateWord(
@@ -387,9 +405,45 @@ class WordQueue {
         run.status == PipelineStatus.failed) {
       await requeueRun(_pipeline, run);
     }
+    return null;
   }
 
-  Word _cardFor(Word word, List<WordVariant> chosen, {String? id}) {
+  Future<SeparateVariant> _addAsOwnWord(Word word, WordVariant variant) async {
+    final savedId = await _words.findIdByLemma(
+      variant.lemma,
+      language: word.studiedLanguage,
+      excludingId: word.id,
+    );
+    await _words.updateWord(
+      word.copyWith(
+        variants: [
+          for (final other in word.variants)
+            if (lookupKey(other.lemma) != lookupKey(variant.lemma)) other,
+        ],
+      ),
+    );
+    if (savedId != null) {
+      return SeparateVariant(variant.lemma, wasAlreadySaved: true);
+    }
+    final card = _cardFor(
+      word,
+      [variant],
+      id: const Uuid().v4(),
+      createdAt: _now(),
+    );
+    await _insert(card, [
+      ...groupSteps(card.groups),
+      ...detailsSteps(card.groups),
+    ]);
+    return SeparateVariant(variant.lemma);
+  }
+
+  Word _cardFor(
+    Word word,
+    List<WordVariant> chosen, {
+    String? id,
+    DateTime? createdAt,
+  }) {
     final lemma = chosen.first.lemma;
     return Word(
       id: id ?? word.id,
@@ -407,7 +461,7 @@ class WordQueue {
             variant,
       ],
       modelId: word.modelId,
-      createdAt: word.createdAt,
+      createdAt: createdAt ?? word.createdAt,
     );
   }
 

@@ -90,7 +90,16 @@ class WordDetailsScreen extends StatelessWidget {
               ),
             );
           case WordDetailsLoaded(:final notice?):
-            _announceSaved(context, notice.lemmas);
+            switch (notice) {
+              case AlreadySavedNotice(:final lemmas):
+                _announceSaved(context, lemmas);
+              case AddedSeparatelyNotice(:final lemma):
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('“$lemma” was added to your dictionary.'),
+                  ),
+                );
+            }
           default:
             Navigator.pop(context);
         }

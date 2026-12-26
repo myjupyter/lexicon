@@ -341,9 +341,16 @@ class FakeWordQueue extends Fake implements WordQueue {
     return onChoose?.call(wordId) ?? Future.value(ChoiceOutcome(wordId));
   }
 
+  SeparateVariant? separateVariant;
+
   @override
-  Future<void> addVariant(String wordId, WordVariant variant) async =>
-      addedVariants.add(variant);
+  Future<SeparateVariant?> addVariant(
+    String wordId,
+    WordVariant variant,
+  ) async {
+    addedVariants.add(variant);
+    return separateVariant;
+  }
 
   @override
   Future<AddedWord> add(String input) {

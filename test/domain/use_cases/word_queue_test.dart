@@ -310,6 +310,43 @@ void main() {
       });
     }
 
+    test('adds a variant with another lemma as its own word', () async {
+      final id = await check([true, false]);
+
+      final separate = await queue.addVariant(
+        id,
+        (await wordOf(id)).variants.single,
+      );
+      await queue.wake();
+
+      expect(separate!.wasAlreadySaved, isFalse);
+      final original = await wordOf(id);
+      expect(original.lemma, 'être');
+      expect(original.groups, hasLength(1));
+      expect(original.variants, isEmpty);
+      final added = (await saved()).first.word;
+      expect(added.lemma, 'suivre');
+      expect(added.groups.single.senses, isNotNull);
+    });
+
+    test('does not add a variant that is already saved', () async {
+      model.respond = (message) => message.startsWith('Word:')
+          ? groupResponse()
+          : classifyResponse(lemma: 'suivre');
+      await addAndFinish('suivre');
+      final id = await check([true, false]);
+
+      final separate = await queue.addVariant(
+        id,
+        (await wordOf(id)).variants.single,
+      );
+
+      expect(separate!.wasAlreadySaved, isTrue);
+      expect(await saved(), hasLength(2));
+      expect((await wordOf(id)).variants, isEmpty);
+      await queue.wake();
+    });
+
     test('sends a typed word alone', () async {
       await addAndFinish('run');
 

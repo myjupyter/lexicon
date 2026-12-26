@@ -38,10 +38,20 @@ final class WordVariantAdded extends WordDetailsEvent {
   final WordVariant variant;
 }
 
-class AlreadySavedNotice {
+sealed class WordNotice {
+  const WordNotice();
+}
+
+final class AlreadySavedNotice extends WordNotice {
   const AlreadySavedNotice(this.lemmas);
 
   final List<String> lemmas;
+}
+
+final class AddedSeparatelyNotice extends WordNotice {
+  const AddedSeparatelyNotice(this.lemma);
+
+  final String lemma;
 }
 
 @immutable
@@ -66,7 +76,7 @@ final class WordDetailsLoaded extends WordDetailsState {
   const WordDetailsLoaded(this.saved, {this.notice});
 
   final SavedWord saved;
-  final AlreadySavedNotice? notice;
+  final WordNotice? notice;
 
   @override
   Object? get _fields => (saved, notice);
@@ -101,9 +111,7 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
     on<WordRetryRequested>((event, emit) => _queue.retry(_wordId));
     on<WordSuggestionAccepted>(_onSuggestionAccepted);
     on<WordVariantsChosen>(_onVariantsChosen);
-    on<WordVariantAdded>(
-      (event, emit) => _queue.addVariant(_wordId, event.variant),
-    );
+    on<WordVariantAdded>(_onVariantAdded);
   }
 
   final WordRepository _words;
@@ -111,7 +119,7 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
   final String _wordId;
   bool _isDeleting = false;
   bool _isReplacing = false;
-  AlreadySavedNotice? _notice;
+  WordNotice? _notice;
 
   Future<void> _onRequested(
     WordDetailsRequested event,
@@ -166,7 +174,25 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
     }
     _isReplacing = false;
     if (outcome.alreadySaved.isEmpty) return;
-    _notice = AlreadySavedNotice(outcome.alreadySaved);
+    _announce(AlreadySavedNotice(outcome.alreadySaved), emit);
+  }
+
+  Future<void> _onVariantAdded(
+    WordVariantAdded event,
+    Emitter<WordDetailsState> emit,
+  ) async {
+    final separate = await _queue.addVariant(_wordId, event.variant);
+    if (separate == null) return;
+    _announce(
+      separate.wasAlreadySaved
+          ? AlreadySavedNotice([separate.lemma])
+          : AddedSeparatelyNotice(separate.lemma),
+      emit,
+    );
+  }
+
+  void _announce(WordNotice notice, Emitter<WordDetailsState> emit) {
+    _notice = notice;
     if (state case WordDetailsLoaded(:final saved)) {
       emit(WordDetailsLoaded(saved, notice: _notice));
     }
