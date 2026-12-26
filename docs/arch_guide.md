@@ -9,7 +9,10 @@ lib/
 ├── routing/                 # routes (e.g. go_router)
 ├── utils/                   # small shared helpers
 ├── data/
-│   ├── services/            # API, database, device plugins
+│   ├── services/            # one folder per concern, no loose files
+│   │   ├── ai/              # language model API
+│   │   ├── local_storage/   # database, secure storage
+│   │   └── connectivity/    # network state
 │   ├── repositories/        # source of truth, caching, error handling
 │   └── model/               # raw API/database models
 ├── domain/

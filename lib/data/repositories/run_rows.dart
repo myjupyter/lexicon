@@ -1,5 +1,5 @@
 import '../../domain/models/pipeline.dart';
-import '../services/app_database.dart';
+import '../services/local_storage/app_database.dart';
 
 PipelineRun toRun(RunRow row) => PipelineRun(
   id: row.id,

@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/language.dart';
 import '../../domain/models/language_model.dart';
-import '../services/key_store.dart';
+import '../services/local_storage/key_store.dart';
 
 class SettingsRepository {
   SettingsRepository({

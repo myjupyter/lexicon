@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../domain/models/pipeline.dart';
 import '../../domain/models/pipeline_store.dart';
-import '../services/app_database.dart';
+import '../services/local_storage/app_database.dart';
 import 'run_rows.dart';
 
 class PipelineRepository implements PipelineStore {

@@ -5,7 +5,7 @@ import 'package:drift/drift.dart';
 import '../../domain/models/language.dart';
 import '../../domain/models/word.dart';
 import '../../domain/models/word_group.dart';
-import '../services/app_database.dart';
+import '../services/local_storage/app_database.dart';
 import 'run_rows.dart';
 
 class WordRepository {

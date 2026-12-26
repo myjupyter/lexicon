@@ -2,7 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/pipeline_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
-import 'package:lexicon/data/services/app_database.dart';
+import 'package:lexicon/data/services/local_storage/app_database.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';

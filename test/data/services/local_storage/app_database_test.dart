@@ -1,6 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexicon/data/services/app_database.dart';
+import 'package:lexicon/data/services/local_storage/app_database.dart';
 
 const versionOneSchema = '''
 CREATE TABLE words (

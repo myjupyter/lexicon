@@ -5,11 +5,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lexicon/data/services/gemini_model.dart';
+import 'package:lexicon/data/services/ai/gemini_model.dart';
 import 'package:lexicon/domain/models/json_schema.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 
-import '../../../testing/fakes.dart';
+import '../../../../testing/fakes.dart';
 
 const apiKey = 'secret-key-1234';
 
