@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/category_repository.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/data/services/connectivity/connectivity_source.dart';
 import 'package:lexicon/data/services/local_storage/key_store.dart';
+import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
@@ -104,11 +106,93 @@ class FakeWordRepository extends Fake implements WordRepository {
     _changes.add(null);
   }
 
-  Stream<T> _watch<T>(T Function() read) => Stream.multi((controller) {
-    controller.add(read());
-    final subscription = _changes.stream.listen((_) => controller.add(read()));
-    controller.onCancel = subscription.cancel;
-  });
+  Stream<T> _watch<T>(T Function() read) => _watchValue(_changes.stream, read);
+}
+
+Stream<T> _watchValue<T>(Stream<void> changes, T Function() read) =>
+    Stream.multi((controller) {
+      controller.add(read());
+      final subscription = changes.listen((_) => controller.add(read()));
+      controller.onCancel = subscription.cancel;
+    });
+
+class FakeCategoryRepository extends Fake implements CategoryRepository {
+  FakeCategoryRepository({
+    List<Category> categories = const [],
+    CategoryAssignments assignments = const {},
+  }) : categories = [...categories],
+       assignments = {
+         for (final MapEntry(:key, :value) in assignments.entries)
+           key: {...value},
+       };
+
+  final List<Category> categories;
+  final CategoryAssignments assignments;
+  final _changes = StreamController<void>.broadcast();
+  int _createdCount = 0;
+
+  @override
+  Stream<List<Category>> watchCategories() =>
+      _watchValue(_changes.stream, () => [...categories]);
+
+  @override
+  Stream<CategoryAssignments> watchAssignments() => _watchValue(
+    _changes.stream,
+    () => {
+      for (final MapEntry(:key, :value) in assignments.entries) key: {...value},
+    },
+  );
+
+  @override
+  Future<Category> create({required String name, String? icon}) async {
+    final category = _category('created-${++_createdCount}', name, icon);
+    categories.add(category);
+    _changes.add(null);
+    return category;
+  }
+
+  @override
+  Future<Category> edit(String id, {required String name, String? icon}) async {
+    final category = _category(id, name, icon);
+    categories[categories.indexWhere((old) => old.id == id)] = category;
+    _changes.add(null);
+    return category;
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    categories.removeWhere((category) => category.id == id);
+    for (final ids in assignments.values) {
+      ids.remove(id);
+    }
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> assign(String wordId, String categoryId) async {
+    (assignments[wordId] ??= {}).add(categoryId);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> unassign(String wordId, String categoryId) async {
+    assignments[wordId]?.remove(categoryId);
+    _changes.add(null);
+  }
+
+  Category _category(String id, String name, String? icon) {
+    final key = name.trim().toLowerCase();
+    if (categories.any(
+      (other) => other.id != id && other.name.toLowerCase() == key,
+    )) {
+      throw const CategoryNameTaken();
+    }
+    return Category(
+      id: id,
+      name: name.trim(),
+      icon: icon == null || icon.trim().isEmpty ? null : icon.trim(),
+    );
+  }
 }
 
 class FakeWordQueue extends Fake implements WordQueue {

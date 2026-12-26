@@ -19,6 +19,7 @@ void main() {
       LexiconApp(
         settingsRepository: fakeSettings(),
         wordRepository: queue.repository,
+        categoryRepository: FakeCategoryRepository(),
         wordQueue: queue,
       ),
     );

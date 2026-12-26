@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/repositories/category_repository.dart';
 import '../data/repositories/pipeline_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
@@ -54,6 +55,7 @@ LexiconApp buildApp() {
   return LexiconApp(
     settingsRepository: settingsRepository,
     wordRepository: wordRepository,
+    categoryRepository: CategoryRepository(database),
     wordQueue: WordQueue(
       words: wordRepository,
       pipeline: pipelineRepository,

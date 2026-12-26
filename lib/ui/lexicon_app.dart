@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/repositories/category_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
 import '../domain/use_cases/word_queue.dart';
@@ -15,11 +16,13 @@ class LexiconApp extends StatefulWidget {
     super.key,
     required this.settingsRepository,
     required this.wordRepository,
+    required this.categoryRepository,
     required this.wordQueue,
   });
 
   final SettingsRepository settingsRepository;
   final WordRepository wordRepository;
+  final CategoryRepository categoryRepository;
   final WordQueue wordQueue;
 
   @override
@@ -49,6 +52,7 @@ class _LexiconAppState extends State<LexiconApp> {
       providers: [
         RepositoryProvider.value(value: widget.settingsRepository),
         RepositoryProvider.value(value: widget.wordRepository),
+        RepositoryProvider.value(value: widget.categoryRepository),
         RepositoryProvider.value(value: widget.wordQueue),
       ],
       child: MaterialApp(

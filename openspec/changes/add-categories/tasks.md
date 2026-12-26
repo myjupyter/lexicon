@@ -8,9 +8,9 @@
 
 ## 2. Managing categories
 
-- [ ] 2.1 Add the category bloc and screen with name and emoji fields; verify widget tests for create, taken name and edit
-- [ ] 2.2 Add deletion with a confirmation showing the word count; verify widget tests for confirm and cancel
-- [ ] 2.3 Run `flutter analyze` and `flutter test`, then commit
+- [x] 2.1 Add the category bloc and screen with name and emoji fields; verify widget tests for create, taken name and edit
+- [x] 2.2 Add deletion with a confirmation showing the word count; verify widget tests for confirm and cancel
+- [x] 2.3 Run `flutter analyze` and `flutter test`, then commit
 
 ## 3. Assigning
 
