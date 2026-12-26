@@ -50,6 +50,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<FakeWordQueue> openUnfinished(
+    WidgetTester tester,
+    SavedWord saved,
+  ) async {
+    final words = FakeWordRepository([saved, englishReceive()]);
+    final queue = FakeWordQueue(words);
+    await tester.pumpWidget(
+      LexiconApp(
+        settingsRepository: fakeSettings(),
+        wordRepository: words,
+        categoryRepository: FakeCategoryRepository(),
+        wordQueue: queue,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining(saved.word.headword));
+    await tester.pumpAndSettle();
+    return queue;
+  }
+
   testWidgets('shows a full card with translations', (tester) async {
     await openWord(tester, 'run');
 
@@ -69,6 +89,71 @@ void main() {
     final translation = find.text('Я бегаю каждое утро.');
     final colors = Theme.of(tester.element(translation)).colorScheme;
     expect(tester.widget<Text>(translation).style?.color, colors.secondary);
+  });
+
+  testWidgets('collapses each of several senses', (tester) async {
+    await openUnfinished(tester, twoSenseRun());
+
+    expect(find.text('бежать, бегать'), findsOneWidget);
+    expect(find.text('управлять'), findsOneWidget);
+    expect(find.text('I run every morning.'), findsOneWidget);
+    expect(find.text('They run a small shop.'), findsOneWidget);
+    for (final hidden in [
+      'Быстро двигаться на ногах.',
+      'Grammar',
+      'Я бегаю каждое утро.',
+      'She ran to the bus.',
+    ]) {
+      expect(find.text(hidden), findsNothing, reason: hidden);
+    }
+  });
+
+  testWidgets('expands and collapses one sense', (tester) async {
+    await openUnfinished(tester, twoSenseRun());
+
+    await tester.tap(find.text('бежать, бегать'));
+    await tester.pumpAndSettle();
+    for (final shown in [
+      'Быстро двигаться на ногах.',
+      'run – ran – run',
+      'Я бегаю каждое утро.',
+      'She ran to the bus.',
+      'Она побежала к автобусу.',
+    ]) {
+      expect(find.text(shown), findsOneWidget, reason: shown);
+    }
+    expect(find.text('Руководить работой.'), findsNothing);
+
+    await tester.tap(find.text('бежать, бегать'));
+    await tester.pumpAndSettle();
+    expect(find.text('Быстро двигаться на ногах.'), findsNothing);
+    expect(find.text('She ran to the bus.'), findsNothing);
+  });
+
+  testWidgets('shows the meaning of a sense without translations', (
+    tester,
+  ) async {
+    final group = englishReceive().word.groups.single;
+    final sense = group.senses!.single;
+    await openUnfinished(
+      tester,
+      SavedWord(
+        word: russianRun().word.copyWith(
+          groups: [
+            group.withSenses([sense, manageSense]),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text(sense.meaning), findsOneWidget);
+    expect(find.text('I received a letter.'), findsOneWidget);
+    expect(find.text('Did you receive my email?'), findsNothing);
+
+    await tester.tap(find.text(sense.meaning));
+    await tester.pumpAndSettle();
+    expect(find.text(sense.meaning), findsOneWidget);
+    expect(find.text('Did you receive my email?'), findsOneWidget);
   });
 
   testWidgets('hides the parts a word does not have', (tester) async {
@@ -105,26 +190,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('run  /'), findsOneWidget);
   });
-
-  Future<FakeWordQueue> openUnfinished(
-    WidgetTester tester,
-    SavedWord saved,
-  ) async {
-    final words = FakeWordRepository([saved, englishReceive()]);
-    final queue = FakeWordQueue(words);
-    await tester.pumpWidget(
-      LexiconApp(
-        settingsRepository: fakeSettings(),
-        wordRepository: words,
-        categoryRepository: FakeCategoryRepository(),
-        wordQueue: queue,
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining(saved.word.headword));
-    await tester.pumpAndSettle();
-    return queue;
-  }
 
   testWidgets('shows filled groups and the state of the others', (
     tester,

@@ -4,8 +4,8 @@ Run `flutter analyze` and `flutter test` before each commit.
 
 ## 1. Collapsible senses
 
-- [ ] 1.1 Make `SenseCard` expandable (collapsed: translations or meaning, first example; expanded: the rest; single sense starts expanded); verify with widget tests for expand, collapse, no translations and single sense, updating existing ones
-- [ ] 1.2 Commit: `feat: collapse word senses`
+- [x] 1.1 Make `SenseCard` expandable (collapsed: translations or meaning, first example; expanded: the rest; single sense starts expanded); verify with widget tests for expand, collapse, no translations and single sense, updating existing ones
+- [x] 1.2 Commit: `feat: collapse word senses`
 
 ## 2. Part-of-speech tabs
 

@@ -44,6 +44,30 @@ SavedWord russianRun({
   run: run,
 );
 
+const manageSense = WordSense(
+  translations: ['управлять'],
+  meaning: 'Руководить работой.',
+  grammar: 'run a business',
+  examples: [
+    Example(
+      sentence: 'They run a small shop.',
+      translation: 'Они держат маленький магазин.',
+    ),
+  ],
+);
+
+SavedWord twoSenseRun() => SavedWord(
+  word: russianRun().word.copyWith(
+    groups: const [
+      WordGroup(
+        partOfSpeech: PartOfSpeech.verb,
+        transcription: '/rʌn/',
+        senses: [runSense, manageSense],
+      ),
+    ],
+  ),
+);
+
 SavedWord englishReceive() => SavedWord(
   word: Word(
     id: 'receive-id',

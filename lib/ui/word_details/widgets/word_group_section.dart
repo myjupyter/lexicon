@@ -4,14 +4,27 @@ import '../../../domain/models/part_of_speech.dart';
 import '../../../domain/models/word_group.dart';
 import 'sense_card.dart';
 
-class WordGroupSection extends StatelessWidget {
+class WordGroupSection extends StatefulWidget {
   const WordGroupSection({super.key, required this.group, this.stateText});
 
   final WordGroup group;
   final String? stateText;
 
   @override
+  State<WordGroupSection> createState() => _WordGroupSectionState();
+}
+
+class _WordGroupSectionState extends State<WordGroupSection> {
+  final _toggledSenses = <int>{};
+
+  void _toggle(int index) => setState(() {
+    if (!_toggledSenses.remove(index)) _toggledSenses.add(index);
+  });
+
+  @override
   Widget build(BuildContext context) {
+    final group = widget.group;
+    final senses = group.senses ?? const <WordSense>[];
     final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -31,9 +44,13 @@ class WordGroupSection extends StatelessWidget {
             ),
           ],
         ),
-        for (final sense in group.senses ?? const <WordSense>[])
-          SenseCard(sense: sense),
-        if (stateText case final stateText?)
+        for (final (index, sense) in senses.indexed)
+          SenseCard(
+            sense: sense,
+            isExpanded: (senses.length == 1) != _toggledSenses.contains(index),
+            onToggle: () => _toggle(index),
+          ),
+        if (widget.stateText case final stateText?)
           Text(
             stateText,
             style: theme.textTheme.bodyMedium?.copyWith(
