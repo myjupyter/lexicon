@@ -35,6 +35,7 @@ void main() {
       LexiconApp(
         reviews: fakeReviews(),
         reminders: fakeReminders(),
+        gapPreparation: fakePreparation(),
         practice: fakePractice(repository, () => DateTime(2026, 3, 10)),
         textTranslator: FakeTextTranslator(),
         contextRepository: FakeContextRepository(),

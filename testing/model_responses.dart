@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:lexicon/domain/models/json_schema.dart';
 
 typedef GroupSpec = (String, String);
@@ -99,3 +101,28 @@ Map<String, dynamic> conjugationResponse(
             : {'text': '', 'transcription': ''},
     },
 };
+
+Map<String, Object?> gapItem(
+  int id, {
+  String sentence = 'She ___ to the bus.',
+  String answer = 'ran',
+  List<String> distractors = const ['sat', 'ate', 'sang'],
+  String? translation = 'Она побежала к автобусу.',
+}) => {
+  'id': '$id',
+  'sentence': sentence,
+  'answer': answer,
+  'distractors': distractors,
+  'translation': ?translation,
+};
+
+Future<String> gapResponse(String userMessage) async => jsonEncode({
+  'tasks': [
+    for (final word in jsonDecode(userMessage) as List)
+      gapItem(
+        int.parse((word as Map)['id'] as String),
+        sentence: 'Say ___ now.',
+        answer: word['word'] as String,
+      ),
+  ],
+});

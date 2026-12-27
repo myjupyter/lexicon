@@ -12,6 +12,7 @@ import 'package:lexicon/data/services/local_storage/key_store.dart';
 import 'package:lexicon/domain/models/notification_gateway.dart';
 import 'package:lexicon/domain/use_cases/practice/reminders.dart';
 import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/domain/models/json_schema.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
@@ -26,12 +27,16 @@ import 'package:lexicon/domain/use_cases/context/text_translator.dart';
 import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
 import 'package:lexicon/domain/use_cases/practice/cards/card_check.dart';
 import 'package:lexicon/domain/use_cases/practice/practice.dart';
+import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
+import 'package:lexicon/domain/use_cases/practice/gaps/gap_pipeline.dart';
+import 'package:lexicon/domain/use_cases/practice/gaps/gap_preparation.dart';
 import 'package:lexicon/domain/use_cases/practice/review/review_pipeline.dart';
 import 'package:lexicon/domain/use_cases/practice/review/reviews.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'memory_pipeline_store.dart';
+import 'model_responses.dart';
 
 class FakeKeyStore implements KeyStore {
   FakeKeyStore([this.apiKey]);
@@ -633,6 +638,53 @@ Reviews fakeReviews([
         ),
       ],
       scope: RunScope.only(reviewTypes),
+    ),
+  );
+}
+
+class FakeLanguageModel extends Fake implements LanguageModel {
+  FakeLanguageModel([this.respond = gapResponse]);
+
+  Future<String> Function(String userMessage) respond;
+  final messages = <String>[];
+  final instructions = <String>[];
+
+  @override
+  Future<String> generateJson({
+    required String modelId,
+    required String systemInstruction,
+    required String userMessage,
+    required JsonSchema responseSchema,
+  }) {
+    messages.add(userMessage);
+    instructions.add(systemInstruction);
+    return respond(userMessage);
+  }
+}
+
+GapPreparation fakePreparation({
+  FakeWordRepository? words,
+  FakeLanguageModel? model,
+  FakeContextRepository? contexts,
+  MemoryPipelineStore? store,
+  String? apiKey = 'secret-1234',
+}) {
+  final runs = store ?? MemoryPipelineStore();
+  return GapPreparation(
+    store: runs,
+    worker: PipelineWorker(
+      store: runs,
+      pipelines: [
+        gapPipeline(
+          requests: ModelRequests(
+            model: model ?? FakeLanguageModel(),
+            settings: fakeSettings(apiKey: apiKey),
+          ),
+          words: words ?? FakeWordRepository(),
+          contexts: contexts ?? FakeContextRepository(),
+        ),
+      ],
+      scope: const RunScope.only({prepareGapsPipeline}),
     ),
   );
 }

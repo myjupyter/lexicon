@@ -11,6 +11,7 @@ import '../data/repositories/word_repository.dart';
 import '../domain/use_cases/practice/reminders.dart';
 import '../domain/use_cases/context/text_translator.dart';
 import '../domain/use_cases/practice/practice.dart';
+import '../domain/use_cases/practice/gaps/gap_preparation.dart';
 import '../domain/use_cases/practice/review/reviews.dart';
 import '../domain/use_cases/word_queue.dart';
 import 'app/view_models/app_bloc.dart';
@@ -34,6 +35,7 @@ class LexiconApp extends StatefulWidget {
     required this.practice,
     required this.reviews,
     required this.reminders,
+    required this.gapPreparation,
   });
 
   final SettingsRepository settingsRepository;
@@ -46,6 +48,7 @@ class LexiconApp extends StatefulWidget {
   final Practice practice;
   final Reviews reviews;
   final Reminders reminders;
+  final GapPreparation gapPreparation;
 
   @override
   State<LexiconApp> createState() => _LexiconAppState();
@@ -97,6 +100,8 @@ class _LexiconAppState extends State<LexiconApp> {
         RepositoryProvider.value(value: widget.practice),
         RepositoryProvider.value(value: widget.reviews),
         RepositoryProvider.value(value: widget.reminders),
+        RepositoryProvider.value(value: widget.gapPreparation),
+        RepositoryProvider.value(value: widget.languageRepository),
       ],
       child: BlocProvider(
         create: (_) =>

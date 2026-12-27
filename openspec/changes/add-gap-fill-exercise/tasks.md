@@ -9,10 +9,10 @@ Every group ends with `flutter analyze` and `flutter test` clean and a commit.
 
 ## 2. Task generation
 
-- [ ] 2.1 Add the gap task model, prompt, response schema and parser with the usability checks; verify unit tests cover each rejected case, the B1 default and the chosen sense
-- [ ] 2.2 Add the `prepare_gaps` pipeline with its retry policy and batches of 10 words; verify tests with a fake model cover 25 words, partial and fully unusable responses
-- [ ] 2.3 Add the preparation use case with its worker, run deletion and exclusion from the main worker; verify tests for success, offline, missing key, leaving midway and leftover runs
-- [ ] 2.4 Commit: `feat: generate fill-the-gap tasks`
+- [x] 2.1 Add the gap task model, prompt, response schema and parser with the usability checks; verify unit tests cover each rejected case, the B1 default and the chosen sense
+- [x] 2.2 Add the `prepare_gaps` pipeline with its retry policy and batches of 10 words; verify tests with a fake model cover 25 words, partial and fully unusable responses
+- [x] 2.3 Add the preparation use case with its worker, run deletion and exclusion from the main worker; verify tests for success, offline, missing key, leaving midway and leftover runs
+- [x] 2.4 Commit: `feat: generate fill-the-gap tasks`
 
 ## 3. Answers and scoring
 

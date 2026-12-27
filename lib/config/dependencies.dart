@@ -28,6 +28,8 @@ import '../domain/use_cases/enrichment/enrichment.dart';
 import '../domain/use_cases/pipeline/pipeline_worker.dart';
 import '../domain/use_cases/practice/cards/card_check.dart';
 import '../domain/use_cases/practice/practice.dart';
+import '../domain/use_cases/practice/gaps/gap_pipeline.dart';
+import '../domain/use_cases/practice/gaps/gap_preparation.dart';
 import '../domain/use_cases/practice/review/review_pipeline.dart';
 import '../domain/use_cases/practice/review/reviews.dart';
 import '../domain/use_cases/resume_triggers.dart';
@@ -84,7 +86,7 @@ LexiconApp buildApp() {
     heldLanes: () async => {
       for (final language in await languageRepository.hidden()) language.code,
     },
-    scope: RunScope.except(reviewTypes),
+    scope: RunScope.except({...reviewTypes, prepareGapsPipeline}),
   );
   final resumeTriggers = ResumeTriggers(
     worker: worker,
@@ -107,6 +109,21 @@ LexiconApp buildApp() {
     scope: RunScope.only(reviewTypes),
   );
   unawaited(practiceWorker.start());
+  final gapPreparation = GapPreparation(
+    store: pipelineRepository,
+    worker: PipelineWorker(
+      store: pipelineRepository,
+      pipelines: [
+        gapPipeline(
+          requests: ModelRequests(model: gemini, settings: settingsRepository),
+          words: wordRepository,
+          contexts: contextRepository,
+        ),
+      ],
+      scope: const RunScope.only({prepareGapsPipeline}),
+    ),
+  );
+  unawaited(gapPreparation.discardLeftovers());
   final reminders = Reminders(
     gateway: LocalNotificationGateway(),
     schedules: practiceRepository.savedSchedules,
@@ -123,6 +140,7 @@ LexiconApp buildApp() {
     practice: practice,
     reviews: Reviews(store: pipelineRepository, worker: practiceWorker),
     reminders: reminders,
+    gapPreparation: gapPreparation,
     settingsRepository: settingsRepository,
     languageRepository: languageRepository,
     wordRepository: wordRepository,

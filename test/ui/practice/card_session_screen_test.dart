@@ -19,6 +19,7 @@ void main() {
       LexiconApp(
         reviews: fakeReviews(words, repository),
         reminders: fakeReminders(),
+        gapPreparation: fakePreparation(),
         practice: fakePractice(repository),
         textTranslator: FakeTextTranslator(),
         contextRepository: FakeContextRepository(),

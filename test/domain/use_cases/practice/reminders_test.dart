@@ -108,6 +108,7 @@ void main() {
       LexiconApp(
         reviews: fakeReviews(),
         reminders: reminders,
+        gapPreparation: fakePreparation(),
         practice: fakePractice(practice),
         textTranslator: FakeTextTranslator(),
         contextRepository: FakeContextRepository(),
