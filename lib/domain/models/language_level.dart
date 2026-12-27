@@ -13,20 +13,5 @@ enum LanguageLevel {
 
   const LanguageLevel(this.label);
 
-  static final bases = [
-    for (final level in values)
-      if (!level.isPlus) level,
-  ];
-
   final String label;
-
-  bool get isPlus => label.endsWith('+');
-
-  LanguageLevel get base => isPlus ? values[index - 1] : this;
-
-  LanguageLevel? get plus {
-    if (isPlus) return this;
-    if (this == values.last) return null;
-    return values[index + 1];
-  }
 }

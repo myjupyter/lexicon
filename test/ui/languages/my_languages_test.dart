@@ -50,10 +50,20 @@ void main() {
   Finder inRow(String language, String text) =>
       find.descendant(of: row(language), matching: find.text(text));
 
-  Finder chip(String level) => find.widgetWithText(ChoiceChip, level);
+  Finder wheel() => find.byType(ListWheelScrollView);
 
-  SwitchListTile plus(WidgetTester tester) =>
-      tester.widget(find.byType(SwitchListTile));
+  Future<void> pick(WidgetTester tester, LanguageLevel? level) async {
+    final controller =
+        tester.widget<ListWheelScrollView>(wheel()).controller!
+            as FixedExtentScrollController;
+    final index = level == null ? 0 : level.index + 1;
+    controller.animateToItem(
+      index,
+      duration: const Duration(milliseconds: 100),
+      curve: Curves.linear,
+    );
+    await tester.pumpAndSettle();
+  }
 
   Future<void> closeSheet(WidgetTester tester) =>
       tester.tapAt(const Offset(10, 10)).then((_) => tester.pumpAndSettle());
@@ -75,50 +85,53 @@ void main() {
     await openScreen(tester);
 
     expect(inRow('English', 'Set level'), findsOneWidget);
-    await tap(tester, row('English'));
-    expect(plus(tester).onChanged, isNull);
   });
 
-  testWidgets('shows a plus level with its description', (tester) async {
+  testWidgets('shows a plus level with its explanation', (tester) async {
     await study({Language.en});
     await openScreen(tester);
     await tap(tester, row('English'));
+    expect(find.text('Choose the level that fits you best.'), findsOneWidget);
 
-    await tap(tester, chip('A1'));
-    await tap(tester, find.text('Plus'));
+    await pick(tester, LanguageLevel.a1Plus);
 
-    expect(find.text('Above A1, not yet A2'), findsOneWidget);
     expect(
-      find.text('You understand and use very simple phrases.'),
+      find.text('You can ask and answer simple questions about yourself.'),
       findsOneWidget,
     );
     await closeSheet(tester);
     expect(inRow('English', 'A1+'), findsOneWidget);
   });
 
-  testWidgets('has no plus above C2', (tester) async {
+  testWidgets('picks a level by dragging the wheel', (tester) async {
     await study({Language.en});
     await openScreen(tester);
     await tap(tester, row('English'));
-    await tap(tester, chip('B2'));
-    await tap(tester, find.text('Plus'));
 
-    await tap(tester, chip('C2'));
+    await tester.drag(wheel(), const Offset(0, -80));
+    await tester.pumpAndSettle();
 
-    expect(plus(tester).onChanged, isNull);
-    expect(plus(tester).value, isFalse);
-    expect(await levels(), {Language.en: LanguageLevel.c2});
+    expect((await levels())[Language.en], isNotNull);
+  });
+
+  testWidgets('picks a level by tapping it', (tester) async {
+    await study({Language.en});
+    await openScreen(tester);
+    await tap(tester, row('English'));
+
+    await tap(tester, find.text('A1+'));
+
+    expect(await levels(), {Language.en: LanguageLevel.a1Plus});
   });
 
   testWidgets('keeps a level per language across a restart', (tester) async {
     await study({Language.en, Language.fr});
     await openScreen(tester);
     await tap(tester, row('English'));
-    await tap(tester, chip('B1'));
-    await tap(tester, find.text('Plus'));
+    await pick(tester, LanguageLevel.b1Plus);
     await closeSheet(tester);
     await tap(tester, row('Français'));
-    await tap(tester, chip('A1'));
+    await pick(tester, LanguageLevel.a1);
     await closeSheet(tester);
 
     await openScreen(tester);
@@ -127,13 +140,13 @@ void main() {
     expect(inRow('Français', 'A1'), findsOneWidget);
   });
 
-  testWidgets('clears the level on tapping it again', (tester) async {
+  testWidgets('clears the level with Not set', (tester) async {
     await study({Language.en});
     await openScreen(tester);
     await tap(tester, row('English'));
-    await tap(tester, chip('A2'));
+    await pick(tester, LanguageLevel.a2);
 
-    await tap(tester, chip('A2'));
+    await pick(tester, null);
     await closeSheet(tester);
 
     expect(inRow('English', 'Set level'), findsOneWidget);

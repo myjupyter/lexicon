@@ -7,19 +7,15 @@ Keeps the user's own estimate of how well they speak each studied language, so t
 ## Requirements
 
 ### Requirement: Level scale
-The system SHALL offer the levels A1, A2, B1, B2, C1 and C2, and a plus for every one of them except C2, meaning above that level but not yet at the next. It SHALL show a short description of the chosen level.
+The system SHALL offer the levels A1, A2, B1, B2, C1 and C2, and a plus level for every one of them except C2, meaning above that level but not yet at the next. All levels SHALL be chosen from one wheel, and the system SHALL show a short description of each, including each plus level.
 
 #### Scenario: Plus level
-- **WHEN** the user chooses A1 and switches the plus on
-- **THEN** the level is shown as "A1+"
+- **WHEN** the user chooses A1+
+- **THEN** it has its own description, different from that of A1
 
 #### Scenario: Highest level
-- **WHEN** C2 is chosen
-- **THEN** the plus is not available
-
-#### Scenario: Change from a plus level to C2
-- **WHEN** the level is B2+ and the user chooses C2
-- **THEN** the level is C2
+- **WHEN** the user moves to the end of the wheel
+- **THEN** the last level is C2 and there is no "C2+"
 
 ### Requirement: Level per studied language
 The user SHALL be able to set the level of each studied language separately, from the "My languages" screen. A change SHALL be saved at once.
@@ -40,7 +36,7 @@ A studied language SHALL have no level until the user sets one, and the user SHA
 - **THEN** the list offers "Set level" for it
 
 #### Scenario: Clear
-- **WHEN** the user taps the chosen level again
+- **WHEN** the user chooses "Not set"
 - **THEN** the language has no level
 
 ### Requirement: Level of a hidden language
