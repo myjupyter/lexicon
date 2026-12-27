@@ -28,6 +28,7 @@ import '../domain/use_cases/enrichment/enrichment.dart';
 import '../domain/use_cases/pipeline/pipeline_worker.dart';
 import '../domain/use_cases/practice/cards/card_check.dart';
 import '../domain/use_cases/practice/practice.dart';
+import '../domain/use_cases/practice/gaps/gap_check.dart';
 import '../domain/use_cases/practice/gaps/gap_pipeline.dart';
 import '../domain/use_cases/practice/gaps/gap_preparation.dart';
 import '../domain/use_cases/practice/review/review_pipeline.dart';
@@ -103,6 +104,11 @@ LexiconApp buildApp() {
       reviewPipeline(
         exercise: ExerciseType.cards,
         check: CardCheckHandler(wordRepository),
+        practice: practice,
+      ),
+      reviewPipeline(
+        exercise: ExerciseType.gaps,
+        check: GapCheckHandler(wordRepository),
         practice: practice,
       ),
     ],

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'language.dart';
 
-enum ExerciseType { cards }
+enum ExerciseType { cards, gaps }
 
 enum PracticeMode { portion, extra, repeat, secondLook }
 

@@ -28,6 +28,7 @@ import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
 import 'package:lexicon/domain/use_cases/practice/cards/card_check.dart';
 import 'package:lexicon/domain/use_cases/practice/practice.dart';
 import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
+import 'package:lexicon/domain/use_cases/practice/gaps/gap_check.dart';
 import 'package:lexicon/domain/use_cases/practice/gaps/gap_pipeline.dart';
 import 'package:lexicon/domain/use_cases/practice/gaps/gap_preparation.dart';
 import 'package:lexicon/domain/use_cases/practice/review/review_pipeline.dart';
@@ -634,6 +635,11 @@ Reviews fakeReviews([
         reviewPipeline(
           exercise: ExerciseType.cards,
           check: CardCheckHandler(saved),
+          practice: fakePractice(practice),
+        ),
+        reviewPipeline(
+          exercise: ExerciseType.gaps,
+          check: GapCheckHandler(saved),
           practice: fakePractice(practice),
         ),
       ],

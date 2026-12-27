@@ -13,6 +13,7 @@ import 'schedule_screen.dart';
 
 String exerciseName(ExerciseType exercise) => switch (exercise) {
   ExerciseType.cards => 'Cards',
+  ExerciseType.gaps => 'Fill the gaps',
 };
 
 class PracticeScreen extends StatelessWidget {
@@ -62,6 +63,7 @@ class _ExerciseCard extends StatelessWidget {
     final language = context.read<PracticeBloc>().language;
     Navigator.push(context, switch (status.exercise) {
       ExerciseType.cards => CardSessionScreen.route(context, language, kind),
+      ExerciseType.gaps => throw UnimplementedError(),
     });
   }
 

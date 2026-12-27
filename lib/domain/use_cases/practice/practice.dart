@@ -8,6 +8,8 @@ import 'scoring.dart';
 
 enum SessionKind { today, extra, repeat }
 
+const offeredExercises = [ExerciseType.cards];
+
 @immutable
 class ExerciseStatus {
   const ExerciseStatus({
@@ -51,7 +53,7 @@ class Practice {
   Stream<List<ExerciseStatus>> watchStatuses(Language language) =>
       _repository.watchChanges().asyncMap(
         (_) async => [
-          for (final exercise in ExerciseType.values)
+          for (final exercise in offeredExercises)
             await status(exercise, language),
         ],
       );

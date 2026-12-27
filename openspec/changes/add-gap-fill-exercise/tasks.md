@@ -16,8 +16,8 @@ Every group ends with `flutter analyze` and `flutter test` clean and a commit.
 
 ## 3. Answers and scoring
 
-- [ ] 3.1 Add `ExerciseType.gaps`, `GapCheckHandler` and its review pipeline; verify tests cover each score in the spec, French leniency and a deleted word
-- [ ] 3.2 Commit: `feat: score fill-the-gap answers`
+- [x] 3.1 Add `ExerciseType.gaps`, `GapCheckHandler` and its review pipeline; verify tests cover each score in the spec, French leniency and a deleted word
+- [x] 3.2 Commit: `feat: score fill-the-gap answers`
 
 ## 4. Session UI
 
