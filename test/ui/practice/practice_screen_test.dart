@@ -52,6 +52,20 @@ void main() {
       )
       .enabled;
 
+  testWidgets('sets the control check for every exercise', (tester) async {
+    await openPractice(tester);
+
+    await tester.tap(find.byTooltip('Check learned words'));
+    await tester.pumpAndSettle();
+    expect(find.text('After 30 days'), findsNothing);
+    await tester.tap(find.text('Check learned words'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('After 60 days'));
+    await tester.pumpAndSettle();
+
+    expect(repository.savedCheckLearnedDays, 60);
+  });
+
   testWidgets('shows today of the active language', (tester) async {
     await openPractice(tester);
 

@@ -30,11 +30,13 @@ The scheduler, `PracticeSession` and the review pipeline do not depend on the ex
 
 **Cache seam.** The preparation use case takes word ids and a level and returns tasks. A cache would sit behind it and request only the missing ones.
 
-**One reminder, stored in preferences.** `PracticeSchedule` becomes `PracticeSettings` (portion size, control check), and a `PracticeReminder` (enabled, weekdays, count, from, to) takes over the reminder fields. It is a single app-wide value, so it needs no table. The old day and reminder columns of `practice_schedules` stay unused and are written with their defaults, which avoids a migration.
+**One reminder, stored in preferences.** `PracticeSchedule` becomes `PracticeSettings` (portion size), and a `PracticeReminder` (enabled, weekdays, count, from, to) takes over the reminder fields. It is a single app-wide value, so it needs no table. The old day and reminder columns of `practice_schedules` stay unused and are written with their defaults, which avoids a migration.
 - Alternative: a new table and dropping the columns. Rejected as a schema bump with no gain.
 
 **Days only on the reminder.** Exercises have no practice days, so portions no longer depend on the weekday. `Reminders` no longer reads schedules or hidden languages and reschedules only when the reminder changes. At most 7 days x 4 times = 28 notifications, below the iOS limit of 64.
 - Alternative: practice days per exercise next to the reminder. Rejected: the user decides when to practise; the reminder only nudges.
+
+**One control check, stored in preferences.** It is a single value like the reminder. While none is saved, the shortest interval of the saved schedules is taken.
 
 **Carry-over once.** While no common reminder is saved, it is derived from the saved schedules and then stored.
 

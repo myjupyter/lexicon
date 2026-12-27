@@ -2,19 +2,43 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/practice.dart';
+import '../../core/adaptive_modal.dart';
 import '../../core/section_title.dart';
 import '../view_models/reminder_bloc.dart';
 import 'practice_choices.dart';
 
 const _weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-class ReminderCard extends StatelessWidget {
-  const ReminderCard({super.key});
+TimeOfDay _timeOf(int minutes) => TimeOfDay(
+  hour: minutes ~/ TimeOfDay.minutesPerHour,
+  minute: minutes % TimeOfDay.minutesPerHour,
+);
 
-  static TimeOfDay _timeOf(int minutes) => TimeOfDay(
-    hour: minutes ~/ TimeOfDay.minutesPerHour,
-    minute: minutes % TimeOfDay.minutesPerHour,
-  );
+class ReminderButton extends StatelessWidget {
+  const ReminderButton({super.key});
+
+  void _open(BuildContext context) {
+    final bloc = context.read<ReminderBloc>();
+    showAdaptiveModal<void>(
+      context,
+      showDragHandle: true,
+      builder: (context) =>
+          BlocProvider.value(value: bloc, child: const _ReminderSheet()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: 'Reminder',
+      icon: const Icon(Icons.alarm),
+      onPressed: () => _open(context),
+    );
+  }
+}
+
+class _ReminderSheet extends StatelessWidget {
+  const _ReminderSheet();
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +48,12 @@ class ReminderCard extends StatelessWidget {
         if (reminder == null) return const SizedBox.shrink();
         final theme = Theme.of(context);
         final bloc = context.read<ReminderBloc>();
-        return Card(
+        return SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom,
+          ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SwitchListTile(

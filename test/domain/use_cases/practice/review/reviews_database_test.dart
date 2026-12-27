@@ -12,6 +12,7 @@ import 'package:lexicon/domain/use_cases/practice/practice.dart';
 import 'package:lexicon/domain/use_cases/practice/review/review_pipeline.dart';
 import 'package:lexicon/domain/use_cases/practice/review/reviews.dart';
 
+import '../../../../../testing/fakes.dart';
 import '../../../../../testing/sample_words.dart';
 
 void main() {
@@ -20,7 +21,7 @@ void main() {
     addTearDown(database.close);
     final words = WordRepository(database);
     final runs = PipelineRepository(database);
-    final repository = PracticeRepository(database);
+    final repository = PracticeRepository(database, FakePreferences());
     final reviews = Reviews(
       store: runs,
       worker: PipelineWorker(

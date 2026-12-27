@@ -119,7 +119,6 @@ class PracticeSettings {
     required this.exercise,
     required this.language,
     this.batchSize = defaultBatchSize,
-    this.checkLearnedDays,
   });
 
   static const defaultBatchSize = 10;
@@ -127,21 +126,14 @@ class PracticeSettings {
   final ExerciseType exercise;
   final Language language;
   final int batchSize;
-  final int? checkLearnedDays;
 
-  PracticeSettings copyWith({
-    int? batchSize,
-    int? Function()? checkLearnedDays,
-  }) => PracticeSettings(
+  PracticeSettings copyWith({int? batchSize}) => PracticeSettings(
     exercise: exercise,
     language: language,
     batchSize: batchSize ?? this.batchSize,
-    checkLearnedDays: checkLearnedDays == null
-        ? this.checkLearnedDays
-        : checkLearnedDays(),
   );
 
-  Object get _fields => (exercise, language, batchSize, checkLearnedDays);
+  Object get _fields => (exercise, language, batchSize);
 
   @override
   bool operator ==(Object other) =>

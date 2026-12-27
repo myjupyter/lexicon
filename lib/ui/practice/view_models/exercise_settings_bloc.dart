@@ -19,12 +19,6 @@ final class BatchSizeSelected extends ExerciseSettingsEvent {
   final int batchSize;
 }
 
-final class CheckLearnedSelected extends ExerciseSettingsEvent {
-  const CheckLearnedSelected(this.days);
-
-  final int? days;
-}
-
 @immutable
 class ExerciseSettingsState {
   const ExerciseSettingsState({this.settings});
@@ -57,12 +51,6 @@ class ExerciseSettingsBloc
       (event, emit) => _change(
         emit,
         (settings) => settings.copyWith(batchSize: event.batchSize),
-      ),
-    );
-    on<CheckLearnedSelected>(
-      (event, emit) => _change(
-        emit,
-        (settings) => settings.copyWith(checkLearnedDays: () => event.days),
       ),
     );
   }

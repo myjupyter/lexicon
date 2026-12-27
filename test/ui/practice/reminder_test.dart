@@ -39,6 +39,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Practice'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Reminder'));
+    await tester.pumpAndSettle();
   }
 
   Future<void> tap(WidgetTester tester, String label) async {

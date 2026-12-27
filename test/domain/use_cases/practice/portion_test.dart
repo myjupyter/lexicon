@@ -8,6 +8,7 @@ import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/use_cases/practice/portion.dart';
 import 'package:lexicon/domain/use_cases/practice/practice.dart';
 
+import '../../../../testing/fakes.dart';
 import '../../../../testing/sample_words.dart';
 
 void main() {
@@ -115,7 +116,7 @@ void main() {
       now = DateTime(2026, 3, 10, 20);
       final database = AppDatabase(NativeDatabase.memory());
       addTearDown(database.close);
-      repository = PracticeRepository(database);
+      repository = PracticeRepository(database, FakePreferences());
       practice = Practice(repository: repository, now: () => now);
       final words = WordRepository(database);
       for (var i = 0; i < 25; i++) {

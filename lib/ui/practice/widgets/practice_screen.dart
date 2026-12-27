@@ -8,12 +8,14 @@ import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/practice/reminders.dart';
 import '../../core/adaptive_grid.dart';
+import '../view_models/check_learned_bloc.dart';
 import '../view_models/practice_bloc.dart';
 import '../view_models/reminder_bloc.dart';
 import 'card_session_screen.dart';
-import 'exercise_settings_screen.dart';
+import 'check_learned_sheet.dart';
+import 'exercise_settings_sheet.dart';
 import 'gap_session_screen.dart';
-import 'reminder_card.dart';
+import 'reminder_sheet.dart';
 
 String exerciseName(ExerciseType exercise) => switch (exercise) {
   ExerciseType.cards => 'Cards',
@@ -34,6 +36,11 @@ class PracticeScreen extends StatelessWidget {
         ),
         BlocProvider(
           create: (context) =>
+              CheckLearnedBloc(practice: context.read<Practice>())
+                ..add(const CheckLearnedRequested()),
+        ),
+        BlocProvider(
+          create: (context) =>
               ReminderBloc(reminders: context.read<Reminders>())
                 ..add(const ReminderRequested()),
         ),
@@ -45,7 +52,14 @@ class PracticeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Practice')),
+      appBar: AppBar(
+        title: const Text('Practice'),
+        actions: [
+          const CheckLearnedButton(),
+          if (context.read<Reminders>().isSupported) const ReminderButton(),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: BlocBuilder<PracticeBloc, PracticeState>(
         builder: (context, state) => switch (state.exercises) {
           null => const Center(child: CircularProgressIndicator()),
@@ -56,17 +70,9 @@ class PracticeScreen extends StatelessWidget {
               16,
               16 + MediaQuery.paddingOf(context).bottom,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
+            child: AdaptiveGrid(
               children: [
-                AdaptiveGrid(
-                  children: [
-                    for (final status in exercises)
-                      _ExerciseCard(status: status),
-                  ],
-                ),
-                if (context.read<Reminders>().isSupported) const ReminderCard(),
+                for (final status in exercises) _ExerciseCard(status: status),
               ],
             ),
           ),
@@ -111,13 +117,11 @@ class _ExerciseCard extends StatelessWidget {
                 IconButton(
                   tooltip: 'Exercise settings',
                   icon: const Icon(Icons.tune),
-                  onPressed: () => Navigator.push(
+                  onPressed: () => showExerciseSettings(
                     context,
-                    ExerciseSettingsScreen.route(
-                      context,
-                      status.exercise,
-                      context.read<PracticeBloc>().language,
-                    ),
+                    title: exerciseName(status.exercise),
+                    exercise: status.exercise,
+                    language: context.read<PracticeBloc>().language,
                   ),
                 ),
               ],

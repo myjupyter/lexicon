@@ -10,40 +10,51 @@ import '../view_models/exercise_settings_bloc.dart';
 import 'practice_choices.dart';
 
 const _batchSizes = [5, 10, 15, 20, 30, 50];
-const _checkIntervals = [14, 30, 60, 90];
-const _defaultCheckInterval = 30;
 
-class ExerciseSettingsScreen extends StatelessWidget {
-  const ExerciseSettingsScreen({super.key});
+Future<void> showExerciseSettings(
+  BuildContext context, {
+  required String title,
+  required ExerciseType exercise,
+  required Language language,
+}) => showAdaptiveModal<void>(
+  context,
+  showDragHandle: true,
+  builder: (context) => BlocProvider(
+    create: (context) => ExerciseSettingsBloc(
+      practice: context.read<Practice>(),
+      exercise: exercise,
+      language: language,
+    )..add(const ExerciseSettingsRequested()),
+    child: _ExerciseSettingsSheet(title: title),
+  ),
+);
 
-  static Route<void> route(
-    BuildContext context,
-    ExerciseType exercise,
-    Language language,
-  ) => adaptiveScreenRoute(
-    context,
-    builder: (context) => BlocProvider(
-      create: (context) => ExerciseSettingsBloc(
-        practice: context.read<Practice>(),
-        exercise: exercise,
-        language: language,
-      )..add(const ExerciseSettingsRequested()),
-      child: const ExerciseSettingsScreen(),
-    ),
-  );
+class _ExerciseSettingsSheet extends StatelessWidget {
+  const _ExerciseSettingsSheet({required this.title});
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Exercise settings')),
-      body: BlocBuilder<ExerciseSettingsBloc, ExerciseSettingsState>(
-        builder: (context, state) => switch (state.settings) {
-          null => const Center(child: CircularProgressIndicator()),
-          final settings => ListView(
-            padding: EdgeInsets.only(
-              bottom: 16 + MediaQuery.paddingOf(context).bottom,
-            ),
+    return BlocBuilder<ExerciseSettingsBloc, ExerciseSettingsState>(
+      builder: (context, state) {
+        final settings = state.settings;
+        if (settings == null) return const SizedBox.shrink();
+        return SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: 16 + MediaQuery.paddingOf(context).bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
               const SectionTitle('Words per portion'),
               NumberChoices(
                 values: _batchSizes,
@@ -53,30 +64,10 @@ class ExerciseSettingsScreen extends StatelessWidget {
                   BatchSizeSelected(size),
                 ),
               ),
-              const Divider(),
-              SwitchListTile(
-                title: const Text('Check learned words'),
-                subtitle: const Text(
-                  'Bring learned words back from time to time.',
-                ),
-                value: settings.checkLearnedDays != null,
-                onChanged: (isOn) => context.read<ExerciseSettingsBloc>().add(
-                  CheckLearnedSelected(isOn ? _defaultCheckInterval : null),
-                ),
-              ),
-              if (settings.checkLearnedDays case final days?)
-                NumberChoices(
-                  values: _checkIntervals,
-                  selected: days,
-                  label: (value) => 'After $value days',
-                  onSelected: (value) => context
-                      .read<ExerciseSettingsBloc>()
-                      .add(CheckLearnedSelected(value)),
-                ),
             ],
           ),
-        },
-      ),
+        );
+      },
     );
   }
 }

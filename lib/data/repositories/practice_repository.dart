@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/models/language.dart';
@@ -11,11 +12,15 @@ import '../../domain/models/word.dart';
 import '../services/local_storage/app_database.dart';
 
 class PracticeRepository {
-  PracticeRepository(this._database);
+  PracticeRepository(this._database, this._preferences);
 
   static const _unusedWeekdays = 127;
+  static const _checkLearnedEntry = 'practice_check_learned_days';
+  static const _checkOff = 0;
 
   final AppDatabase _database;
+  final SharedPreferencesAsync _preferences;
+  final _preferenceChanges = StreamController<void>.broadcast();
 
   Stream<void> watchChanges() => Stream.multi((controller) {
     controller.add(null);
@@ -30,7 +35,11 @@ class PracticeRepository {
           ]),
         )
         .listen((_) => controller.add(null));
-    controller.onCancel = subscription.cancel;
+    final preferences = _preferenceChanges.stream.listen(controller.add);
+    controller.onCancel = () async {
+      await preferences.cancel();
+      await subscription.cancel();
+    };
   });
 
   Future<PracticeSettings> settings(
@@ -48,7 +57,6 @@ class PracticeRepository {
       exercise: exercise,
       language: language,
       batchSize: row?.batchSize ?? PracticeSettings.defaultBatchSize,
-      checkLearnedDays: row?.checkLearnedDays,
     );
   }
 
@@ -64,9 +72,27 @@ class PracticeRepository {
           reminderFromMinutes: PracticeReminder.defaultFromMinutes,
           reminderToMinutes: PracticeReminder.defaultToMinutes,
           reminderCount: 1,
-          checkLearnedDays: settings.checkLearnedDays,
         ),
       );
+
+  Future<int?> checkLearnedDays() async {
+    final saved = await _preferences.getInt(_checkLearnedEntry);
+    if (saved != null) return saved == _checkOff ? null : saved;
+    final carried = await _carriedOverCheckDays();
+    await saveCheckLearnedDays(carried);
+    return carried;
+  }
+
+  Future<void> saveCheckLearnedDays(int? days) async {
+    await _preferences.setInt(_checkLearnedEntry, days ?? _checkOff);
+    _preferenceChanges.add(null);
+  }
+
+  Future<int?> _carriedOverCheckDays() async {
+    final rows = await _database.select(_database.practiceSchedules).get();
+    final chosen = [for (final row in rows) ?row.checkLearnedDays]..sort();
+    return chosen.firstOrNull;
+  }
 
   Future<List<PracticeCandidate>> candidates(
     ExerciseType exercise,

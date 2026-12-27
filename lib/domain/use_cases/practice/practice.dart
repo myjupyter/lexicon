@@ -117,6 +117,11 @@ class Practice {
   Future<void> saveSettings(PracticeSettings settings) =>
       _repository.saveSettings(settings);
 
+  Future<int?> checkLearnedDays() => _repository.checkLearnedDays();
+
+  Future<void> saveCheckLearnedDays(int? days) =>
+      _repository.saveCheckLearnedDays(days);
+
   Future<List<String>> _compose(
     ExerciseType exercise,
     Language language,
@@ -131,7 +136,7 @@ class Practice {
       candidates,
       size: settings.batchSize,
       today: practiceDay(_now()),
-      checkLearnedDays: settings.checkLearnedDays,
+      checkLearnedDays: await _repository.checkLearnedDays(),
       answered: kind == SessionKind.today
           ? await _answeredToday(exercise, language)
           : const AnsweredCounts(),

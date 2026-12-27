@@ -97,7 +97,10 @@ LexiconApp buildApp() {
     languageChanges: languageRepository.studiedChanges,
   );
   unawaited(resumeTriggers.start());
-  final practiceRepository = PracticeRepository(database);
+  final practiceRepository = PracticeRepository(
+    database,
+    SharedPreferencesAsync(),
+  );
   final practice = Practice(repository: practiceRepository);
   final practiceWorker = PipelineWorker(
     store: pipelineRepository,

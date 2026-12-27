@@ -36,6 +36,8 @@ Every group ends with `flutter analyze` and `flutter test` clean and a commit.
 - [x] 5.6 Remove practice days from the model, portion composition, practice screen and schedule screen, leaving exercise settings; verify tests that a portion starts on any weekday and the settings show only size and control check
 - [x] 5.7 Commit: `refactor: remove practice days of exercises`
 
+- [x] 5.8 Make the control check one setting set from the practice screen, carrying over earlier ones; verify repository tests for the carry-over and a widget test for switching it on
+
 ## 6. Integration
 
 - [ ] 6.1 Run a session with a real key in English and in French at A2 and C1; verify sentences match the level and have one fitting answer, and that Cards still works offline

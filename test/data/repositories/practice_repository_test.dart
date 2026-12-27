@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/practice_repository.dart';
@@ -6,16 +8,19 @@ import 'package:lexicon/data/services/local_storage/app_database.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/practice.dart';
 
+import '../../../testing/fakes.dart';
 import '../../../testing/sample_words.dart';
 
 void main() {
   late AppDatabase database;
   late PracticeRepository practice;
   late WordRepository words;
+  late FakePreferences preferences;
 
   setUp(() {
     database = AppDatabase(NativeDatabase.memory());
-    practice = PracticeRepository(database);
+    preferences = FakePreferences();
+    practice = PracticeRepository(database, preferences);
     words = WordRepository(database);
     addTearDown(database.close);
   });
@@ -55,7 +60,7 @@ void main() {
     final settings = await practice.settings(ExerciseType.cards, Language.fr);
 
     expect(settings.batchSize, 10);
-    expect(settings.checkLearnedDays, isNull);
+    expect(await practice.checkLearnedDays(), isNull);
   });
 
   test('keeps settings per language', () async {
@@ -63,7 +68,6 @@ void main() {
       exercise: ExerciseType.cards,
       language: Language.fr,
       batchSize: 20,
-      checkLearnedDays: 30,
     );
 
     await practice.saveSettings(french);
@@ -71,6 +75,43 @@ void main() {
     expect(await practice.settings(ExerciseType.cards, Language.fr), french);
     final english = await practice.settings(ExerciseType.cards, Language.en);
     expect(english.batchSize, 10);
+  });
+
+  Future<void> earlierCheck(Language language, int? days) => database
+      .into(database.practiceSchedules)
+      .insert(
+        PracticeScheduleRow(
+          exerciseType: ExerciseType.cards.name,
+          studiedLang: language.code,
+          weekdays: 127,
+          batchSize: 10,
+          reminderEnabled: false,
+          reminderFromMinutes: 600,
+          reminderToMinutes: 720,
+          reminderCount: 1,
+          checkLearnedDays: days,
+        ),
+      );
+
+  test('carries over the shortest earlier control check once', () async {
+    await earlierCheck(Language.en, 60);
+    await earlierCheck(Language.fr, 30);
+
+    expect(await practice.checkLearnedDays(), 30);
+
+    await practice.saveCheckLearnedDays(null);
+    expect(await practice.checkLearnedDays(), isNull);
+  });
+
+  test('announces a changed control check', () async {
+    final changes = StreamIterator(practice.watchChanges());
+    addTearDown(changes.cancel);
+    await changes.moveNext();
+
+    await practice.saveCheckLearnedDays(14);
+
+    expect(await changes.moveNext(), isTrue);
+    expect(await practice.checkLearnedDays(), 14);
   });
 
   test('stores progress and history, and offers finished words', () async {

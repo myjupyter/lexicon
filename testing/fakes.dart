@@ -103,6 +103,12 @@ class FakePreferences extends Fake implements SharedPreferencesAsync {
   Future<void> setString(String key, String value) async => values[key] = value;
 
   @override
+  Future<int?> getInt(String key) async => values[key] as int?;
+
+  @override
+  Future<void> setInt(String key, int value) async => values[key] = value;
+
+  @override
   Future<void> remove(String key) async => values.remove(key);
 }
 
@@ -467,6 +473,7 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
   final progress = <(String, ExerciseType), WordProgress>{};
   final events = <ReviewEvent>[];
   final savedSettings = <(ExerciseType, Language), PracticeSettings>{};
+  int? savedCheckLearnedDays;
   final _changes = StreamController<void>.broadcast();
 
   @override
@@ -483,6 +490,15 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
   @override
   Future<void> saveSettings(PracticeSettings settings) async {
     savedSettings[(settings.exercise, settings.language)] = settings;
+    _changes.add(null);
+  }
+
+  @override
+  Future<int?> checkLearnedDays() async => savedCheckLearnedDays;
+
+  @override
+  Future<void> saveCheckLearnedDays(int? days) async {
+    savedCheckLearnedDays = days;
     _changes.add(null);
   }
 
