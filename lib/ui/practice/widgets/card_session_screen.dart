@@ -10,6 +10,7 @@ import '../../../domain/use_cases/practice/review/reviews.dart';
 import '../../core/adaptive_modal.dart';
 import '../../core/word_labels.dart';
 import '../view_models/card_session_bloc.dart';
+import 'practice_card_parts.dart';
 import 'session_summary_view.dart';
 
 class CardSessionScreen extends StatelessWidget {
@@ -108,56 +109,39 @@ class _CardViewState extends State<_CardView> {
     final theme = Theme.of(context);
     final card = widget.card;
     final question = card.question;
-    return CustomScrollView(
-      slivers: [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              16,
-              16,
-              16 + MediaQuery.paddingOf(context).bottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
-              children: [
-                Text(
-                  card.isSecondLook
-                      ? '${question.partOfSpeech.label} · Once more'
-                      : question.partOfSpeech.label,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                Text(
-                  question.prompt,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineSmall,
-                ),
-                if (card.result case final result?)
-                  ..._answer(theme, result)
-                else if (card.options == null)
-                  _field(),
-                const Spacer(),
-                if (card.isFailed)
-                  Text(
-                    'Could not save the answer, try again',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: theme.colorScheme.error),
-                  ),
-                if (card.result != null)
-                  _next
-                else if (card.options case final options?)
-                  ..._choice(options)
-                else
-                  ..._typingActions(),
-              ],
-            ),
+    return PracticeCardLayout(
+      children: [
+        Text(
+          card.isSecondLook
+              ? '${question.partOfSpeech.label} · Once more'
+              : question.partOfSpeech.label,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
+        Text(
+          question.prompt,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineSmall,
+        ),
+        if (card.result case final result?)
+          ..._answer(theme, result)
+        else if (card.options == null)
+          _field(),
+        const Spacer(),
+        if (card.isFailed)
+          Text(
+            'Could not save the answer, try again',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
+        if (card.result != null)
+          _next
+        else if (card.options case final options?)
+          ..._choice(options)
+        else
+          ..._typingActions(),
       ],
     );
   }
@@ -202,33 +186,12 @@ class _CardViewState extends State<_CardView> {
   }
 
   List<Widget> _choice(List<String> options) => [
-    Column(
-      spacing: 8,
-      children: [
-        for (var first = 0; first < options.length; first += 2)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                Expanded(child: _option(options[first])),
-                Expanded(
-                  child: first + 1 < options.length
-                      ? _option(options[first + 1])
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          ),
-      ],
+    OptionGrid(
+      options: options,
+      onChosen: (option) => _send(OptionChosen(option)),
     ),
     _showAnswer,
   ];
-
-  Widget _option(String option) => OutlinedButton(
-    onPressed: () => _send(OptionChosen(option)),
-    child: Text(option, textAlign: TextAlign.center),
-  );
 
   Widget get _next => FilledButton(
     autofocus: true,
@@ -242,22 +205,7 @@ class _CardViewState extends State<_CardView> {
   );
 
   List<Widget> _answer(ThemeData theme, ReviewResult result) => [
-    Text(
-      switch (result) {
-        ReviewResult.typed ||
-        ReviewResult.hinted ||
-        ReviewResult.chosen => 'Correct',
-        ReviewResult.accent => 'Correct, but check the accents',
-        ReviewResult.wrongChoice => 'Wrong choice',
-        ReviewResult.revealed || ReviewResult.forgotten => 'The answer is',
-      },
-      textAlign: TextAlign.center,
-      style: theme.textTheme.titleMedium?.copyWith(
-        color: result.scoreHalves == 0
-            ? theme.colorScheme.error
-            : theme.colorScheme.primary,
-      ),
-    ),
+    ResultTitle(result),
     Text(
       widget.card.question.answer,
       textAlign: TextAlign.center,

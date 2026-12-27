@@ -9,6 +9,7 @@ import '../../../domain/use_cases/practice/practice.dart';
 import '../../core/adaptive_grid.dart';
 import '../view_models/practice_bloc.dart';
 import 'card_session_screen.dart';
+import 'gap_session_screen.dart';
 import 'schedule_screen.dart';
 
 String exerciseName(ExerciseType exercise) => switch (exercise) {
@@ -63,7 +64,7 @@ class _ExerciseCard extends StatelessWidget {
     final language = context.read<PracticeBloc>().language;
     Navigator.push(context, switch (status.exercise) {
       ExerciseType.cards => CardSessionScreen.route(context, language, kind),
-      ExerciseType.gaps => throw UnimplementedError(),
+      ExerciseType.gaps => GapSessionScreen.route(context, language, kind),
     });
   }
 

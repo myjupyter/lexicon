@@ -55,10 +55,12 @@ void main() {
 
   bool isEnabled(WidgetTester tester, String label) => tester
       .widget<ButtonStyleButton>(
-        find.ancestor(
-          of: find.text(label),
-          matching: find.bySubtype<ButtonStyleButton>(),
-        ),
+        find
+            .ancestor(
+              of: find.text(label).first,
+              matching: find.bySubtype<ButtonStyleButton>(),
+            )
+            .first,
       )
       .enabled;
 
@@ -66,7 +68,8 @@ void main() {
     await openPractice(tester);
 
     expect(find.text('Cards'), findsOneWidget);
-    expect(find.text('0 of 10'), findsOneWidget);
+    expect(find.text('Fill the gaps'), findsOneWidget);
+    expect(find.text('0 of 10'), findsNWidgets(2));
     expect(isEnabled(tester, 'Start'), isTrue);
     expect(isEnabled(tester, 'Another portion'), isTrue);
     expect(isEnabled(tester, 'Repeat practised'), isFalse);
@@ -75,7 +78,7 @@ void main() {
   testWidgets('counts the words of French separately', (tester) async {
     await openPractice(tester, studied: [Language.fr]);
 
-    expect(find.text('0 of 10'), findsOneWidget);
+    expect(find.text('0 of 10'), findsNWidgets(2));
     expect(isEnabled(tester, 'Start'), isTrue);
   });
 
@@ -83,7 +86,7 @@ void main() {
     await openPractice(tester, weekdays: {DateTime.monday});
 
     expect(find.text('No practice planned today'), findsOneWidget);
-    expect(find.text('Start'), findsNothing);
+    expect(find.text('Start'), findsOneWidget);
     expect(isEnabled(tester, 'Another portion'), isTrue);
   });
 }

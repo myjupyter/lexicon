@@ -23,8 +23,8 @@ Every group ends with `flutter analyze` and `flutter test` clean and a commit.
 
 - [x] 4.1 Add the gap session bloc with preparation, failure, card and summary states; verify bloc tests for each scenario of `practice-gap-fill`, including wrong form and second look
 - [x] 4.2 Commit: `feat: add fill-the-gap session logic`
-- [ ] 4.3 Add the Material 3 preparation and card screens and list the exercise on the practice screen; verify widget tests for the word list, "Start", "Retry" and the help buttons
-- [ ] 4.4 Commit: `feat: add fill-the-gap screens`
+- [x] 4.3 Add the Material 3 preparation and card screens and list the exercise on the practice screen; verify widget tests for the word list, "Start", "Retry" and the help buttons
+- [x] 4.4 Commit: `feat: add fill-the-gap screens`
 
 ## 5. Common reminder and no practice days
 
