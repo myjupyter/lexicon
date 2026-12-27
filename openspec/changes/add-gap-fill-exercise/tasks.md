@@ -21,8 +21,8 @@ Every group ends with `flutter analyze` and `flutter test` clean and a commit.
 
 ## 4. Session UI
 
-- [ ] 4.1 Add the gap session bloc with preparation, failure, card and summary states; verify bloc tests for each scenario of `practice-gap-fill`, including wrong form and second look
-- [ ] 4.2 Commit: `feat: add fill-the-gap session logic`
+- [x] 4.1 Add the gap session bloc with preparation, failure, card and summary states; verify bloc tests for each scenario of `practice-gap-fill`, including wrong form and second look
+- [x] 4.2 Commit: `feat: add fill-the-gap session logic`
 - [ ] 4.3 Add the Material 3 preparation and card screens and list the exercise on the practice screen; verify widget tests for the word list, "Start", "Retry" and the help buttons
 - [ ] 4.4 Commit: `feat: add fill-the-gap screens`
 
