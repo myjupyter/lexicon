@@ -39,6 +39,14 @@ class LanguageLevelSheet extends StatelessWidget {
                 LanguageLevelSet(language, level),
               ),
             ),
+            Text(
+              'The level sets how difficult AI-generated exercises are. '
+              'B1 is used when it is not set.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
             TextButton.icon(
               icon: const Icon(Icons.visibility_off_outlined),
               label: const Text('Hide language'),
