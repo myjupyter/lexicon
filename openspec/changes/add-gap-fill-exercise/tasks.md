@@ -4,8 +4,8 @@ Every group ends with `flutter analyze` and `flutter test` clean and a commit.
 
 ## 1. Shared practice code
 
-- [ ] 1.1 Move answer checking and sense selection out of the card folder and make the session summary view independent of the card bloc; verify existing practice tests pass unchanged
-- [ ] 1.2 Commit: `refactor: share practice parts between exercises`
+- [x] 1.1 Move answer checking and sense selection out of the card folder and make the session summary view independent of the card bloc; verify existing practice tests pass unchanged
+- [x] 1.2 Commit: `refactor: share practice parts between exercises`
 
 ## 2. Task generation
 

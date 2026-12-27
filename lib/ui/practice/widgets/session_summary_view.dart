@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language.dart';
 import '../../word_details/widgets/word_details_screen.dart';
-import '../view_models/card_session_bloc.dart';
+import '../view_models/session_results.dart';
 
 typedef _Group = ({
   String label,
@@ -14,7 +14,7 @@ typedef _Group = ({
 class SessionSummaryView extends StatelessWidget {
   const SessionSummaryView({
     super.key,
-    required this.summary,
+    required this.results,
     required this.language,
   });
 
@@ -22,22 +22,25 @@ class SessionSummaryView extends StatelessWidget {
   static const _half = Color(0xFFFBB315);
   static const _well = Color(0xFF0AAC23);
 
-  final CardSessionSummary summary;
+  final SessionResults results;
   final Language language;
+
+  int get _total =>
+      results.full.length + results.helped.length + results.failed.length;
 
   List<_Group> get _groups => [
     (
       label: 'Missed',
       icon: Icons.cancel,
       color: _missed,
-      words: summary.failed,
+      words: results.failed,
     ),
-    (label: 'Half', icon: Icons.contrast, color: _half, words: summary.helped),
+    (label: 'Half', icon: Icons.contrast, color: _half, words: results.helped),
     (
       label: 'Well',
       icon: Icons.check_circle,
       color: _well,
-      words: summary.full,
+      words: results.full,
     ),
   ];
 
@@ -56,13 +59,13 @@ class SessionSummaryView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             children: [
               Text(
-                summary.total == 0
+                _total == 0
                     ? 'Nothing to practise right now'
                     : 'Session finished',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge,
               ),
-              if (summary.total > 0)
+              if (_total > 0)
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: _ShareBar(groups: groups),

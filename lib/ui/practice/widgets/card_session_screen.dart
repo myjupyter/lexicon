@@ -57,7 +57,7 @@ class CardSessionScreen extends StatelessWidget {
             card: state,
           ),
           CardSessionSummary() => SessionSummaryView(
-            summary: state,
+            results: state,
             language: context.read<CardSessionBloc>().language,
           ),
         },

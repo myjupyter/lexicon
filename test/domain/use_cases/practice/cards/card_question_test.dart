@@ -4,7 +4,7 @@ import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
-import 'package:lexicon/domain/use_cases/practice/cards/answer_check.dart';
+import 'package:lexicon/domain/use_cases/practice/answer_check.dart';
 import 'package:lexicon/domain/use_cases/practice/cards/card_question.dart';
 
 import '../../../../../testing/sample_words.dart';

@@ -7,7 +7,7 @@ import '../../../models/retry_policy.dart';
 import '../../../models/word.dart';
 import '../../pipeline/step_handler.dart';
 import '../review/review_pipeline.dart';
-import 'answer_check.dart';
+import '../answer_check.dart';
 
 enum CardAction { typed, chosen, revealed }
 

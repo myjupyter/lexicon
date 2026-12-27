@@ -15,6 +15,7 @@ import '../../../domain/use_cases/practice/cards/word_options.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/practice/practice_session.dart';
 import '../../../domain/use_cases/practice/review/reviews.dart';
+import 'session_results.dart';
 
 sealed class CardSessionEvent {
   const CardSessionEvent();
@@ -136,17 +137,19 @@ final class CardSessionCard extends CardSessionState {
   );
 }
 
-typedef SummaryWord = ({String wordId, String headword});
-
-final class CardSessionSummary extends CardSessionState {
+final class CardSessionSummary extends CardSessionState
+    implements SessionResults {
   const CardSessionSummary({
     this.full = const [],
     this.helped = const [],
     this.failed = const [],
   });
 
+  @override
   final List<SummaryWord> full;
+  @override
   final List<SummaryWord> helped;
+  @override
   final List<SummaryWord> failed;
 
   int get total => full.length + helped.length + failed.length;
