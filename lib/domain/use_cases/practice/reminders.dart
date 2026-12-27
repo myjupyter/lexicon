@@ -1,79 +1,63 @@
 import 'dart:async';
 
-import '../../models/language.dart';
+import '../../../data/repositories/reminder_repository.dart';
 import '../../models/notification_gateway.dart';
 import '../../models/practice.dart';
 
 class Reminders {
-  Reminders({
-    required this._gateway,
-    required this._schedules,
-    required this._hiddenLanguages,
-    required this._changes,
-  });
+  Reminders({required this._gateway, required this._repository});
 
   static const _title = 'Time to practise';
   static const _body = 'Your words are waiting.';
+  static const _payload = 'practice';
 
   final NotificationGateway _gateway;
-  final Future<List<PracticeSchedule>> Function() _schedules;
-  final Future<Set<Language>> Function() _hiddenLanguages;
-  final List<Stream<void>> _changes;
-  final _opened = StreamController<Language>();
-  final _subscriptions = <StreamSubscription<Object?>>[];
+  final ReminderRepository _repository;
+  final _opened = StreamController<void>();
+  StreamSubscription<String>? _taps;
   Future<void> _pending = Future.value();
 
   bool get isSupported => _gateway.isSupported;
 
-  Stream<Language> get opened => _opened.stream;
+  Stream<void> get opened => _opened.stream;
 
   Future<void> start() async {
     if (!isSupported) return;
-    _subscriptions.add(_gateway.taps.listen(_open));
+    _taps = _gateway.taps.listen((_) => _opened.add(null));
     final launchedBy = await _gateway.initialize();
-    if (launchedBy != null) _open(launchedBy);
-    for (final changes in _changes) {
-      _subscriptions.add(changes.listen((_) => reschedule()));
-    }
+    if (launchedBy != null) _opened.add(null);
     await reschedule();
   }
 
   Future<bool> requestPermission() => _gateway.requestPermission();
 
+  Future<PracticeReminder> current() => _repository.reminder();
+
+  Future<void> save(PracticeReminder reminder) async {
+    await _repository.save(reminder);
+    await reschedule();
+  }
+
   Future<void> reschedule() =>
       _pending = _pending.catchError((_) {}).then((_) => _apply());
 
-  Future<void> dispose() async {
-    for (final subscription in _subscriptions) {
-      await subscription.cancel();
-    }
-  }
-
-  void _open(String payload) => _opened.add(Language.fromCode(payload));
+  Future<void> dispose() async => _taps?.cancel();
 
   Future<void> _apply() async {
-    final hidden = await _hiddenLanguages();
-    final schedules = await _schedules();
+    if (!isSupported) return;
+    final reminder = await _repository.reminder();
     await _gateway.cancelAll();
-    for (final schedule in schedules) {
-      if (!schedule.reminderEnabled || hidden.contains(schedule.language)) {
-        continue;
-      }
-      for (final weekday in schedule.weekdays) {
-        for (final (slot, minutes) in schedule.reminderTimes.indexed) {
-          await _gateway.scheduleWeekly(
-            id:
-                schedule.exercise.index * 1000 +
-                schedule.language.index * 100 +
-                weekday * 10 +
-                slot,
-            weekday: weekday,
-            minutes: minutes,
-            title: _title,
-            body: _body,
-            payload: schedule.language.code,
-          );
-        }
+    if (!reminder.isEnabled) return;
+    for (final weekday in reminder.weekdays) {
+      for (final (slot, minutes) in reminder.times.indexed) {
+        await _gateway.scheduleWeekly(
+          id: weekday * 10 + slot,
+          weekday: weekday,
+          minutes: minutes,
+          title: _title,
+          body: _body,
+          payload: _payload,
+        );
       }
     }
   }

@@ -10,6 +10,7 @@ import '../data/repositories/context_repository.dart';
 import '../data/repositories/language_repository.dart';
 import '../data/repositories/pipeline_repository.dart';
 import '../data/repositories/practice_repository.dart';
+import '../data/repositories/reminder_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
 import '../data/services/local_storage/app_database.dart';
@@ -132,12 +133,11 @@ LexiconApp buildApp() {
   unawaited(gapPreparation.discardLeftovers());
   final reminders = Reminders(
     gateway: LocalNotificationGateway(),
-    schedules: practiceRepository.savedSchedules,
-    hiddenLanguages: languageRepository.hidden,
-    changes: [
-      practiceRepository.scheduleChanges,
-      languageRepository.studiedChanges,
-    ],
+    repository: ReminderRepository(
+      database: database,
+      preferences: SharedPreferencesAsync(),
+      hiddenLanguages: languageRepository.hidden,
+    ),
   );
   unawaited(reminders.start());
   return LexiconApp(

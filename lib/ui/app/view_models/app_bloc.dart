@@ -16,9 +16,7 @@ final class AppResumed extends AppEvent {
 }
 
 final class _ReminderOpened extends AppEvent {
-  const _ReminderOpened(this.language);
-
-  final Language language;
+  const _ReminderOpened();
 }
 
 class PracticeRequest {
@@ -42,13 +40,13 @@ class AppBloc extends Bloc<AppEvent, AppState> {
     on<AppResumed>((event, emit) => _queue.wake());
     on<_ReminderOpened>(_onReminderOpened);
     _reminderTaps = reminders.opened.listen(
-      (language) => add(_ReminderOpened(language)),
+      (_) => add(const _ReminderOpened()),
     );
   }
 
   final LanguageRepository _languages;
   final WordQueue _queue;
-  late final StreamSubscription<Language> _reminderTaps;
+  late final StreamSubscription<void> _reminderTaps;
 
   @override
   Future<void> close() async {
@@ -60,9 +58,7 @@ class AppBloc extends Bloc<AppEvent, AppState> {
     _ReminderOpened event,
     Emitter<AppState> emit,
   ) async {
-    final studied = (await _languages.selection()).studied;
-    if (!studied.contains(event.language)) return;
-    await _languages.activate(event.language);
-    emit(AppState(PracticeRequest(event.language)));
+    final active = (await _languages.selection()).active;
+    if (active != null) emit(AppState(PracticeRequest(active)));
   }
 }

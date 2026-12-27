@@ -28,9 +28,9 @@ Every group ends with `flutter analyze` and `flutter test` clean and a commit.
 
 ## 5. Common reminder and no practice days
 
-- [ ] 5.1 Add the `PracticeReminder` model, its storage and the carry-over from saved schedules; verify repository tests for no earlier reminder, one, two and a hidden language, including the carried days
-- [ ] 5.2 Schedule notifications from the common reminder and its weekdays; verify tests for chosen days, several times, no days and tap handling
-- [ ] 5.3 Commit: `refactor: one practice reminder for the app`
+- [x] 5.1 Add the `PracticeReminder` model, its storage and the carry-over from saved schedules; verify repository tests for no earlier reminder, one, two and a hidden language, including the carried days
+- [x] 5.2 Schedule notifications from the common reminder and its weekdays; verify tests for chosen days, several times, no days and tap handling
+- [x] 5.3 Commit: `refactor: one practice reminder for the app`
 - [ ] 5.4 Move the reminder settings to the practice screen, with the permission request; verify widget tests for switching on, choosing days, refusal and several times
 - [ ] 5.5 Commit: `feat: set the reminder on the practice screen`
 - [ ] 5.6 Remove practice days from the model, portion composition, practice screen and schedule screen, leaving exercise settings; verify tests that a portion starts on any weekday and the settings show only size and control check

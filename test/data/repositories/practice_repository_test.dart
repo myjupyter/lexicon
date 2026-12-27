@@ -57,7 +57,6 @@ void main() {
     expect(schedule.weekdays, PracticeSchedule.everyDay);
     expect(schedule.batchSize, 10);
     expect(schedule.checkLearnedDays, isNull);
-    expect(schedule.reminderEnabled, isFalse);
   });
 
   test('keeps a schedule per language', () async {
@@ -74,7 +73,6 @@ void main() {
     expect(await practice.schedule(ExerciseType.cards, Language.fr), french);
     final english = await practice.schedule(ExerciseType.cards, Language.en);
     expect(english.batchSize, 10);
-    expect(await practice.savedSchedules(), [french]);
   });
 
   test('stores progress and history, and offers finished words', () async {

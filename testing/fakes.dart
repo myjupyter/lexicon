@@ -5,6 +5,7 @@ import 'package:lexicon/data/repositories/category_repository.dart';
 import 'package:lexicon/data/repositories/context_repository.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/data/repositories/practice_repository.dart';
+import 'package:lexicon/data/repositories/reminder_repository.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/domain/models/connectivity_source.dart';
@@ -467,10 +468,6 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
   final events = <ReviewEvent>[];
   final schedules = <(ExerciseType, Language), PracticeSchedule>{};
   final _changes = StreamController<void>.broadcast();
-  final _scheduleChanges = StreamController<void>.broadcast();
-
-  @override
-  Stream<void> get scheduleChanges => _scheduleChanges.stream;
 
   @override
   Stream<void> watchChanges() => _watchValue<void>(_changes.stream, () {});
@@ -484,14 +481,8 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
       PracticeSchedule(exercise: exercise, language: language);
 
   @override
-  Future<List<PracticeSchedule>> savedSchedules() async => [
-    ...schedules.values,
-  ];
-
-  @override
   Future<void> saveSchedule(PracticeSchedule schedule) async {
     schedules[(schedule.exercise, schedule.language)] = schedule;
-    _scheduleChanges.add(null);
     _changes.add(null);
   }
 
@@ -564,20 +555,25 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
   }
 }
 
+class FakeReminderRepository extends Fake implements ReminderRepository {
+  FakeReminderRepository([this.value = const PracticeReminder()]);
+
+  PracticeReminder value;
+
+  @override
+  Future<PracticeReminder> reminder() async => value;
+
+  @override
+  Future<void> save(PracticeReminder reminder) async => value = reminder;
+}
+
 Reminders fakeReminders({
   FakeNotificationGateway? gateway,
-  FakePracticeRepository? practice,
-  LanguageRepository? languages,
-}) {
-  final repository = practice ?? FakePracticeRepository();
-  final studied = languages ?? fakeLanguages();
-  return Reminders(
-    gateway: gateway ?? FakeNotificationGateway(),
-    schedules: repository.savedSchedules,
-    hiddenLanguages: studied.hidden,
-    changes: [repository.scheduleChanges, studied.studiedChanges],
-  );
-}
+  FakeReminderRepository? repository,
+}) => Reminders(
+  gateway: gateway ?? FakeNotificationGateway(),
+  repository: repository ?? FakeReminderRepository(),
+);
 
 typedef ScheduledReminder = ({int weekday, int minutes, String payload});
 

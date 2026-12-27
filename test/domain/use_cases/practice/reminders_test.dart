@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
-import 'package:lexicon/domain/use_cases/practice/reminders.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/reminders.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,91 +10,57 @@ import '../../../../testing/fakes.dart';
 
 void main() {
   late FakeNotificationGateway gateway;
-  late FakePracticeRepository practice;
+  late FakeReminderRepository repository;
   late LanguageRepository languages;
   late Reminders reminders;
 
-  void arrange() {
+  void arrange([PracticeReminder saved = const PracticeReminder()]) {
     gateway = FakeNotificationGateway();
-    practice = FakePracticeRepository();
+    repository = FakeReminderRepository(saved);
     languages = fakeLanguages([Language.en, Language.fr]);
-    reminders = fakeReminders(
-      gateway: gateway,
-      practice: practice,
-      languages: languages,
-    );
+    reminders = fakeReminders(gateway: gateway, repository: repository);
   }
 
-  Future<void> save(Language language, {bool isOn = true}) async {
-    await practice.saveSchedule(
-      PracticeSchedule(
-        exercise: ExerciseType.cards,
-        language: language,
-        weekdays: const {DateTime.monday, DateTime.friday},
-        reminderEnabled: isOn,
-      ),
-    );
-    await pumpEventQueue();
-  }
+  const mondayAndFriday = PracticeReminder(
+    isEnabled: true,
+    weekdays: {DateTime.monday, DateTime.friday},
+  );
 
-  List<int> weekdaysOf(String payload) => [
-    for (final reminder in gateway.scheduled.values)
-      if (reminder.payload == payload) reminder.weekday,
-  ]..sort();
+  List<int> weekdays() =>
+      [for (final reminder in gateway.scheduled.values) reminder.weekday]
+        ..sort();
 
-  test('schedules saved reminders at startup on the chosen days', () async {
-    arrange();
-    await save(Language.en);
+  test('schedules the saved reminder at startup on the chosen days', () async {
+    arrange(mondayAndFriday);
 
     await reminders.start();
 
-    expect(weekdaysOf('en'), [DateTime.monday, DateTime.friday]);
+    expect(weekdays(), [DateTime.monday, DateTime.friday]);
     expect(gateway.scheduled.values.first.minutes, 19 * 60);
   });
 
-  test('reschedules when a reminder is switched off', () async {
+  test('reschedules when the reminder is switched off', () async {
     arrange();
     await reminders.start();
-    await save(Language.en);
+    await reminders.save(mondayAndFriday);
     expect(gateway.scheduled, hasLength(2));
 
-    await save(Language.en, isOn: false);
+    await reminders.save(mondayAndFriday.copyWith(isEnabled: false));
 
     expect(gateway.scheduled, isEmpty);
-  });
-
-  test('drops a hidden language and restores it', () async {
-    arrange();
-    await reminders.start();
-    await save(Language.en);
-    await save(Language.fr);
-
-    await languages.choose({Language.en});
-    await pumpEventQueue();
-    expect(weekdaysOf('fr'), isEmpty);
-    expect(weekdaysOf('en'), hasLength(2));
-
-    await languages.choose({Language.en, Language.fr});
-    await pumpEventQueue();
-    expect(weekdaysOf('fr'), hasLength(2));
   });
 
   test('schedules every time of each day', () async {
     arrange();
     await reminders.start();
 
-    await practice.saveSchedule(
-      const PracticeSchedule(
-        exercise: ExerciseType.cards,
-        language: Language.en,
-        weekdays: {DateTime.monday, DateTime.friday},
-        reminderEnabled: true,
-        reminderFromMinutes: 10 * 60,
-        reminderToMinutes: 20 * 60,
-        reminderCount: 3,
+    await reminders.save(
+      mondayAndFriday.copyWith(
+        fromMinutes: 10 * 60,
+        toMinutes: 20 * 60,
+        count: 3,
       ),
     );
-    await pumpEventQueue();
 
     expect(gateway.scheduled, hasLength(6));
     expect(
@@ -103,20 +69,28 @@ void main() {
     );
   });
 
+  test('schedules nothing without days', () async {
+    arrange(mondayAndFriday.copyWith(weekdays: const {}));
+
+    await reminders.start();
+
+    expect(gateway.scheduled, isEmpty);
+  });
+
   Future<void> pumpApp(WidgetTester tester) async {
     await tester.pumpWidget(
       LexiconApp(
         reviews: fakeReviews(),
         reminders: reminders,
         gapPreparation: fakePreparation(),
-        practice: fakePractice(practice),
+        practice: fakePractice(),
         textTranslator: FakeTextTranslator(),
         contextRepository: FakeContextRepository(),
         settingsRepository: fakeSettings(),
         languageRepository: languages,
-        wordRepository: practice.words,
+        wordRepository: FakeWordRepository(),
         categoryRepository: FakeCategoryRepository(),
-        wordQueue: FakeWordQueue(practice.words),
+        wordQueue: FakeWordQueue(),
       ),
     );
     await tester.pumpAndSettle();
@@ -125,12 +99,13 @@ void main() {
   Finder practiceTitle() =>
       find.descendant(of: find.byType(AppBar), matching: find.text('Practice'));
 
-  testWidgets('opens practice of the tapped language', (tester) async {
+  testWidgets('opens practice of the active language on a tap', (tester) async {
     arrange();
     await reminders.start();
+    await languages.activate(Language.fr);
     await pumpApp(tester);
 
-    gateway.tap('fr');
+    gateway.tap('practice');
     await tester.pumpAndSettle();
 
     expect(practiceTitle(), findsOneWidget);
@@ -141,7 +116,7 @@ void main() {
     tester,
   ) async {
     arrange();
-    gateway.launchedBy = 'en';
+    gateway.launchedBy = 'practice';
     await reminders.start();
 
     await pumpApp(tester);

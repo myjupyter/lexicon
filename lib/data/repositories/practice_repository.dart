@@ -14,9 +14,6 @@ class PracticeRepository {
   PracticeRepository(this._database);
 
   final AppDatabase _database;
-  final _scheduleChanges = StreamController<void>.broadcast();
-
-  Stream<void> get scheduleChanges => _scheduleChanges.stream;
 
   Stream<void> watchChanges() => Stream.multi((controller) {
     controller.add(null);
@@ -50,11 +47,6 @@ class PracticeRepository {
         : _toSchedule(row);
   }
 
-  Future<List<PracticeSchedule>> savedSchedules() async => [
-    for (final row in await _database.select(_database.practiceSchedules).get())
-      _toSchedule(row),
-  ];
-
   Future<void> saveSchedule(PracticeSchedule schedule) async {
     await _database
         .into(_database.practiceSchedules)
@@ -64,14 +56,13 @@ class PracticeRepository {
             studiedLang: schedule.language.code,
             weekdays: _weekdayMask(schedule.weekdays),
             batchSize: schedule.batchSize,
-            reminderEnabled: schedule.reminderEnabled,
-            reminderFromMinutes: schedule.reminderFromMinutes,
-            reminderToMinutes: schedule.reminderToMinutes,
-            reminderCount: schedule.reminderCount,
+            reminderEnabled: false,
+            reminderFromMinutes: PracticeReminder.defaultFromMinutes,
+            reminderToMinutes: PracticeReminder.defaultToMinutes,
+            reminderCount: 1,
             checkLearnedDays: schedule.checkLearnedDays,
           ),
         );
-    _scheduleChanges.add(null);
   }
 
   Future<List<PracticeCandidate>> candidates(
@@ -214,10 +205,6 @@ class PracticeRepository {
         if (row.weekdays & 1 << (day - 1) != 0) day,
     },
     batchSize: row.batchSize,
-    reminderEnabled: row.reminderEnabled,
-    reminderFromMinutes: row.reminderFromMinutes,
-    reminderToMinutes: row.reminderToMinutes,
-    reminderCount: row.reminderCount,
     checkLearnedDays: row.checkLearnedDays,
   );
 

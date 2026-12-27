@@ -120,58 +120,29 @@ class PracticeSchedule {
     required this.language,
     this.weekdays = everyDay,
     this.batchSize = defaultBatchSize,
-    this.reminderEnabled = false,
-    this.reminderFromMinutes = defaultReminderFromMinutes,
-    this.reminderToMinutes = defaultReminderToMinutes,
-    this.reminderCount = 1,
     this.checkLearnedDays,
   });
 
   static const everyDay = {1, 2, 3, 4, 5, 6, 7};
   static const defaultBatchSize = 10;
-  static const defaultReminderFromMinutes = 19 * 60;
-  static const defaultReminderToMinutes = 21 * 60;
-  static const maxReminderCount = 4;
 
   final ExerciseType exercise;
   final Language language;
   final Set<int> weekdays;
   final int batchSize;
-  final bool reminderEnabled;
-  final int reminderFromMinutes;
-  final int reminderToMinutes;
-  final int reminderCount;
   final int? checkLearnedDays;
 
   bool isPracticeDay(DateTime time) => weekdays.contains(time.weekday);
 
-  List<int> get reminderTimes {
-    if (reminderCount == 1) return [reminderFromMinutes];
-    final step =
-        (reminderToMinutes - reminderFromMinutes) / (reminderCount - 1);
-    return {
-      for (var index = 0; index < reminderCount; index++)
-        reminderFromMinutes + (step * index).round(),
-    }.toList();
-  }
-
   PracticeSchedule copyWith({
     Set<int>? weekdays,
     int? batchSize,
-    bool? reminderEnabled,
-    int? reminderFromMinutes,
-    int? reminderToMinutes,
-    int? reminderCount,
     int? Function()? checkLearnedDays,
   }) => PracticeSchedule(
     exercise: exercise,
     language: language,
     weekdays: weekdays ?? this.weekdays,
     batchSize: batchSize ?? this.batchSize,
-    reminderEnabled: reminderEnabled ?? this.reminderEnabled,
-    reminderFromMinutes: reminderFromMinutes ?? this.reminderFromMinutes,
-    reminderToMinutes: reminderToMinutes ?? this.reminderToMinutes,
-    reminderCount: reminderCount ?? this.reminderCount,
     checkLearnedDays: checkLearnedDays == null
         ? this.checkLearnedDays
         : checkLearnedDays(),
@@ -184,10 +155,6 @@ class PracticeSchedule {
       other.language == language &&
       setEquals(other.weekdays, weekdays) &&
       other.batchSize == batchSize &&
-      other.reminderEnabled == reminderEnabled &&
-      other.reminderFromMinutes == reminderFromMinutes &&
-      other.reminderToMinutes == reminderToMinutes &&
-      other.reminderCount == reminderCount &&
       other.checkLearnedDays == checkLearnedDays;
 
   @override
@@ -196,10 +163,6 @@ class PracticeSchedule {
     language,
     Object.hashAllUnordered(weekdays),
     batchSize,
-    reminderEnabled,
-    reminderFromMinutes,
-    reminderToMinutes,
-    reminderCount,
     checkLearnedDays,
   );
 }
@@ -233,4 +196,67 @@ class AnsweredCounts {
 
   @override
   String toString() => 'AnsweredCounts($words, $checks)';
+}
+
+@immutable
+class PracticeReminder {
+  const PracticeReminder({
+    this.isEnabled = false,
+    this.weekdays = everyDay,
+    this.count = 1,
+    this.fromMinutes = defaultFromMinutes,
+    this.toMinutes = defaultToMinutes,
+  });
+
+  static const everyDay = {1, 2, 3, 4, 5, 6, 7};
+  static const defaultFromMinutes = 19 * 60;
+  static const defaultToMinutes = 21 * 60;
+  static const maxCount = 4;
+
+  final bool isEnabled;
+  final Set<int> weekdays;
+  final int count;
+  final int fromMinutes;
+  final int toMinutes;
+
+  List<int> get times {
+    if (count == 1) return [fromMinutes];
+    final step = (toMinutes - fromMinutes) / (count - 1);
+    return {
+      for (var index = 0; index < count; index++)
+        fromMinutes + (step * index).round(),
+    }.toList();
+  }
+
+  PracticeReminder copyWith({
+    bool? isEnabled,
+    Set<int>? weekdays,
+    int? count,
+    int? fromMinutes,
+    int? toMinutes,
+  }) => PracticeReminder(
+    isEnabled: isEnabled ?? this.isEnabled,
+    weekdays: weekdays ?? this.weekdays,
+    count: count ?? this.count,
+    fromMinutes: fromMinutes ?? this.fromMinutes,
+    toMinutes: toMinutes ?? this.toMinutes,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is PracticeReminder &&
+      other.isEnabled == isEnabled &&
+      setEquals(other.weekdays, weekdays) &&
+      other.count == count &&
+      other.fromMinutes == fromMinutes &&
+      other.toMinutes == toMinutes;
+
+  @override
+  int get hashCode => Object.hash(
+    isEnabled,
+    Object.hashAllUnordered(weekdays),
+    count,
+    fromMinutes,
+    toMinutes,
+  );
 }
