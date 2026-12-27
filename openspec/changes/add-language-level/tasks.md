@@ -9,9 +9,9 @@
 
 ## 2. My languages screen
 
-- [ ] 2.1 Add `MyLanguagesScreen` with the list, "Set level" and "Add language"
-- [ ] 2.2 Add the level sheet: chips, plus switch, descriptions, "Hide language" disabled for the last language
-- [ ] 2.3 Limit the selection grid opened from "Add language" to languages not yet studied
-- [ ] 2.4 Point "Manage languages" in the drawer to the new screen
-- [ ] 2.5 Add widget tests for the scenarios of both delta specs
-- [ ] 2.6 Run `flutter analyze` and `flutter test`; commit "feat: add My languages screen with levels"
+- [x] 2.1 Add `MyLanguagesScreen` with the list, "Set level" and "Add language"
+- [x] 2.2 Add the level sheet: chips, plus switch, descriptions, "Hide language" disabled for the last language
+- [x] 2.3 Limit the selection grid opened from "Add language" to languages not yet studied
+- [x] 2.4 Point "Manage languages" in the drawer to the new screen
+- [x] 2.5 Add widget tests for the scenarios of both delta specs
+- [x] 2.6 Run `flutter analyze` and `flutter test`; commit "feat: add My languages screen with levels"

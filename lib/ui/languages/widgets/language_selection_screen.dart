@@ -21,28 +21,39 @@ class LanguageSelectionScreen extends StatefulWidget {
 }
 
 class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
-  late final _chosen = widget.studied.toSet();
+  final _chosen = <Language>{};
+
+  bool get _isAdding => widget.studied.isNotEmpty;
+
+  late final _offered = [
+    for (final language in Language.studiable)
+      if (!widget.studied.contains(language)) language,
+  ];
 
   void _toggle(Language language) => setState(() {
     if (!_chosen.remove(language)) _chosen.add(language);
   });
 
   void _submit() {
-    context.read<LanguagesBloc>().add(LanguagesChosen({..._chosen}));
+    context.read<LanguagesBloc>().add(
+      LanguagesChosen({...widget.studied, ..._chosen}),
+    );
     if (ModalRoute.canPopOf(context) ?? false) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Languages you study')),
+      appBar: AppBar(
+        title: Text(_isAdding ? 'Add language' : 'Languages you study'),
+      ),
       body: GridView.extent(
         maxCrossAxisExtent: 220,
         padding: const EdgeInsets.all(16),
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
         children: [
-          for (final language in Language.studiable)
+          for (final language in _offered)
             _LanguageCard(
               language: language,
               isChosen: _chosen.contains(language),

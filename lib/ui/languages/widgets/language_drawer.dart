@@ -7,7 +7,7 @@ import '../../core/language_flag.dart';
 import '../../practice/widgets/practice_screen.dart';
 import '../../settings/widgets/settings_screen.dart';
 import '../view_models/languages_bloc.dart';
-import 'language_selection_screen.dart';
+import 'my_languages_screen.dart';
 
 class LanguageDrawer extends StatelessWidget {
   const LanguageDrawer({super.key});
@@ -69,10 +69,8 @@ class LanguageDrawer extends StatelessWidget {
                           ListTile(
                             leading: const Icon(Icons.language),
                             title: const Text('Manage languages'),
-                            onTap: () => _open(
-                              context,
-                              LanguageSelectionScreen.route(selection.studied),
-                            ),
+                            onTap: () =>
+                                _open(context, MyLanguagesScreen.route()),
                           ),
                         ],
                       ),

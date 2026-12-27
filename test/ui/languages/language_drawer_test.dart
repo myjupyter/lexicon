@@ -186,9 +186,11 @@ void main() {
 
     await choose(tester, 'Languages');
     await tapInDrawer(tester, 'Manage languages');
-    expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
     await tester.tap(find.text('Français'));
-    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hide language'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
     await tester.pumpAndSettle();
 
     expect(title('English'), findsOneWidget);
