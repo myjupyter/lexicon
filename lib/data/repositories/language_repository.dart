@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/language.dart';
+import '../../domain/models/language_level.dart';
 import '../../domain/models/language_selection.dart';
 
 class LanguageRepository {
@@ -11,6 +12,7 @@ class LanguageRepository {
 
   static const _studiedEntry = 'studied_langs';
   static const _activeEntry = 'active_lang';
+  static const _levelEntryPrefix = 'level_';
 
   final SharedPreferencesAsync _preferences;
   final _changes = StreamController<LanguageSelection>.broadcast();
@@ -31,6 +33,7 @@ class LanguageRepository {
         studied,
         activeCode == null ? null : Language.fromCode(activeCode),
       ),
+      levels: await _levelsOf(studied),
     );
   }
 
@@ -52,17 +55,46 @@ class LanguageRepository {
       for (final language in studied) language.code,
     ]);
     await _preferences.setString(_activeEntry, active.code);
-    _changes.add(LanguageSelection(studied: studied, active: active));
+    await _announceSelection();
     if (!listEquals(previous.studied, studied)) _studiedChanges.add(null);
   }
 
   Future<void> activate(Language language) async {
-    final studied = (await selection()).studied;
-    if (!studied.contains(language)) {
+    await _requireStudied(language);
+    await _preferences.setString(_activeEntry, language.code);
+    await _announceSelection();
+  }
+
+  Future<void> setLevel(Language language, LanguageLevel? level) async {
+    await _requireStudied(language);
+    final entry = '$_levelEntryPrefix${language.code}';
+    if (level == null) {
+      await _preferences.remove(entry);
+    } else {
+      await _preferences.setString(entry, level.name);
+    }
+    await _announceSelection();
+  }
+
+  Future<void> _requireStudied(Language language) async {
+    if (!(await selection()).studied.contains(language)) {
       throw ArgumentError.value(language, 'language', 'is not studied');
     }
-    await _preferences.setString(_activeEntry, language.code);
-    _changes.add(LanguageSelection(studied: studied, active: language));
+  }
+
+  Future<void> _announceSelection() async => _changes.add(await selection());
+
+  Future<Map<Language, LanguageLevel>> _levelsOf(
+    List<Language> languages,
+  ) async {
+    final levels = <Language, LanguageLevel>{};
+    for (final language in languages) {
+      final name = await _preferences.getString(
+        '$_levelEntryPrefix${language.code}',
+      );
+      if (name != null) levels[language] = LanguageLevel.values.byName(name);
+    }
+    return levels;
   }
 
   Language _activeAmong(List<Language> studied, Language? preferred) =>

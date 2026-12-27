@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/repositories/language_repository.dart';
 import '../../../domain/models/language.dart';
+import '../../../domain/models/language_level.dart';
 import '../../../domain/models/language_selection.dart';
 
 sealed class LanguagesEvent {
@@ -25,6 +26,13 @@ final class LanguageActivated extends LanguagesEvent {
   final Language language;
 }
 
+final class LanguageLevelSet extends LanguagesEvent {
+  const LanguageLevelSet(this.language, this.level);
+
+  final Language language;
+  final LanguageLevel? level;
+}
+
 @immutable
 class LanguagesState {
   const LanguagesState([this.selection]);
@@ -44,6 +52,9 @@ class LanguagesBloc extends Bloc<LanguagesEvent, LanguagesState> {
     on<LanguagesRequested>(_onRequested);
     on<LanguagesChosen>((event, emit) => _languages.choose(event.languages));
     on<LanguageActivated>((event, emit) => _languages.activate(event.language));
+    on<LanguageLevelSet>(
+      (event, emit) => _languages.setLevel(event.language, event.level),
+    );
   }
 
   final LanguageRepository _languages;

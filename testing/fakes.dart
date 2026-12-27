@@ -94,6 +94,9 @@ class FakePreferences extends Fake implements SharedPreferencesAsync {
 
   @override
   Future<void> setString(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> remove(String key) async => values.remove(key);
 }
 
 SettingsRepository fakeSettings({String? apiKey = 'secret-1234'}) =>
