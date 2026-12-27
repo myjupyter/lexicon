@@ -7,6 +7,7 @@ import '../../../domain/use_cases/practice/practice.dart';
 import '../../core/adaptive_modal.dart';
 import '../../core/section_title.dart';
 import '../view_models/schedule_bloc.dart';
+import 'practice_choices.dart';
 
 const _batchSizes = [5, 10, 15, 20, 30, 50];
 const _checkIntervals = [14, 30, 60, 90];
@@ -46,7 +47,7 @@ class ScheduleScreen extends StatelessWidget {
               const SectionTitle('Practice days'),
               _Weekdays(selected: schedule.weekdays),
               const SectionTitle('Words per portion'),
-              _Choices(
+              NumberChoices(
                 values: _batchSizes,
                 selected: schedule.batchSize,
                 label: (size) => '$size',
@@ -65,7 +66,7 @@ class ScheduleScreen extends StatelessWidget {
                 ),
               ),
               if (schedule.checkLearnedDays case final days?)
-                _Choices(
+                NumberChoices(
                   values: _checkIntervals,
                   selected: days,
                   label: (value) => 'After $value days',
@@ -101,39 +102,6 @@ class _Weekdays extends StatelessWidget {
               selected: selected.contains(index + 1),
               onSelected: (_) =>
                   context.read<ScheduleBloc>().add(WeekdayToggled(index + 1)),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Choices extends StatelessWidget {
-  const _Choices({
-    required this.values,
-    required this.selected,
-    required this.label,
-    required this.onSelected,
-  });
-
-  final List<int> values;
-  final int selected;
-  final String Function(int value) label;
-  final ValueChanged<int> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final value in values)
-            ChoiceChip(
-              label: Text(label(value)),
-              selected: value == selected,
-              onSelected: (_) => onSelected(value),
             ),
         ],
       ),

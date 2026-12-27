@@ -6,10 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
+import '../../../domain/use_cases/practice/reminders.dart';
 import '../../core/adaptive_grid.dart';
 import '../view_models/practice_bloc.dart';
+import '../view_models/reminder_bloc.dart';
 import 'card_session_screen.dart';
 import 'gap_session_screen.dart';
+import 'reminder_card.dart';
 import 'schedule_screen.dart';
 
 String exerciseName(ExerciseType exercise) => switch (exercise) {
@@ -21,10 +24,20 @@ class PracticeScreen extends StatelessWidget {
   const PracticeScreen({super.key});
 
   static Route<void> route(Language language) => MaterialPageRoute(
-    builder: (context) => BlocProvider(
-      create: (context) =>
-          PracticeBloc(practice: context.read<Practice>(), language: language)
-            ..add(const PracticeRequested()),
+    builder: (context) => MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => PracticeBloc(
+            practice: context.read<Practice>(),
+            language: language,
+          )..add(const PracticeRequested()),
+        ),
+        BlocProvider(
+          create: (context) =>
+              ReminderBloc(reminders: context.read<Reminders>())
+                ..add(const ReminderRequested()),
+        ),
+      ],
       child: const PracticeScreen(),
     ),
   );
@@ -43,9 +56,17 @@ class PracticeScreen extends StatelessWidget {
               16,
               16 + MediaQuery.paddingOf(context).bottom,
             ),
-            child: AdaptiveGrid(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 16,
               children: [
-                for (final status in exercises) _ExerciseCard(status: status),
+                AdaptiveGrid(
+                  children: [
+                    for (final status in exercises)
+                      _ExerciseCard(status: status),
+                  ],
+                ),
+                if (context.read<Reminders>().isSupported) const ReminderCard(),
               ],
             ),
           ),
