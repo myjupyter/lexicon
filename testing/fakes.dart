@@ -466,23 +466,23 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
   final FakeWordRepository words;
   final progress = <(String, ExerciseType), WordProgress>{};
   final events = <ReviewEvent>[];
-  final schedules = <(ExerciseType, Language), PracticeSchedule>{};
+  final savedSettings = <(ExerciseType, Language), PracticeSettings>{};
   final _changes = StreamController<void>.broadcast();
 
   @override
   Stream<void> watchChanges() => _watchValue<void>(_changes.stream, () {});
 
   @override
-  Future<PracticeSchedule> schedule(
+  Future<PracticeSettings> settings(
     ExerciseType exercise,
     Language language,
   ) async =>
-      schedules[(exercise, language)] ??
-      PracticeSchedule(exercise: exercise, language: language);
+      savedSettings[(exercise, language)] ??
+      PracticeSettings(exercise: exercise, language: language);
 
   @override
-  Future<void> saveSchedule(PracticeSchedule schedule) async {
-    schedules[(schedule.exercise, schedule.language)] = schedule;
+  Future<void> saveSettings(PracticeSettings settings) async {
+    savedSettings[(settings.exercise, settings.language)] = settings;
     _changes.add(null);
   }
 

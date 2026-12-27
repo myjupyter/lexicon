@@ -46,7 +46,7 @@ void main() {
   }) {
     words = FakeWordRepository(saved ?? numbered(2));
     repository = FakePracticeRepository(words);
-    repository.schedules[(ExerciseType.gaps, language)] = PracticeSchedule(
+    repository.savedSettings[(ExerciseType.gaps, language)] = PracticeSettings(
       exercise: ExerciseType.gaps,
       language: language,
       batchSize: portion,

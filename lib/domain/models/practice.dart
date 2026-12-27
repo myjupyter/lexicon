@@ -114,57 +114,41 @@ class ReviewEvent {
 typedef PracticeUpdate = ({WordProgress? progress, ReviewEvent event});
 
 @immutable
-class PracticeSchedule {
-  const PracticeSchedule({
+class PracticeSettings {
+  const PracticeSettings({
     required this.exercise,
     required this.language,
-    this.weekdays = everyDay,
     this.batchSize = defaultBatchSize,
     this.checkLearnedDays,
   });
 
-  static const everyDay = {1, 2, 3, 4, 5, 6, 7};
   static const defaultBatchSize = 10;
 
   final ExerciseType exercise;
   final Language language;
-  final Set<int> weekdays;
   final int batchSize;
   final int? checkLearnedDays;
 
-  bool isPracticeDay(DateTime time) => weekdays.contains(time.weekday);
-
-  PracticeSchedule copyWith({
-    Set<int>? weekdays,
+  PracticeSettings copyWith({
     int? batchSize,
     int? Function()? checkLearnedDays,
-  }) => PracticeSchedule(
+  }) => PracticeSettings(
     exercise: exercise,
     language: language,
-    weekdays: weekdays ?? this.weekdays,
     batchSize: batchSize ?? this.batchSize,
     checkLearnedDays: checkLearnedDays == null
         ? this.checkLearnedDays
         : checkLearnedDays(),
   );
 
-  @override
-  bool operator ==(Object other) =>
-      other is PracticeSchedule &&
-      other.exercise == exercise &&
-      other.language == language &&
-      setEquals(other.weekdays, weekdays) &&
-      other.batchSize == batchSize &&
-      other.checkLearnedDays == checkLearnedDays;
+  Object get _fields => (exercise, language, batchSize, checkLearnedDays);
 
   @override
-  int get hashCode => Object.hash(
-    exercise,
-    language,
-    Object.hashAllUnordered(weekdays),
-    batchSize,
-    checkLearnedDays,
-  );
+  bool operator ==(Object other) =>
+      other is PracticeSettings && other._fields == _fields;
+
+  @override
+  int get hashCode => _fields.hashCode;
 }
 
 @immutable

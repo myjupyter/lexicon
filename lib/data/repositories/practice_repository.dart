@@ -13,6 +13,8 @@ import '../services/local_storage/app_database.dart';
 class PracticeRepository {
   PracticeRepository(this._database);
 
+  static const _unusedWeekdays = 127;
+
   final AppDatabase _database;
 
   Stream<void> watchChanges() => Stream.multi((controller) {
@@ -31,7 +33,7 @@ class PracticeRepository {
     controller.onCancel = subscription.cancel;
   });
 
-  Future<PracticeSchedule> schedule(
+  Future<PracticeSettings> settings(
     ExerciseType exercise,
     Language language,
   ) async {
@@ -42,28 +44,29 @@ class PracticeRepository {
             schedules.studiedLang.equals(language.code),
       );
     final row = await query.getSingleOrNull();
-    return row == null
-        ? PracticeSchedule(exercise: exercise, language: language)
-        : _toSchedule(row);
+    return PracticeSettings(
+      exercise: exercise,
+      language: language,
+      batchSize: row?.batchSize ?? PracticeSettings.defaultBatchSize,
+      checkLearnedDays: row?.checkLearnedDays,
+    );
   }
 
-  Future<void> saveSchedule(PracticeSchedule schedule) async {
-    await _database
-        .into(_database.practiceSchedules)
-        .insertOnConflictUpdate(
-          PracticeScheduleRow(
-            exerciseType: schedule.exercise.name,
-            studiedLang: schedule.language.code,
-            weekdays: _weekdayMask(schedule.weekdays),
-            batchSize: schedule.batchSize,
-            reminderEnabled: false,
-            reminderFromMinutes: PracticeReminder.defaultFromMinutes,
-            reminderToMinutes: PracticeReminder.defaultToMinutes,
-            reminderCount: 1,
-            checkLearnedDays: schedule.checkLearnedDays,
-          ),
-        );
-  }
+  Future<void> saveSettings(PracticeSettings settings) => _database
+      .into(_database.practiceSchedules)
+      .insertOnConflictUpdate(
+        PracticeScheduleRow(
+          exerciseType: settings.exercise.name,
+          studiedLang: settings.language.code,
+          weekdays: _unusedWeekdays,
+          batchSize: settings.batchSize,
+          reminderEnabled: false,
+          reminderFromMinutes: PracticeReminder.defaultFromMinutes,
+          reminderToMinutes: PracticeReminder.defaultToMinutes,
+          reminderCount: 1,
+          checkLearnedDays: settings.checkLearnedDays,
+        ),
+      );
 
   Future<List<PracticeCandidate>> candidates(
     ExerciseType exercise,
@@ -193,20 +196,6 @@ class PracticeRepository {
               false,
         );
   }
-
-  int _weekdayMask(Set<int> weekdays) =>
-      weekdays.fold(0, (mask, day) => mask | 1 << (day - 1));
-
-  PracticeSchedule _toSchedule(PracticeScheduleRow row) => PracticeSchedule(
-    exercise: ExerciseType.values.byName(row.exerciseType),
-    language: Language.fromCode(row.studiedLang),
-    weekdays: {
-      for (var day = 1; day <= 7; day++)
-        if (row.weekdays & 1 << (day - 1) != 0) day,
-    },
-    batchSize: row.batchSize,
-    checkLearnedDays: row.checkLearnedDays,
-  );
 
   WordProgress _toProgress(WordProgressRow row) => WordProgress(
     wordId: row.wordId,

@@ -147,17 +147,11 @@ void main() {
       expect(await compose(SessionKind.today), hasLength(6));
     });
 
-    test('plans nothing on other days but offers extra practice', () async {
-      await repository.saveSchedule(
-        const PracticeSchedule(
-          exercise: ExerciseType.cards,
-          language: Language.en,
-          weekdays: {DateTime.monday},
-        ),
-      );
-
-      expect(await compose(SessionKind.today), isEmpty);
-      expect(await compose(SessionKind.extra), hasLength(10));
+    test('starts a portion on any weekday', () async {
+      for (var day = 9; day < 16; day++) {
+        now = DateTime(2026, 3, day, 20);
+        expect(await compose(SessionKind.today), hasLength(10));
+      }
     });
 
     test('an extra portion adds to a finished one', () async {

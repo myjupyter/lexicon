@@ -11,9 +11,9 @@ import '../../core/adaptive_grid.dart';
 import '../view_models/practice_bloc.dart';
 import '../view_models/reminder_bloc.dart';
 import 'card_session_screen.dart';
+import 'exercise_settings_screen.dart';
 import 'gap_session_screen.dart';
 import 'reminder_card.dart';
-import 'schedule_screen.dart';
 
 String exerciseName(ExerciseType exercise) => switch (exercise) {
   ExerciseType.cards => 'Cards',
@@ -109,11 +109,11 @@ class _ExerciseCard extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Schedule',
-                  icon: const Icon(Icons.calendar_month_outlined),
+                  tooltip: 'Exercise settings',
+                  icon: const Icon(Icons.tune),
                   onPressed: () => Navigator.push(
                     context,
-                    ScheduleScreen.route(
+                    ExerciseSettingsScreen.route(
                       context,
                       status.exercise,
                       context.read<PracticeBloc>().language,
@@ -122,17 +122,14 @@ class _ExerciseCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (status.isPracticeDay) ...[
-              Text('$answered of ${status.size}'),
-              LinearProgressIndicator(value: answered / status.size),
-              FilledButton(
-                onPressed: status.canStart
-                    ? () => _start(context, SessionKind.today)
-                    : null,
-                child: const Text('Start'),
-              ),
-            ] else
-              const Text('No practice planned today'),
+            Text('$answered of ${status.size}'),
+            LinearProgressIndicator(value: answered / status.size),
+            FilledButton(
+              onPressed: status.canStart
+                  ? () => _start(context, SessionKind.today)
+                  : null,
+              child: const Text('Start'),
+            ),
             Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,

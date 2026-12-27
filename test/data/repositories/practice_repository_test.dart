@@ -51,27 +51,25 @@ void main() {
     ),
   );
 
-  test('a schedule has defaults until it is saved', () async {
-    final schedule = await practice.schedule(ExerciseType.cards, Language.fr);
+  test('settings have defaults until they are saved', () async {
+    final settings = await practice.settings(ExerciseType.cards, Language.fr);
 
-    expect(schedule.weekdays, PracticeSchedule.everyDay);
-    expect(schedule.batchSize, 10);
-    expect(schedule.checkLearnedDays, isNull);
+    expect(settings.batchSize, 10);
+    expect(settings.checkLearnedDays, isNull);
   });
 
-  test('keeps a schedule per language', () async {
-    const french = PracticeSchedule(
+  test('keeps settings per language', () async {
+    const french = PracticeSettings(
       exercise: ExerciseType.cards,
       language: Language.fr,
-      weekdays: {1, 5},
       batchSize: 20,
       checkLearnedDays: 30,
     );
 
-    await practice.saveSchedule(french);
+    await practice.saveSettings(french);
 
-    expect(await practice.schedule(ExerciseType.cards, Language.fr), french);
-    final english = await practice.schedule(ExerciseType.cards, Language.en);
+    expect(await practice.settings(ExerciseType.cards, Language.fr), french);
+    final english = await practice.settings(ExerciseType.cards, Language.en);
     expect(english.batchSize, 10);
   });
 

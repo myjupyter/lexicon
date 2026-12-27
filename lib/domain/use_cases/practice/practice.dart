@@ -14,7 +14,6 @@ class ExerciseStatus {
     required this.exercise,
     required this.answered,
     required this.size,
-    required this.isPracticeDay,
     required this.canStart,
     required this.canExtra,
     required this.canRepeat,
@@ -23,13 +22,12 @@ class ExerciseStatus {
   final ExerciseType exercise;
   final int answered;
   final int size;
-  final bool isPracticeDay;
   final bool canStart;
   final bool canExtra;
   final bool canRepeat;
 
   Object get _fields =>
-      (exercise, answered, size, isPracticeDay, canStart, canExtra, canRepeat);
+      (exercise, answered, size, canStart, canExtra, canRepeat);
 
   @override
   bool operator ==(Object other) =>
@@ -60,7 +58,7 @@ class Practice {
     ExerciseType exercise,
     Language language,
   ) async {
-    final schedule = await _repository.schedule(exercise, language);
+    final settings = await _repository.settings(exercise, language);
     final today = await _compose(exercise, language, SessionKind.today);
     final extra = await _compose(exercise, language, SessionKind.extra);
     final repeat = await _compose(exercise, language, SessionKind.repeat);
@@ -68,8 +66,7 @@ class Practice {
     return ExerciseStatus(
       exercise: exercise,
       answered: answered.words,
-      size: schedule.batchSize,
-      isPracticeDay: schedule.isPracticeDay(_now()),
+      size: settings.batchSize,
       canStart: today.isNotEmpty,
       canExtra: extra.isNotEmpty,
       canRepeat: repeat.isNotEmpty,
@@ -114,30 +111,27 @@ class Practice {
   Stream<bool> watchIsPractised(String wordId) =>
       _repository.watchIsPractised(wordId);
 
-  Future<PracticeSchedule> schedule(ExerciseType exercise, Language language) =>
-      _repository.schedule(exercise, language);
+  Future<PracticeSettings> settings(ExerciseType exercise, Language language) =>
+      _repository.settings(exercise, language);
 
-  Future<void> saveSchedule(PracticeSchedule schedule) =>
-      _repository.saveSchedule(schedule);
+  Future<void> saveSettings(PracticeSettings settings) =>
+      _repository.saveSettings(settings);
 
   Future<List<String>> _compose(
     ExerciseType exercise,
     Language language,
     SessionKind kind,
   ) async {
-    final schedule = await _repository.schedule(exercise, language);
-    if (kind == SessionKind.today && !schedule.isPracticeDay(_now())) {
-      return const [];
-    }
+    final settings = await _repository.settings(exercise, language);
     final candidates = await _repository.candidates(exercise, language);
     if (kind == SessionKind.repeat) {
-      return composeRepeat(candidates, size: schedule.batchSize);
+      return composeRepeat(candidates, size: settings.batchSize);
     }
     return composePortion(
       candidates,
-      size: schedule.batchSize,
+      size: settings.batchSize,
       today: practiceDay(_now()),
-      checkLearnedDays: schedule.checkLearnedDays,
+      checkLearnedDays: settings.checkLearnedDays,
       answered: kind == SessionKind.today
           ? await _answeredToday(exercise, language)
           : const AnsweredCounts(),

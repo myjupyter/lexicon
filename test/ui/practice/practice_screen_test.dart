@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/language.dart';
-import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,23 +13,12 @@ void main() {
   Future<void> openPractice(
     WidgetTester tester, {
     List<Language> studied = const [Language.en],
-    Set<int>? weekdays,
   }) async {
     final words = FakeWordRepository([
       for (var i = 0; i < 12; i++) SavedWord(word: numberedWord(i)),
       frenchWord(),
     ]);
     repository = FakePracticeRepository(words);
-    if (weekdays != null) {
-      repository.schedules[(
-        ExerciseType.cards,
-        Language.en,
-      )] = PracticeSchedule(
-        exercise: ExerciseType.cards,
-        language: Language.en,
-        weekdays: weekdays,
-      );
-    }
     await tester.pumpWidget(
       LexiconApp(
         reviews: fakeReviews(),
@@ -80,13 +68,5 @@ void main() {
 
     expect(find.text('0 of 10'), findsNWidgets(2));
     expect(isEnabled(tester, 'Start'), isTrue);
-  });
-
-  testWidgets('offers only extra practice on other days', (tester) async {
-    await openPractice(tester, weekdays: {DateTime.monday});
-
-    expect(find.text('No practice planned today'), findsOneWidget);
-    expect(find.text('Start'), findsOneWidget);
-    expect(isEnabled(tester, 'Another portion'), isTrue);
   });
 }

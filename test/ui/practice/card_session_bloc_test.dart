@@ -22,7 +22,10 @@ void main() {
       for (var i = words - 1; i >= 0; i--) SavedWord(word: numberedWord(i)),
     ]);
     repository = FakePracticeRepository(saved);
-    repository.schedules[(ExerciseType.cards, Language.en)] = PracticeSchedule(
+    repository.savedSettings[(
+      ExerciseType.cards,
+      Language.en,
+    )] = PracticeSettings(
       exercise: ExerciseType.cards,
       language: Language.en,
       batchSize: portion,

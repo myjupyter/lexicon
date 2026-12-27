@@ -33,8 +33,8 @@ Every group ends with `flutter analyze` and `flutter test` clean and a commit.
 - [x] 5.3 Commit: `refactor: one practice reminder for the app`
 - [x] 5.4 Move the reminder settings to the practice screen, with the permission request; verify widget tests for switching on, choosing days, refusal and several times
 - [x] 5.5 Commit: `feat: set the reminder on the practice screen`
-- [ ] 5.6 Remove practice days from the model, portion composition, practice screen and schedule screen, leaving exercise settings; verify tests that a portion starts on any weekday and the settings show only size and control check
-- [ ] 5.7 Commit: `refactor: remove practice days of exercises`
+- [x] 5.6 Remove practice days from the model, portion composition, practice screen and schedule screen, leaving exercise settings; verify tests that a portion starts on any weekday and the settings show only size and control check
+- [x] 5.7 Commit: `refactor: remove practice days of exercises`
 
 ## 6. Integration
 
