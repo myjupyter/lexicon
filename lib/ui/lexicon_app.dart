@@ -8,12 +8,12 @@ import '../data/repositories/context_repository.dart';
 import '../data/repositories/language_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
-import '../data/services/notifications/reminder_service.dart';
-import '../domain/models/language.dart';
+import '../domain/use_cases/practice/reminders.dart';
 import '../domain/use_cases/context/text_translator.dart';
 import '../domain/use_cases/practice/practice.dart';
 import '../domain/use_cases/practice/review/reviews.dart';
 import '../domain/use_cases/word_queue.dart';
+import 'app/view_models/app_bloc.dart';
 import 'core/theme.dart';
 import 'languages/view_models/languages_bloc.dart';
 import 'languages/widgets/language_selection_screen.dart';
@@ -45,7 +45,7 @@ class LexiconApp extends StatefulWidget {
   final ContextRepository contextRepository;
   final Practice practice;
   final Reviews reviews;
-  final ReminderService reminders;
+  final Reminders reminders;
 
   @override
   State<LexiconApp> createState() => _LexiconAppState();
@@ -53,31 +53,34 @@ class LexiconApp extends StatefulWidget {
 
 class _LexiconAppState extends State<LexiconApp> {
   late final AppLifecycleListener _lifecycle;
-  late final StreamSubscription<Language> _reminderTaps;
+  late final AppBloc _app;
   final _navigator = GlobalKey<NavigatorState>();
 
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(
-      onResume: () => unawaited(widget.wordQueue.wake()),
+    _app = AppBloc(
+      languages: widget.languageRepository,
+      queue: widget.wordQueue,
+      reminders: widget.reminders,
     );
-    _reminderTaps = widget.reminders.opened.listen(_openPractice);
+    _lifecycle = AppLifecycleListener(
+      onResume: () => _app.add(const AppResumed()),
+    );
   }
 
-  Future<void> _openPractice(Language language) async {
-    final studied = (await widget.languageRepository.selection()).studied;
-    if (!studied.contains(language)) return;
-    await widget.languageRepository.activate(language);
+  void _openPractice(BuildContext context, AppState state) {
+    final request = state.practice;
+    if (request == null) return;
     _navigator.currentState
       ?..popUntil((route) => route.isFirst)
-      ..push(PracticeScreen.route(language));
+      ..push(PracticeScreen.route(request.language));
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
-    unawaited(_reminderTaps.cancel());
+    unawaited(_app.close());
     super.dispose();
   }
 
@@ -99,12 +102,16 @@ class _LexiconAppState extends State<LexiconApp> {
         create: (_) =>
             LanguagesBloc(widget.languageRepository)
               ..add(const LanguagesRequested()),
-        child: MaterialApp(
-          navigatorKey: _navigator,
-          title: 'Lexicon',
-          theme: appTheme(Brightness.light),
-          darkTheme: appTheme(Brightness.dark),
-          home: const _Home(),
+        child: BlocListener<AppBloc, AppState>(
+          bloc: _app,
+          listener: _openPractice,
+          child: MaterialApp(
+            navigatorKey: _navigator,
+            title: 'Lexicon',
+            theme: appTheme(Brightness.light),
+            darkTheme: appTheme(Brightness.dark),
+            home: const _Home(),
+          ),
         ),
       ),
     );

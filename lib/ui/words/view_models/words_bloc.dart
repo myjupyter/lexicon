@@ -34,6 +34,10 @@ final class WordsNextPageRequested extends WordsEvent {
   const WordsNextPageRequested();
 }
 
+final class WordsPauseRetried extends WordsEvent {
+  const WordsPauseRetried();
+}
+
 final class _WordsReceived extends WordsEvent {
   const _WordsReceived(this.words, this.generation);
 
@@ -120,6 +124,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     on<WordsNextPageRequested>(_onNextPageRequested);
     on<WordsFilterToggled>(_onFilterToggled);
     on<WordsFilterCleared>(_onFilterCleared);
+    on<WordsPauseRetried>((event, emit) => _queue.resume());
     on<_WordsReceived>(_onWordsReceived);
   }
 

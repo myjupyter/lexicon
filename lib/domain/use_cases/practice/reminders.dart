@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import '../../../domain/models/language.dart';
-import '../../../domain/models/practice.dart';
-import 'notification_gateway.dart';
+import '../../models/language.dart';
+import '../../models/notification_gateway.dart';
+import '../../models/practice.dart';
 
-class ReminderService {
-  ReminderService({
+class Reminders {
+  Reminders({
     required this._gateway,
     required this._schedules,
     required this._hiddenLanguages,

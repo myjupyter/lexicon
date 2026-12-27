@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/word.dart';
-import '../../../domain/use_cases/word_queue.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
 import '../../core/missing_key_dialog.dart';
 import '../../from_text/widgets/from_text_screen.dart';
@@ -91,7 +90,9 @@ class WordsScreen extends StatelessWidget {
                 if (pause != null)
                   PauseBanner(
                     reason: pause,
-                    onRetry: () => context.read<WordQueue>().resume(),
+                    onRetry: () => context.read<WordsBloc>().add(
+                      const WordsPauseRetried(),
+                    ),
                     onOpenSettings: () => _openAiModel(context),
                   ),
                 _FilterBar(filters: filters),

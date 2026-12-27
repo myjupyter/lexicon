@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
-import 'package:lexicon/data/services/notifications/reminder_service.dart';
+import 'package:lexicon/domain/use_cases/practice/reminders.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
@@ -12,7 +12,7 @@ void main() {
   late FakeNotificationGateway gateway;
   late FakePracticeRepository practice;
   late LanguageRepository languages;
-  late ReminderService reminders;
+  late Reminders reminders;
 
   void arrange() {
     gateway = FakeNotificationGateway();

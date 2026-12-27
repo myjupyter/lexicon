@@ -1,7 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lexicon/data/services/notifications/reminder_service.dart';
+import 'package:lexicon/domain/use_cases/practice/reminders.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/use_cases/practice/practice.dart';
@@ -53,7 +53,7 @@ void main() {
       MultiRepositoryProvider(
         providers: [
           RepositoryProvider<Practice>.value(value: fakePractice(repository)),
-          RepositoryProvider<ReminderService>.value(
+          RepositoryProvider<Reminders>.value(
             value: fakeReminders(gateway: gateway),
           ),
         ],

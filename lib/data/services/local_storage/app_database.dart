@@ -4,11 +4,11 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../model/category_tables.dart';
-import '../../model/context_tables.dart';
-import '../../model/pipeline_tables.dart';
-import '../../model/practice_tables.dart';
-import '../../model/words_table.dart';
+import '../../models/category_tables.dart';
+import '../../models/context_tables.dart';
+import '../../models/pipeline_tables.dart';
+import '../../models/practice_tables.dart';
+import '../../models/words_table.dart';
 
 part 'app_database.g.dart';
 

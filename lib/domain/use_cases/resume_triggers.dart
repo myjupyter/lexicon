@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import '../../data/services/connectivity/connectivity_source.dart';
+import '../models/connectivity_source.dart';
 import 'pipeline/pipeline_worker.dart';
 
 class ResumeTriggers {

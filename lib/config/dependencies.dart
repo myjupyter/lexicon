@@ -13,10 +13,10 @@ import '../data/repositories/practice_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
 import '../data/services/local_storage/app_database.dart';
-import '../data/services/connectivity/connectivity_source.dart';
+import '../data/services/connectivity/device_connectivity.dart';
 import '../data/services/ai/gemini_model.dart';
-import '../data/services/notifications/notification_gateway.dart';
-import '../data/services/notifications/reminder_service.dart';
+import '../data/services/notifications/local_notification_gateway.dart';
+import '../domain/use_cases/practice/reminders.dart';
 import '../data/services/local_storage/key_store.dart';
 import '../domain/models/practice.dart';
 import '../domain/models/run_scope.dart';
@@ -107,7 +107,7 @@ LexiconApp buildApp() {
     scope: RunScope.only(reviewTypes),
   );
   unawaited(practiceWorker.start());
-  final reminders = ReminderService(
+  final reminders = Reminders(
     gateway: LocalNotificationGateway(),
     schedules: practiceRepository.savedSchedules,
     hiddenLanguages: languageRepository.hidden,

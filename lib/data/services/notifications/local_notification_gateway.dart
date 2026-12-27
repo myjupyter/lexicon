@@ -6,26 +6,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-abstract interface class NotificationGateway {
-  bool get isSupported;
-
-  Stream<String> get taps;
-
-  Future<String?> initialize();
-
-  Future<bool> requestPermission();
-
-  Future<void> cancelAll();
-
-  Future<void> scheduleWeekly({
-    required int id,
-    required int weekday,
-    required int minutes,
-    required String title,
-    required String body,
-    required String payload,
-  });
-}
+import '../../../domain/models/notification_gateway.dart';
 
 class LocalNotificationGateway implements NotificationGateway {
   LocalNotificationGateway([FlutterLocalNotificationsPlugin? plugin])

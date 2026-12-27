@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/services/notifications/reminder_service.dart';
+import '../../../domain/use_cases/practice/reminders.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
@@ -25,7 +25,7 @@ class ScheduleScreen extends StatelessWidget {
     builder: (context) => BlocProvider(
       create: (context) => ScheduleBloc(
         practice: context.read<Practice>(),
-        reminders: context.read<ReminderService>(),
+        reminders: context.read<Reminders>(),
         exercise: exercise,
         language: language,
       )..add(const ScheduleRequested()),

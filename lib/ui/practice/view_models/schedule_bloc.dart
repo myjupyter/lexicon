@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/services/notifications/reminder_service.dart';
+import '../../../domain/use_cases/practice/reminders.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
@@ -138,7 +138,7 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
   static const _defaultRange = 2 * Duration.minutesPerHour;
 
   final Practice _practice;
-  final ReminderService _reminders;
+  final Reminders _reminders;
   final ExerciseType exercise;
   final Language language;
 

@@ -7,10 +7,10 @@ import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/data/repositories/practice_repository.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
-import 'package:lexicon/data/services/connectivity/connectivity_source.dart';
+import 'package:lexicon/domain/models/connectivity_source.dart';
 import 'package:lexicon/data/services/local_storage/key_store.dart';
-import 'package:lexicon/data/services/notifications/notification_gateway.dart';
-import 'package:lexicon/data/services/notifications/reminder_service.dart';
+import 'package:lexicon/domain/models/notification_gateway.dart';
+import 'package:lexicon/domain/use_cases/practice/reminders.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
@@ -555,14 +555,14 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
   }
 }
 
-ReminderService fakeReminders({
+Reminders fakeReminders({
   FakeNotificationGateway? gateway,
   FakePracticeRepository? practice,
   LanguageRepository? languages,
 }) {
   final repository = practice ?? FakePracticeRepository();
   final studied = languages ?? fakeLanguages();
-  return ReminderService(
+  return Reminders(
     gateway: gateway ?? FakeNotificationGateway(),
     schedules: repository.savedSchedules,
     hiddenLanguages: studied.hidden,

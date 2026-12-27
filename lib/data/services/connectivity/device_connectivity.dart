@@ -1,8 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 
-abstract interface class ConnectivitySource {
-  Stream<bool> get isOnline;
-}
+import '../../../domain/models/connectivity_source.dart';
 
 class DeviceConnectivity implements ConnectivitySource {
   DeviceConnectivity(this._connectivity);
