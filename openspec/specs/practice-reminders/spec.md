@@ -6,19 +6,27 @@ Reminds the user to practise on the days and at the time they chose, without the
 
 ## Requirements
 
-### Requirement: Reminder per schedule
-The schedule SHALL let the user switch reminders on, off by default, and choose how many arrive on a practice day, from 1 to 4, once by default. Notifications SHALL appear at those times on each practice weekday, whether or not the portion is already done, even when the app is closed, and tapping one SHALL open the practice screen.
+### Requirement: Common practice reminder
+The system SHALL have one practice reminder for the whole app, not per exercise or language, set from the practice screen. It SHALL be off by default and offer 1 to 4 notifications a day, once by default. They SHALL appear on the chosen reminder days, whether or not anything was practised, even when the app is closed, and tapping one SHALL open the practice screen of the active language.
 
 #### Scenario: Chosen days
-- **WHEN** reminders are on for Monday and Friday at 19:00, once a day
+- **WHEN** the reminder is on for Monday and Friday at 19:00, once a day
 - **THEN** one notification appears on those days only
+
+#### Scenario: Two languages, two exercises
+- **WHEN** the reminder is set to 19:00 once a day and the user studies two languages
+- **THEN** one notification appears at 19:00
 
 #### Scenario: Switched off
 - **WHEN** the user switches the reminder off
 - **THEN** no further notification appears
 
+#### Scenario: Not in exercise settings
+- **WHEN** the user opens the settings of an exercise
+- **THEN** it has no reminder settings
+
 ### Requirement: Reminder times
-One reminder a day SHALL have a single time. Several SHALL be spread evenly between a chosen start and end time, including both. The schedule SHALL show the resulting times.
+One reminder a day SHALL have a single time. Several SHALL be spread evenly between a chosen start and end time, including both. The reminder settings SHALL show the resulting times.
 
 #### Scenario: Several a day
 - **WHEN** the user chooses 3 reminders from 10:00 to 20:00
@@ -31,9 +39,20 @@ The system SHALL ask for notification permission when a reminder is first switch
 - **WHEN** the user refuses the permission
 - **THEN** the switch stays off with an explanation
 
-### Requirement: Hidden languages
-The system SHALL NOT send reminders for a hidden studied language, and SHALL restore them when the language is added back.
+### Requirement: Reminder days
+The user SHALL be able to choose the weekdays of the reminder, every day by default, whatever exercises they practise.
 
-#### Scenario: Hide French
-- **WHEN** French is hidden
-- **THEN** its reminders stop and its schedule is kept
+#### Scenario: No weekends
+- **WHEN** the reminder days are Monday to Friday
+- **THEN** no notification appears on Saturday or Sunday
+
+#### Scenario: Practice on a silent day
+- **WHEN** the user opens practice on a day without a reminder
+- **THEN** the portions can be started as usual
+
+### Requirement: Earlier reminders are kept
+When reminders were on in at least one schedule of a visible language before this change, the common reminder SHALL start on, with the number and times of the one that started earliest in the day and the days of all of them. Otherwise it SHALL start off.
+
+#### Scenario: Two earlier reminders
+- **WHEN** English reminded on Monday at 09:00 and French on Friday at 20:00
+- **THEN** the common reminder is on for Monday and Friday at 09:00

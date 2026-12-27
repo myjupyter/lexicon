@@ -40,4 +40,4 @@ Every group ends with `flutter analyze` and `flutter test` clean and a commit.
 
 ## 6. Integration
 
-- [ ] 6.1 Run a session with a real key in English and in French at A2 and C1; verify sentences match the level and have one fitting answer, and that Cards still works offline
+- [x] 6.1 Run a session with a real key in English and in French at A2 and C1; verify sentences match the level and have one fitting answer, and that Cards still works offline
