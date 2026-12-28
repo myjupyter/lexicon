@@ -18,4 +18,4 @@ samples, guidance on mobile development, and a full API reference.
 
 ## Build your own copy
 
-To build a fork with your own Google sign-in, see [docs/build_your_own.md](docs/build_your_own.md).
+To set up Google sign-in, see [docs/google_cloud_setup.md](docs/google_cloud_setup.md). To build a fork, see [docs/build_your_own.md](docs/build_your_own.md).
