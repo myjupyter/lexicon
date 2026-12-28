@@ -1,1 +1,4 @@
 #include "Generated.xcconfig"
+#include "../../config/app.env"
+PRODUCT_BUNDLE_IDENTIFIER = $(APP_ID)
+DEVELOPMENT_TEAM = $(APPLE_TEAM_ID)

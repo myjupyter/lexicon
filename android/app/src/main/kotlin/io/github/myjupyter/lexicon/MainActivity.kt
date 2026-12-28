@@ -1,4 +1,4 @@
-package com.example.lexicon
+package io.github.myjupyter.lexicon
 
 import io.flutter.embedding.android.FlutterActivity
 

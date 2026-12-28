@@ -1,1 +1,3 @@
 #include "ephemeral/Flutter-Generated.xcconfig"
+#include "../../config/app.env"
+DEVELOPMENT_TEAM = $(APPLE_TEAM_ID)
