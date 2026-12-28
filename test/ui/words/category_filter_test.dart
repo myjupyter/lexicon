@@ -114,7 +114,26 @@ void main() {
     await openApp(tester);
     await choose(tester, '🍎 Food');
 
-    expect(tester.getTopLeft(find.byTooltip('Filter')).dx, closeTo(16, 2));
+    expect(
+      tester.getTopLeft(find.widgetWithText(ActionChip, '🍎 Food')).dx,
+      closeTo(16, 2),
+    );
+  });
+
+  testWidgets('shows no filter row without a filter', (tester) async {
+    await openApp(tester);
+
+    expect(find.byType(ActionChip), findsNothing);
+  });
+
+  testWidgets('a chosen category opens the filter', (tester) async {
+    await openApp(tester);
+    await choose(tester, '🍎 Food');
+
+    await tester.tap(find.widgetWithText(ActionChip, '🍎 Food'));
+    await tester.pumpAndSettle();
+
+    expect(count('All words', '2'), findsOneWidget);
   });
 
   testWidgets('tells that a category has no words', (tester) async {
@@ -139,7 +158,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(ActionChip, 'All words'), findsOneWidget);
+    expect(find.byType(ActionChip), findsNothing);
     expect(run, findsOneWidget);
     expect(receive, findsOneWidget);
   });
@@ -156,7 +175,7 @@ void main() {
     await tester.tap(find.text('Analyze'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(ActionChip, 'All words'), findsOneWidget);
+    expect(find.byType(ActionChip), findsNothing);
     expect(run, findsOneWidget);
     expect(receive, findsOneWidget);
   });

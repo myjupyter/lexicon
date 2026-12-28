@@ -14,6 +14,6 @@
 
 ## 3. Words screen
 
-- [ ] 3.1 Move the filter to an app bar icon and show chips only when categories are chosen; update `category_filter_test.dart` and `language_drawer_test.dart` and verify they pass
-- [ ] 3.2 Add the search icon and collapsible field, the `No matching words` state and reset after adding a word; verify with widget tests for open, collapse, clear, keep-with-text and language switch
-- [ ] 3.3 Run `flutter analyze` and `flutter test`, check the screen on a device with light and dark themes, then commit: `feat: add search and filter icons to the words screen`
+- [x] 3.1 Move the filter to an app bar icon and show chips only when categories are chosen; update `category_filter_test.dart` and `language_drawer_test.dart` and verify they pass
+- [x] 3.2 Add the search icon and collapsible field, the `No matching words` state and reset after adding a word; verify with widget tests for open, collapse, clear, keep-with-text and language switch
+- [x] 3.3 Run `flutter analyze` and `flutter test`, check the screen on a device with light and dark themes, then commit: `feat: add search and filter icons to the words screen`

@@ -133,11 +133,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    expect(find.text('Filter'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Travel'), findsOneWidget);
 
     await switchTo(tester, 'Français');
 
-    expect(find.text('All words'), findsOneWidget);
+    expect(find.byType(ActionChip), findsNothing);
     expect(find.text('pain'), findsOneWidget);
     await tester.tap(find.byTooltip('Filter'));
     await tester.pumpAndSettle();
