@@ -80,6 +80,7 @@ void main() {
   Future<void> openApp(WidgetTester tester, FakeWordRepository words) async {
     await tester.pumpWidget(
       LexiconApp(
+        authRepository: fakeAuthRepository(),
         reviews: fakeReviews(),
         reminders: fakeReminders(),
         gapPreparation: fakePreparation(),
@@ -173,6 +174,7 @@ void main() {
     final queue = FakeWordQueue(words);
     await tester.pumpWidget(
       LexiconApp(
+        authRepository: fakeAuthRepository(),
         reviews: fakeReviews(),
         reminders: fakeReminders(),
         gapPreparation: fakePreparation(),

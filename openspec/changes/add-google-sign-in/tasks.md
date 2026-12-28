@@ -23,9 +23,9 @@
 
 ## 4. Account section
 
-- [ ] 4.1 Add `AccountBloc` in `lib/ui/auth/view_models/`; verify bloc tests cover each scenario of the spec
-- [ ] 4.2 Add the Material 3 account section to Settings and wire `config/` and `lexicon_app.dart`; verify widget tests for signed out, signed in and unsupported
-- [ ] 4.3 Run `flutter analyze` and `flutter test`, then commit
+- [x] 4.1 Add `AccountBloc` in `lib/ui/auth/view_models/`; verify bloc tests cover each scenario of the spec
+- [x] 4.2 Add the Material 3 account section to Settings and wire `config/` and `lexicon_app.dart`; verify widget tests for signed out, signed in and unsupported
+- [x] 4.3 Run `flutter analyze` and `flutter test`, then commit
 
 ## 5. Integration check
 

@@ -50,8 +50,11 @@ void main() {
   group('SettingsScreen', () {
     Future<void> openSettings(WidgetTester tester) async {
       await tester.pumpWidget(
-        RepositoryProvider.value(
-          value: service,
+        MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider.value(value: service),
+            RepositoryProvider.value(value: fakeAuthRepository()),
+          ],
           child: MaterialApp(onGenerateRoute: (_) => SettingsScreen.route()),
         ),
       );
@@ -62,6 +65,7 @@ void main() {
       tester,
     ) async {
       await openSettings(tester);
+      expect(find.text('Sign in with Google'), findsOneWidget);
       expect(find.text('Native language'), findsOneWidget);
       expect(find.text('Studied language'), findsNothing);
       expect(find.text('Not set'), findsNothing);

@@ -38,6 +38,7 @@ void main() {
     );
     await tester.pumpWidget(
       LexiconApp(
+        authRepository: fakeAuthRepository(),
         reviews: fakeReviews(),
         reminders: fakeReminders(),
         gapPreparation: fakePreparation(),

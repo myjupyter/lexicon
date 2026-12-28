@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/repositories/auth_repository.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/context_repository.dart';
 import '../data/repositories/language_repository.dart';
@@ -36,6 +37,7 @@ class LexiconApp extends StatefulWidget {
     required this.reviews,
     required this.reminders,
     required this.gapPreparation,
+    required this.authRepository,
   });
 
   final SettingsRepository settingsRepository;
@@ -49,6 +51,7 @@ class LexiconApp extends StatefulWidget {
   final Reviews reviews;
   final Reminders reminders;
   final GapPreparation gapPreparation;
+  final AuthRepository authRepository;
 
   @override
   State<LexiconApp> createState() => _LexiconAppState();
@@ -102,6 +105,7 @@ class _LexiconAppState extends State<LexiconApp> {
         RepositoryProvider.value(value: widget.reminders),
         RepositoryProvider.value(value: widget.gapPreparation),
         RepositoryProvider.value(value: widget.languageRepository),
+        RepositoryProvider.value(value: widget.authRepository),
       ],
       child: BlocProvider(
         create: (_) =>

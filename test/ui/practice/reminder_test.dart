@@ -21,6 +21,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       LexiconApp(
+        authRepository: fakeAuthRepository(),
         reviews: fakeReviews(),
         reminders: fakeReminders(gateway: gateway, repository: repository),
         gapPreparation: fakePreparation(),
