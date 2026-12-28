@@ -34,14 +34,7 @@ class _SignInSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            const Center(child: LexiconSymbol(size: 72)),
-            Text(
-              'Lexicon',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+            const Center(child: LexiconLogo(size: 56)),
             if (state.status == AccountStatus.signingIn)
               const Center(child: CircularProgressIndicator())
             else

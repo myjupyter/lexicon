@@ -32,7 +32,7 @@ class LexiconLogo extends StatelessWidget {
       children: [
         LexiconSymbol(size: size),
         Text(
-          'Lexicon',
+          'lexicon',
           style: theme.textTheme.headlineSmall?.copyWith(
             fontSize: size * 0.7,
             fontWeight: FontWeight.w800,
