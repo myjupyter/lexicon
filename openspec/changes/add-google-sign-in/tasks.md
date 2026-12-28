@@ -11,7 +11,7 @@
 - [ ] 2.1 (Manual, project owner) Create the Google Cloud project, a consent screen in Testing with test users, and Web, Android (debug SHA-1), iOS and macOS OAuth clients; put the client IDs and team ID in `config/app.env` and verify no value needed is empty
 - [ ] 2.2 Add `google_sign_in`, the `Info.plist` entries, the macOS keychain entitlement and the generated Android web client ID resource; verify the app builds on all three platforms
 - [ ] 2.3 Verify with a temporary call that sign-in succeeds on macOS, iOS and Android; remove the call; if Android does not pick up the web client ID, pass it with `--dart-define-from-file` and update design.md; stop and report if macOS cannot work
-- [ ] 2.4 Write `docs/build_your_own.md` for forks (own Google Cloud project, consent screen, clients, SHA-1, test users, `config/app.env`, common errors) and link it from `README.md`; verify every key of `config/app.env` is explained
+- [x] 2.4 Write `docs/build_your_own.md` for forks (own Google Cloud project, consent screen, clients, SHA-1, test users, `config/app.env`, common errors) and link it from `README.md`; verify every key of `config/app.env` is explained
 - [ ] 2.5 Run `flutter analyze` and `flutter test`, then commit
 
 ## 3. Authentication layer

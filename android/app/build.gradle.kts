@@ -33,6 +33,13 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        appProperties.getProperty("GOOGLE_WEB_CLIENT_ID")
+            .takeUnless { it.isNullOrBlank() }
+            ?.let { resValue("string", "default_web_client_id", it) }
+    }
+
+    buildFeatures {
+        resValues = true
     }
 
     buildTypes {
