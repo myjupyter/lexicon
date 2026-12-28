@@ -134,7 +134,7 @@ void main() {
     }
 
     Future<void> chooseGoogle(WidgetTester tester) async {
-      await tester.tap(find.text('Sign in with Google'));
+      await tester.tap(find.text('Continue with Google'));
       await tester.pumpAndSettle();
     }
 
@@ -147,13 +147,13 @@ void main() {
     ) async {
       await pumpSection(tester);
       expect(photo(tester), isNull);
-      expect(find.text('Sign in with Google'), findsNothing);
+      expect(find.text('Continue with Google'), findsNothing);
 
       await openSignIn(tester);
 
       expect(find.byType(FlutterLogo), findsOneWidget);
       expect(find.text('Lexicon'), findsOneWidget);
-      expect(find.text('Sign in with Google'), findsOneWidget);
+      expect(find.text('Continue with Google'), findsOneWidget);
       expect(gateway.signInCount, 0);
     });
 

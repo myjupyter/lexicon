@@ -36,3 +36,4 @@
 - [x] 6.1 Keep the photo URL in `AuthAccount` and show the photo or an empty avatar in the account section; verify tests cover storing it and showing the avatar
 - [x] 6.2 Replace the "Sign in with Google" row with "Sign in", which opens a window with the logo, "Lexicon" and the sign-in methods; verify widget tests cover success, cancel, failure and reopening
 - [x] 6.3 Run `flutter analyze` and `flutter test`, then commit
+- [x] 6.4 Label the Google button "Continue with Google" and add the Google logo; verify widget tests, `flutter analyze` and `flutter test` pass, then commit

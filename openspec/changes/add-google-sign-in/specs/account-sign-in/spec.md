@@ -22,7 +22,7 @@ The system SHALL open a window with the app name, a logo and the available sign-
 
 #### Scenario: Choosing to sign in
 - **WHEN** a signed-out user taps "Sign in"
-- **THEN** a window shows "Lexicon", a logo and a "Sign in with Google" action
+- **THEN** a window shows "Lexicon", a logo and a "Continue with Google" action with the Google logo
 
 ### Requirement: Sign in
 The system SHALL let the user sign in with a Google account and SHALL then show that account's email, its name when the account has one, and its photo. It SHALL show an empty avatar when there is no photo or it cannot be loaded.

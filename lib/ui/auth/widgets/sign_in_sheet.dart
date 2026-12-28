@@ -39,10 +39,11 @@ class _SignInSheet extends StatelessWidget {
             if (state.status == AccountStatus.signingIn)
               const Center(child: CircularProgressIndicator())
             else
-              FilledButton.tonal(
+              OutlinedButton.icon(
                 onPressed: () =>
                     context.read<AccountBloc>().add(const SignInRequested()),
-                child: const Text('Sign in with Google'),
+                icon: Image.asset('assets/images/google_logo.png', width: 20),
+                label: const Text('Continue with Google'),
               ),
             if (state.status == AccountStatus.signInFailed)
               Text(
