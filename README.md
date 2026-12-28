@@ -1,21 +1,11 @@
-# lexicon
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/lexicon-logo-dark.svg">
+    <img src="docs/lexicon-logo-light.svg" alt="Lexicon" width="360">
+  </picture>
+</p>
 
-A new Flutter project.
+> [!WARNING]
+> Lexicon is under development. Features and data formats may change.
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
-## Build your own copy
-
-To set up Google sign-in, see [docs/google_cloud_setup.md](docs/google_cloud_setup.md). To build a fork, see [docs/build_your_own.md](docs/build_your_own.md).
+Lexicon is a Flutter app for capturing words in a language you are learning. Gemini explains each word using your own API key, and your words are stored on your device.

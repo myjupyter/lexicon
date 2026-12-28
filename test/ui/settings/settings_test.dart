@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/theme_preference.dart';
+import 'package:lexicon/ui/app/view_models/theme_bloc.dart';
 import 'package:lexicon/ui/auth/view_models/account_bloc.dart';
 import 'package:lexicon/ui/settings/view_models/settings_bloc.dart';
 import 'package:lexicon/ui/settings/widgets/settings_screen.dart';
@@ -48,14 +50,38 @@ void main() {
     );
   });
 
+  group('ThemeBloc', () {
+    blocTest(
+      'loads the stored theme',
+      setUp: () => preferences.values['theme'] = 'dark',
+      build: () => ThemeBloc(service),
+      act: (bloc) => bloc.add(const ThemeRequested()),
+      expect: () => [ThemePreference.dark],
+    );
+
+    blocTest(
+      'stores the selected theme',
+      build: () => ThemeBloc(service),
+      act: (bloc) => bloc.add(const ThemeSelected(ThemePreference.light)),
+      expect: () => [ThemePreference.light],
+      verify: (_) => expect(preferences.values, {'theme': 'light'}),
+    );
+  });
+
   group('SettingsScreen', () {
     Future<void> openSettings(WidgetTester tester) async {
       await tester.pumpWidget(
         RepositoryProvider.value(
           value: service,
-          child: BlocProvider(
-            create: (_) =>
-                AccountBloc(fakeAuthRepository())..add(const AccountOpened()),
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) =>
+                    AccountBloc(fakeAuthRepository())
+                      ..add(const AccountOpened()),
+              ),
+              BlocProvider(create: (_) => ThemeBloc(service)),
+            ],
             child: MaterialApp(onGenerateRoute: (_) => SettingsScreen.route()),
           ),
         ),
@@ -76,6 +102,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Google Gemini'), findsOneWidget);
+    });
+
+    testWidgets('switches the theme', (tester) async {
+      await openSettings(tester);
+
+      await tester.tap(find.text('Dark'));
+      await tester.pumpAndSettle();
+
+      expect(preferences.values['theme'], 'dark');
     });
   });
 }

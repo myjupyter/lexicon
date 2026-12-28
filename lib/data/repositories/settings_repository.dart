@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/language.dart';
 import '../../domain/models/language_model.dart';
+import '../../domain/models/theme_preference.dart';
 import '../services/local_storage/key_store.dart';
 
 class SettingsRepository {
@@ -17,6 +18,7 @@ class SettingsRepository {
   static const defaultModelId = 'gemini-3.5-flash-lite';
   static const _modelEntry = 'model_id';
   static const _nativeLanguageEntry = 'native_lang';
+  static const _themeEntry = 'theme';
   static const _visibleKeyCharacters = 4;
 
   final SharedPreferencesAsync _preferences;
@@ -34,6 +36,14 @@ class SettingsRepository {
 
   Future<void> setNativeLanguage(Language language) =>
       _preferences.setString(_nativeLanguageEntry, language.code);
+
+  Future<ThemePreference> themePreference() async {
+    final name = await _preferences.getString(_themeEntry);
+    return ThemePreference.values.asNameMap()[name] ?? ThemePreference.system;
+  }
+
+  Future<void> setThemePreference(ThemePreference preference) =>
+      _preferences.setString(_themeEntry, preference.name);
 
   Future<String> modelId() async =>
       await _preferences.getString(_modelEntry) ?? defaultModelId;

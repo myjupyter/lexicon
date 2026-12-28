@@ -1,8 +1,102 @@
 import 'package:material_ui/material_ui.dart';
 
-ThemeData appTheme(Brightness brightness) => ThemeData(
-  colorScheme: ColorScheme.fromSeed(
-    seedColor: Colors.indigo,
+const fontFamily = 'Nunito';
+
+abstract final class BrandColors {
+  static const primary = Color(0xFF2A5BE8);
+  static const primaryLight = Color(0xFFA8C6FF);
+  static const navy = Color(0xFF16245C);
+  static const white = Color(0xFFFFFFFF);
+  static const textSecondary = Color(0xFF4A5785);
+  static const surfaceBlue = Color(0xFFEAF1FF);
+  static const surface = Color(0xFFF6F8FD);
+}
+
+abstract final class DarkBrandColors {
+  static const accentText = Color(0xFF7EA2FF);
+  static const textPrimary = Color(0xFFF6F8FD);
+  static const textSecondary = Color(0xFFA9B4D8);
+  static const background = Color(0xFF0E1430);
+  static const surface = Color(0xFF171F45);
+  static const surfaceBlue = Color(0xFF202A57);
+}
+
+extension AccentText on ColorScheme {
+  /// [primary] for text and icons: on the dark background it is too dim.
+  Color get accentText =>
+      brightness == Brightness.dark ? DarkBrandColors.accentText : primary;
+}
+
+ThemeData appTheme(Brightness brightness) {
+  final colors = _colorScheme(brightness);
+  return ThemeData(
+    colorScheme: colors,
+    fontFamily: fontFamily,
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: colors.primary,
+      foregroundColor: colors.onPrimary,
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: colors.accentText),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(foregroundColor: colors.accentText),
+    ),
+    tabBarTheme: TabBarThemeData(
+      labelColor: colors.accentText,
+      indicatorColor: colors.accentText,
+    ),
+    inputDecorationTheme: InputDecorationThemeData(
+      floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+        (states) => TextStyle(
+          color: states.contains(WidgetState.error)
+              ? colors.error
+              : states.contains(WidgetState.focused)
+              ? colors.accentText
+              : colors.onSurfaceVariant,
+        ),
+      ),
+    ),
+  );
+}
+
+ColorScheme _colorScheme(Brightness brightness) {
+  final seeded = ColorScheme.fromSeed(
+    seedColor: BrandColors.primary,
     brightness: brightness,
-  ),
-);
+  );
+  return switch (brightness) {
+    Brightness.light => seeded.copyWith(
+      primary: BrandColors.primary,
+      onPrimary: BrandColors.white,
+      primaryContainer: BrandColors.primaryLight,
+      onPrimaryContainer: BrandColors.navy,
+      secondaryContainer: BrandColors.surfaceBlue,
+      onSecondaryContainer: BrandColors.navy,
+      surface: BrandColors.white,
+      onSurface: BrandColors.navy,
+      onSurfaceVariant: BrandColors.textSecondary,
+      surfaceContainerLowest: BrandColors.white,
+      surfaceContainerLow: BrandColors.surface,
+      surfaceContainer: BrandColors.surface,
+      surfaceContainerHigh: BrandColors.surfaceBlue,
+      surfaceContainerHighest: BrandColors.surfaceBlue,
+    ),
+    Brightness.dark => seeded.copyWith(
+      primary: BrandColors.primary,
+      onPrimary: BrandColors.white,
+      primaryContainer: BrandColors.primary,
+      onPrimaryContainer: BrandColors.white,
+      secondaryContainer: DarkBrandColors.surfaceBlue,
+      onSecondaryContainer: DarkBrandColors.textPrimary,
+      surface: DarkBrandColors.background,
+      onSurface: DarkBrandColors.textPrimary,
+      onSurfaceVariant: DarkBrandColors.textSecondary,
+      surfaceContainerLowest: DarkBrandColors.background,
+      surfaceContainerLow: DarkBrandColors.surface,
+      surfaceContainer: DarkBrandColors.surface,
+      surfaceContainerHigh: DarkBrandColors.surfaceBlue,
+      surfaceContainerHighest: DarkBrandColors.surfaceBlue,
+    ),
+  };
+}

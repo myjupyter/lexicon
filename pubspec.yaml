@@ -82,6 +82,14 @@ flutter:
     - assets/images/
     # Public IDs only: checked before an Apple sign-in.
     - config/app.env
+    - assets/fonts/OFL.txt
+
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito.ttf
+        - asset: assets/fonts/Nunito-Italic.ttf
+          style: italic
 
   # To add assets to your application, add an assets section, like this:
   # assets:

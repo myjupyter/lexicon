@@ -5,6 +5,7 @@ import '../../../domain/models/language.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../core/adaptive_modal.dart';
 import '../../core/language_flag.dart';
+import '../../core/theme.dart';
 import '../view_models/languages_bloc.dart';
 import 'language_level_sheet.dart';
 import 'language_selection_screen.dart';
@@ -30,7 +31,7 @@ class MyLanguagesScreen extends StatelessWidget {
               trailing: Text(
                 selection.levels[language]?.label ?? 'Set level',
                 style: theme.textTheme.labelLarge?.copyWith(
-                  color: theme.colorScheme.primary,
+                  color: theme.colorScheme.accentText,
                 ),
               ),
               onTap: () => showAdaptiveModal<void>(

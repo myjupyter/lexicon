@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/models/language.dart';
+import '../../../domain/models/theme_preference.dart';
+import '../../app/view_models/theme_bloc.dart';
 import '../../auth/widgets/account_section.dart';
 import '../../core/section_title.dart';
 import '../view_models/settings_bloc.dart';
@@ -32,6 +34,8 @@ class SettingsScreen extends StatelessWidget {
                   const AccountSection(),
                   const SectionTitle('Languages'),
                   _NativeLanguagePicker(selected: state.nativeLanguage!),
+                  const SectionTitle('Appearance'),
+                  const _ThemePicker(),
                   const Divider(),
                   ListTile(
                     leading: const Icon(Icons.auto_awesome_outlined),
@@ -67,6 +71,32 @@ class _NativeLanguagePicker extends StatelessWidget {
           onSelectionChanged: (selection) => context.read<SettingsBloc>().add(
             NativeLanguageSelected(selection.single),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemePicker extends StatelessWidget {
+  const _ThemePicker();
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = context.watch<ThemeBloc>().state;
+    return ListTile(
+      leading: const Icon(Icons.brightness_6_outlined),
+      title: const Text('Theme'),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: SegmentedButton<ThemePreference>(
+          segments: const [
+            ButtonSegment(value: ThemePreference.system, label: Text('System')),
+            ButtonSegment(value: ThemePreference.light, label: Text('Light')),
+            ButtonSegment(value: ThemePreference.dark, label: Text('Dark')),
+          ],
+          selected: {selected},
+          onSelectionChanged: (selection) =>
+              context.read<ThemeBloc>().add(ThemeSelected(selection.single)),
         ),
       ),
     );

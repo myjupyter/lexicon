@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/adaptive_modal.dart';
+import '../../core/lexicon_logo.dart';
 import '../view_models/account_bloc.dart';
 
 Future<void> showSignInSheet(BuildContext context) {
@@ -33,11 +34,13 @@ class _SignInSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            const Center(child: FlutterLogo(size: 72)),
+            const Center(child: LexiconSymbol(size: 72)),
             Text(
               'Lexicon',
               textAlign: TextAlign.center,
-              style: theme.textTheme.headlineMedium,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
             if (state.status == AccountStatus.signingIn)
               const Center(child: CircularProgressIndicator())

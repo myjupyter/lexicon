@@ -7,6 +7,7 @@ import 'package:lexicon/data/repositories/auth_repository.dart';
 import 'package:lexicon/domain/models/auth.dart';
 import 'package:lexicon/ui/auth/view_models/account_bloc.dart';
 import 'package:lexicon/ui/auth/widgets/account_section.dart';
+import 'package:lexicon/ui/core/lexicon_logo.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -178,7 +179,7 @@ void main() {
 
       await openSignIn(tester);
 
-      expect(find.byType(FlutterLogo), findsOneWidget);
+      expect(find.byType(LexiconSymbol), findsOneWidget);
       expect(find.text('Lexicon'), findsOneWidget);
       expect(find.text('Continue with Google'), findsOneWidget);
       expect(gateway.signInCount, 0);

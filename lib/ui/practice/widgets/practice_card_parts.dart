@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/practice.dart';
+import '../../core/theme.dart';
 
 class PracticeCardLayout extends StatelessWidget {
   const PracticeCardLayout({super.key, required this.children});
@@ -53,7 +54,7 @@ class ResultTitle extends StatelessWidget {
       style: theme.textTheme.titleMedium?.copyWith(
         color: result.scoreHalves == 0
             ? theme.colorScheme.error
-            : theme.colorScheme.primary,
+            : theme.colorScheme.accentText,
       ),
     );
   }

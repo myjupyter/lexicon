@@ -7,6 +7,7 @@ import '../../../domain/models/language_model.dart';
 import '../../../domain/models/pipeline.dart';
 import '../../core/run_state_text.dart';
 import '../../core/section_title.dart';
+import '../../core/theme.dart';
 import '../view_models/ai_model_bloc.dart';
 import 'api_key_dialog.dart';
 import 'model_picker_sheet.dart';
@@ -184,7 +185,7 @@ class _ConnectionCheckSection extends StatelessWidget {
       CheckNotRun() || CheckRunning() => null,
       CheckSucceeded() => (
         Icons.check_circle_outline,
-        colors.primary,
+        colors.accentText,
         'The connection works',
       ),
       CheckFailed(:final error) => (

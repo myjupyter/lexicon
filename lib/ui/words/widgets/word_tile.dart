@@ -5,6 +5,7 @@ import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/models/word_group.dart';
 import '../../core/run_state_text.dart';
+import '../../core/theme.dart';
 
 class WordTile extends StatelessWidget {
   const WordTile({super.key, required this.saved, required this.onTap});
@@ -74,7 +75,7 @@ class _StateMark extends StatelessWidget {
     final (icon, color) = switch (run.status) {
       PipelineStatus.failed => (Icons.error_outline, colors.error),
       PipelineStatus.needsInput => (Icons.help_outline, colors.error),
-      PipelineStatus.running => (Icons.autorenew, colors.primary),
+      PipelineStatus.running => (Icons.autorenew, colors.accentText),
       PipelineStatus.pending ||
       PipelineStatus.done => (Icons.schedule, colors.onSurfaceVariant),
     };

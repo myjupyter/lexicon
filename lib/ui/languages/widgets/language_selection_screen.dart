@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/language.dart';
 import '../../core/language_flag.dart';
+import '../../core/lexicon_logo.dart';
+import '../../core/theme.dart';
 import '../view_models/languages_bloc.dart';
 
 class LanguageSelectionScreen extends StatefulWidget {
@@ -47,18 +49,29 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
       appBar: AppBar(
         title: Text(_isAdding ? 'Add language' : 'Languages you study'),
       ),
-      body: GridView.extent(
-        maxCrossAxisExtent: 220,
-        padding: const EdgeInsets.all(16),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
+      body: Column(
         children: [
-          for (final language in _offered)
-            _LanguageCard(
-              language: language,
-              isChosen: _chosen.contains(language),
-              onTap: () => _toggle(language),
+          if (!_isAdding)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: LexiconLogo(size: 56),
             ),
+          Expanded(
+            child: GridView.extent(
+              maxCrossAxisExtent: 220,
+              padding: const EdgeInsets.all(16),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              children: [
+                for (final language in _offered)
+                  _LanguageCard(
+                    language: language,
+                    isChosen: _chosen.contains(language),
+                    onTap: () => _toggle(language),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -117,7 +130,7 @@ class _LanguageCard extends StatelessWidget {
                   end: 8,
                   child: Icon(
                     Icons.check_circle,
-                    color: theme.colorScheme.primary,
+                    color: theme.colorScheme.accentText,
                   ),
                 ),
             ],

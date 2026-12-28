@@ -9,6 +9,7 @@ import '../data/repositories/context_repository.dart';
 import '../data/repositories/language_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
+import '../domain/models/theme_preference.dart';
 import '../domain/use_cases/practice/reminders.dart';
 import '../domain/use_cases/context/text_translator.dart';
 import '../domain/use_cases/practice/practice.dart';
@@ -16,6 +17,7 @@ import '../domain/use_cases/practice/gaps/gap_preparation.dart';
 import '../domain/use_cases/practice/review/reviews.dart';
 import '../domain/use_cases/word_queue.dart';
 import 'app/view_models/app_bloc.dart';
+import 'app/view_models/theme_bloc.dart';
 import 'auth/view_models/account_bloc.dart';
 import 'core/theme.dart';
 import 'languages/view_models/languages_bloc.dart';
@@ -111,6 +113,11 @@ class _LexiconAppState extends State<LexiconApp> {
         providers: [
           BlocProvider(
             create: (_) =>
+                ThemeBloc(widget.settingsRepository)
+                  ..add(const ThemeRequested()),
+          ),
+          BlocProvider(
+            create: (_) =>
                 LanguagesBloc(widget.languageRepository)
                   ..add(const LanguagesRequested()),
           ),
@@ -123,12 +130,19 @@ class _LexiconAppState extends State<LexiconApp> {
         child: BlocListener<AppBloc, AppState>(
           bloc: _app,
           listener: _openPractice,
-          child: MaterialApp(
-            navigatorKey: _navigator,
-            title: 'Lexicon',
-            theme: appTheme(Brightness.light),
-            darkTheme: appTheme(Brightness.dark),
-            home: const _Home(),
+          child: BlocBuilder<ThemeBloc, ThemePreference>(
+            builder: (context, preference) => MaterialApp(
+              navigatorKey: _navigator,
+              title: 'Lexicon',
+              theme: appTheme(Brightness.light),
+              darkTheme: appTheme(Brightness.dark),
+              themeMode: switch (preference) {
+                ThemePreference.system => ThemeMode.system,
+                ThemePreference.light => ThemeMode.light,
+                ThemePreference.dark => ThemeMode.dark,
+              },
+              home: const _Home(),
+            ),
           ),
         ),
       ),

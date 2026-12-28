@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/language.dart';
 import '../../core/language_flag.dart';
+import '../../core/lexicon_logo.dart';
 import '../../practice/widgets/practice_screen.dart';
 import '../../settings/widgets/settings_screen.dart';
 import '../view_models/languages_bloc.dart';
@@ -38,6 +39,10 @@ class LanguageDrawer extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Column(
               children: [
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: LexiconLogo(),
+                ),
                 Expanded(
                   child: ListView(
                     padding: EdgeInsets.zero,
