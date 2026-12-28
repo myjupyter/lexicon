@@ -16,10 +16,10 @@
 
 ## 3. Authentication layer
 
-- [ ] 3.1 Add `AuthAccount`, `AuthException` and `AuthGateway` in `lib/domain/models/`; verify `flutter analyze` is clean
-- [ ] 3.2 Add `GoogleAuth` and the unsupported gateway in `lib/data/services/auth/`; verify unit tests cover error mapping
-- [ ] 3.3 Add `AuthRepository` and a fake gateway in `testing/`; verify tests cover sign-in, cancel, failure, sign-out and reading the stored account
-- [ ] 3.4 Run `flutter analyze` and `flutter test`, then commit
+- [x] 3.1 Add `AuthAccount`, `AuthException` and `AuthGateway` in `lib/domain/models/`; verify `flutter analyze` is clean
+- [x] 3.2 Add `GoogleAuth` and the unsupported gateway in `lib/data/services/auth/`; verify unit tests cover error mapping
+- [x] 3.3 Add `AuthRepository` and a fake gateway in `testing/`; verify tests cover sign-in, cancel, failure, sign-out and reading the stored account
+- [x] 3.4 Run `flutter analyze` and `flutter test`, then commit
 
 ## 4. Account section
 
