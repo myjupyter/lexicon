@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/models/language.dart';
+import '../../auth/widgets/account_section.dart';
 import '../../core/section_title.dart';
 import '../view_models/settings_bloc.dart';
 import 'ai_model_screen.dart';
@@ -28,6 +29,7 @@ class SettingsScreen extends StatelessWidget {
             ? const Center(child: CircularProgressIndicator())
             : ListView(
                 children: [
+                  const AccountSection(),
                   const SectionTitle('Languages'),
                   _NativeLanguagePicker(selected: state.nativeLanguage!),
                   const Divider(),

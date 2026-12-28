@@ -21,6 +21,7 @@ void main() {
     repository = FakePracticeRepository(words);
     await tester.pumpWidget(
       LexiconApp(
+        authRepository: fakeAuthRepository(),
         reviews: fakeReviews(),
         reminders: fakeReminders(),
         gapPreparation: fakePreparation(),

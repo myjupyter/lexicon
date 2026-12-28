@@ -1,10 +1,14 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/repositories/auth_repository.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/context_repository.dart';
 import '../data/repositories/language_repository.dart';
@@ -13,12 +17,16 @@ import '../data/repositories/practice_repository.dart';
 import '../data/repositories/reminder_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
+import '../data/services/auth/apple_client_config.dart';
+import '../data/services/auth/google_auth.dart';
+import '../data/services/auth/unsupported_auth.dart';
 import '../data/services/local_storage/app_database.dart';
 import '../data/services/connectivity/device_connectivity.dart';
 import '../data/services/ai/gemini_model.dart';
 import '../data/services/notifications/local_notification_gateway.dart';
 import '../domain/use_cases/practice/reminders.dart';
 import '../data/services/local_storage/key_store.dart';
+import '../domain/models/auth.dart';
 import '../domain/models/practice.dart';
 import '../domain/models/run_scope.dart';
 import '../domain/use_cases/conjugation/conjugation_pipeline.dart';
@@ -144,6 +152,10 @@ LexiconApp buildApp() {
   );
   unawaited(reminders.start());
   return LexiconApp(
+    authRepository: AuthRepository(
+      gateway: _authGateway(),
+      preferences: SharedPreferencesAsync(),
+    ),
     textTranslator: translator,
     contextRepository: contextRepository,
     practice: practice,
@@ -167,3 +179,18 @@ LexiconApp buildApp() {
     ),
   );
 }
+
+AuthGateway _authGateway() {
+  if (kIsWeb) return const UnsupportedAuth();
+  return switch (defaultTargetPlatform) {
+    TargetPlatform.android => GoogleAuth(GoogleSignIn.instance),
+    TargetPlatform.iOS => _appleAuth('IOS'),
+    TargetPlatform.macOS => _appleAuth('MACOS'),
+    _ => const UnsupportedAuth(),
+  };
+}
+
+AuthGateway _appleAuth(String platform) => GoogleAuth(
+  GoogleSignIn.instance,
+  isConfigured: () => hasAppleClient(rootBundle, platform),
+);

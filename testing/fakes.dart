@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/auth_repository.dart';
 import 'package:lexicon/data/repositories/category_repository.dart';
 import 'package:lexicon/data/repositories/context_repository.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
@@ -12,6 +13,7 @@ import 'package:lexicon/domain/models/connectivity_source.dart';
 import 'package:lexicon/data/services/local_storage/key_store.dart';
 import 'package:lexicon/domain/models/notification_gateway.dart';
 import 'package:lexicon/domain/use_cases/practice/reminders.dart';
+import 'package:lexicon/domain/models/auth.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/json_schema.dart';
 import 'package:lexicon/domain/models/language.dart';
@@ -39,6 +41,45 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'memory_pipeline_store.dart';
 import 'model_responses.dart';
+
+const sampleAccount = AuthAccount(
+  id: '1',
+  email: 'ada@example.org',
+  name: 'Ada Lovelace',
+  photoUrl: 'https://example.org/ada.png',
+);
+
+class FakeAuthGateway implements AuthGateway {
+  FakeAuthGateway({this.isSupported = true});
+
+  @override
+  final bool isSupported;
+
+  AuthAccount account = sampleAccount;
+  AuthException? failure;
+  Completer<void>? signInGate;
+  int signInCount = 0;
+  int signOutCount = 0;
+
+  @override
+  Future<AuthAccount> signIn() async {
+    signInCount++;
+    await signInGate?.future;
+    if (failure case final failure?) throw failure;
+    return account;
+  }
+
+  @override
+  Future<void> signOut() async => signOutCount++;
+}
+
+AuthRepository fakeAuthRepository({
+  AuthGateway? gateway,
+  SharedPreferencesAsync? preferences,
+}) => AuthRepository(
+  gateway: gateway ?? FakeAuthGateway(),
+  preferences: preferences ?? FakePreferences(),
+);
 
 class FakeKeyStore implements KeyStore {
   FakeKeyStore([this.apiKey]);

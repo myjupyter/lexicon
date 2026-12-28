@@ -80,6 +80,7 @@ void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     await tester.pumpWidget(
       LexiconApp(
+        authRepository: fakeAuthRepository(),
         reviews: fakeReviews(),
         reminders: reminders,
         gapPreparation: fakePreparation(),

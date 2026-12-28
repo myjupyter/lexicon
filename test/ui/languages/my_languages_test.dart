@@ -26,6 +26,7 @@ void main() {
   Future<void> openScreen(WidgetTester tester) async {
     await tester.pumpWidget(
       LexiconApp(
+        authRepository: fakeAuthRepository(),
         key: UniqueKey(),
         reviews: fakeReviews(),
         reminders: fakeReminders(),

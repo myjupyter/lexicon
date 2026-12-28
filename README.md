@@ -15,3 +15,7 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Build your own copy
+
+To set up Google sign-in, see [docs/google_cloud_setup.md](docs/google_cloud_setup.md). To build a fork, see [docs/build_your_own.md](docs/build_your_own.md).

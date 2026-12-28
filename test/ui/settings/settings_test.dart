@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/ui/auth/view_models/account_bloc.dart';
 import 'package:lexicon/ui/settings/view_models/settings_bloc.dart';
 import 'package:lexicon/ui/settings/widgets/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,7 +53,11 @@ void main() {
       await tester.pumpWidget(
         RepositoryProvider.value(
           value: service,
-          child: MaterialApp(onGenerateRoute: (_) => SettingsScreen.route()),
+          child: BlocProvider(
+            create: (_) =>
+                AccountBloc(fakeAuthRepository())..add(const AccountOpened()),
+            child: MaterialApp(onGenerateRoute: (_) => SettingsScreen.route()),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -62,6 +67,7 @@ void main() {
       tester,
     ) async {
       await openSettings(tester);
+      expect(find.text('Sign in'), findsOneWidget);
       expect(find.text('Native language'), findsOneWidget);
       expect(find.text('Studied language'), findsNothing);
       expect(find.text('Not set'), findsNothing);

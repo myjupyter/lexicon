@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/repositories/auth_repository.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/context_repository.dart';
 import '../data/repositories/language_repository.dart';
@@ -15,6 +16,7 @@ import '../domain/use_cases/practice/gaps/gap_preparation.dart';
 import '../domain/use_cases/practice/review/reviews.dart';
 import '../domain/use_cases/word_queue.dart';
 import 'app/view_models/app_bloc.dart';
+import 'auth/view_models/account_bloc.dart';
 import 'core/theme.dart';
 import 'languages/view_models/languages_bloc.dart';
 import 'languages/widgets/language_selection_screen.dart';
@@ -36,6 +38,7 @@ class LexiconApp extends StatefulWidget {
     required this.reviews,
     required this.reminders,
     required this.gapPreparation,
+    required this.authRepository,
   });
 
   final SettingsRepository settingsRepository;
@@ -49,6 +52,7 @@ class LexiconApp extends StatefulWidget {
   final Reviews reviews;
   final Reminders reminders;
   final GapPreparation gapPreparation;
+  final AuthRepository authRepository;
 
   @override
   State<LexiconApp> createState() => _LexiconAppState();
@@ -103,10 +107,19 @@ class _LexiconAppState extends State<LexiconApp> {
         RepositoryProvider.value(value: widget.gapPreparation),
         RepositoryProvider.value(value: widget.languageRepository),
       ],
-      child: BlocProvider(
-        create: (_) =>
-            LanguagesBloc(widget.languageRepository)
-              ..add(const LanguagesRequested()),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) =>
+                LanguagesBloc(widget.languageRepository)
+                  ..add(const LanguagesRequested()),
+          ),
+          // Above the screens, so a sign-in outlives the screen that began it.
+          BlocProvider(
+            create: (_) =>
+                AccountBloc(widget.authRepository)..add(const AccountOpened()),
+          ),
+        ],
         child: BlocListener<AppBloc, AppState>(
           bloc: _app,
           listener: _openPractice,
