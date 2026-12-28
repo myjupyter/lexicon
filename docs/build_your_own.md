@@ -33,6 +33,8 @@ To get the SHA-1 of the debug key:
 keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android
 ```
 
+If there is no system Java, use the `keytool` that comes with Android Studio. On macOS it is `/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool`.
+
 Release builds are currently signed with the debug key too. If you change that, create another Android client with the SHA-1 of your release key.
 
 ## 4. Find your Apple team ID
