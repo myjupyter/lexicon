@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/services/local_storage/app_database.dart';
@@ -175,6 +175,7 @@ const row = WordRow(
   nativeLang: 'ru',
   modelId: 'test-model',
   createdAt: 1,
+  searchKey: 'ran',
 );
 
 const run = RunRow(
@@ -399,6 +400,7 @@ void main() {
     final database = open(
       NativeDatabase.memory(
         setup: (raw) => raw
+          ..execute(versionSevenWords)
           ..execute(
             'CREATE TABLE practice_schedules ('
             'exercise_type TEXT NOT NULL, studied_lang TEXT NOT NULL, '
@@ -422,6 +424,28 @@ void main() {
 
     expect(schedule.reminderFromMinutes, 480);
     expect(schedule.reminderCount, 1);
+  });
+
+  test('upgrading from version 10 makes words searchable', () async {
+    final database = open(
+      NativeDatabase.memory(
+        setup: (raw) => raw
+          ..execute(versionSevenWords)
+          ..execute(
+            "INSERT INTO words VALUES ('id', 'ran', 'run', 'run', 'ran', "
+            "'en', 'ru', "
+            """'[{"senses":[{"translations":["Бежать"],"meaning":"быстро"}]},{}]', """
+            "NULL, 'test-model', 1)",
+          )
+          ..execute('PRAGMA user_version = 10'),
+      ),
+    );
+
+    final found = await (database.select(
+      database.words,
+    )..where((words) => words.searchKey.contains('бежать'))).getSingle();
+
+    expect(found.searchKey, 'run\nran\nбежать');
   });
 
   test('stores the variants of a word', () async {

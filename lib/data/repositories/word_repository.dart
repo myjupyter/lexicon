@@ -8,6 +8,7 @@ import '../../domain/models/word_cursor.dart';
 import '../../domain/models/word_group.dart';
 import '../../domain/models/word_variant.dart';
 import '../../utils/lookup_key.dart';
+import '../../utils/search_key.dart';
 import '../services/local_storage/app_database.dart';
 import 'orphan_contexts.dart';
 import 'run_rows.dart';
@@ -192,6 +193,13 @@ class WordRepository {
         : jsonEncode([for (final variant in word.variants) variant.toJson()]),
     modelId: word.modelId,
     createdAt: word.createdAt.millisecondsSinceEpoch,
+    searchKey: searchKey([
+      word.lemma,
+      word.enteredWord,
+      for (final group in word.groups)
+        for (final sense in group.senses ?? const <WordSense>[])
+          ...sense.translations,
+    ]),
   );
 
   Word _toWord(WordRow row) => Word(
