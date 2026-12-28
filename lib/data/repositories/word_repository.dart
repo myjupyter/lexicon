@@ -87,13 +87,13 @@ class WordRepository {
     required Language language,
     WordCursor? until,
     Set<String> categoryIds = const {},
+    String query = '',
   }) {
-    final query = _savedWords()
-      ..where(_isIn(language))
+    final select = _savedWords()
+      ..where(_matches(language, categoryIds, query))
       ..orderBy(_newestFirst);
-    if (categoryIds.isNotEmpty) query.where(_isInAny(categoryIds));
-    if (until != null) query.where(_isOlder(until).not());
-    return query.watch().map((rows) => rows.map(_toSavedWord).toList());
+    if (until != null) select.where(_isOlder(until).not());
+    return select.watch().map((rows) => rows.map(_toSavedWord).toList());
   }
 
   Future<WordCursor?> findPageEnd({
@@ -101,16 +101,16 @@ class WordRepository {
     required int pageSize,
     WordCursor? after,
     Set<String> categoryIds = const {},
+    String query = '',
   }) async {
     final words = _database.words;
-    final query = _database.selectOnly(words)
+    final select = _database.selectOnly(words)
       ..addColumns([words.createdAt, words.rowId])
-      ..where(_isIn(language))
+      ..where(_matches(language, categoryIds, query))
       ..orderBy(_newestFirst)
       ..limit(1, offset: pageSize - 1);
-    if (categoryIds.isNotEmpty) query.where(_isInAny(categoryIds));
-    if (after != null) query.where(_isOlder(after));
-    final row = await query.getSingleOrNull();
+    if (after != null) select.where(_isOlder(after));
+    final row = await select.getSingleOrNull();
     return row == null
         ? null
         : WordCursor(
@@ -119,12 +119,19 @@ class WordRepository {
           );
   }
 
-  Stream<int> watchCount(Language language) {
+  Stream<int> watchCount(Language language) =>
+      watchMatchingCount(language: language);
+
+  Stream<int> watchMatchingCount({
+    required Language language,
+    Set<String> categoryIds = const {},
+    String query = '',
+  }) {
     final count = _database.words.id.count();
-    final query = _database.selectOnly(_database.words)
+    final select = _database.selectOnly(_database.words)
       ..addColumns([count])
-      ..where(_isIn(language));
-    return query.watchSingle().map((row) => row.read(count)!);
+      ..where(_matches(language, categoryIds, query));
+    return select.watchSingle().map((row) => row.read(count)!);
   }
 
   List<OrderingTerm> get _newestFirst => [
@@ -132,8 +139,26 @@ class WordRepository {
     OrderingTerm.desc(_database.words.rowId),
   ];
 
+  Expression<bool> _matches(
+    Language language,
+    Set<String> categoryIds,
+    String query,
+  ) {
+    final text = foldForSearch(query.trim());
+    return Expression.and([
+      _isIn(language),
+      if (categoryIds.isNotEmpty) _isInAny(categoryIds),
+      if (text.isNotEmpty) _contains(text),
+    ]);
+  }
+
   Expression<bool> _isIn(Language language) =>
       _database.words.studiedLang.equals(language.code);
+
+  Expression<bool> _contains(String text) => FunctionCallExpression<int>(
+    'instr',
+    [_database.words.searchKey, Variable.withString(text)],
+  ).isBiggerThanValue(0);
 
   Expression<bool> _isInAny(Set<String> categoryIds) {
     final assignments = _database.wordCategories;
@@ -193,13 +218,7 @@ class WordRepository {
         : jsonEncode([for (final variant in word.variants) variant.toJson()]),
     modelId: word.modelId,
     createdAt: word.createdAt.millisecondsSinceEpoch,
-    searchKey: searchKey([
-      word.lemma,
-      word.enteredWord,
-      for (final group in word.groups)
-        for (final sense in group.senses ?? const <WordSense>[])
-          ...sense.translations,
-    ]),
+    searchKey: searchKey([word.lemma, word.enteredWord, ...word.translations]),
   );
 
   Word _toWord(WordRow row) => Word(

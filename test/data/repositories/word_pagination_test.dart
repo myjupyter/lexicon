@@ -101,4 +101,85 @@ void main() {
 
     await changes;
   });
+
+  Future<void> insertTranslated(String id, Language language) =>
+      words.insertWord(
+        Word(
+          id: id,
+          enteredWord: 'ran',
+          lemma: 'run-$id',
+          studiedLanguage: language,
+          nativeLanguage: Language.ru,
+          groups: russianRun().word.groups,
+          modelId: 'test-model',
+          createdAt: DateTime(2020),
+        ),
+      );
+
+  test('finds words by translation in the active language only', () async {
+    await insertTranslated('english', Language.en);
+    await insertTranslated('french', Language.fr);
+
+    final found = words.watchNewestFirst(language: Language.en, query: ' БЕГ ');
+
+    expect(ids(await found.first), ['english']);
+    expect(
+      await words.watchMatchingCount(language: Language.en, query: 'бег').first,
+      1,
+    );
+    expect(
+      await words
+          .watchMatchingCount(language: Language.en, query: 'двигаться')
+          .first,
+      0,
+    );
+  });
+
+  test('takes wildcard characters literally', () async {
+    for (final query in ['%', '_']) {
+      expect(
+        await words
+            .watchMatchingCount(language: Language.en, query: query)
+            .first,
+        0,
+      );
+    }
+  });
+
+  test('searches within the chosen categories', () async {
+    final food = await categories.create(language: Language.en, name: 'Food');
+    await categories.assign('1', food.id);
+
+    final found = words.watchNewestFirst(
+      language: Language.en,
+      categoryIds: {food.id},
+      query: 'word',
+    );
+
+    expect(ids(await found.first), ['1']);
+  });
+
+  test('pages hold only matching words', () async {
+    await insertTranslated('old', Language.en);
+    await insertTranslated('older', Language.en);
+
+    final first = await words.findPageEnd(
+      language: Language.en,
+      pageSize: 1,
+      query: 'бежать',
+    );
+    final second = await words.findPageEnd(
+      language: Language.en,
+      pageSize: 1,
+      after: first,
+      query: 'бежать',
+    );
+    final found = words.watchNewestFirst(
+      language: Language.en,
+      until: second,
+      query: 'бежать',
+    );
+
+    expect(ids(await found.first), ['older', 'old']);
+  });
 }

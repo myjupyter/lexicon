@@ -8,9 +8,9 @@
 
 ## 2. Queries and state
 
-- [ ] 2.1 Add the query to `findPageEnd`, `watchNewestFirst` and a matching-count stream, and update the fakes; verify with repository tests for translation match, category combination and paging
-- [ ] 2.2 Add `WordsSearchChanged`, `WordsViewReset`, the query in `WordsLoaded` and count-based `hasMore`; verify with bloc tests that reset clears both and `All words` keeps the search
-- [ ] 2.3 Run `flutter analyze` and `flutter test`, then commit: `feat: search words in the list`
+- [x] 2.1 Add the query to `findPageEnd`, `watchNewestFirst` and a matching-count stream, and update the fakes; verify with repository tests for translation match, category combination and paging
+- [x] 2.2 Add `WordsSearchChanged`, `WordsViewReset`, the query in `WordsLoaded` and count-based `hasMore`; verify with bloc tests that reset clears both and `All words` keeps the search
+- [x] 2.3 Run `flutter analyze` and `flutter test`, then commit: `feat: search words in the list`
 
 ## 3. Words screen
 

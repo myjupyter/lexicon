@@ -35,6 +35,12 @@ class Word {
 
   String get headword => lemma ?? enteredWord;
 
+  Iterable<String> get translations => [
+    for (final group in groups)
+      for (final sense in group.senses ?? const <WordSense>[])
+        ...sense.translations,
+  ];
+
   bool get wasEnteredDifferently =>
       enteredWord.toLowerCase() != headword.toLowerCase();
 

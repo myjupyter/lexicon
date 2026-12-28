@@ -37,6 +37,7 @@ import 'package:lexicon/domain/use_cases/practice/gaps/gap_preparation.dart';
 import 'package:lexicon/domain/use_cases/practice/review/review_pipeline.dart';
 import 'package:lexicon/domain/use_cases/practice/review/reviews.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
+import 'package:lexicon/utils/search_key.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'memory_pipeline_store.dart';
@@ -198,9 +199,10 @@ class FakeWordRepository extends Fake implements WordRepository {
     required Language language,
     WordCursor? until,
     Set<String> categoryIds = const {},
+    String query = '',
   }) => _watch(
     () => [
-      for (final saved in _matching(language, categoryIds))
+      for (final saved in _matching(language, categoryIds, query))
         if (until == null || _rowIds[saved.word.id]! >= until.rowId) saved,
     ],
   );
@@ -211,8 +213,9 @@ class FakeWordRepository extends Fake implements WordRepository {
     required int pageSize,
     WordCursor? after,
     Set<String> categoryIds = const {},
+    String query = '',
   }) async {
-    final end = _matching(language, categoryIds)
+    final end = _matching(language, categoryIds, query)
         .where(
           (saved) => after == null || _rowIds[saved.word.id]! < after.rowId,
         )
@@ -225,18 +228,33 @@ class FakeWordRepository extends Fake implements WordRepository {
 
   @override
   Stream<int> watchCount(Language language) =>
-      _watch(() => _matching(language, const {}).length);
+      watchMatchingCount(language: language);
 
-  Iterable<SavedWord> _matching(Language language, Set<String> categoryIds) =>
-      words.where(
-        (saved) =>
-            saved.word.studiedLanguage == language &&
-            (categoryIds.isEmpty ||
-                (categories?.assignments[saved.word.id]?.any(
-                      categoryIds.contains,
-                    ) ??
-                    false)),
-      );
+  @override
+  Stream<int> watchMatchingCount({
+    required Language language,
+    Set<String> categoryIds = const {},
+    String query = '',
+  }) => _watch(() => _matching(language, categoryIds, query).length);
+
+  Iterable<SavedWord> _matching(
+    Language language,
+    Set<String> categoryIds,
+    String query,
+  ) => words.where(
+    (saved) =>
+        saved.word.studiedLanguage == language &&
+        (categoryIds.isEmpty ||
+            (categories?.assignments[saved.word.id]?.any(
+                  categoryIds.contains,
+                ) ??
+                false)) &&
+        searchKey([
+          saved.word.lemma,
+          saved.word.enteredWord,
+          ...saved.word.translations,
+        ]).contains(foldForSearch(query.trim())),
+  );
 
   @override
   Future<List<Word>> findByLanguage(Language language) async => [
