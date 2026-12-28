@@ -80,6 +80,8 @@ flutter:
 
   assets:
     - assets/images/
+    # Public IDs only: checked before an Apple sign-in.
+    - config/app.env
 
   # To add assets to your application, add an assets section, like this:
   # assets:

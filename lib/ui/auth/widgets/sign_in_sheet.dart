@@ -22,7 +22,10 @@ class _SignInSheet extends StatelessWidget {
     final theme = Theme.of(context);
     return BlocConsumer<AccountBloc, AccountState>(
       listenWhen: (_, state) => state.status == AccountStatus.signedIn,
-      listener: (context, _) => Navigator.pop(context),
+      listener: (context, _) {
+        // A sheet that is already closing must not pop the screen below it.
+        if (ModalRoute.of(context)?.isCurrent ?? false) Navigator.pop(context);
+      },
       builder: (context, state) => SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         child: Column(

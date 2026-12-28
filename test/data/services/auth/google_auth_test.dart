@@ -86,6 +86,13 @@ void main() {
     await expectLater(GoogleAuth(google).signOut(), completes);
   });
 
+  test('does not reach the provider without a configured client', () async {
+    final auth = GoogleAuth(google, isConfigured: () async => false);
+
+    await expectLater(auth.signIn(), throwsA(isA<SignInFailed>()));
+    verifyNever(() => google.authenticate());
+  });
+
   test('unsupported platforms cannot sign in', () async {
     const auth = UnsupportedAuth();
 

@@ -16,6 +16,7 @@ import '../domain/use_cases/practice/gaps/gap_preparation.dart';
 import '../domain/use_cases/practice/review/reviews.dart';
 import '../domain/use_cases/word_queue.dart';
 import 'app/view_models/app_bloc.dart';
+import 'auth/view_models/account_bloc.dart';
 import 'core/theme.dart';
 import 'languages/view_models/languages_bloc.dart';
 import 'languages/widgets/language_selection_screen.dart';
@@ -105,12 +106,20 @@ class _LexiconAppState extends State<LexiconApp> {
         RepositoryProvider.value(value: widget.reminders),
         RepositoryProvider.value(value: widget.gapPreparation),
         RepositoryProvider.value(value: widget.languageRepository),
-        RepositoryProvider.value(value: widget.authRepository),
       ],
-      child: BlocProvider(
-        create: (_) =>
-            LanguagesBloc(widget.languageRepository)
-              ..add(const LanguagesRequested()),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) =>
+                LanguagesBloc(widget.languageRepository)
+                  ..add(const LanguagesRequested()),
+          ),
+          // Above the screens, so a sign-in outlives the screen that began it.
+          BlocProvider(
+            create: (_) =>
+                AccountBloc(widget.authRepository)..add(const AccountOpened()),
+          ),
+        ],
         child: BlocListener<AppBloc, AppState>(
           bloc: _app,
           listener: _openPractice,

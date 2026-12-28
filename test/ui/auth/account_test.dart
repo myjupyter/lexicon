@@ -118,14 +118,41 @@ void main() {
   });
 
   group('AccountSection', () {
+    Future<void> openSettings(WidgetTester tester) async {
+      await tester.tap(find.text('Open settings'));
+      await tester.pumpAndSettle();
+    }
+
+    /// Starts a sign-in that stays pending and closes the sign-in window.
+    Future<void> dismissPendingSignIn(WidgetTester tester) async {
+      gateway.signInGate = Completer<void>();
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continue with Google'));
+      await tester.pump();
+      await tester.tapAt(const Offset(10, 10));
+    }
+
     Future<void> pumpSection(WidgetTester tester) async {
       await tester.pumpWidget(
-        RepositoryProvider.value(
-          value: repository,
-          child: const MaterialApp(home: Scaffold(body: AccountSection())),
+        BlocProvider(
+          create: (_) => AccountBloc(repository)..add(const AccountOpened()),
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const Scaffold(body: AccountSection()),
+                  ),
+                ),
+                child: const Text('Open settings'),
+              ),
+            ),
+          ),
         ),
       );
-      await tester.pumpAndSettle();
+      await openSettings(tester);
     }
 
     Future<void> openSignIn(WidgetTester tester) async {
@@ -214,6 +241,40 @@ void main() {
       await openSignIn(tester);
 
       expect(find.text(failure), findsNothing);
+    });
+
+    testWidgets('keeps the screen when sign-in ends as the window closes', (
+      tester,
+    ) async {
+      await pumpSection(tester);
+      await dismissPendingSignIn(tester);
+      await tester.pump(const Duration(milliseconds: 50));
+
+      gateway.signInGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('ada@example.org'), findsOneWidget);
+    });
+
+    testWidgets('keeps a pending sign-in after leaving the screen', (
+      tester,
+    ) async {
+      await pumpSection(tester);
+      await dismissPendingSignIn(tester);
+      await tester.pump(const Duration(seconds: 1));
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pump(const Duration(seconds: 1));
+
+      // The spinner never settles, so the route transition is pumped by hand.
+      await tester.tap(find.text('Open settings'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      gateway.signInGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('ada@example.org'), findsOneWidget);
+      expect(gateway.signInCount, 1);
     });
 
     testWidgets('is hidden on unsupported platforms', (tester) async {

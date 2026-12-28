@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
@@ -16,6 +17,7 @@ import '../data/repositories/practice_repository.dart';
 import '../data/repositories/reminder_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
+import '../data/services/auth/apple_client_config.dart';
 import '../data/services/auth/google_auth.dart';
 import '../data/services/auth/unsupported_auth.dart';
 import '../data/services/local_storage/app_database.dart';
@@ -181,9 +183,14 @@ LexiconApp buildApp() {
 AuthGateway _authGateway() {
   if (kIsWeb) return const UnsupportedAuth();
   return switch (defaultTargetPlatform) {
-    TargetPlatform.android ||
-    TargetPlatform.iOS ||
-    TargetPlatform.macOS => GoogleAuth(GoogleSignIn.instance),
+    TargetPlatform.android => GoogleAuth(GoogleSignIn.instance),
+    TargetPlatform.iOS => _appleAuth('IOS'),
+    TargetPlatform.macOS => _appleAuth('MACOS'),
     _ => const UnsupportedAuth(),
   };
 }
+
+AuthGateway _appleAuth(String platform) => GoogleAuth(
+  GoogleSignIn.instance,
+  isConfigured: () => hasAppleClient(rootBundle, platform),
+);

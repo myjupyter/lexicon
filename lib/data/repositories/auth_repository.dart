@@ -14,7 +14,16 @@ class AuthRepository {
 
   bool get isSupported => _gateway.isSupported;
 
+  /// An account that cannot be read counts as signed out.
   Future<AuthAccount?> account() async {
+    try {
+      return await _readAccount();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<AuthAccount?> _readAccount() async {
     final stored = await _preferences.getString(_accountEntry);
     if (stored == null) return null;
     final json = jsonDecode(stored) as Map<String, dynamic>;
@@ -28,15 +37,19 @@ class AuthRepository {
 
   Future<AuthAccount> signIn() async {
     final account = await _gateway.signIn();
-    await _preferences.setString(
-      _accountEntry,
-      jsonEncode({
-        'id': account.id,
-        'email': account.email,
-        'name': account.name,
-        'photoUrl': account.photoUrl,
-      }),
-    );
+    try {
+      await _preferences.setString(
+        _accountEntry,
+        jsonEncode({
+          'id': account.id,
+          'email': account.email,
+          'name': account.name,
+          'photoUrl': account.photoUrl,
+        }),
+      );
+    } catch (_) {
+      throw const SignInFailed();
+    }
     return account;
   }
 

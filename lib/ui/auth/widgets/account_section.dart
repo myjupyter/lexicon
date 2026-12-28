@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/repositories/auth_repository.dart';
 import '../../../domain/models/auth.dart';
 import '../../core/section_title.dart';
 import '../view_models/account_bloc.dart';
@@ -13,28 +12,23 @@ class AccountSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) =>
-          AccountBloc(context.read<AuthRepository>())
-            ..add(const AccountOpened()),
-      child: BlocBuilder<AccountBloc, AccountState>(
-        builder: (context, state) {
-          if (!context.read<AccountBloc>().isSupported) {
-            return const SizedBox.shrink();
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SectionTitle('Account'),
-              switch (state.account) {
-                final account? => _SignedIn(account: account),
-                null => _SignedOut(status: state.status),
-              },
-              const Divider(),
-            ],
-          );
-        },
-      ),
+    return BlocBuilder<AccountBloc, AccountState>(
+      builder: (context, state) {
+        if (!context.read<AccountBloc>().isSupported) {
+          return const SizedBox.shrink();
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SectionTitle('Account'),
+            switch (state.account) {
+              final account? => _SignedIn(account: account),
+              null => _SignedOut(status: state.status),
+            },
+            const Divider(),
+          ],
+        );
+      },
     );
   }
 }

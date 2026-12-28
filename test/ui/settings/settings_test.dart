@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/ui/auth/view_models/account_bloc.dart';
 import 'package:lexicon/ui/settings/view_models/settings_bloc.dart';
 import 'package:lexicon/ui/settings/widgets/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,12 +51,13 @@ void main() {
   group('SettingsScreen', () {
     Future<void> openSettings(WidgetTester tester) async {
       await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: [
-            RepositoryProvider.value(value: service),
-            RepositoryProvider.value(value: fakeAuthRepository()),
-          ],
-          child: MaterialApp(onGenerateRoute: (_) => SettingsScreen.route()),
+        RepositoryProvider.value(
+          value: service,
+          child: BlocProvider(
+            create: (_) =>
+                AccountBloc(fakeAuthRepository())..add(const AccountOpened()),
+            child: MaterialApp(onGenerateRoute: (_) => SettingsScreen.route()),
+          ),
         ),
       );
       await tester.pumpAndSettle();

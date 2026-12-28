@@ -112,7 +112,7 @@ Write plain `KEY=VALUE` lines without quotes, spaces or comments. The file is tr
 ## 5. Check
 
 1. Stop the app and run it again with `flutter run`: hot reload does not pick up these values.
-2. Open **Settings** and tap **Sign in with Google**.
+2. Open **Settings**, tap **Sign in**, then **Continue with Google**.
 3. Pick a test user account. The account section shows your email.
 
 ## Common errors
@@ -124,7 +124,7 @@ A debug build prints the provider error to the log in a line starting with `Goog
 | Android: the window closes after you pick an account, no message  | The SHA-1 or package name of the Android client does not match, or the Web client ID is wrong.           |
 | Android: sign-in fails at once                                    | `GOOGLE_WEB_CLIENT_ID` is empty.                                                                        |
 | Google shows "access blocked"                                     | The account is not a test user.                                                                         |
-| iOS or macOS: sign-in fails or the app closes                     | The client ID or URL scheme is empty or belongs to another client.                                       |
+| iOS or macOS: sign-in fails                                       | The client ID or URL scheme is empty or belongs to another client.                                       |
 
 ## Questions and answers
 

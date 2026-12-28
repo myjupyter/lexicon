@@ -4,9 +4,10 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../../../domain/models/auth.dart';
 
 class GoogleAuth implements AuthGateway {
-  GoogleAuth(this._google);
+  GoogleAuth(this._google, {this._isConfigured});
 
   final GoogleSignIn _google;
+  final Future<bool> Function()? _isConfigured;
   Future<void>? _initialization;
 
   @override
@@ -15,6 +16,9 @@ class GoogleAuth implements AuthGateway {
   @override
   Future<AuthAccount> signIn() async {
     try {
+      if (!(await _isConfigured?.call() ?? true)) {
+        throw StateError('No client ID or URL scheme in config/app.env');
+      }
       await _initialize();
       final account = await _google.authenticate();
       return AuthAccount(

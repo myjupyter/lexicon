@@ -45,6 +45,23 @@ void main() {
     });
   }
 
+  for (final stored in ['not json', '[]', '{"id":1}']) {
+    test('reads $stored as signed out', () async {
+      preferences.values['account'] = stored;
+
+      expect(await createRepository().account(), isNull);
+    });
+  }
+
+  test('fails sign-in when the account cannot be stored', () async {
+    final repository = fakeAuthRepository(
+      gateway: gateway,
+      preferences: _ReadOnlyPreferences(),
+    );
+
+    await expectLater(repository.signIn(), throwsA(isA<SignInFailed>()));
+  });
+
   test('sign-out forgets only the account', () async {
     preferences.values['native_lang'] = 'en';
     final repository = createRepository();
@@ -55,4 +72,9 @@ void main() {
     expect(gateway.signOutCount, 1);
     expect(preferences.values, {'native_lang': 'en'});
   });
+}
+
+class _ReadOnlyPreferences extends FakePreferences {
+  @override
+  Future<void> setString(String key, String value) async => throw Exception();
 }
