@@ -96,6 +96,14 @@ void main() {
     );
 
     blocTest(
+      'forgets an old failure when sign-in is opened again',
+      build: () => AccountBloc(repository),
+      seed: () => const AccountState(AccountStatus.signInFailed),
+      act: (bloc) => bloc.add(const SignInOpened()),
+      expect: () => [signedOut],
+    );
+
+    blocTest(
       'signs out and keeps other local data',
       setUp: () async {
         preferences.values['native_lang'] = 'en';
@@ -120,45 +128,92 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('signs in and out', (tester) async {
-      await pumpSection(tester);
-      expect(find.text('Account'), findsOneWidget);
-      expect(find.text('Sign out'), findsNothing);
+    Future<void> openSignIn(WidgetTester tester) async {
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
+    }
 
+    Future<void> chooseGoogle(WidgetTester tester) async {
       await tester.tap(find.text('Sign in with Google'));
       await tester.pumpAndSettle();
+    }
 
+    NetworkImage? photo(WidgetTester tester) =>
+        tester.widget<CircleAvatar>(find.byType(CircleAvatar)).foregroundImage
+            as NetworkImage?;
+
+    testWidgets('offers the sign-in methods under the app name', (
+      tester,
+    ) async {
+      await pumpSection(tester);
+      expect(photo(tester), isNull);
+      expect(find.text('Sign in with Google'), findsNothing);
+
+      await openSignIn(tester);
+
+      expect(find.byType(FlutterLogo), findsOneWidget);
+      expect(find.text('Lexicon'), findsOneWidget);
+      expect(find.text('Sign in with Google'), findsOneWidget);
+      expect(gateway.signInCount, 0);
+    });
+
+    testWidgets('signs in and out', (tester) async {
+      await pumpSection(tester);
+      await openSignIn(tester);
+
+      await chooseGoogle(tester);
+
+      expect(find.text('Lexicon'), findsNothing);
       expect(find.text('Ada Lovelace'), findsOneWidget);
       expect(find.text('ada@example.org'), findsOneWidget);
+      expect(photo(tester)?.url, sampleAccount.photoUrl);
 
       await tester.tap(find.text('Sign out'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Sign in with Google'), findsOneWidget);
+      expect(find.text('Sign in'), findsOneWidget);
       expect(find.text('ada@example.org'), findsNothing);
+      expect(photo(tester), isNull);
     });
 
-    testWidgets('shows the email of an account without a name', (tester) async {
+    testWidgets('shows an account without a name or photo', (tester) async {
       gateway.account = const AuthAccount(id: '2', email: 'b@example.org');
       await repository.signIn();
 
       await pumpSection(tester);
 
       expect(find.text('b@example.org'), findsOneWidget);
-      expect(find.text('Sign out'), findsOneWidget);
+      expect(find.byIcon(Icons.person_outline), findsOneWidget);
+      expect(photo(tester), isNull);
     });
 
-    testWidgets('tells that sign-in failed', (tester) async {
+    testWidgets('stays open without an error when cancelled', (tester) async {
+      gateway.failure = const SignInCancelled();
+      await pumpSection(tester);
+      await openSignIn(tester);
+
+      await chooseGoogle(tester);
+
+      expect(find.text('Lexicon'), findsOneWidget);
+      expect(find.textContaining('failed'), findsNothing);
+    });
+
+    testWidgets('tells that sign-in failed until it is reopened', (
+      tester,
+    ) async {
+      const failure = 'Sign-in failed. Check the connection and try again.';
       gateway.failure = const SignInFailed();
       await pumpSection(tester);
+      await openSignIn(tester);
 
-      await tester.tap(find.text('Sign in with Google'));
+      await chooseGoogle(tester);
+      expect(find.text(failure), findsOneWidget);
+
+      await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
+      await openSignIn(tester);
 
-      expect(
-        find.text('Sign-in failed. Check the connection and try again.'),
-        findsOneWidget,
-      );
+      expect(find.text(failure), findsNothing);
     });
 
     testWidgets('is hidden on unsupported platforms', (tester) async {
@@ -169,7 +224,7 @@ void main() {
       await pumpSection(tester);
 
       expect(find.text('Account'), findsNothing);
-      expect(find.text('Sign in with Google'), findsNothing);
+      expect(find.text('Sign in'), findsNothing);
     });
   });
 }

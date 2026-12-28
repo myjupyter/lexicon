@@ -65,7 +65,7 @@ void main() {
       tester,
     ) async {
       await openSettings(tester);
-      expect(find.text('Sign in with Google'), findsOneWidget);
+      expect(find.text('Sign in'), findsOneWidget);
       expect(find.text('Native language'), findsOneWidget);
       expect(find.text('Studied language'), findsNothing);
       expect(find.text('Not set'), findsNothing);

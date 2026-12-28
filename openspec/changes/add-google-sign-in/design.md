@@ -27,7 +27,7 @@ abstract interface class AuthGateway {
 }
 ```
 
-`AuthAccount` holds id, email and an optional name. Errors are a sealed `AuthException`: `SignInCancelled`, `SignInFailed`. No use case: the bloc uses the repository directly.
+`AuthAccount` holds id, email, an optional name and an optional photo URL. Errors are a sealed `AuthException`: `SignInCancelled`, `SignInFailed`. No use case: the bloc uses the repository directly.
 
 `google_sign_in` 7 has no network error code, so there is no separate offline error.
 
@@ -36,6 +36,12 @@ abstract interface class AuthGateway {
 `AuthRepository` stores `AuthAccount` in `SharedPreferencesAsync` and reads it on launch. The provider is not called on launch.
 
 Alternative: the SDK's lightweight authentication on launch. Rejected for now: it may show UI and depends on the platform. Drive will need it to obtain tokens; the gateway grows then.
+
+### Sign-in window and photo
+
+The window uses the existing adaptive modal and the `AccountBloc` of the settings screen. It shows the Flutter logo until the app has its own.
+
+The photo is loaded from its URL and not stored on the device, so an empty avatar is shown offline. A disk cache would need another dependency.
 
 ### Package
 

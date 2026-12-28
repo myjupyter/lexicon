@@ -19,6 +19,7 @@ void main() {
     when(() => account.id).thenReturn('1');
     when(() => account.email).thenReturn('ada@example.org');
     when(() => account.displayName).thenReturn('Ada Lovelace');
+    when(() => account.photoUrl).thenReturn('https://example.org/ada.png');
     when(() => google.initialize()).thenAnswer((_) async {});
     when(() => google.authenticate()).thenAnswer((_) async => account);
     when(() => google.signOut()).thenAnswer((_) async {});
@@ -31,6 +32,7 @@ void main() {
         id: '1',
         email: 'ada@example.org',
         name: 'Ada Lovelace',
+        photoUrl: 'https://example.org/ada.png',
       ),
     );
     verify(() => google.authenticate()).called(1);

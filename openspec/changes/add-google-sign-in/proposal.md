@@ -6,7 +6,7 @@ Users will sync their data between their own devices through Google Drive. That 
 
 ## What Changes
 
-- Add an "Account" section to Settings: sign in with Google, see the signed-in account, sign out.
+- Add an "Account" section to Settings: sign in through a window listing the sign-in methods (Google for now), see the signed-in account with its photo, sign out.
 - Remember the signed-in account across launches, including offline.
 - Signing in stays optional. Every existing feature works without an account.
 - Introduce a provider-neutral authentication interface; Google is its first implementation.

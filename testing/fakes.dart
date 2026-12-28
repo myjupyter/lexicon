@@ -46,6 +46,7 @@ const sampleAccount = AuthAccount(
   id: '1',
   email: 'ada@example.org',
   name: 'Ada Lovelace',
+  photoUrl: 'https://example.org/ada.png',
 );
 
 class FakeAuthGateway implements AuthGateway {

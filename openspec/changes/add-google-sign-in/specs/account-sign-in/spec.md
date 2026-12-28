@@ -11,18 +11,25 @@ The system SHALL show an "Account" section on the settings screen on Android, iO
 
 #### Scenario: Supported platform, signed out
 - **WHEN** a signed-out user opens settings on Android, iOS or macOS
-- **THEN** a "Sign in with Google" action is shown
+- **THEN** an empty avatar and a "Sign in" action are shown
 
 #### Scenario: Unsupported platform
 - **WHEN** the user opens settings on another platform
 - **THEN** no account section is shown
 
+### Requirement: Sign-in methods
+The system SHALL open a window with the app name, a logo and the available sign-in methods when the user chooses to sign in. Google is the only method for now.
+
+#### Scenario: Choosing to sign in
+- **WHEN** a signed-out user taps "Sign in"
+- **THEN** a window shows "Lexicon", a logo and a "Sign in with Google" action
+
 ### Requirement: Sign in
-The system SHALL let the user sign in with a Google account and SHALL then show that account's email, and its name when the account has one.
+The system SHALL let the user sign in with a Google account and SHALL then show that account's email, its name when the account has one, and its photo. It SHALL show an empty avatar when there is no photo or it cannot be loaded.
 
 #### Scenario: Successful sign-in
 - **WHEN** the user completes Google sign-in
-- **THEN** the account section shows the account and a "Sign out" action
+- **THEN** the window closes and the account section shows the account and a "Sign out" action
 
 #### Scenario: Cancelled
 - **WHEN** the user closes the sign-in window
@@ -48,7 +55,7 @@ The system SHALL let the user sign out. Signing out SHALL NOT delete or change w
 
 #### Scenario: Sign out
 - **WHEN** the user signs out
-- **THEN** the account section shows "Sign in with Google" and all local data remains
+- **THEN** the account section shows "Sign in" and all local data remains
 
 ### Requirement: Sign-in is optional
 The system SHALL keep every feature other than the account section usable without signing in.

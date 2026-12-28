@@ -5,6 +5,8 @@ import '../../../data/repositories/auth_repository.dart';
 import '../../../domain/models/auth.dart';
 import '../../core/section_title.dart';
 import '../view_models/account_bloc.dart';
+import 'account_avatar.dart';
+import 'sign_in_sheet.dart';
 
 class AccountSection extends StatelessWidget {
   const AccountSection({super.key});
@@ -47,14 +49,8 @@ class _SignedOut extends StatelessWidget {
     final isBusy =
         status == AccountStatus.loading || status == AccountStatus.signingIn;
     return ListTile(
-      leading: const Icon(Icons.login),
-      title: const Text('Sign in with Google'),
-      subtitle: status == AccountStatus.signInFailed
-          ? Text(
-              'Sign-in failed. Check the connection and try again.',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            )
-          : null,
+      leading: const AccountAvatar(),
+      title: const Text('Sign in'),
       trailing: isBusy
           ? const SizedBox.square(
               dimension: 24,
@@ -62,7 +58,7 @@ class _SignedOut extends StatelessWidget {
             )
           : null,
       enabled: !isBusy,
-      onTap: () => context.read<AccountBloc>().add(const SignInRequested()),
+      onTap: () => showSignInSheet(context),
     );
   }
 }
@@ -76,7 +72,7 @@ class _SignedIn extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = account.name;
     return ListTile(
-      leading: const Icon(Icons.account_circle_outlined),
+      leading: AccountAvatar(photoUrl: account.photoUrl),
       title: Text(name ?? account.email),
       subtitle: name == null ? null : Text(account.email),
       trailing: TextButton(

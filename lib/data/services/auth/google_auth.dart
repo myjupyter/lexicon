@@ -21,6 +21,7 @@ class GoogleAuth implements AuthGateway {
         id: account.id,
         email: account.email,
         name: account.displayName,
+        photoUrl: account.photoUrl,
       );
     } catch (error) {
       _log(error);

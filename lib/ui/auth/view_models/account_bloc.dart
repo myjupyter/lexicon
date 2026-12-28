@@ -12,6 +12,10 @@ final class AccountOpened extends AccountEvent {
   const AccountOpened();
 }
 
+final class SignInOpened extends AccountEvent {
+  const SignInOpened();
+}
+
 final class SignInRequested extends AccountEvent {
   const SignInRequested();
 }
@@ -42,6 +46,7 @@ class AccountState {
 class AccountBloc extends Bloc<AccountEvent, AccountState> {
   AccountBloc(this._auth) : super(const AccountState(AccountStatus.loading)) {
     on<AccountOpened>(_onOpened);
+    on<SignInOpened>(_onSignInOpened);
     on<SignInRequested>(_onSignInRequested);
     on<SignOutRequested>(_onSignOutRequested);
   }
@@ -61,6 +66,12 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
           ? const AccountState(AccountStatus.signedOut)
           : AccountState(AccountStatus.signedIn, account: account),
     );
+  }
+
+  void _onSignInOpened(SignInOpened event, Emitter<AccountState> emit) {
+    if (state.status == AccountStatus.signInFailed) {
+      emit(const AccountState(AccountStatus.signedOut));
+    }
   }
 
   Future<void> _onSignInRequested(

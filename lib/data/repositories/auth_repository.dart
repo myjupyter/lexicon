@@ -22,6 +22,7 @@ class AuthRepository {
       id: json['id'] as String,
       email: json['email'] as String,
       name: json['name'] as String?,
+      photoUrl: json['photoUrl'] as String?,
     );
   }
 
@@ -33,6 +34,7 @@ class AuthRepository {
         'id': account.id,
         'email': account.email,
         'name': account.name,
+        'photoUrl': account.photoUrl,
       }),
     );
     return account;
