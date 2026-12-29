@@ -24,6 +24,10 @@ final class FromTextEdited extends FromTextEvent {
   final String text;
 }
 
+final class FromTextCleared extends FromTextEvent {
+  const FromTextCleared();
+}
+
 final class FromTextConfirmed extends FromTextEvent {
   const FromTextConfirmed(this.text);
 
@@ -163,6 +167,7 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
   }) : super(const FromTextEntering()) {
     on<FromTextOpened>(_onOpened);
     on<FromTextEdited>(_onEdited);
+    on<FromTextCleared>(_onCleared);
     on<FromTextConfirmed>(_onConfirmed);
     on<FromTextBackRequested>(_onBackRequested);
     on<FromTextTranslationRetried>(_onTranslationRetried);
@@ -265,6 +270,14 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
     if (state is! FromTextEntering) return;
     _hasInput = true;
     _fieldText = event.text;
+    _keepDraft(state);
+  }
+
+  void _onCleared(FromTextCleared event, Emitter<FromTextState> emit) {
+    if (state is! FromTextEntering) return;
+    _hasInput = true;
+    _fieldText = '';
+    _leftSelection = null;
     _keepDraft(state);
   }
 

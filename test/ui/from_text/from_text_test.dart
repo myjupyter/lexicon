@@ -573,6 +573,24 @@ void main() {
       expect(find.text(sentence), findsOneWidget);
     });
 
+    testWidgets('clears the text and its draft', (tester) async {
+      await open(tester);
+      expect(find.byTooltip('Clear text'), findsNothing);
+      await confirm(tester);
+      await addItem(tester, ['gave']);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Clear text'));
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Clear text'), findsNothing);
+      expect(find.text(sentence), findsNothing);
+      expect(await drafts.textDraft(Language.en), const TextDraft());
+      await confirm(tester);
+      expect(find.text('Nothing selected yet'), findsOneWidget);
+    });
+
     testWidgets('keeps many chips in one row', (tester) async {
       await open(tester);
       final words = [for (var i = 0; i < 12; i++) 'word$i'];
