@@ -315,10 +315,11 @@ void main() {
     expect(card.center.dx, 640);
     expect(tester.getRect(find.byTooltip('More')).right, greaterThan(1200));
 
-    final headword = tester.getTopLeft(find.text('run'));
+    final entered = find.text('Entered as “ran”');
+    final before = tester.getTopLeft(entered);
     await tester.dragFrom(const Offset(100, 250), const Offset(0, -100));
     await tester.pumpAndSettle();
-    expect(tester.getTopLeft(find.text('run')).dy, lessThan(headword.dy));
+    expect(tester.getTopLeft(entered).dy, lessThan(before.dy));
   });
 
   testWidgets('fills a phone window with the card', (tester) async {
@@ -329,6 +330,32 @@ void main() {
     expect(card.left, 16);
     expect(card.right, 374);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows the headword in the app bar while scrolled past it', (
+    tester,
+  ) async {
+    useWindow(tester, 390, height: 300);
+    await openWord(tester, 'run');
+    final inBar = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.text('run'),
+    );
+    Color? barColor() =>
+        tester.widget<AppBar>(find.byType(AppBar)).backgroundColor;
+    final colors = Theme.of(tester.element(find.byType(AppBar))).colorScheme;
+    expect(inBar, findsNothing);
+    expect(barColor(), colors.surface);
+
+    await tester.drag(find.text('US'), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(inBar, findsOneWidget);
+    expect(barColor(), colors.secondaryContainer);
+
+    await tester.dragFrom(const Offset(8, 100), const Offset(0, 500));
+    await tester.pumpAndSettle();
+    expect(inBar, findsNothing);
+    expect(barColor(), colors.surface);
   });
 
   testWidgets('names a single part of speech without tabs', (tester) async {

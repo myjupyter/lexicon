@@ -63,6 +63,16 @@ const _tabLabelStyle = TextStyle(
   fontWeight: FontWeight.w800,
 );
 
+extension HeadwordStyle on ThemeData {
+  TextStyle? get headwordStyle => textTheme.headlineMedium?.copyWith(
+    fontSize: 32,
+    fontWeight: FontWeight.w800,
+  );
+
+  TextStyle? get barTitleStyle =>
+      textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w800);
+}
+
 extension TranslationStyle on ThemeData {
   TextStyle? get translationStyle =>
       textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant);
