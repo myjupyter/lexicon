@@ -15,6 +15,7 @@ import 'package:lexicon/domain/models/notification_gateway.dart';
 import 'package:lexicon/domain/use_cases/practice/reminders.dart';
 import 'package:lexicon/domain/models/auth.dart';
 import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/domain/models/emoji_catalog.dart';
 import 'package:lexicon/domain/models/json_schema.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
@@ -765,3 +766,23 @@ GapPreparation fakePreparation({
     ),
   );
 }
+
+class FakeEmojiCatalog implements EmojiCatalog {
+  FakeEmojiCatalog([List<EmojiEntry>? entries])
+    : entries = entries ?? sampleEmoji();
+
+  final List<EmojiEntry> entries;
+
+  @override
+  Future<List<EmojiEntry>> load() async => entries;
+}
+
+List<EmojiEntry> sampleEmoji() => [
+  EmojiEntry('✈️', ['airplane', 'travel', 'самолет']),
+  EmojiEntry('🧳', ['luggage', 'travel', 'чемодан', 'путешествие']),
+  EmojiEntry('🗺️', ['map', 'world', 'карта']),
+  EmojiEntry('📚', ['books', 'книги']),
+  EmojiEntry('🏠', ['house', 'home', 'дом']),
+  EmojiEntry('🍎', ['apple', 'fruit', 'яблоко']),
+  EmojiEntry('🦖', ['dinosaur', 'динозавр']),
+];
