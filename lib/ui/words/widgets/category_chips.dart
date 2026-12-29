@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/category.dart';
+import '../../core/theme.dart';
 import '../../core/window_width.dart';
 import '../view_models/words_bloc.dart';
 
@@ -13,61 +14,104 @@ class CategoryChips extends StatelessWidget {
     required this.tags,
     required this.chosen,
     required this.matchEvery,
+    required this.onOpenCategories,
   });
 
   final List<Category> tags;
   final List<Category> chosen;
   final bool matchEvery;
+  final VoidCallback onOpenCategories;
 
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<WordsBloc>();
-    final side = isWideWindow(context) ? 32.0 : 16.0;
+    final isWide = isWideWindow(context);
+    final side = isWide ? 32.0 : 16.0;
     final canChooseMode = chosen.length > 1;
-    return Row(
-      children: [
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ScrollConfiguration(
-              behavior: ScrollConfiguration.of(context).copyWith(
-                dragDevices: PointerDeviceKind.values.toSet(),
-                scrollbars: false,
+    final mode = _MatchModeSwitch(matchEvery: matchEvery);
+    final chips = Expanded(
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(
+          dragDevices: PointerDeviceKind.values.toSet(),
+          scrollbars: false,
+        ),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            spacing: 8,
+            children: [
+              _Chip(
+                label: 'All',
+                isSelected: chosen.isEmpty,
+                onTap: () => bloc.add(const WordsAllShown()),
               ),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsetsDirectional.only(
-                  start: side,
-                  end: canChooseMode ? 8 : side,
-                  top: 4,
-                  bottom: 4,
+              for (final category in tags)
+                _Chip(
+                  label: category.label,
+                  isSelected: chosen.contains(category),
+                  onTap: () => bloc.add(WordsFilterToggled(category.id)),
                 ),
-                child: Row(
-                  spacing: 8,
-                  children: [
-                    _Chip(
-                      label: 'All',
-                      isSelected: chosen.isEmpty,
-                      onTap: () => bloc.add(const WordsAllShown()),
-                    ),
-                    for (final category in tags)
-                      _Chip(
-                        label: category.label,
-                        isSelected: chosen.contains(category),
-                        onTap: () => bloc.add(WordsFilterToggled(category.id)),
-                      ),
-                  ],
-                ),
-              ),
-            ),
+            ],
           ),
         ),
-        if (canChooseMode)
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: side),
-            child: _MatchModeSwitch(matchEvery: matchEvery),
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: side, vertical: 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          Row(
+            children: [
+              _CategoriesButton(
+                count: tags.length,
+                onPressed: onOpenCategories,
+              ),
+              chips,
+              if (isWide && canChooseMode) mode,
+            ],
           ),
-      ],
+          if (!isWide && canChooseMode)
+            Align(alignment: AlignmentDirectional.centerEnd, child: mode),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoriesButton extends StatelessWidget {
+  const _CategoriesButton({required this.count, required this.onPressed});
+
+  static const _iconSize = 20.0;
+  static const _sidePadding = 10.0;
+
+  final int count;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Badge(
+      isLabelVisible: count > 0,
+      label: Text('$count'),
+      backgroundColor: colors.primary,
+      textColor: colors.onPrimary,
+      child: ActionChip(
+        tooltip: 'Categories',
+        label: Icon(
+          Icons.new_label_outlined,
+          size: _iconSize,
+          color: colors.accentText,
+        ),
+        onPressed: onPressed,
+        color: WidgetStatePropertyAll(colors.surfaceContainerHigh),
+        padding: EdgeInsets.zero,
+        labelPadding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        side: const BorderSide(color: Colors.transparent),
+      ),
     );
   }
 }
@@ -86,12 +130,12 @@ class _MatchModeSwitch extends StatelessWidget {
         ButtonSegment(
           value: false,
           icon: Icon(Icons.join_full),
-          tooltip: 'Words in any chosen category',
+          label: Text('Any tag'),
         ),
         ButtonSegment(
           value: true,
           icon: Icon(Icons.join_inner),
-          tooltip: 'Words in every chosen category',
+          label: Text('Every tag'),
         ),
       ],
       selected: {matchEvery},

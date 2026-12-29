@@ -52,7 +52,7 @@ void main() {
   }
 
   Future<void> openFilter(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Filter'));
+    await tester.tap(find.byTooltip('Categories'));
     await tester.pumpAndSettle();
   }
 
@@ -243,8 +243,8 @@ void main() {
   });
 
   group('category chips', () {
-    const anyOf = 'Words in any chosen category';
-    const everyOf = 'Words in every chosen category';
+    const anyOf = 'Any tag';
+    const everyOf = 'Every tag';
 
     List<String?> labels(WidgetTester tester) => [
       for (final each in tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)))
@@ -338,12 +338,12 @@ void main() {
     testWidgets('offer a match mode for two active ones only', (tester) async {
       await openApp(tester);
       await choose(tester, '🍎 Food');
-      expect(find.byTooltip(everyOf), findsNothing);
+      expect(find.text(everyOf), findsNothing);
 
       await choose(tester, 'Travel');
 
-      expect(find.byTooltip(anyOf), findsOneWidget);
-      expect(find.byTooltip(everyOf), findsOneWidget);
+      expect(find.text(anyOf), findsOneWidget);
+      expect(find.text(everyOf), findsOneWidget);
     });
 
     testWidgets('list words in any or in every category', (tester) async {
@@ -353,22 +353,76 @@ void main() {
       expect(run, findsOneWidget);
       expect(receive, findsOneWidget);
 
-      await tapAndSettle(tester, find.byTooltip(everyOf));
+      await tapAndSettle(tester, find.text(everyOf));
       expect(run, findsNothing);
       expect(receive, findsOneWidget);
 
-      await tapAndSettle(tester, find.byTooltip(anyOf));
+      await tapAndSettle(tester, find.text(anyOf));
       expect(run, findsOneWidget);
     });
 
-    testWidgets('are absent without categories', (tester) async {
+    testWidgets('count the tags on the pinned button', (tester) async {
+      await openApp(tester);
+      Badge badge() => tester.widget<Badge>(find.byType(Badge));
+      expect(badge().isLabelVisible, isFalse);
+
+      await chooseBoth(tester);
+      await showAll(tester);
+
+      expect((badge().label! as Text).data, '2');
+    });
+
+    testWidgets(
+      'are as tall as the categories button',
+      (tester) async {
+        await openApp(tester);
+        double height(Finder of) => tester
+            .getSize(find.descendant(of: of, matching: find.byType(Material)))
+            .height;
+
+        expect(height(find.byType(ActionChip)), height(chip('All')));
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.macOS,
+      }),
+    );
+
+    testWidgets('keep the categories button when dragged', (tester) async {
+      setWindowSize(tester, narrowWindow);
+      await chooseBoth(tester);
+      final button = tester.getTopLeft(find.byTooltip('Categories'));
+
+      await tester.drag(chip('All'), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(find.byTooltip('Categories')), button);
+    });
+
+    testWidgets('offer any tag when none has every one', (tester) async {
+      await chooseBoth(tester);
+      await tapAndSettle(tester, find.text(everyOf));
+      expect(find.text('No words with every tag'), findsOneWidget);
+      expect(
+        find.text('No word is tagged both Food and Travel.'),
+        findsOneWidget,
+      );
+
+      await tapAndSettle(tester, find.text('Show words with any tag'));
+
+      expect(run, findsOneWidget);
+      expect(receive, findsOneWidget);
+    });
+
+    testWidgets('leave only All without categories', (tester) async {
       await openApp(tester);
 
       await categories.delete(food.id);
       await categories.delete(travel.id);
       await tester.pumpAndSettle();
 
-      expect(find.byType(ChoiceChip), findsNothing);
+      expect(labels(tester), ['All']);
+      expect(find.byTooltip('Categories'), findsOneWidget);
     });
 
     for (final device in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
@@ -420,15 +474,9 @@ void main() {
 
     expect(find.text('No words yet in these categories'), findsOneWidget);
 
-    await tapAndSettle(
-      tester,
-      find.byTooltip('Words in every chosen category'),
-    );
+    await tapAndSettle(tester, find.text('Every tag'));
 
-    expect(
-      find.text('No words yet in all of these categories'),
-      findsOneWidget,
-    );
+    expect(find.text('No words with every tag'), findsOneWidget);
   });
 
   testWidgets('shows all words from an empty category', (tester) async {

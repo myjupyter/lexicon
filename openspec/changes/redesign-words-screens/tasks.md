@@ -41,3 +41,9 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 ## 7. Integration
 
 - [x] 7.1 Run the app on macOS and a phone or emulator and compare every screen of `words-redesign.zip` in both themes; verify by listing any differences left and why
+
+## 8. Header and tags
+
+- [x] 8.1 Add the language switcher to the word list header (sheet or menu by width, word counts); verify widget tests at both widths
+- [x] 8.2 Replace the filter icon with the pinned "Categories" button and its count; verify widget tests
+- [x] 8.3 Add "Any tag" / "Every tag" with the empty intersection state; verify widget tests

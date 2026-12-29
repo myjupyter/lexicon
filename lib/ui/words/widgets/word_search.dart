@@ -10,13 +10,11 @@ class WordSearch extends StatefulWidget {
     super.key,
     required this.title,
     required this.isEnabled,
-    required this.actions,
     required this.builder,
   });
 
-  final String title;
+  final Widget title;
   final bool isEnabled;
-  final List<Widget> actions;
   final Widget Function(BuildContext context, PreferredSizeWidget appBar)
   builder;
 
@@ -105,18 +103,13 @@ class _WordSearchState extends State<WordSearch> {
   );
 
   PreferredSizeWidget _titleBar(bool isWide) {
-    final theme = Theme.of(context);
-    final title = Text(
-      widget.title,
-      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-    );
     return AppBar(
       toolbarHeight: _barHeight,
       title: isWide && widget.isEnabled
           ? Row(
               spacing: 24,
               children: [
-                title,
+                widget.title,
                 Expanded(
                   child: Center(
                     child: ConstrainedBox(
@@ -132,17 +125,14 @@ class _WordSearchState extends State<WordSearch> {
                 ),
               ],
             )
-          : title,
+          : widget.title,
       actions: [
-        if (widget.isEnabled) ...[
-          if (!isWide)
-            IconButton(
-              tooltip: 'Search',
-              icon: const Icon(Icons.search),
-              onPressed: _open,
-            ),
-          ...widget.actions,
-        ],
+        if (widget.isEnabled && !isWide)
+          IconButton(
+            tooltip: 'Search',
+            icon: const Icon(Icons.search),
+            onPressed: _open,
+          ),
       ],
     );
   }

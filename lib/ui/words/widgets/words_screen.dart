@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language_profile.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
 import '../../core/missing_key_dialog.dart';
 import '../../from_text/widgets/from_text_screen.dart';
 import '../../languages/widgets/language_drawer.dart';
+import '../../languages/widgets/language_switcher.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../../word_details/widgets/word_details_screen.dart';
 import '../view_models/words_bloc.dart';
@@ -74,15 +74,8 @@ class WordsScreen extends StatelessWidget {
         );
       },
       builder: (context, state) => WordSearch(
-        title: profileFor(context.read<WordsBloc>().language).endonym,
+        title: const LanguageSwitcher(),
         isEnabled: state is WordsLoaded,
-        actions: [
-          IconButton(
-            tooltip: 'Filter',
-            icon: const Icon(Icons.filter_list),
-            onPressed: () => CategoryFilterWindow.show(context),
-          ),
-        ],
         builder: (context, appBar) => Scaffold(
           appBar: appBar,
           drawer: const LanguageDrawer(),
@@ -90,7 +83,6 @@ class WordsScreen extends StatelessWidget {
             WordsLoading() => const Center(child: CircularProgressIndicator()),
             WordsLoaded(
               :final words,
-              :final categories,
               :final tags,
               :final filters,
               :final matchEvery,
@@ -109,21 +101,32 @@ class WordsScreen extends StatelessWidget {
                       ),
                       onOpenSettings: () => _openAiModel(context),
                     ),
-                  if (categories.isNotEmpty)
-                    CategoryChips(
-                      tags: tags,
-                      chosen: filters,
-                      matchEvery: matchEvery,
-                    ),
+                  CategoryChips(
+                    tags: tags,
+                    chosen: filters,
+                    matchEvery: matchEvery,
+                    onOpenCategories: () => CategoryFilterWindow.show(context),
+                  ),
                   Expanded(
                     child: words.isEmpty && !hasMore
                         ? query.isNotEmpty
                               ? const _NothingFound()
                               : totalCount == 0 || filters.isEmpty
                               ? const EmptyWords.library()
+                              : matchEvery && filters.length > 1
+                              ? EmptyWords.everyTag(
+                                  tagNames: [
+                                    for (final tag in filters) tag.name,
+                                  ],
+                                  onShowAny: () =>
+                                      context.read<WordsBloc>().add(
+                                        const WordsMatchModeChanged(
+                                          matchEvery: false,
+                                        ),
+                                      ),
+                                )
                               : EmptyWords.categories(
                                   categoryCount: filters.length,
-                                  matchEvery: matchEvery,
                                   onShowAll: () => context
                                       .read<WordsBloc>()
                                       .add(const WordsAllShown()),

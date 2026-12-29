@@ -28,6 +28,7 @@ The words and categories screens no longer match the approved design: search and
 - `word-categories`: chips, the single category window, deferred filtering, category search and deletion.
 - `word-search`: search control per window width, match highlighting, nothing-found message.
 - `word-library`: card layout, empty states, add button.
+- `studied-languages`: language switcher in the word list header.
 
 ## Impact
 

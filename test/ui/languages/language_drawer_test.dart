@@ -129,7 +129,7 @@ void main() {
 
   testWidgets('switching resets the category filter', (tester) async {
     await openApp(tester);
-    await tester.tap(find.byTooltip('Filter'));
+    await tester.tap(find.byTooltip('Categories'));
     await tester.pumpAndSettle();
     expect(find.text('Cuisine'), findsNothing);
     await tester.tap(find.widgetWithText(CheckboxListTile, 'Travel'));
@@ -142,7 +142,7 @@ void main() {
 
     expect(find.widgetWithText(ChoiceChip, 'Travel'), findsNothing);
     expect(find.text('pain'), findsOneWidget);
-    await tester.tap(find.byTooltip('Filter'));
+    await tester.tap(find.byTooltip('Categories'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(CheckboxListTile, 'Cuisine'), findsOneWidget);
     expect(find.text('Travel'), findsNothing);
@@ -167,7 +167,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Filter'));
+    await tester.tap(find.byTooltip('Categories'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();

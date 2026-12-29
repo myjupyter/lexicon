@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Category chips
-When the active language has categories, the system SHALL show above the word list a sideways-scrolling row with "All" and then each category applied in the category window, by name, with its emoji when it has one, oldest first. Tapping a chip SHALL switch that category on or off in the list without removing the chip. "All" SHALL switch them all off and SHALL be active exactly when none is on. While two or more are on, a switch SHALL choose between words in any of them and words in every one. Chips SHALL be removed only by unchecking them in the window, by "Clear" or "All words" in the window, or by deleting the category.
+The system SHALL show above the word list a pinned "Categories" button, which opens the category window and carries the number of applied categories, followed by a sideways-scrolling row with "All" and then each category applied in the category window, by name, with its emoji when it has one, oldest first. Tapping a chip SHALL switch that category on or off in the list without removing the chip. "All" SHALL switch them all off and SHALL be active exactly when none is on. While two or more are on, the screen SHALL show a switch between "Any tag", the default, and "Every tag"; the choice SHALL NOT persist across launches. Chips SHALL be removed only by unchecking them in the window, by "Clear" or "All words" in the window, or by deleting the category.
 
 #### Scenario: Nothing applied
 - **WHEN** no category is applied
@@ -27,14 +27,14 @@ When the active language has categories, the system SHALL show above the word li
 
 #### Scenario: No categories
 - **WHEN** the active language has no categories
-- **THEN** no row is shown
+- **THEN** the "Categories" button and "All" are shown
 
 #### Scenario: Row wider than the window
 - **WHEN** the chips do not fit and the user drags the row with a finger or a mouse
 - **THEN** the row scrolls
 
 ### Requirement: One category window
-The system SHALL open one category window from the filter icon at the right of the app bar and from a word's card. It SHALL list the categories with their word counts, search them, create them, and offer an edit mode. It SHALL be a bottom sheet in a window narrower than 600 logical pixels and a centred dialog otherwise.
+The system SHALL open one category window from the "Categories" button before the chips and from a word's card. It SHALL list the categories with their word counts, search them, create them, and offer an edit mode. It SHALL be a bottom sheet in a window narrower than 600 logical pixels and a centred dialog otherwise.
 
 #### Scenario: Narrow window
 - **WHEN** the user opens it in a window 599 pixels wide
