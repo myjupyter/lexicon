@@ -10,6 +10,7 @@ import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/word_details/view_models/word_details_bloc.dart';
 import 'package:lexicon/ui/word_details/widgets/details_block.dart';
+import 'package:lexicon/ui/word_details/widgets/view_switch.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -749,7 +750,7 @@ void main() {
   ) async {
     await openUnfinished(tester, verbAndNounRun());
 
-    expect(find.byType(SegmentedButton<bool>), findsNothing);
+    expect(find.byType(ViewSwitch), findsNothing);
   });
 
   testWidgets('shows that details are waiting', (tester) async {
