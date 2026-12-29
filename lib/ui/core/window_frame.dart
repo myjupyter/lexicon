@@ -6,6 +6,7 @@ import 'window_width.dart';
 const _dialogWidth = 560.0;
 const _headerHeight = 48.0;
 const _buttonHeight = 48.0;
+const _fadeHeight = 40.0;
 
 Future<T?> showWindow<T>(
   BuildContext context, {
@@ -138,10 +139,7 @@ class WindowFrame extends StatelessWidget {
         ),
         Flexible(
           child: scrollsBody
-              ? SingleChildScrollView(
-                  physics: isSheet ? const ClampingScrollPhysics() : null,
-                  child: body,
-                )
+              ? _ScrollingBody(isSheet: isSheet, child: body)
               : body,
         ),
         SafeArea(
@@ -150,6 +148,88 @@ class WindowFrame extends StatelessWidget {
           child: bottom,
         ),
       ],
+    );
+  }
+}
+
+/// Fades the lower edge while there is more to scroll to.
+class _ScrollingBody extends StatefulWidget {
+  const _ScrollingBody({required this.isSheet, required this.child});
+
+  final bool isSheet;
+  final Widget child;
+
+  @override
+  State<_ScrollingBody> createState() => _ScrollingBodyState();
+}
+
+class _ScrollingBodyState extends State<_ScrollingBody> {
+  final _controller = ScrollController();
+  bool _hasMore = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  bool _track(ScrollMetrics metrics) {
+    final hasMore = metrics.extentAfter > 0;
+    if (metrics.axis == Axis.vertical && hasMore != _hasMore) {
+      setState(() => _hasMore = hasMore);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final background = Theme.of(context).colorScheme.surfaceContainerLow;
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (notification) => _track(notification.metrics),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (notification) => _track(notification.metrics),
+        child: Stack(
+          children: [
+            ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context)
+                  .copyWith(scrollbars: false),
+              child: RawScrollbar(
+                controller: _controller,
+                thumbVisibility: true,
+                thickness: 4,
+                radius: const Radius.circular(2),
+                crossAxisMargin: 8,
+                thumbColor: Theme.of(context).colorScheme.outline,
+                child: SingleChildScrollView(
+                  controller: _controller,
+                  physics: widget.isSheet
+                      ? const ClampingScrollPhysics()
+                      : null,
+                  child: widget.child,
+                ),
+              ),
+            ),
+            if (_hasMore)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: _fadeHeight,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [background.withValues(alpha: 0), background],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
