@@ -5,7 +5,7 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 ## 1. Foundations
 
 - [x] 1.1 Add the 600 px width helper in `ui/core`, and `outline`, `error`, `onError` from `theme.json` to both colour schemes; verify with a unit test at 599/600 and a look at settings and add-word fields in both themes
-- [ ] 1.2 Add `emoji_picker_flutter` 5.0.1 and the light and dark empty-state PNGs with resolution variants; verify `flutter pub get`, a macOS build and an Android build
+- [x] 1.2 Add `emoji_picker_flutter` 5.0.1 and the light and dark empty-state PNGs with resolution variants; verify `flutter pub get`, a macOS build and an Android build
 
 ## 2. Word list
 
