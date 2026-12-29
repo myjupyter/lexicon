@@ -102,6 +102,9 @@ class _CategoryDialogState extends State<CategoryDialog> {
                 onSubmitted: (_) => _save(),
                 decoration: InputDecoration(
                   border: border,
+                  focusedBorder: border.copyWith(
+                    borderSide: BorderSide(color: colors.accentText, width: 2),
+                  ),
                   errorText: _errorText(state),
                   errorMaxLines: 2,
                 ),
