@@ -24,6 +24,7 @@ void main() {
         gapPreparation: fakePreparation(),
         practice: fakePractice(),
         textTranslator: FakeTextTranslator(),
+        draftRepository: fakeDrafts(),
         contextRepository: FakeContextRepository(),
         settingsRepository: fakeSettings(),
         languageRepository: fakeLanguages([Language.en, Language.fr]),
@@ -211,6 +212,31 @@ void main() {
     expect(find.byTooltip('Search'), findsNothing);
     expect(hasKeyboard(tester), isFalse);
   });
+
+  for (final width in [1280.0, 1920.0]) {
+    testWidgets('centers the field in a $width window', (tester) async {
+      setWindowSize(tester, Size(width, 800));
+      await openApp(tester);
+
+      final center = tester.getCenter(field);
+
+      expect(center.dx, width / 2);
+      expect(center.dy, tester.getCenter(find.byType(DrawerButton)).dy);
+    }, variant: TargetPlatformVariant.desktop());
+  }
+
+  testWidgets('keeps the field beside the title in a small wide window', (
+    tester,
+  ) async {
+    setWindowSize(tester, const Size(600, 800));
+    await openApp(tester);
+
+    expect(
+      tester.getTopLeft(field).dx,
+      greaterThan(tester.getTopRight(title).dx),
+    );
+    expect(tester.getTopRight(field).dx, lessThanOrEqualTo(600));
+  }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('resizing keeps the text and the results', (tester) async {
     setWindowSize(tester, desktopWindow);

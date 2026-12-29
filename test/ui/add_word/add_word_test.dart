@@ -3,18 +3,28 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/draft_repository.dart';
+import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/use_cases/context/text_translator.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/add_word/view_models/add_word_bloc.dart';
-import 'package:lexicon/ui/add_word/widgets/add_word_sheet.dart';
+import 'package:lexicon/ui/add_word/widgets/add_word_window.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
 
 void main() {
   late FakeWordQueue queue;
+  late DraftRepository drafts;
 
-  setUp(() => queue = FakeWordQueue());
+  setUp(() {
+    queue = FakeWordQueue();
+    drafts = fakeDrafts();
+  });
+
+  AddWordBloc buildBloc() =>
+      AddWordBloc(language: Language.fr, queue: queue, drafts: drafts);
 
   group('AddWordBloc', () {
     void emitsAfterSubmit(
@@ -27,7 +37,7 @@ void main() {
         setUp: () =>
             queue.onAdd = (_) async =>
                 outcome is AddedWord ? outcome : throw outcome,
-        build: () => AddWordBloc(queue),
+        build: buildBloc,
         act: (bloc) => bloc.add(const AddWordSubmitted('ran')),
         expect: () => [const AddWordSaving(), expected],
         errors: () => errors,
@@ -56,10 +66,67 @@ void main() {
       errors: [isException],
     );
 
+    Future<void> send(AddWordBloc bloc, AddWordEvent event) async {
+      bloc.add(event);
+      await pumpEventQueue();
+    }
+
+    test('restores the word typed before', () async {
+      final first = buildBloc();
+      await send(first, const AddWordInputChanged('ov'));
+      await first.close();
+      final reopened = buildBloc();
+      addTearDown(reopened.close);
+
+      await send(reopened, const AddWordOpened());
+
+      expect(reopened.state, const AddWordEditing(restored: 'ov'));
+    });
+
+    test('forgets an accepted word, even after being closed', () async {
+      final accepted = Completer<AddedWord>();
+      queue.onAdd = (_) => accepted.future;
+      final bloc = buildBloc();
+      await send(bloc, const AddWordInputChanged('ran'));
+      await send(bloc, const AddWordSubmitted('ran'));
+      final closing = bloc.close();
+
+      accepted.complete(const AddedWord('run-id'));
+      await closing;
+      await pumpEventQueue();
+
+      expect(await drafts.word(Language.fr), '');
+    });
+
+    test('keeps a word typed while an earlier one was saved', () async {
+      final accepted = Completer<AddedWord>();
+      queue.onAdd = (_) => accepted.future;
+      final bloc = buildBloc();
+      addTearDown(bloc.close);
+      await send(bloc, const AddWordSubmitted('ran'));
+      await drafts.saveWord(Language.fr, 'oven');
+
+      accepted.complete(const AddedWord('run-id'));
+      await pumpEventQueue();
+
+      expect(await drafts.word(Language.fr), 'oven');
+    });
+
+    test('keeps a refused word', () async {
+      queue.onAdd = (_) async => throw const InputTooLong();
+      final bloc = buildBloc();
+      addTearDown(bloc.close);
+      await send(bloc, const AddWordInputChanged('ran'));
+
+      await send(bloc, const AddWordSubmitted('ran'));
+
+      expect(await drafts.word(Language.fr), 'ran');
+    });
+
     blocTest(
       'ignores a second submission while saving',
       setUp: () => queue.onAdd = (_) => Completer<AddedWord>().future,
-      build: () => AddWordBloc(queue),
+      build: buildBloc,
       act: (bloc) => bloc
         ..add(const AddWordSubmitted('ran'))
         ..add(const AddWordSubmitted('ran')),
@@ -69,28 +136,29 @@ void main() {
 
     blocTest(
       'editing clears a previous message',
-      build: () => AddWordBloc(queue),
+      build: buildBloc,
       seed: () => const AddWordFailed(AddWordFailure.tooLong),
-      act: (bloc) => bloc.add(const AddWordInputChanged()),
+      act: (bloc) => bloc.add(const AddWordInputChanged('a')),
       expect: () => [const AddWordEditing()],
     );
   });
 
-  group('AddWordSheet', () {
-    var fromTextCount = 0;
-
+  group('AddWordWindow', () {
     Future<void> openSheet(WidgetTester tester) async {
       await tester.pumpWidget(
-        RepositoryProvider<WordQueue>.value(
-          value: queue,
+        MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<WordQueue>.value(value: queue),
+            RepositoryProvider<DraftRepository>.value(value: drafts),
+            RepositoryProvider<TextTranslator>.value(
+              value: FakeTextTranslator(),
+            ),
+            RepositoryProvider<SettingsRepository>.value(value: fakeSettings()),
+          ],
           child: MaterialApp(
             home: Builder(
               builder: (context) => TextButton(
-                onPressed: () => AddWordSheet.show(
-                  context,
-                  Language.fr,
-                  onFromText: () => fromTextCount++,
-                ),
+                onPressed: () => AddWordWindow.show(context, Language.fr),
                 child: const Text('Open'),
               ),
             ),
@@ -125,25 +193,19 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(queue.addedInputs, ['ran']);
-      expect(find.byType(AddWordSheet), findsNothing);
+      expect(find.byType(AddWordWindow), findsNothing);
     });
 
-    testWidgets('is a dialog on desktop', (tester) async {
+    testWidgets('shows the unfinished word again', (tester) async {
       await openSheet(tester);
-
-      expect(find.byType(Dialog), findsOneWidget);
-      expect(find.byType(BottomSheet), findsNothing);
-    }, variant: TargetPlatformVariant.desktop());
-
-    testWidgets('closes and offers to add from a text', (tester) async {
-      fromTextCount = 0;
-      await openSheet(tester);
-
-      await tester.tap(find.text('From text'));
+      await tester.enterText(find.byType(TextField), 'ov');
+      await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
-      expect(fromTextCount, 1);
-      expect(find.byType(AddWordSheet), findsNothing);
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ov'), findsOneWidget);
     });
 
     testWidgets('explains that the input is too long', (tester) async {

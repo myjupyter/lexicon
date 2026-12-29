@@ -60,6 +60,7 @@ class SearchField extends StatelessWidget {
           fillColor: theme.colorScheme.surfaceContainerHigh,
           hoverColor: Colors.transparent,
           isDense: true,
+          visualDensity: VisualDensity.standard,
           constraints: BoxConstraints.tightFor(height: height),
           contentPadding: EdgeInsets.symmetric(
             horizontal: 24,

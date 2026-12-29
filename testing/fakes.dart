@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/draft_repository.dart';
 import 'package:lexicon/data/repositories/auth_repository.dart';
 import 'package:lexicon/data/repositories/category_repository.dart';
 import 'package:lexicon/data/repositories/context_repository.dart';
@@ -154,6 +155,8 @@ class FakePreferences extends Fake implements SharedPreferencesAsync {
   @override
   Future<void> remove(String key) async => values.remove(key);
 }
+
+DraftRepository fakeDrafts() => DraftRepository(FakePreferences());
 
 SettingsRepository fakeSettings({String? apiKey = 'secret-1234'}) =>
     SettingsRepository(
@@ -502,6 +505,8 @@ class FakeWordQueue extends Fake implements WordQueue {
   final textSaves =
       <({String text, List<String> words, String? translation})>[];
   bool needsApiKey = false;
+  Object? textSaveFailure;
+  Future<bool>? textSaveResult;
 
   @override
   Future<bool> addFromText({
@@ -515,7 +520,8 @@ class FakeWordQueue extends Fake implements WordQueue {
       words: [for (final each in expressions) each.text],
       translation: translation,
     ));
-    return needsApiKey;
+    if (textSaveFailure case final failure?) throw failure;
+    return textSaveResult ?? needsApiKey;
   }
 
   @override

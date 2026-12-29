@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/context_repository.dart';
+import '../data/repositories/draft_repository.dart';
 import '../data/repositories/language_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
@@ -38,6 +39,7 @@ class LexiconApp extends StatefulWidget {
     required this.wordQueue,
     required this.textTranslator,
     required this.contextRepository,
+    required this.draftRepository,
     required this.practice,
     required this.reviews,
     required this.reminders,
@@ -53,6 +55,7 @@ class LexiconApp extends StatefulWidget {
   final WordQueue wordQueue;
   final TextTranslator textTranslator;
   final ContextRepository contextRepository;
+  final DraftRepository draftRepository;
   final Practice practice;
   final Reviews reviews;
   final Reminders reminders;
@@ -107,6 +110,7 @@ class _LexiconAppState extends State<LexiconApp> {
         RepositoryProvider.value(value: widget.wordQueue),
         RepositoryProvider.value(value: widget.textTranslator),
         RepositoryProvider.value(value: widget.contextRepository),
+        RepositoryProvider.value(value: widget.draftRepository),
         RepositoryProvider.value(value: widget.practice),
         RepositoryProvider.value(value: widget.reviews),
         RepositoryProvider.value(value: widget.reminders),
