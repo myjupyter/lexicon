@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
+import '../../../domain/models/emoji_catalog.dart';
 import '../../../domain/models/language.dart';
 import '../view_models/category_form_bloc.dart';
 
@@ -19,14 +20,17 @@ class CategoryDialog extends StatefulWidget {
     String initialName = '',
   }) {
     final categories = context.read<CategoryRepository>();
+    final catalog = context.read<EmojiCatalog>();
     return showDialog<Category>(
       context: context,
       builder: (_) => BlocProvider(
         create: (_) => CategoryFormBloc(
           categories: categories,
+          catalog: catalog,
           language: language,
-          editedId: edited?.id,
-        ),
+          edited: edited,
+          initialName: initialName,
+        )..add(const CategoryFormStarted()),
         child: CategoryDialog(edited: edited, initialName: initialName),
       ),
     );
@@ -51,14 +55,15 @@ class _CategoryDialogState extends State<CategoryDialog> {
     super.dispose();
   }
 
-  void _save() => context.read<CategoryFormBloc>().add(
-    CategoryFormSubmitted(name: _name.text, icon: _icon.text),
-  );
+  void _save() =>
+      context.read<CategoryFormBloc>().add(CategoryFormSubmitted(_name.text));
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<CategoryFormBloc, CategoryFormState>(
       listener: (context, state) {
+        final selected = state.emoji.selected ?? '';
+        if (_icon.text != selected) _icon.text = selected;
         if (state case CategoryFormSaved(:final category)) {
           Navigator.pop(context, category);
         }
@@ -76,8 +81,8 @@ class _CategoryDialogState extends State<CategoryDialog> {
               maxLength: Category.maxNameLength,
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.done,
-              onChanged: (_) => context.read<CategoryFormBloc>().add(
-                const CategoryFormNameChanged(),
+              onChanged: (name) => context.read<CategoryFormBloc>().add(
+                CategoryFormNameChanged(name),
               ),
               onEditingComplete: () {},
               onSubmitted: (_) => _save(),
@@ -90,6 +95,9 @@ class _CategoryDialogState extends State<CategoryDialog> {
             ),
             TextField(
               controller: _icon,
+              onChanged: (icon) => context.read<CategoryFormBloc>().add(
+                CategoryFormEmojiChosen(icon.isEmpty ? null : icon),
+              ),
               maxLength: 1,
               autocorrect: false,
               enableSuggestions: false,

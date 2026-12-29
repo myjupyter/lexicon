@@ -86,6 +86,7 @@ void main() {
         languageRepository: fakeLanguages([saved.word.studiedLanguage]),
         wordRepository: words,
         categoryRepository: FakeCategoryRepository(),
+        emojiCatalog: FakeEmojiCatalog(),
         wordQueue: queue,
       ),
     );

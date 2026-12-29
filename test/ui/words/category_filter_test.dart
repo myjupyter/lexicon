@@ -43,6 +43,7 @@ void main() {
         languageRepository: fakeLanguages(),
         wordRepository: words,
         categoryRepository: categories,
+        emojiCatalog: FakeEmojiCatalog(),
         wordQueue: queue,
       ),
     );
@@ -399,6 +400,7 @@ void main() {
         languageRepository: fakeLanguages(),
         wordRepository: FakeWordRepository(),
         categoryRepository: FakeCategoryRepository(),
+        emojiCatalog: FakeEmojiCatalog(),
         wordQueue: FakeWordQueue(),
       ),
     );

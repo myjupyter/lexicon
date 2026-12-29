@@ -53,6 +53,7 @@ void main() {
           frenchPain(),
         ], categories),
         categoryRepository: categories,
+        emojiCatalog: FakeEmojiCatalog(),
         wordQueue: FakeWordQueue(),
       ),
     );
@@ -185,7 +186,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('This name is taken.'), findsNothing);
-    expect(inWindow('Travel'), findsOneWidget);
+    expect(inWindow('✈️ Travel'), findsOneWidget);
   });
 
   testWidgets('hides the active language through Manage languages', (

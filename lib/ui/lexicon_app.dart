@@ -9,6 +9,7 @@ import '../data/repositories/context_repository.dart';
 import '../data/repositories/language_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/word_repository.dart';
+import '../domain/models/emoji_catalog.dart';
 import '../domain/models/theme_preference.dart';
 import '../domain/use_cases/practice/reminders.dart';
 import '../domain/use_cases/context/text_translator.dart';
@@ -33,6 +34,7 @@ class LexiconApp extends StatefulWidget {
     required this.languageRepository,
     required this.wordRepository,
     required this.categoryRepository,
+    required this.emojiCatalog,
     required this.wordQueue,
     required this.textTranslator,
     required this.contextRepository,
@@ -47,6 +49,7 @@ class LexiconApp extends StatefulWidget {
   final LanguageRepository languageRepository;
   final WordRepository wordRepository;
   final CategoryRepository categoryRepository;
+  final EmojiCatalog emojiCatalog;
   final WordQueue wordQueue;
   final TextTranslator textTranslator;
   final ContextRepository contextRepository;
@@ -100,6 +103,7 @@ class _LexiconAppState extends State<LexiconApp> {
         RepositoryProvider.value(value: widget.settingsRepository),
         RepositoryProvider.value(value: widget.wordRepository),
         RepositoryProvider.value(value: widget.categoryRepository),
+        RepositoryProvider.value(value: widget.emojiCatalog),
         RepositoryProvider.value(value: widget.wordQueue),
         RepositoryProvider.value(value: widget.textTranslator),
         RepositoryProvider.value(value: widget.contextRepository),

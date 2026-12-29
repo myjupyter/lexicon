@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/category_repository.dart';
 import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/domain/models/emoji_catalog.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/ui/categories/widgets/category_window.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,8 +21,11 @@ void main() {
   }) async {
     setWindowSize(tester, window);
     await tester.pumpWidget(
-      RepositoryProvider<CategoryRepository>.value(
-        value: categories,
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<CategoryRepository>.value(value: categories),
+          RepositoryProvider<EmojiCatalog>.value(value: FakeEmojiCatalog()),
+        ],
         child: MaterialApp(
           home: Builder(
             builder: (context) => TextButton(
@@ -191,7 +195,7 @@ void main() {
     await tapAndSettle(tester, find.text('New category'));
     await save(tester, name: 'Food', icon: '🍎');
     await tapAndSettle(tester, find.text('New category'));
-    await save(tester, name: 'Travel');
+    await save(tester, name: 'Travel', icon: '');
 
     expect(find.byType(AlertDialog), findsNothing);
     expect(row('🍎 Food'), findsOneWidget);
