@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/ui/categories/widgets/category_window.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/words/widgets/word_tile.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,7 +74,7 @@ void main() {
     await openWord(tester, categories);
     await openSheet(tester);
 
-    await tester.tap(find.text('Add'));
+    await tester.tap(find.text('New category'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sport');
     await tester.pump();
@@ -97,18 +98,42 @@ void main() {
     expect(chip('🍎 Food'), findsOneWidget);
   });
 
-  testWidgets('searches categories in the sheet', (tester) async {
+  testWidgets('searches categories in the window', (tester) async {
     await openWord(tester, FakeCategoryRepository(categories: [food, travel]));
     await openSheet(tester);
-    await tester.tap(find.byTooltip('Search categories'));
-    await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), 'foo');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search categories'),
+      'foo',
+    );
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(CheckboxListTile, 'Travel'), findsNothing);
     await tapInSheet(tester, '🍎 Food');
     expect(chip('🍎 Food'), findsOneWidget);
+  });
+
+  testWidgets('has no All words row and closes with Done', (tester) async {
+    await openWord(tester, FakeCategoryRepository(categories: [food]));
+    await openSheet(tester);
+    expect(find.text('All words'), findsNothing);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CategoryWindow), findsNothing);
+  });
+
+  testWidgets('keeps a change when closed with the cross', (tester) async {
+    final categories = FakeCategoryRepository(categories: [food]);
+    await openWord(tester, categories);
+    await openSheet(tester);
+
+    await tapInSheet(tester, '🍎 Food');
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+
+    expect(categories.assignments['run-id'], {food.id});
   });
 
   testWidgets('many categories stay in one row', (tester) async {
