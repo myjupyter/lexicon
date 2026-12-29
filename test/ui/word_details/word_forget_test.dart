@@ -33,6 +33,7 @@ void main() {
         gapPreparation: fakePreparation(),
         practice: fakePractice(repository, () => now),
         textTranslator: FakeTextTranslator(),
+        draftRepository: fakeDrafts(),
         contextRepository: FakeContextRepository(),
         settingsRepository: fakeSettings(),
         languageRepository: fakeLanguages(),

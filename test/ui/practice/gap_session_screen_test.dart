@@ -32,6 +32,7 @@ void main() {
         ),
         practice: fakePractice(repository),
         textTranslator: FakeTextTranslator(),
+        draftRepository: fakeDrafts(),
         contextRepository: FakeContextRepository(),
         settingsRepository: fakeSettings(),
         languageRepository: fakeLanguages(),

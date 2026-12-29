@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/context_repository.dart';
+import '../data/repositories/draft_repository.dart';
 import '../data/repositories/language_repository.dart';
 import '../data/repositories/pipeline_repository.dart';
 import '../data/repositories/practice_repository.dart';
@@ -158,6 +159,7 @@ LexiconApp buildApp() {
       preferences: SharedPreferencesAsync(),
     ),
     textTranslator: translator,
+    draftRepository: DraftRepository(SharedPreferencesAsync()),
     contextRepository: contextRepository,
     practice: practice,
     reviews: Reviews(store: pipelineRepository, worker: practiceWorker),
