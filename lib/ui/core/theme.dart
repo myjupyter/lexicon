@@ -10,6 +10,9 @@ abstract final class BrandColors {
   static const textSecondary = Color(0xFF4A5785);
   static const surfaceBlue = Color(0xFFEAF1FF);
   static const surface = Color(0xFFF6F8FD);
+  static const outline = Color(0xFFBFC4D6);
+  static const error = Color(0xFFBA1A1A);
+  static const onError = Color(0xFFFFFFFF);
 }
 
 abstract final class DarkBrandColors {
@@ -19,6 +22,9 @@ abstract final class DarkBrandColors {
   static const background = Color(0xFF0E1430);
   static const surface = Color(0xFF171F45);
   static const surfaceBlue = Color(0xFF202A57);
+  static const outline = Color(0xFF3A4573);
+  static const error = Color(0xFFFFB4AB);
+  static const onError = Color(0xFF410002);
 }
 
 extension AccentText on ColorScheme {
@@ -81,6 +87,9 @@ ColorScheme _colorScheme(Brightness brightness) {
       surfaceContainer: BrandColors.surface,
       surfaceContainerHigh: BrandColors.surfaceBlue,
       surfaceContainerHighest: BrandColors.surfaceBlue,
+      outline: BrandColors.outline,
+      error: BrandColors.error,
+      onError: BrandColors.onError,
     ),
     Brightness.dark => seeded.copyWith(
       primary: BrandColors.primary,
@@ -97,6 +106,9 @@ ColorScheme _colorScheme(Brightness brightness) {
       surfaceContainer: DarkBrandColors.surface,
       surfaceContainerHigh: DarkBrandColors.surfaceBlue,
       surfaceContainerHighest: DarkBrandColors.surfaceBlue,
+      outline: DarkBrandColors.outline,
+      error: DarkBrandColors.error,
+      onError: DarkBrandColors.onError,
     ),
   };
 }
