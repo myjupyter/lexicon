@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/use_cases/word_queue.dart';
+import '../../core/chevron_back_button.dart';
 import '../../core/page_column.dart';
+import '../../core/theme.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../../word_details/widgets/run_state_card.dart';
 import '../view_models/conjugation_bloc.dart';
@@ -27,7 +29,11 @@ class ConjugationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Conjugation')),
+      appBar: AppBar(
+        leading: const ChevronBackButton(),
+        centerTitle: true,
+        title: Text('Conjugation', style: Theme.of(context).barTitleStyle),
+      ),
       body: BlocBuilder<ConjugationBloc, ConjugationState>(
         builder: (context, state) => switch (state) {
           ConjugationLoading() || ConjugationPending(run: null) => const Center(
@@ -79,7 +85,7 @@ class _Page extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 8,
           children: [
-            Text(lemma, style: Theme.of(context).textTheme.headlineMedium),
+            Text(lemma, style: Theme.of(context).headwordStyle),
             ...children,
           ],
         ),

@@ -194,6 +194,18 @@ void main() {
     expect(page.position.maxScrollExtent, 0);
   });
 
+  testWidgets('marks the chosen aspect and divides rows only', (tester) async {
+    await openConjugation(tester, verb('go', details: englishDetails()));
+
+    ChoiceChip chip(String label) =>
+        tester.widget(find.widgetWithText(ChoiceChip, label));
+    expect(chip('Simple · Continuous').selected, isTrue);
+    expect(chip('Perfect · Continuous').selected, isFalse);
+    final border = tester.widget<Table>(find.byType(Table)).border!;
+    expect(border.verticalInside, BorderSide.none);
+    expect(border.top, BorderSide.none);
+  });
+
   testWidgets('centres a column in a wide window', (tester) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;

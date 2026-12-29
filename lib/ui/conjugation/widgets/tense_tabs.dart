@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/conjugation.dart';
 import '../../../domain/models/word_group.dart';
+import '../../core/flat_card.dart';
 import '../../core/page_column.dart';
+import '../../core/theme.dart';
 
 class TenseTabs extends StatefulWidget {
   const TenseTabs({super.key, required this.lemma, required this.tenses});
@@ -26,10 +28,7 @@ class _TenseTabsState extends State<TenseTabs> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageColumn(
-            child: Text(
-              widget.lemma,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
+            child: Text(widget.lemma, style: Theme.of(context).headwordStyle),
           ),
           PageColumn(
             child: TabBar(
@@ -64,11 +63,10 @@ class _TenseTabsState extends State<TenseTabs> {
                 spacing: 8,
                 children: [
                   for (final group in groups)
-                    ChoiceChip(
-                      visualDensity: VisualDensity.compact,
-                      label: Text(group),
-                      selected: group == selected,
-                      onSelected: (_) =>
+                    _AspectChip(
+                      group,
+                      isSelected: group == selected,
+                      onSelected: () =>
                           setState(() => _selectedGroups[tab] = group),
                     ),
                 ],
@@ -84,12 +82,49 @@ class _TenseTabsState extends State<TenseTabs> {
   }
 }
 
+class _AspectChip extends StatelessWidget {
+  const _AspectChip(
+    this.label, {
+    required this.isSelected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return ChoiceChip(
+      label: Text(label),
+      labelStyle: theme.textTheme.labelLarge?.copyWith(
+        color: isSelected ? colors.onPrimary : colors.onSurface,
+        fontWeight: FontWeight.w800,
+      ),
+      selected: isSelected,
+      onSelected: (_) => onSelected(),
+      selectedColor: colors.primary,
+      backgroundColor: Colors.transparent,
+      checkmarkColor: colors.onPrimary,
+      side: BorderSide(color: isSelected ? colors.primary : colors.outline),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(8)),
+      ),
+    );
+  }
+}
+
 class _TenseTable extends StatelessWidget {
   const _TenseTable(this.tenses);
 
   static const _absent = WordForm(text: '—');
 
-  static const _cellPadding = EdgeInsets.symmetric(horizontal: 8, vertical: 6);
+  static const _cellPadding = EdgeInsets.symmetric(
+    horizontal: 12,
+    vertical: 10,
+  );
 
   final List<Tense> tenses;
 
@@ -100,13 +135,11 @@ class _TenseTable extends StatelessWidget {
       for (var person = 0; person < tenses.first.cells.length; person++)
         if (tenses.any((tense) => tense.cells[person].text.isNotEmpty)) person,
     ];
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
+    return FlatCard(
       child: Table(
         columnWidths: const {0: IntrinsicColumnWidth()},
-        border: TableBorder.symmetric(
-          inside: BorderSide(color: theme.colorScheme.outlineVariant),
+        border: TableBorder(
+          horizontalInside: BorderSide(color: theme.colorScheme.outline),
         ),
         children: [
           TableRow(
@@ -120,6 +153,7 @@ class _TenseTable extends StatelessWidget {
                   tense.name,
                   theme.textTheme.titleSmall?.copyWith(
                     color: theme.colorScheme.onSecondaryContainer,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
             ],
@@ -129,7 +163,7 @@ class _TenseTable extends StatelessWidget {
               children: [
                 _cell(
                   tenses.first.persons[person],
-                  theme.textTheme.labelLarge?.copyWith(
+                  theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -157,7 +191,12 @@ class _TenseTable extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(form.text, style: theme.textTheme.bodyLarge),
+        Text(
+          form.text,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         if (form.transcription case final transcription?)
           Text(
             transcription,
