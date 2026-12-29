@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/word_group.dart';
+import '../../core/theme.dart';
 import 'example_text.dart';
 
 class SenseCard extends StatelessWidget {
@@ -77,7 +78,7 @@ class _MetInText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = theme.colorScheme.primary;
+    final color = theme.colorScheme.accentText;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 4,

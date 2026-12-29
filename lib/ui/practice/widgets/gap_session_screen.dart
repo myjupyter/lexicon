@@ -13,6 +13,7 @@ import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/practice/review/reviews.dart';
 import '../../core/adaptive_modal.dart';
 import '../../core/run_state_text.dart';
+import '../../core/theme.dart';
 import '../../core/word_labels.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../view_models/gap_session_bloc.dart';
@@ -318,7 +319,7 @@ class _CardViewState extends State<_CardView> {
             TextSpan(
               text: card.task.answer,
               style: TextStyle(
-                color: theme.colorScheme.primary,
+                color: theme.colorScheme.accentText,
                 fontWeight: FontWeight.bold,
               ),
             ),

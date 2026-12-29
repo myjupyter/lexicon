@@ -8,6 +8,7 @@ import '../../../domain/use_cases/word_queue.dart';
 import '../../core/adaptive_modal.dart';
 import '../../core/missing_key_dialog.dart';
 import '../../core/run_state_text.dart';
+import '../../core/theme.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../view_models/from_text_bloc.dart';
 import 'selectable_words.dart';
@@ -270,7 +271,7 @@ class _ExpressionHint extends StatelessWidget {
           'Tap several words to join them into one expression, even if they '
           'are apart. Tap “Done” when you are finished.',
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.primary,
+            color: theme.colorScheme.accentText,
           ),
         ),
       ),
