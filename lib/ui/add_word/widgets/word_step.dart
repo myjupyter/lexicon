@@ -5,6 +5,7 @@ import '../../../domain/models/language.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../core/language_flag.dart';
+import '../../core/window_field.dart';
 import '../../core/window_frame.dart';
 import '../view_models/add_word_bloc.dart';
 
@@ -27,12 +28,13 @@ class WordStep extends StatelessWidget {
         context.read<AddWordBloc>().add(AddWordSubmitted(controller.text));
     return WindowFrame(
       title: 'Add to ${profileFor(language).endonym}',
-      leading: LanguageFlag(language),
+      leading: LanguageFlag(language, width: 30),
       body: Padding(
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
         child: TextField(
           controller: controller,
           autofocus: true,
+          style: windowFieldStyle(context),
           autocorrect: false,
           textInputAction: TextInputAction.done,
           onChanged: (_) =>
@@ -41,7 +43,8 @@ class WordStep extends StatelessWidget {
           onSubmitted: (_) => submit(),
           decoration: InputDecoration(
             labelText: 'Word or expression',
-            border: const OutlineInputBorder(),
+            border: windowFieldBorder,
+            contentPadding: windowFieldPadding.copyWith(bottom: 36),
             errorText: _errorText(state),
             errorMaxLines: 2,
           ),
@@ -65,7 +68,7 @@ class WordStep extends StatelessWidget {
             ),
             TextButton.icon(
               onPressed: state is AddWordSaving ? null : onFromText,
-              icon: const Icon(Icons.notes),
+              icon: const Icon(Icons.notes, size: 20),
               label: const Text('From text'),
             ),
           ],

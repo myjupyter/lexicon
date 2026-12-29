@@ -6,7 +6,7 @@ Each task is at most 2 hours. After each one run `flutter analyze` and `flutter 
 
 - [x] 1.1 Add the shared frame (sheet or dialog by width, header, scrollable middle, fixed bottom, pull-to-close moved to `ui/core/`); verify with widget tests at 400px and 1200px and the existing category window tests. Commit: `Add the add-word window frame`
 - [x] 1.2 Make "From text" a step of the window, remove `FromTextScreen.route` and `onFromText`, and open the text step on long press; verify navigation and back with updated `add_flow_test.dart`. Commit: `Move From text into the add window`
-- [ ] 1.3 Restyle the word and text steps to the mocks; verify against mobile 23-26, 30 and desktop 12-15, 19 in both themes. Commit: `Restyle the input steps`
+- [x] 1.3 Restyle the word and text steps to the mocks; verify against mobile 23-26, 30 and desktop 12-15, 19 in both themes. Commit: `Restyle the input steps`
 
 ## 2. Selection
 
