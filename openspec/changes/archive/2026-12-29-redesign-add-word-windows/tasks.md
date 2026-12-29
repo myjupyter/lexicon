@@ -23,4 +23,4 @@ Each task is at most 2 hours. After each one run `flutter analyze` and `flutter 
 
 ## 4. Integration
 
-- [ ] 4.1 Run the app on a phone and on macOS and walk through both specs, including the keyboard, swipe down, resizing and restart; verify no failing step remains. Commit any fixes: `Polish the add window`
+- [x] 4.1 Run the app on a phone and on macOS and walk through both specs, including the keyboard, swipe down, resizing and restart; verify no failing step remains. Commit any fixes: `Polish the add window`
