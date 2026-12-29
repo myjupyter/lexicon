@@ -3,6 +3,7 @@ import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
+import 'package:lexicon/ui/words/widgets/word_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -35,7 +36,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(ListTile));
+    await tester.tap(find.byType(WordTile));
     await tester.pumpAndSettle();
   }
 

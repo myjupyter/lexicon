@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/category.dart';
-import '../../../domain/models/word.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
 import '../../core/missing_key_dialog.dart';
 import '../../from_text/widgets/from_text_screen.dart';
@@ -14,8 +13,8 @@ import '../view_models/words_bloc.dart';
 import 'add_button.dart';
 import 'category_filter_sheet.dart';
 import 'pause_banner.dart';
+import 'word_list.dart';
 import 'word_search.dart';
-import 'word_tile.dart';
 
 class WordsScreen extends StatelessWidget {
   const WordsScreen({super.key});
@@ -117,7 +116,7 @@ class WordsScreen extends StatelessWidget {
                               : filters.isEmpty
                               ? const _EmptyLibrary()
                               : _EmptyFilter(categoryCount: filters.length)
-                        : _WordList(
+                        : WordList(
                             key: ValueKey(query),
                             words: words,
                             hasMore: hasMore,
@@ -164,55 +163,6 @@ class _FilterBar extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _WordList extends StatelessWidget {
-  const _WordList({
-    super.key,
-    required this.words,
-    required this.hasMore,
-    required this.onWordTap,
-  });
-
-  static const _spaceForAddButton = 88.0;
-
-  final List<SavedWord> words;
-  final bool hasMore;
-  final ValueChanged<SavedWord> onWordTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.only(bottom: _spaceForAddButton),
-      itemCount: words.length + (hasMore ? 1 : 0),
-      itemBuilder: (context, index) => index == words.length
-          ? _NextPageLoader(key: ValueKey(words.length))
-          : WordTile(saved: words[index], onTap: () => onWordTap(words[index])),
-    );
-  }
-}
-
-class _NextPageLoader extends StatefulWidget {
-  const _NextPageLoader({super.key});
-
-  @override
-  State<_NextPageLoader> createState() => _NextPageLoaderState();
-}
-
-class _NextPageLoaderState extends State<_NextPageLoader> {
-  @override
-  void initState() {
-    super.initState();
-    context.read<WordsBloc>().add(const WordsNextPageRequested());
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.all(16),
-      child: Center(child: CircularProgressIndicator()),
     );
   }
 }

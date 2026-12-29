@@ -11,6 +11,7 @@ class WordTile extends StatelessWidget {
   const WordTile({super.key, required this.saved, required this.onTap});
 
   static const _previewedSenses = 2;
+  static const _radius = 12.0;
 
   final SavedWord saved;
   final VoidCallback onTap;
@@ -32,33 +33,46 @@ class WordTile extends StatelessWidget {
     final theme = Theme.of(context);
     final word = saved.word;
     final preview = _preview;
-    return ListTile(
-      title: Text.rich(
-        TextSpan(
-          text: word.headword,
-          children: [
-            if (word.groups.firstOrNull case final group?)
-              TextSpan(
-                text: '  ${group.transcription}',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Material(
+      color: theme.colorScheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(_radius),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text.rich(
+                TextSpan(
+                  text: word.headword,
+                  children: [
+                    if (word.groups.firstOrNull case final group?)
+                      TextSpan(text: '  ${group.transcription}', style: muted),
+                  ],
+                ),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-          ],
+              if (preview != null)
+                Text(
+                  preview,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: muted,
+                ),
+              if (!saved.isFinished)
+                _StateMark(run: saved.run!, language: word.studiedLanguage),
+            ],
+          ),
         ),
       ),
-      subtitle: preview == null && saved.isFinished
-          ? null
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (preview != null)
-                  Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis),
-                if (!saved.isFinished)
-                  _StateMark(run: saved.run!, language: word.studiedLanguage),
-              ],
-            ),
-      onTap: onTap,
     );
   }
 }

@@ -6,10 +6,12 @@ import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/words/view_models/words_bloc.dart';
+import 'package:lexicon/ui/words/widgets/word_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
 import '../../../testing/sample_words.dart';
+import '../../../testing/window.dart';
 
 void main() {
   blocTest(
@@ -176,16 +178,65 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('scrolling to the end loads the older words', (tester) async {
-    await openApp(tester, FakeWordRepository(numberedWords(70)));
+  Finder card(String id) => find.byWidgetPredicate(
+    (widget) => widget is WordTile && widget.saved.word.id == id,
+  );
 
+  Future<void> scrollToEnd(WidgetTester tester) async {
     for (var swipe = 0; swipe < 30; swipe++) {
       await tester.drag(find.byType(ListView), const Offset(0, -500));
       await tester.pumpAndSettle();
     }
+  }
 
-    final list = tester.widget<ListView>(find.byType(ListView));
-    expect(list.childrenDelegate.estimatedChildCount, 70);
+  for (final (window, rows) in [(narrowWindow, 70), (desktopWindow, 18)]) {
+    testWidgets('scrolling to the end loads the older words at '
+        '${window.width}', (tester) async {
+      setWindowSize(tester, window);
+      await openApp(tester, FakeWordRepository(numberedWords(70)));
+
+      await scrollToEnd(tester);
+
+      final list = tester.widget<ListView>(find.byType(ListView));
+      expect(list.childrenDelegate.estimatedChildCount, rows);
+      expect(card('word-69'), findsOneWidget);
+    });
+  }
+
+  Set<double> columnsAt(WidgetTester tester) => {
+    for (
+      var index = 0;
+      index < find.byType(WordTile).evaluate().length;
+      index++
+    )
+      tester.getTopLeft(find.byType(WordTile).at(index)).dx,
+  };
+
+  for (final (window, columns) in [
+    (narrowWindow, 1),
+    (const Size(599, 800), 1),
+    (desktopWindow, 4),
+  ]) {
+    testWidgets('shows $columns columns of cards at ${window.width}', (
+      tester,
+    ) async {
+      setWindowSize(tester, window);
+      await openApp(tester, FakeWordRepository(numberedWords(9)));
+
+      expect(columnsAt(tester), hasLength(columns));
+    });
+  }
+
+  testWidgets('orders cards left to right, then top to bottom', (tester) async {
+    setWindowSize(tester, desktopWindow);
+    await openApp(tester, FakeWordRepository(numberedWords(5)));
+
+    Offset at(int index) => tester.getTopLeft(card('word-$index'));
+
+    expect(at(1).dx, greaterThan(at(0).dx));
+    expect(at(1).dy, at(0).dy);
+    expect(at(4).dx, at(0).dx);
+    expect(at(4).dy, greaterThan(at(0).dy));
   });
 
   testWidgets('an empty library hints at the add button', (tester) async {
@@ -195,6 +246,7 @@ void main() {
   });
 
   testWidgets('lists words in order with their previews', (tester) async {
+    setWindowSize(tester, narrowWindow);
     await openApp(tester, FakeWordRepository([englishReceive(), russianRun()]));
 
     final receive = find.textContaining('receive  /rɪˈsiːv/');
