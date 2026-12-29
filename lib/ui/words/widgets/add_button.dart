@@ -65,6 +65,7 @@ class _AddButtonState extends State<AddButton> {
           onLongPressEnd: (details) => _release(details.globalPosition),
           onLongPressCancel: _close,
           child: FloatingActionButton(
+            shape: const CircleBorder(),
             onPressed: widget.onAdd,
             child: const Icon(Icons.add, semanticLabel: 'Add word'),
           ),
