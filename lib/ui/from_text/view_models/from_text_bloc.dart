@@ -1,15 +1,27 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../data/repositories/draft_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/pipeline.dart';
+import '../../../domain/models/text_draft.dart';
 import '../../../domain/models/text_tokens.dart';
 import '../../../domain/use_cases/context/text_translator.dart';
 import '../../../domain/use_cases/word_queue.dart';
 
 sealed class FromTextEvent {
   const FromTextEvent();
+}
+
+final class FromTextOpened extends FromTextEvent {
+  const FromTextOpened();
+}
+
+final class FromTextEdited extends FromTextEvent {
+  const FromTextEdited(this.text);
+
+  final String text;
 }
 
 final class FromTextConfirmed extends FromTextEvent {
@@ -58,13 +70,17 @@ sealed class FromTextState {
 }
 
 final class FromTextEntering extends FromTextState {
-  const FromTextEntering();
+  const FromTextEntering({this.restored = ''});
+
+  /// The content the text field had the last time.
+  final String restored;
 
   @override
-  bool operator ==(Object other) => other is FromTextEntering;
+  bool operator ==(Object other) =>
+      other is FromTextEntering && other.restored == restored;
 
   @override
-  int get hashCode => (FromTextEntering).hashCode;
+  int get hashCode => restored.hashCode;
 }
 
 final class FromTextSelecting extends FromTextState {
@@ -143,7 +159,10 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
     required this._translator,
     required this._settings,
     required this._queue,
+    required this._drafts,
   }) : super(const FromTextEntering()) {
+    on<FromTextOpened>(_onOpened);
+    on<FromTextEdited>(_onEdited);
     on<FromTextConfirmed>(_onConfirmed);
     on<FromTextBackRequested>(_onBackRequested);
     on<FromTextTranslationRetried>(_onTranslationRetried);
@@ -163,8 +182,91 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
   final TextTranslator _translator;
   final SettingsRepository _settings;
   final WordQueue _queue;
+  final DraftRepository _drafts;
   final _textsInTranslation = <String>{};
   FromTextSelecting? _leftSelection;
+  String _fieldText = '';
+  Language? _native;
+  bool _hasInput = false;
+
+  @override
+  void onChange(Change<FromTextState> change) {
+    super.onChange(change);
+    _keepDraft(change.nextState);
+  }
+
+  void _keepDraft(FromTextState state) {
+    if (state is FromTextSaved) return;
+    final selection = state is FromTextSelecting ? state : _leftSelection;
+    final native = _native;
+    _drafts
+        .saveTextDraft(
+          _language,
+          TextDraft(
+            text: _fieldText,
+            confirmedText: selection?.text,
+            items: selection?.items ?? const [],
+            open: selection?.open ?? const {},
+            translation: switch (selection?.translation) {
+              Translated(:final translation) when native != null => (
+                text: translation,
+                native: native,
+              ),
+              _ => null,
+            },
+            isSelecting: state is FromTextSelecting,
+          ),
+        )
+        .then((_) {}, onError: addError);
+  }
+
+  Future<void> _onOpened(
+    FromTextOpened event,
+    Emitter<FromTextState> emit,
+  ) async {
+    final draft = await _drafts.textDraft(_language);
+    final native = await _settings.nativeLanguage();
+    if (_hasInput || draft.isEmpty) return;
+    _native = native;
+    _fieldText = draft.text;
+    final selection = _selectionFrom(draft, native);
+    _leftSelection = selection;
+    emit(FromTextEntering(restored: draft.text));
+    if (selection == null || !draft.isSelecting) return;
+    emit(selection);
+    if (selection.translation == null) await _translate(selection.text, emit);
+  }
+
+  FromTextSelecting? _selectionFrom(TextDraft draft, Language native) {
+    final text = draft.confirmedText;
+    if (text == null) return null;
+    final tokens = tokenize(text);
+    Set<int> existing(Set<int> indexes) => {
+      for (final index in indexes)
+        if (index >= 0 && index < tokens.length) index,
+    };
+    return FromTextSelecting(
+      text: text,
+      tokens: tokens,
+      translation: switch (draft.translation) {
+        (:final text, native: final language) when language == native =>
+          Translated(text),
+        _ => null,
+      },
+      items: [
+        for (final item in draft.items)
+          if (existing(item) case final kept when kept.isNotEmpty) kept,
+      ],
+      open: existing(draft.open),
+    );
+  }
+
+  void _onEdited(FromTextEdited event, Emitter<FromTextState> emit) {
+    if (state is! FromTextEntering) return;
+    _hasInput = true;
+    _fieldText = event.text;
+    _keepDraft(state);
+  }
 
   Future<void> _onConfirmed(
     FromTextConfirmed event,
@@ -172,10 +274,13 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
   ) async {
     if (state is! FromTextEntering || !canConfirm(event.text)) return;
     final text = event.text.trim();
+    _hasInput = true;
+    _fieldText = event.text;
     final left = _leftSelection;
     final selection = left != null && left.text == text
         ? left
         : FromTextSelecting(text: text, tokens: tokenize(text));
+    _leftSelection = selection;
     emit(selection);
     if (selection.translation == null && !_textsInTranslation.contains(text)) {
       await _translate(text, emit);
@@ -209,20 +314,24 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
     TextTranslation translation;
     _textsInTranslation.add(text);
     try {
+      final native = await _settings.nativeLanguage();
+      _native = native;
       translation = await _translator.translate(
         text,
         studied: _language,
-        native: await _settings.nativeLanguage(),
+        native: native,
       );
     } catch (error, stackTrace) {
       addError(error, stackTrace);
       translation = const TranslationFailed(StepError.unexpected);
     }
     _textsInTranslation.remove(text);
+    if (isClosed) return;
     if (state case final FromTextSelecting current when current.text == text) {
       emit(current.withTranslation(translation));
     } else if (_leftSelection case final left? when left.text == text) {
       _leftSelection = left.withTranslation(translation);
+      _keepDraft(state);
     }
   }
 
@@ -312,12 +421,35 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
           _ => null,
         },
       );
+      await _discardDraftOf(current);
       emit(FromTextSaved(needsApiKey: needsApiKey));
     } catch (error, stackTrace) {
       addError(error, stackTrace);
       if (state case final FromTextSelecting latest) {
         emit(latest.withSelection(problem: FromTextProblem.saveFailed));
       }
+    }
+  }
+
+  /// A draft changed since the save began must survive it.
+  Future<void> _discardDraftOf(FromTextSelecting saved) async {
+    try {
+      final draft = await _drafts.textDraft(_language);
+      final isUnchanged =
+          draft ==
+          TextDraft(
+            text: draft.text,
+            confirmedText: saved.text,
+            items: saved.items,
+            open: saved.open,
+            translation: draft.translation,
+            isSelecting: draft.isSelecting,
+          );
+      if (isUnchanged) {
+        await _drafts.saveTextDraft(_language, const TextDraft());
+      }
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
     }
   }
 }

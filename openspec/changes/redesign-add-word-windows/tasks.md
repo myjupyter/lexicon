@@ -18,7 +18,7 @@ Each task is at most 2 hours. After each one run `flutter analyze` and `flutter 
 
 - [x] 3.1 Add `DraftRepository` and wire it in `config/`; verify with unit tests for save, load, clear, per-language separation and a damaged entry. Commit: `Add the draft repository`
 - [x] 3.2 Restore and clear the typed word in `AddWordBloc`; verify with bloc tests for reopen, success and failure. Commit: `Keep the typed word as a draft`
-- [ ] 3.3 Restore and clear text, selection, translation and step in `FromTextBloc`, resetting the selection when the text changes; verify with bloc tests for each draft scenario. Commit: `Keep the text selection as a draft`
+- [x] 3.3 Restore and clear text, selection, translation and step in `FromTextBloc`, resetting the selection when the text changes; verify with bloc tests for each draft scenario. Commit: `Keep the text selection as a draft`
 - [ ] 3.4 Add the clear button to the "Text" field; verify with a widget test that the text and draft are cleared and the button hides. Commit: `Add a clear button to the text field`
 
 ## 4. Integration
