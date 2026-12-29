@@ -13,6 +13,7 @@ abstract final class BrandColors {
   static const outline = Color(0xFFBFC4D6);
   static const error = Color(0xFFBA1A1A);
   static const onError = Color(0xFFFFFFFF);
+  static const searchHighlight = Color(0xFFFFE58A);
 }
 
 abstract final class DarkBrandColors {
@@ -25,12 +26,19 @@ abstract final class DarkBrandColors {
   static const outline = Color(0xFF3A4573);
   static const error = Color(0xFFFFB4AB);
   static const onError = Color(0xFF410002);
+  static const searchHighlight = Color(0xFF6B5A00);
 }
 
 extension AccentText on ColorScheme {
   /// [primary] for text and icons: on the dark background it is too dim.
   Color get accentText =>
       brightness == Brightness.dark ? DarkBrandColors.accentText : primary;
+}
+
+extension SearchHighlight on ColorScheme {
+  Color get searchHighlight => brightness == Brightness.dark
+      ? DarkBrandColors.searchHighlight
+      : BrandColors.searchHighlight;
 }
 
 ThemeData appTheme(Brightness brightness) {

@@ -4,17 +4,40 @@ import '../../../domain/models/language.dart';
 import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/models/word_group.dart';
+import '../../../utils/search_key.dart';
 import '../../core/run_state_text.dart';
 import '../../core/theme.dart';
 
 class WordTile extends StatelessWidget {
-  const WordTile({super.key, required this.saved, required this.onTap});
+  const WordTile({
+    super.key,
+    required this.saved,
+    required this.onTap,
+    this.query = '',
+  });
 
   static const _previewedSenses = 2;
   static const _radius = 12.0;
 
   final SavedWord saved;
   final VoidCallback onTap;
+  final String query;
+
+  List<TextSpan> _highlighted(String text, Color highlight) {
+    final spans = <TextSpan>[];
+    var shown = 0;
+    for (final match in findMatches(text, query)) {
+      spans.add(TextSpan(text: text.substring(shown, match.start)));
+      spans.add(
+        TextSpan(
+          text: text.substring(match.start, match.end),
+          style: TextStyle(backgroundColor: highlight),
+        ),
+      );
+      shown = match.end;
+    }
+    return spans..add(TextSpan(text: text.substring(shown)));
+  }
 
   String? get _preview {
     final senses = saved.word.groups
@@ -33,6 +56,7 @@ class WordTile extends StatelessWidget {
     final theme = Theme.of(context);
     final word = saved.word;
     final preview = _preview;
+    final highlight = theme.colorScheme.searchHighlight;
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -49,8 +73,8 @@ class WordTile extends StatelessWidget {
             children: [
               Text.rich(
                 TextSpan(
-                  text: word.headword,
                   children: [
+                    ..._highlighted(word.headword, highlight),
                     if (word.groups.firstOrNull case final group?)
                       TextSpan(text: '  ${group.transcription}', style: muted),
                   ],
@@ -61,8 +85,8 @@ class WordTile extends StatelessWidget {
                 ),
               ),
               if (preview != null)
-                Text(
-                  preview,
+                Text.rich(
+                  TextSpan(children: _highlighted(preview, highlight)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: muted,

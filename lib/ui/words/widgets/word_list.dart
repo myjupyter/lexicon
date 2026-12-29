@@ -14,6 +14,7 @@ class WordList extends StatelessWidget {
     required this.words,
     required this.hasMore,
     required this.onWordTap,
+    this.query = '',
   });
 
   static const _minCardWidth = 260.0;
@@ -23,6 +24,7 @@ class WordList extends StatelessWidget {
   final List<SavedWord> words;
   final bool hasMore;
   final ValueChanged<SavedWord> onWordTap;
+  final String query;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +64,7 @@ class WordList extends StatelessWidget {
             child: index < words.length
                 ? WordTile(
                     saved: words[index],
+                    query: query,
                     onTap: () => onWordTap(words[index]),
                   )
                 : const SizedBox.shrink(),

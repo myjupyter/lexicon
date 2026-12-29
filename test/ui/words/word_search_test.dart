@@ -3,6 +3,7 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/words/widgets/add_button.dart';
+import 'package:lexicon/ui/words/widgets/word_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -92,7 +93,58 @@ void main() {
 
     await search(tester, 'zzz');
 
-    expect(find.text('No matching words'), findsOneWidget);
+    expect(find.text('No words found'), findsOneWidget);
+    expect(find.text('Try another word or category.'), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
+  });
+
+  List<String> marked(WidgetTester tester, Color color) {
+    final marks = <String>[];
+    for (final text in tester.widgetList<RichText>(
+      find.descendant(
+        of: find.byType(WordTile),
+        matching: find.byType(RichText),
+      ),
+    )) {
+      text.text.visitChildren((span) {
+        if (span is TextSpan && span.style?.backgroundColor == color) {
+          marks.add(span.text!);
+        }
+        return true;
+      });
+    }
+    return marks;
+  }
+
+  for (final (brightness, color) in [
+    (Brightness.light, const Color(0xFFFFE58A)),
+    (Brightness.dark, const Color(0xFF6B5A00)),
+  ]) {
+    testWidgets('marks the headword and preview in ${brightness.name}', (
+      tester,
+    ) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await openNarrow(tester);
+
+      await search(tester, 'RU');
+      expect(marked(tester, color), ['ru']);
+
+      await tester.enterText(field, 'бег');
+      await tester.pumpAndSettle();
+      expect(marked(tester, color), ['бег']);
+    });
+  }
+
+  testWidgets('lists a match that the card does not show without a mark', (
+    tester,
+  ) async {
+    await openNarrow(tester);
+
+    await search(tester, 'ran');
+
+    expect(run, findsOneWidget);
+    expect(marked(tester, const Color(0xFFFFE58A)), isEmpty);
   });
 
   for (final (way, goBack) in <(String, Future<void> Function(WidgetTester))>[
@@ -202,6 +254,6 @@ void main() {
     await tapInDrawer('Français');
 
     expect(field, findsNothing);
-    expect(find.text('No matching words'), findsNothing);
+    expect(find.text('No words found'), findsNothing);
   });
 }
