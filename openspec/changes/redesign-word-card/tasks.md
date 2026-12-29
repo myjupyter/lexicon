@@ -10,7 +10,7 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 ## 2. Word card
 
 - [x] 2.1 Show the headword in a tinted app bar once scrolled out of view; verify a widget test for the "Headword while scrolled" scenario
-- [ ] 2.2 Replace the "Categories" chip with the tag-and-plus button (tooltip "Categories") and outlined chips; verify `word_categories_test.dart`
+- [x] 2.2 Replace the "Categories" chip with the tag-and-plus button (tooltip "Categories") and outlined chips; verify `word_categories_test.dart`
 - [ ] 2.3 Restyle part-of-speech tabs, transcription with gender, Conjugation button and Translations/Details switch; verify `word_details_test.dart`
 - [ ] 2.4 Restyle sense cards, grammar block and "Met in your text"; verify expand and collapse tests and both themes
 - [ ] 2.5 Restyle the forms table and form cards; verify `details_block_test.dart`

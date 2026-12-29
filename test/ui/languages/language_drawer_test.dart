@@ -159,7 +159,7 @@ void main() {
 
     await tester.tap(find.text('pain'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Categories'));
+    await tester.tap(find.byTooltip('Categories'));
     await tester.pumpAndSettle();
     expect(inWindow('Cuisine'), findsOneWidget);
     expect(inWindow('Travel'), findsNothing);

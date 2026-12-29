@@ -45,7 +45,7 @@ void main() {
   }
 
   Future<void> openSheet(WidgetTester tester) async {
-    await tester.tap(find.widgetWithText(ActionChip, 'Categories'));
+    await tester.tap(find.byTooltip('Categories'));
     await tester.pumpAndSettle();
   }
 
