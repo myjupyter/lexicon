@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/word_group.dart';
+import '../../core/theme.dart';
 
 class ExampleText extends StatelessWidget {
   const ExampleText(this.example, {super.key, this.showsTranslation = true});
@@ -21,12 +22,7 @@ class ExampleText extends StatelessWidget {
           ),
         ),
         if (example.translation case final translation? when showsTranslation)
-          Text(
-            translation,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.secondary,
-            ),
-          ),
+          Text(translation, style: theme.translationStyle),
       ],
     );
   }

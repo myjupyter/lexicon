@@ -57,6 +57,17 @@ extension SearchHighlight on ColorScheme {
       : BrandColors.searchHighlight;
 }
 
+const _tabLabelStyle = TextStyle(
+  fontFamily: fontFamily,
+  fontSize: 14,
+  fontWeight: FontWeight.w800,
+);
+
+extension TranslationStyle on ThemeData {
+  TextStyle? get translationStyle =>
+      textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant);
+}
+
 ThemeData appTheme(Brightness brightness) {
   final colors = _colorScheme(brightness);
   return ThemeData(
@@ -75,7 +86,12 @@ ThemeData appTheme(Brightness brightness) {
     ),
     tabBarTheme: TabBarThemeData(
       labelColor: colors.accentText,
-      indicatorColor: colors.accentText,
+      unselectedLabelColor: colors.onSurfaceVariant,
+      indicatorColor: colors.primary,
+      indicatorSize: TabBarIndicatorSize.tab,
+      dividerColor: colors.outline,
+      labelStyle: _tabLabelStyle,
+      unselectedLabelStyle: _tabLabelStyle,
     ),
     inputDecorationTheme: InputDecorationThemeData(
       floatingLabelStyle: WidgetStateTextStyle.resolveWith(

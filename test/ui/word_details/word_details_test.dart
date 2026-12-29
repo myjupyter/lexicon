@@ -115,7 +115,10 @@ void main() {
     }
     final translation = find.text('Я бегаю каждое утро.');
     final colors = Theme.of(tester.element(translation)).colorScheme;
-    expect(tester.widget<Text>(translation).style?.color, colors.secondary);
+    expect(
+      tester.widget<Text>(translation).style?.color,
+      colors.onSurfaceVariant,
+    );
   });
 
   Future<void> openFrench(WidgetTester tester, SavedWord saved) async {
