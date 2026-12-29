@@ -121,12 +121,12 @@ class _TenseTable extends StatelessWidget {
 
   static const _absent = WordForm(text: '—');
 
-  static const _cellPadding = EdgeInsets.symmetric(
-    horizontal: 12,
-    vertical: 10,
-  );
-
   final List<Tense> tenses;
+
+  bool get _isCompact => tenses.length > 2;
+
+  EdgeInsets get _cellPadding =>
+      EdgeInsets.symmetric(horizontal: _isCompact ? 6 : 12, vertical: 10);
 
   @override
   Widget build(BuildContext context) {
@@ -138,6 +138,9 @@ class _TenseTable extends StatelessWidget {
     return FlatCard(
       child: Table(
         columnWidths: const {0: IntrinsicColumnWidth()},
+        defaultColumnWidth: _isCompact
+            ? const IntrinsicColumnWidth(flex: 1)
+            : const FlexColumnWidth(),
         border: TableBorder(
           horizontalInside: BorderSide(color: theme.colorScheme.outline),
         ),
@@ -193,9 +196,11 @@ class _TenseTable extends StatelessWidget {
       children: [
         Text(
           form.text,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
+          style:
+              (_isCompact
+                      ? theme.textTheme.bodyMedium
+                      : theme.textTheme.bodyLarge)
+                  ?.copyWith(fontWeight: FontWeight.w800),
         ),
         if (form.transcription case final transcription?)
           Text(

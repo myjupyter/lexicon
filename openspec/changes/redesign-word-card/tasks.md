@@ -25,7 +25,7 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 ## 4. Conjugation
 
 - [x] 4.1 Restyle tabs, aspect chips and table; verify `conjugation_test.dart`
-- [ ] 4.2 Check French conjugations (avoir, être, either auxiliary, pronominal) at 390 px; verify a widget test without horizontal overflow
+- [x] 4.2 Check French conjugations (avoir, être, either auxiliary, pronominal) at 390 px; verify a widget test without horizontal overflow
 
 ## 5. Integration
 
