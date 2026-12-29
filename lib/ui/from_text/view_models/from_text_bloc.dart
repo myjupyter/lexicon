@@ -32,8 +32,12 @@ final class FromTextWordTapped extends FromTextEvent {
   final int tokenIndex;
 }
 
-final class FromTextExpressionModeToggled extends FromTextEvent {
-  const FromTextExpressionModeToggled();
+final class FromTextExpressionCompleted extends FromTextEvent {
+  const FromTextExpressionCompleted();
+}
+
+final class FromTextExpressionCleared extends FromTextEvent {
+  const FromTextExpressionCleared();
 }
 
 final class FromTextSelectionRemoved extends FromTextEvent {
@@ -69,8 +73,7 @@ final class FromTextSelecting extends FromTextState {
     required this.tokens,
     this.translation,
     this.items = const [],
-    this.isExpressionMode = false,
-    this.openItem,
+    this.open = const {},
     this.isSaving = false,
     this.problem,
   });
@@ -79,19 +82,20 @@ final class FromTextSelecting extends FromTextState {
   final List<TextToken> tokens;
   final TextTranslation? translation;
   final List<Set<int>> items;
-  final bool isExpressionMode;
-  final int? openItem;
+
+  /// The words of the expression still being collected.
+  final Set<int> open;
   final bool isSaving;
   final FromTextProblem? problem;
 
-  Set<int> get selectedTokens => {for (final item in items) ...item};
+  Set<int> get itemTokens => {for (final item in items) ...item};
 
   List<SelectedExpression> get expressions => [
     for (final item in items) expressionOf(item),
   ];
 
-  SelectedExpression expressionOf(Set<int> item) =>
-      SelectedExpression.of([for (final index in item) tokens[index]]);
+  SelectedExpression expressionOf(Set<int> tokenIndexes) =>
+      SelectedExpression.of([for (final index in tokenIndexes) tokens[index]]);
 
   FromTextSelecting withTranslation(TextTranslation? translation) =>
       FromTextSelecting(
@@ -99,25 +103,22 @@ final class FromTextSelecting extends FromTextState {
         tokens: tokens,
         translation: translation,
         items: items,
-        isExpressionMode: isExpressionMode,
-        openItem: openItem,
+        open: open,
         isSaving: isSaving,
         problem: problem,
       );
 
   FromTextSelecting withSelection({
-    required List<Set<int>> items,
-    required bool isExpressionMode,
-    int? openItem,
+    List<Set<int>>? items,
+    Set<int>? open,
     bool isSaving = false,
     FromTextProblem? problem,
   }) => FromTextSelecting(
     text: text,
     tokens: tokens,
     translation: translation,
-    items: items,
-    isExpressionMode: isExpressionMode,
-    openItem: openItem,
+    items: items ?? this.items,
+    open: open ?? this.open,
     isSaving: isSaving,
     problem: problem,
   );
@@ -147,7 +148,8 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
     on<FromTextBackRequested>(_onBackRequested);
     on<FromTextTranslationRetried>(_onTranslationRetried);
     on<FromTextWordTapped>(_onWordTapped);
-    on<FromTextExpressionModeToggled>(_onExpressionModeToggled);
+    on<FromTextExpressionCompleted>(_onExpressionCompleted);
+    on<FromTextExpressionCleared>(_onExpressionCleared);
     on<FromTextSelectionRemoved>(_onSelectionRemoved);
     on<FromTextSaveRequested>(_onSaveRequested);
   }
@@ -186,10 +188,7 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
   ) {
     final current = state;
     if (current is! FromTextSelecting || current.isSaving) return;
-    _leftSelection = current.withSelection(
-      items: current.items,
-      isExpressionMode: false,
-    );
+    _leftSelection = current.withSelection();
     emit(const FromTextEntering());
   }
 
@@ -230,80 +229,53 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
   void _onWordTapped(FromTextWordTapped event, Emitter<FromTextState> emit) {
     final current = state;
     if (current is! FromTextSelecting || current.isSaving) return;
-    emit(
-      current.isExpressionMode
-          ? _collect(current, event.tokenIndex)
-          : _toggle(current, event.tokenIndex),
-    );
+    emit(_tap(current, event.tokenIndex));
   }
 
-  FromTextSelecting _toggle(FromTextSelecting current, int token) {
-    final isSelected = current.selectedTokens.contains(token);
-    if (!isSelected && _isTooLong(current, {token})) {
-      return _reject(current);
+  FromTextSelecting _tap(FromTextSelecting current, int token) {
+    if (current.open.contains(token)) {
+      return current.withSelection(open: current.open.difference({token}));
+    }
+    final open = current.open.union({token});
+    if (current.expressionOf(open).text.runes.length >
+        WordQueue.maxInputLength) {
+      return current.withSelection(problem: FromTextProblem.expressionTooLong);
     }
     return current.withSelection(
       items: [
         for (final item in current.items)
-          if (!item.contains(token)) item,
-        if (!isSelected) {token},
+          if (item.difference({token}) case final kept when kept.isNotEmpty)
+            kept,
       ],
-      isExpressionMode: false,
+      open: open,
     );
   }
 
-  FromTextSelecting _collect(FromTextSelecting current, int token) {
-    final open = current.openItem == null
-        ? const <int>{}
-        : current.items[current.openItem!];
-    final collected = open.contains(token)
-        ? open.difference({token})
-        : open.union({token});
-    if (collected.length > open.length && _isTooLong(current, collected)) {
-      return _reject(current);
+  void _onExpressionCompleted(
+    FromTextExpressionCompleted event,
+    Emitter<FromTextState> emit,
+  ) {
+    final current = state;
+    if (current is! FromTextSelecting ||
+        current.isSaving ||
+        current.open.isEmpty) {
+      return;
     }
-    final items = <Set<int>>[];
-    int? openItem;
-    for (final (index, item) in current.items.indexed) {
-      final isOpen = index == current.openItem;
-      final kept = isOpen ? collected : item.difference({token});
-      if (kept.isEmpty) continue;
-      if (isOpen) openItem = items.length;
-      items.add(kept);
-    }
-    if (current.openItem == null) {
-      openItem = items.length;
-      items.add(collected);
-    }
-    return current.withSelection(
-      items: items,
-      isExpressionMode: true,
-      openItem: openItem,
+    emit(
+      current.withSelection(
+        items: [...current.items, current.open],
+        open: const {},
+      ),
     );
   }
 
-  bool _isTooLong(FromTextSelecting current, Set<int> item) =>
-      current.expressionOf(item).text.runes.length > WordQueue.maxInputLength;
-
-  FromTextSelecting _reject(FromTextSelecting current) => current.withSelection(
-    items: current.items,
-    isExpressionMode: current.isExpressionMode,
-    openItem: current.openItem,
-    problem: FromTextProblem.expressionTooLong,
-  );
-
-  void _onExpressionModeToggled(
-    FromTextExpressionModeToggled event,
+  void _onExpressionCleared(
+    FromTextExpressionCleared event,
     Emitter<FromTextState> emit,
   ) {
     final current = state;
     if (current is! FromTextSelecting || current.isSaving) return;
-    emit(
-      current.withSelection(
-        items: current.items,
-        isExpressionMode: !current.isExpressionMode,
-      ),
-    );
+    emit(current.withSelection(open: const {}));
   }
 
   void _onSelectionRemoved(
@@ -312,17 +284,9 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
   ) {
     final current = state;
     if (current is! FromTextSelecting || current.isSaving) return;
-    final open = current.openItem;
     emit(
       current.withSelection(
         items: [...current.items]..removeAt(event.itemIndex),
-        isExpressionMode: current.isExpressionMode,
-        openItem: switch (open) {
-          null => null,
-          _ when open == event.itemIndex => null,
-          _ when open > event.itemIndex => open - 1,
-          _ => open,
-        },
       ),
     );
   }
@@ -337,13 +301,7 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
         current.items.isEmpty) {
       return;
     }
-    emit(
-      current.withSelection(
-        items: current.items,
-        isExpressionMode: false,
-        isSaving: true,
-      ),
-    );
+    emit(current.withSelection(isSaving: true));
     try {
       final needsApiKey = await _queue.addFromText(
         language: _language,
@@ -358,13 +316,7 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
     } catch (error, stackTrace) {
       addError(error, stackTrace);
       if (state case final FromTextSelecting latest) {
-        emit(
-          latest.withSelection(
-            items: latest.items,
-            isExpressionMode: false,
-            problem: FromTextProblem.saveFailed,
-          ),
-        );
+        emit(latest.withSelection(problem: FromTextProblem.saveFailed));
       }
     }
   }

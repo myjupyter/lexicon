@@ -85,6 +85,7 @@ void main() {
       await send(bloc, const [
         FromTextConfirmed(sentence),
         FromTextWordTapped(1),
+        FromTextExpressionCompleted(),
         FromTextBackRequested(),
       ]);
       expect(bloc.state, const FromTextEntering());
@@ -134,52 +135,119 @@ void main() {
       expect(translator.translatedTexts, hasLength(2));
     });
 
-    test('joins separated words into one expression', () async {
+    const done = FromTextExpressionCompleted();
+
+    Future<FromTextBloc> selectingIn(
+      List<FromTextEvent> events, [
+      String text = sentence,
+    ]) async {
       final bloc = build();
       addTearDown(bloc.close);
+      await send(bloc, [FromTextConfirmed(text), ...events]);
+      return bloc;
+    }
 
-      await send(bloc, const [
-        FromTextConfirmed(sentence),
+    test('makes two separate words two items', () async {
+      final bloc = await selectingIn(const [
         FromTextWordTapped(0),
-        FromTextExpressionModeToggled(),
-        FromTextWordTapped(3),
+        done,
         FromTextWordTapped(1),
-        FromTextExpressionModeToggled(),
+        done,
       ]);
 
-      expect(items(bloc), ['He', 'gave up']);
-      await send(bloc, const [FromTextWordTapped(3)]);
+      expect(items(bloc), ['He', 'gave']);
+    });
+
+    test('collects separated words into one item on Done', () async {
+      final bloc = await selectingIn(const [
+        FromTextWordTapped(3),
+        FromTextWordTapped(1),
+      ]);
+      expect(items(bloc), isEmpty);
+      expect(selecting(bloc).open, {1, 3});
+
+      await send(bloc, const [done]);
+
+      expect(items(bloc), ['gave up']);
+      expect(selecting(bloc).open, isEmpty);
+    });
+
+    test('removes a collected word by a second tap', () async {
+      final bloc = await selectingIn(const [
+        FromTextWordTapped(1),
+        FromTextWordTapped(3),
+        FromTextWordTapped(1),
+      ]);
+
+      expect(selecting(bloc).open, {3});
+    });
+
+    test('clears the new expression as a whole', () async {
+      final bloc = await selectingIn(const [
+        FromTextWordTapped(0),
+        done,
+        FromTextWordTapped(1),
+        FromTextWordTapped(3),
+        FromTextExpressionCleared(),
+      ]);
+
+      expect(selecting(bloc).open, isEmpty);
       expect(items(bloc), ['He']);
     });
 
-    test('takes a selected word into the expression', () async {
-      final bloc = build();
-      addTearDown(bloc.close);
-
-      await send(bloc, const [
-        FromTextConfirmed(sentence),
+    test('unmarks the words of a removed item', () async {
+      final bloc = await selectingIn(const [
         FromTextWordTapped(1),
-        FromTextExpressionModeToggled(),
-        FromTextWordTapped(3),
-        FromTextWordTapped(1),
+        done,
+        FromTextSelectionRemoved(0),
       ]);
 
-      expect(items(bloc), ['gave up']);
+      expect(items(bloc), isEmpty);
+      expect(selecting(bloc).itemTokens, isEmpty);
+    });
+
+    test('moves a word of an item into the new expression', () async {
+      final bloc = await selectingIn(const [
+        FromTextWordTapped(1),
+        FromTextWordTapped(3),
+        done,
+        FromTextWordTapped(3),
+      ]);
+
+      expect(items(bloc), ['gave']);
+      expect(selecting(bloc).open, {3});
     });
 
     test('refuses an expression over 60 characters', () async {
-      final bloc = build();
-      addTearDown(bloc.close);
+      final bloc = await selectingIn(const [
+        FromTextWordTapped(0),
+        FromTextWordTapped(1),
+      ], '${'a' * 40} ${'b' * 40}');
 
-      await send(bloc, [
-        FromTextConfirmed('${'a' * 40} ${'b' * 40}'),
-        const FromTextExpressionModeToggled(),
-        const FromTextWordTapped(0),
-        const FromTextWordTapped(1),
+      expect(selecting(bloc).open, {0});
+      expect(selecting(bloc).problem, FromTextProblem.expressionTooLong);
+    });
+
+    test('saves the items without the unfinished expression', () async {
+      final bloc = await selectingIn(const [
+        FromTextWordTapped(1),
+        done,
+        FromTextWordTapped(3),
+        FromTextSaveRequested(),
       ]);
 
-      expect(items(bloc), ['a' * 40]);
-      expect(selecting(bloc).problem, FromTextProblem.expressionTooLong);
+      expect(bloc.state, const FromTextSaved(needsApiKey: false));
+      expect(queue.textSaves.single.words, ['gave']);
+    });
+
+    test('saves nothing without an item', () async {
+      final bloc = await selectingIn(const [
+        FromTextWordTapped(1),
+        FromTextSaveRequested(),
+      ]);
+
+      expect(bloc.state, isA<FromTextSelecting>());
+      expect(queue.textSaves, isEmpty);
     });
 
     test('saves while the translation is still running', () async {
@@ -191,6 +259,7 @@ void main() {
       await send(bloc, const [
         FromTextConfirmed(sentence),
         FromTextWordTapped(1),
+        FromTextExpressionCompleted(),
         FromTextSaveRequested(),
       ]);
 
@@ -244,6 +313,14 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> addItem(WidgetTester tester, List<String> words) async {
+      for (final word in words) {
+        await tapWord(tester, word);
+      }
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+    }
+
     FilledButton button(WidgetTester tester, String label) => tester.widget(
       find.ancestor(of: find.text(label), matching: find.byType(FilledButton)),
     );
@@ -284,7 +361,7 @@ void main() {
       );
       expect(find.text('Retry'), findsOneWidget);
 
-      await tapWord(tester, 'gave');
+      await addItem(tester, ['gave']);
       await tester.tap(find.text('Save words'));
       await tester.pumpAndSettle();
 
@@ -298,17 +375,8 @@ void main() {
       await open(tester);
       await confirm(tester);
 
-      await tapWord(tester, 'He');
-      final hint = find.textContaining('into one expression');
-      expect(hint, findsNothing);
-      await tester.tap(find.text('Select expression'));
-      await tester.pumpAndSettle();
-      expect(hint, findsOneWidget);
-      await tapWord(tester, 'gave');
-      await tapWord(tester, 'up');
-      await tester.tap(find.text('Done'));
-      await tester.pumpAndSettle();
-      expect(hint, findsNothing);
+      await addItem(tester, ['He']);
+      await addItem(tester, ['gave', 'up']);
       expect(find.widgetWithText(InputChip, 'gave up'), findsOneWidget);
       await tester.tap(
         find.descendant(
@@ -342,7 +410,7 @@ void main() {
       queue.needsApiKey = true;
       await open(tester);
       await confirm(tester);
-      await tapWord(tester, 'gave');
+      await addItem(tester, ['gave']);
 
       await tester.tap(find.text('Save words'));
       await tester.pumpAndSettle();
