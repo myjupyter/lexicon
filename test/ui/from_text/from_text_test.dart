@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lexicon/data/repositories/draft_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
@@ -281,6 +282,7 @@ void main() {
       await tester.pumpWidget(
         MultiRepositoryProvider(
           providers: [
+            RepositoryProvider<DraftRepository>.value(value: fakeDrafts()),
             RepositoryProvider<WordQueue>.value(value: queue),
             RepositoryProvider<TextTranslator>.value(value: translator),
             RepositoryProvider<SettingsRepository>.value(value: fakeSettings()),

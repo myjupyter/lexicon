@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/repositories/draft_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/use_cases/context/text_translator.dart';
@@ -34,7 +35,11 @@ class AddWordWindow extends StatefulWidget {
     builder: (context) => MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) => AddWordBloc(context.read<WordQueue>()),
+          create: (context) => AddWordBloc(
+            language: language,
+            queue: context.read<WordQueue>(),
+            drafts: context.read<DraftRepository>(),
+          )..add(const AddWordOpened()),
         ),
         BlocProvider(
           create: (context) => FromTextBloc(
@@ -65,6 +70,14 @@ class _AddWordWindowState extends State<AddWordWindow> {
     super.dispose();
   }
 
+  void _restore(TextEditingController controller, String text) {
+    if (controller.text.isNotEmpty) return;
+    controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
   void _close(Object result) {
     if (ModalRoute.of(context)?.isCurrent ?? false) {
       Navigator.pop(context, result);
@@ -75,6 +88,12 @@ class _AddWordWindowState extends State<AddWordWindow> {
   Widget build(BuildContext context) {
     return MultiBlocListener(
       listeners: [
+        BlocListener<AddWordBloc, AddWordState>(
+          listenWhen: (_, state) =>
+              state is AddWordEditing && state.restored.isNotEmpty,
+          listener: (_, state) =>
+              _restore(_word, (state as AddWordEditing).restored),
+        ),
         BlocListener<AddWordBloc, AddWordState>(
           listenWhen: (_, state) => state is AddWordCompleted,
           listener: (_, state) => _close(state),
