@@ -8,8 +8,8 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/use_cases/context/text_translator.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
+import 'package:lexicon/ui/add_word/widgets/add_word_window.dart';
 import 'package:lexicon/ui/from_text/view_models/from_text_bloc.dart';
-import 'package:lexicon/ui/from_text/widgets/from_text_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -78,6 +78,47 @@ void main() {
         ),
       ],
     );
+
+    test('keeps the selection for an unchanged text only', () async {
+      final bloc = build();
+      addTearDown(bloc.close);
+      await send(bloc, const [
+        FromTextConfirmed(sentence),
+        FromTextWordTapped(1),
+        FromTextBackRequested(),
+      ]);
+      expect(bloc.state, const FromTextEntering());
+
+      await send(bloc, const [FromTextConfirmed(sentence)]);
+      expect(items(bloc), ['gave']);
+      expect(translator.translatedTexts, hasLength(1));
+
+      await send(bloc, const [
+        FromTextBackRequested(),
+        FromTextConfirmed('She ran.'),
+      ]);
+      expect(items(bloc), isEmpty);
+      expect(translator.translatedTexts, [sentence, 'She ran.']);
+    });
+
+    test('takes a translation that arrives after going back', () async {
+      final bloc = build();
+      addTearDown(bloc.close);
+      final translation = Completer<TextTranslation>();
+      translator.onTranslate = (_) => translation.future;
+      await send(bloc, const [
+        FromTextConfirmed(sentence),
+        FromTextBackRequested(),
+      ]);
+
+      translation.complete(const Translated('Он сдался.'));
+      await pumpEventQueue();
+      expect(bloc.state, const FromTextEntering());
+      await send(bloc, const [FromTextConfirmed(sentence)]);
+
+      expect(selecting(bloc).translation, isA<Translated>());
+      expect(translator.translatedTexts, hasLength(1));
+    });
 
     test('requests a failed translation again', () async {
       final bloc = build();
@@ -161,11 +202,11 @@ void main() {
     });
   });
 
-  group('FromTextScreen', () {
-    bool? wasSaved;
+  group('From text steps', () {
+    Object? result;
 
     Future<void> open(WidgetTester tester) async {
-      wasSaved = null;
+      result = null;
       await tester.pumpWidget(
         MultiRepositoryProvider(
           providers: [
@@ -176,8 +217,11 @@ void main() {
           child: MaterialApp(
             home: Builder(
               builder: (context) => TextButton(
-                onPressed: () async =>
-                    wasSaved = await FromTextScreen.open(context, Language.en),
+                onPressed: () async => result = await AddWordWindow.show(
+                  context,
+                  Language.en,
+                  step: AddWordStep.fromText,
+                ),
                 child: const Text('Open'),
               ),
             ),
@@ -203,22 +247,6 @@ void main() {
     FilledButton button(WidgetTester tester, String label) => tester.widget(
       find.ancestor(of: find.text(label), matching: find.byType(FilledButton)),
     );
-
-    testWidgets('is a dialog on desktop that a click outside keeps open', (
-      tester,
-    ) async {
-      await open(tester);
-      expect(find.byType(Dialog), findsOneWidget);
-
-      await tester.tapAt(const Offset(10, 10));
-      await tester.pumpAndSettle();
-      expect(find.byType(FromTextScreen), findsOneWidget);
-
-      await tester.tap(find.byType(CloseButton));
-      await tester.pumpAndSettle();
-      expect(find.byType(FromTextScreen), findsNothing);
-      expect(wasSaved, isFalse);
-    }, variant: TargetPlatformVariant.desktop());
 
     testWidgets('sends nothing before confirmation and states the limit', (
       tester,
@@ -261,7 +289,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(queue.textSaves.single.words, ['gave']);
-      expect(wasSaved, isTrue);
+      expect(result, isA<FromTextSaved>());
     });
 
     testWidgets('selects words and an expression and removes a chip', (
@@ -295,7 +323,7 @@ void main() {
       final save = queue.textSaves.single;
       expect((save.text, save.translation), (sentence, 'Перевод текста.'));
       expect(save.words, ['gave up']);
-      expect(find.byType(FromTextScreen), findsNothing);
+      expect(find.byType(AddWordWindow), findsNothing);
     });
 
     testWidgets('keeps nothing when closed without saving', (tester) async {
@@ -303,14 +331,14 @@ void main() {
       await confirm(tester);
       await tapWord(tester, 'gave');
 
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
 
       expect(queue.textSaves, isEmpty);
-      expect(wasSaved, isFalse);
+      expect(result, isNull);
     });
 
-    testWidgets('offers settings after saving without a key', (tester) async {
+    testWidgets('reports that a key is missing', (tester) async {
       queue.needsApiKey = true;
       await open(tester);
       await confirm(tester);
@@ -319,10 +347,7 @@ void main() {
       await tester.tap(find.text('Save words'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Add a Gemini API key'), findsOneWidget);
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-      expect(wasSaved, isTrue);
+      expect(result, const FromTextSaved(needsApiKey: true));
     });
   });
 }
