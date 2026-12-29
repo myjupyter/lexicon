@@ -29,7 +29,7 @@
 
 ## 5. Integration check
 
-- [ ] 5.1 On Android, iOS and macOS verify sign in, restart offline, sign out, cancel, and that words and the API key survive sign-out
+- [x] 5.1 On Android, iOS and macOS verify sign in, restart offline, sign out, cancel, and that words and the API key survive sign-out
 
 ## 6. Account photo and sign-in window
 
