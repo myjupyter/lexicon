@@ -7,6 +7,7 @@ import '../../../domain/models/emoji_catalog.dart';
 import '../../../domain/models/language.dart';
 import '../../core/theme.dart';
 import '../view_models/category_form_bloc.dart';
+import 'emoji_dialog.dart';
 import 'emoji_tile.dart';
 
 class CategoryDialog extends StatefulWidget {
@@ -155,6 +156,14 @@ class _EmojiRow extends StatelessWidget {
 
   final EmojiChoice choice;
 
+  Future<void> _chooseFromAll(BuildContext context) async {
+    final form = context.read<CategoryFormBloc>();
+    final pick = await EmojiDialog.show(context, selected: choice.selected);
+    if (pick != null && !form.isClosed) {
+      form.add(CategoryFormEmojiChosen(pick.emoji));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     void choose(String? emoji) =>
@@ -166,7 +175,11 @@ class _EmojiRow extends StatelessWidget {
         EmojiTile(
           isSelected: choice.selected == null,
           onTap: () => choose(null),
-          child: const Icon(Icons.block, semanticLabel: 'No emoji'),
+          child: Icon(
+            Icons.block,
+            semanticLabel: 'No emoji',
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         for (final emoji in choice.offered)
           EmojiTile.glyph(
@@ -174,6 +187,14 @@ class _EmojiRow extends StatelessWidget {
             isSelected: choice.selected == emoji,
             onTap: () => choose(emoji),
           ),
+        EmojiTile(
+          onTap: () => _chooseFromAll(context),
+          child: Icon(
+            Icons.add,
+            semanticLabel: 'All emoji',
+            color: Theme.of(context).colorScheme.accentText,
+          ),
+        ),
       ],
     );
   }

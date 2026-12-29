@@ -36,7 +36,7 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 - [x] 6.2 Add the suggestion use case with the RU/EN topic table; verify unit tests for "travel", "путешествия" and an unmatched name
 - [x] 6.3 Keep suggestions, choice and the manual flag in `CategoryFormBloc`; verify bloc tests for the "Manual choice is kept" scenarios
 - [x] 6.4 Redesign the category form with counter and emoji tiles; verify widget tests for create, edit and an icon saved before this change
-- [ ] 6.5 Build the "Choose emoji" window with a lazy grid and search; verify widget tests for pick, search, "No emoji" and "Cancel"
+- [x] 6.5 Build the "Choose emoji" window with a lazy grid and search; verify widget tests for pick, search, "No emoji" and "Cancel"
 
 ## 7. Integration
 

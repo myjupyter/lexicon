@@ -12,6 +12,8 @@ class SearchField extends StatelessWidget {
     this.height = 56,
   });
 
+  static const _lineHeight = 24.0;
+
   final TextEditingController controller;
   final String hint;
   final FocusNode? focusNode;
@@ -54,7 +56,10 @@ class SearchField extends StatelessWidget {
           hoverColor: Colors.transparent,
           isDense: true,
           constraints: BoxConstraints.tightFor(height: height),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: (height - _lineHeight) / 2,
+          ),
           border: border,
           enabledBorder: border,
           focusedBorder: border,
