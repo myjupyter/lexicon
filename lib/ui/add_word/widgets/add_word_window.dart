@@ -1,0 +1,111 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../data/repositories/settings_repository.dart';
+import '../../../domain/models/language.dart';
+import '../../../domain/use_cases/context/text_translator.dart';
+import '../../../domain/use_cases/word_queue.dart';
+import '../../core/window_frame.dart';
+import '../../from_text/view_models/from_text_bloc.dart';
+import '../../from_text/widgets/selection_step.dart';
+import '../../from_text/widgets/text_step.dart';
+import '../view_models/add_word_bloc.dart';
+import 'word_step.dart';
+
+enum AddWordStep { word, fromText }
+
+class AddWordWindow extends StatefulWidget {
+  const AddWordWindow({
+    super.key,
+    required this.language,
+    this.initialStep = AddWordStep.word,
+  });
+
+  final Language language;
+  final AddWordStep initialStep;
+
+  /// Completes with [AddWordCompleted], [FromTextSaved] or nothing.
+  static Future<Object?> show(
+    BuildContext context,
+    Language language, {
+    AddWordStep step = AddWordStep.word,
+  }) => showWindow<Object>(
+    context,
+    builder: (context) => MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => AddWordBloc(context.read<WordQueue>()),
+        ),
+        BlocProvider(
+          create: (context) => FromTextBloc(
+            language: language,
+            translator: context.read<TextTranslator>(),
+            settings: context.read<SettingsRepository>(),
+            queue: context.read<WordQueue>(),
+          ),
+        ),
+      ],
+      child: AddWordWindow(language: language, initialStep: step),
+    ),
+  );
+
+  @override
+  State<AddWordWindow> createState() => _AddWordWindowState();
+}
+
+class _AddWordWindowState extends State<AddWordWindow> {
+  final _word = TextEditingController();
+  final _text = TextEditingController();
+  late AddWordStep _step = widget.initialStep;
+
+  @override
+  void dispose() {
+    _word.dispose();
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _close(Object result) {
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      Navigator.pop(context, result);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AddWordBloc, AddWordState>(
+          listenWhen: (_, state) => state is AddWordCompleted,
+          listener: (_, state) => _close(state),
+        ),
+        BlocListener<FromTextBloc, FromTextState>(
+          listenWhen: (_, state) => state is FromTextSaved,
+          listener: (_, state) => _close(state),
+        ),
+      ],
+      child: switch (_step) {
+        AddWordStep.word => WordStep(
+          language: widget.language,
+          controller: _word,
+          onFromText: () => setState(() => _step = AddWordStep.fromText),
+        ),
+        AddWordStep.fromText => BlocBuilder<FromTextBloc, FromTextState>(
+          builder: (context, state) => PopScope(
+            canPop: state is! FromTextSelecting,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) {
+                context.read<FromTextBloc>().add(const FromTextBackRequested());
+              }
+            },
+            child: switch (state) {
+              FromTextEntering() => TextStep(controller: _text),
+              FromTextSelecting() => SelectionStep(state),
+              FromTextSaved() => const SizedBox.shrink(),
+            },
+          ),
+        ),
+      },
+    );
+  }
+}

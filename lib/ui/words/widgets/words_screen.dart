@@ -1,9 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../add_word/widgets/add_word_sheet.dart';
+import '../../add_word/view_models/add_word_bloc.dart';
+import '../../add_word/widgets/add_word_window.dart';
 import '../../core/missing_key_dialog.dart';
-import '../../from_text/widgets/from_text_screen.dart';
+import '../../from_text/view_models/from_text_bloc.dart';
 import '../../languages/widgets/language_drawer.dart';
 import '../../languages/widgets/language_switcher.dart';
 import '../../settings/widgets/ai_model_screen.dart';
@@ -28,36 +29,45 @@ class WordsScreen extends StatelessWidget {
     WordDetailsScreen.route(wordId, context.read<WordsBloc>().language),
   );
 
-  Future<void> _addFromText(BuildContext context) async {
-    final words = context.read<WordsBloc>();
-    final wasSaved = await FromTextScreen.open(context, words.language);
-    if (wasSaved && !words.isClosed) words.add(const WordsViewReset());
-  }
-
-  Future<void> _addWord(BuildContext context) async {
+  Future<void> _openAddWindow(
+    BuildContext context, {
+    AddWordStep step = AddWordStep.word,
+  }) async {
     final messenger = ScaffoldMessenger.of(context);
-    final completed = await AddWordSheet.show(
+    final result = await AddWordWindow.show(
       context,
       context.read<WordsBloc>().language,
-      onFromText: () => _addFromText(context),
+      step: step,
     );
-    if (completed == null || !context.mounted) return;
+    if (result == null || !context.mounted) return;
     context.read<WordsBloc>().add(const WordsViewReset());
-    if (completed.wasAlreadySaved) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('This word is already in your dictionary.'),
-        ),
-      );
-      await _openWord(context, completed.wordId);
-    } else if (completed.needsApiKey) {
-      final shouldOpenSettings = await MissingKeyDialog.show(
-        context,
-        savedMessage:
-            'Your word is saved and will be filled once you add a key.',
-      );
-      if (shouldOpenSettings && context.mounted) await _openAiModel(context);
+    switch (result) {
+      case AddWordCompleted(wasAlreadySaved: true, :final wordId):
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('This word is already in your dictionary.'),
+          ),
+        );
+        await _openWord(context, wordId);
+      case AddWordCompleted(needsApiKey: true):
+        await _offerApiKey(
+          context,
+          'Your word is saved and will be filled once you add a key.',
+        );
+      case FromTextSaved(needsApiKey: true):
+        await _offerApiKey(
+          context,
+          'Your words are saved and will be filled once you add a key.',
+        );
     }
+  }
+
+  Future<void> _offerApiKey(BuildContext context, String savedMessage) async {
+    final shouldOpenSettings = await MissingKeyDialog.show(
+      context,
+      savedMessage: savedMessage,
+    );
+    if (shouldOpenSettings && context.mounted) await _openAiModel(context);
   }
 
   @override
@@ -146,8 +156,9 @@ class WordsScreen extends StatelessWidget {
           floatingActionButton: switch (state) {
             WordsLoading() => null,
             WordsLoaded() => AddButton(
-              onAdd: () => _addWord(context),
-              onFromText: () => _addFromText(context),
+              onAdd: () => _openAddWindow(context),
+              onFromText: () =>
+                  _openAddWindow(context, step: AddWordStep.fromText),
             ),
           },
         ),

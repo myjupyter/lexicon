@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/use_cases/context/text_translator.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/add_word/view_models/add_word_bloc.dart';
-import 'package:lexicon/ui/add_word/widgets/add_word_sheet.dart';
+import 'package:lexicon/ui/add_word/widgets/add_word_window.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -76,21 +78,21 @@ void main() {
     );
   });
 
-  group('AddWordSheet', () {
-    var fromTextCount = 0;
-
+  group('AddWordWindow', () {
     Future<void> openSheet(WidgetTester tester) async {
       await tester.pumpWidget(
-        RepositoryProvider<WordQueue>.value(
-          value: queue,
+        MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<WordQueue>.value(value: queue),
+            RepositoryProvider<TextTranslator>.value(
+              value: FakeTextTranslator(),
+            ),
+            RepositoryProvider<SettingsRepository>.value(value: fakeSettings()),
+          ],
           child: MaterialApp(
             home: Builder(
               builder: (context) => TextButton(
-                onPressed: () => AddWordSheet.show(
-                  context,
-                  Language.fr,
-                  onFromText: () => fromTextCount++,
-                ),
+                onPressed: () => AddWordWindow.show(context, Language.fr),
                 child: const Text('Open'),
               ),
             ),
@@ -125,25 +127,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(queue.addedInputs, ['ran']);
-      expect(find.byType(AddWordSheet), findsNothing);
-    });
-
-    testWidgets('is a dialog on desktop', (tester) async {
-      await openSheet(tester);
-
-      expect(find.byType(Dialog), findsOneWidget);
-      expect(find.byType(BottomSheet), findsNothing);
-    }, variant: TargetPlatformVariant.desktop());
-
-    testWidgets('closes and offers to add from a text', (tester) async {
-      fromTextCount = 0;
-      await openSheet(tester);
-
-      await tester.tap(find.text('From text'));
-      await tester.pumpAndSettle();
-
-      expect(fromTextCount, 1);
-      expect(find.byType(AddWordSheet), findsNothing);
+      expect(find.byType(AddWordWindow), findsNothing);
     });
 
     testWidgets('explains that the input is too long', (tester) async {

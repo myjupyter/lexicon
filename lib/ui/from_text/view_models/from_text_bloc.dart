@@ -18,6 +18,10 @@ final class FromTextConfirmed extends FromTextEvent {
   final String text;
 }
 
+final class FromTextBackRequested extends FromTextEvent {
+  const FromTextBackRequested();
+}
+
 final class FromTextTranslationRetried extends FromTextEvent {
   const FromTextTranslationRetried();
 }
@@ -140,6 +144,7 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
     required this._queue,
   }) : super(const FromTextEntering()) {
     on<FromTextConfirmed>(_onConfirmed);
+    on<FromTextBackRequested>(_onBackRequested);
     on<FromTextTranslationRetried>(_onTranslationRetried);
     on<FromTextWordTapped>(_onWordTapped);
     on<FromTextExpressionModeToggled>(_onExpressionModeToggled);
@@ -156,6 +161,8 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
   final TextTranslator _translator;
   final SettingsRepository _settings;
   final WordQueue _queue;
+  final _textsInTranslation = <String>{};
+  FromTextSelecting? _leftSelection;
 
   Future<void> _onConfirmed(
     FromTextConfirmed event,
@@ -163,8 +170,27 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
   ) async {
     if (state is! FromTextEntering || !canConfirm(event.text)) return;
     final text = event.text.trim();
-    emit(FromTextSelecting(text: text, tokens: tokenize(text)));
-    await _translate(text, emit);
+    final left = _leftSelection;
+    final selection = left != null && left.text == text
+        ? left
+        : FromTextSelecting(text: text, tokens: tokenize(text));
+    emit(selection);
+    if (selection.translation == null && !_textsInTranslation.contains(text)) {
+      await _translate(text, emit);
+    }
+  }
+
+  void _onBackRequested(
+    FromTextBackRequested event,
+    Emitter<FromTextState> emit,
+  ) {
+    final current = state;
+    if (current is! FromTextSelecting || current.isSaving) return;
+    _leftSelection = current.withSelection(
+      items: current.items,
+      isExpressionMode: false,
+    );
+    emit(const FromTextEntering());
   }
 
   Future<void> _onTranslationRetried(
@@ -182,6 +208,7 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
 
   Future<void> _translate(String text, Emitter<FromTextState> emit) async {
     TextTranslation translation;
+    _textsInTranslation.add(text);
     try {
       translation = await _translator.translate(
         text,
@@ -192,8 +219,11 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
       addError(error, stackTrace);
       translation = const TranslationFailed(StepError.unexpected);
     }
-    if (state case final FromTextSelecting current) {
+    _textsInTranslation.remove(text);
+    if (state case final FromTextSelecting current when current.text == text) {
       emit(current.withTranslation(translation));
+    } else if (_leftSelection case final left? when left.text == text) {
+      _leftSelection = left.withTranslation(translation);
     }
   }
 
