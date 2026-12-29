@@ -11,7 +11,7 @@ class DraftRepository {
   DraftRepository(this._preferences);
 
   final SharedPreferencesAsync _preferences;
-  Future<void> _lastOperation = Future.value();
+  Future<void>? _lastOperation;
 
   static String _wordEntry(Language language) => 'draft_word_${language.code}';
 
@@ -38,7 +38,10 @@ class DraftRepository {
   );
 
   Future<T> _inOrder<T>(Future<T> Function() operation) {
-    final result = _lastOperation.then((_) => operation());
+    final result = switch (_lastOperation) {
+      null => operation(),
+      final previous => previous.then((_) => operation()),
+    };
     _lastOperation = result.then((_) {}, onError: (_) {});
     return result;
   }

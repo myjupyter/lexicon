@@ -37,8 +37,8 @@ class WordStep extends StatelessWidget {
           style: windowFieldStyle(context),
           autocorrect: false,
           textInputAction: TextInputAction.done,
-          onChanged: (_) =>
-              context.read<AddWordBloc>().add(const AddWordInputChanged()),
+          onChanged: (input) =>
+              context.read<AddWordBloc>().add(AddWordInputChanged(input)),
           onEditingComplete: () {},
           onSubmitted: (_) => submit(),
           decoration: InputDecoration(
