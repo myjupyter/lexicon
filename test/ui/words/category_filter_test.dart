@@ -56,11 +56,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> choose(WidgetTester tester, String name) async {
-    await tester.tap(find.widgetWithText(ChoiceChip, name));
-    await tester.pumpAndSettle();
-  }
-
   Finder chip(String label) => find.widgetWithText(ChoiceChip, label);
 
   bool isActive(WidgetTester tester, String label) =>
@@ -81,6 +76,20 @@ void main() {
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
+
+  Future<void> choose(WidgetTester tester, String label) async {
+    await openFilter(tester);
+    await tapAndSettle(tester, row(label));
+    await tapAndSettle(tester, find.text('Show words'));
+  }
+
+  Future<void> clear(WidgetTester tester) async {
+    await openFilter(tester);
+    await tapAndSettle(tester, find.text('Clear'));
+  }
+
+  Future<void> showAll(WidgetTester tester) =>
+      tapAndSettle(tester, chip('All'));
 
   group('the category window', () {
     Future<void> open(WidgetTester tester) async {
@@ -108,7 +117,7 @@ void main() {
       await tapAndSettle(tester, find.text('Show words'));
 
       expect(find.byType(CategoryWindow), findsNothing);
-      expect(isActive(tester, 'Food'), isTrue);
+      expect(chip('🍎 Food'), findsOneWidget);
       expect(run, findsOneWidget);
       expect(receive, findsNothing);
     });
@@ -199,7 +208,7 @@ void main() {
 
       await tapAndSettle(tester, find.text('Show words'));
 
-      expect(isActive(tester, 'Food'), isTrue);
+      expect(chip('🍎 Food'), findsOneWidget);
       expect(receive, findsNothing);
     });
   });
@@ -207,11 +216,11 @@ void main() {
   testWidgets('lists only the words of the chosen category', (tester) async {
     await openApp(tester);
 
-    await choose(tester, 'Food');
+    await choose(tester, '🍎 Food');
     expect(run, findsOneWidget);
     expect(receive, findsNothing);
 
-    await choose(tester, 'All');
+    await showAll(tester);
     expect(receive, findsOneWidget);
   });
 
@@ -219,78 +228,137 @@ void main() {
     await openApp(tester);
     await categories.assign('receive-id', travel.id);
 
-    await choose(tester, 'Food');
+    await choose(tester, '🍎 Food');
     await choose(tester, 'Travel');
-    expect(isActive(tester, 'Food'), isTrue);
-    expect(isActive(tester, 'Travel'), isTrue);
+    expect(chip('🍎 Food'), findsOneWidget);
+    expect(chip('Travel'), findsOneWidget);
     expect(run, findsOneWidget);
     expect(receive, findsOneWidget);
 
-    await choose(tester, 'Food');
-    expect(isActive(tester, 'Food'), isFalse);
+    await tapAndSettle(tester, chip('🍎 Food'));
+    expect(isActive(tester, '🍎 Food'), isFalse);
     expect(isActive(tester, 'Travel'), isTrue);
     expect(run, findsNothing);
     expect(receive, findsOneWidget);
   });
 
   group('category chips', () {
-    Future<void> tapChip(WidgetTester tester, String label) async {
-      await tester.tap(chip(label));
-      await tester.pumpAndSettle();
-    }
+    const anyOf = 'Words in any chosen category';
+    const everyOf = 'Words in every chosen category';
 
-    testWidgets('show All and then every name, without emoji', (tester) async {
-      await openApp(tester);
+    List<String?> labels(WidgetTester tester) => [
+      for (final each in tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)))
+        (each.label as Text).data,
+    ];
 
-      expect(
-        [
-          for (final each in tester.widgetList<ChoiceChip>(
-            find.byType(ChoiceChip),
-          ))
-            (each.label as Text).data,
-        ],
-        ['All', 'Food', 'Travel'],
-      );
-      expect(isActive(tester, 'All'), isTrue);
-      expect(run, findsOneWidget);
-      expect(receive, findsOneWidget);
-    });
-
-    testWidgets('choose two categories at once', (tester) async {
+    Future<void> chooseBoth(WidgetTester tester) async {
       await openApp(tester);
       await categories.assign('receive-id', travel.id);
+      await choose(tester, '🍎 Food');
+      await choose(tester, 'Travel');
+    }
 
-      await tapChip(tester, 'Food');
-      await tapChip(tester, 'Travel');
+    testWidgets('are only All while nothing is chosen', (tester) async {
+      await openApp(tester);
 
-      expect(isActive(tester, 'Food'), isTrue);
-      expect(isActive(tester, 'Travel'), isTrue);
-      expect(isActive(tester, 'All'), isFalse);
+      expect(labels(tester), ['All']);
+      expect(isActive(tester, 'All'), isTrue);
+    });
+
+    testWidgets('show the chosen categories with their emoji', (tester) async {
+      await openApp(tester);
+
+      await choose(tester, '🍎 Food');
+
+      expect(labels(tester), ['All', '🍎 Food']);
+      expect(isActive(tester, '🍎 Food'), isTrue);
+    });
+
+    testWidgets('stay when All is tapped', (tester) async {
+      await chooseBoth(tester);
+
+      await showAll(tester);
+
+      expect(labels(tester), ['All', '🍎 Food', 'Travel']);
+      expect(isActive(tester, 'All'), isTrue);
+      expect(isActive(tester, '🍎 Food'), isFalse);
       expect(run, findsOneWidget);
       expect(receive, findsOneWidget);
     });
 
-    testWidgets('return to All when the last one is unchosen', (tester) async {
-      await openApp(tester);
-      await tapChip(tester, 'Food');
-      expect(receive, findsNothing);
+    testWidgets('switch between categories', (tester) async {
+      await chooseBoth(tester);
+      await showAll(tester);
 
-      await tapChip(tester, 'Food');
+      await tapAndSettle(tester, chip('Travel'));
 
-      expect(isActive(tester, 'All'), isTrue);
+      expect(labels(tester), ['All', '🍎 Food', 'Travel']);
+      expect(run, findsNothing);
       expect(receive, findsOneWidget);
     });
 
-    testWidgets('are cleared by All', (tester) async {
+    testWidgets('stay when the last one is switched off', (tester) async {
       await openApp(tester);
-      await tapChip(tester, 'Food');
-      await tapChip(tester, 'Travel');
+      await choose(tester, '🍎 Food');
 
-      await tapChip(tester, 'All');
+      await tapAndSettle(tester, chip('🍎 Food'));
 
-      expect(isActive(tester, 'Food'), isFalse);
-      expect(isActive(tester, 'Travel'), isFalse);
+      expect(labels(tester), ['All', '🍎 Food']);
+      expect(isActive(tester, 'All'), isTrue);
+    });
+
+    testWidgets('are removed one by one in the window', (tester) async {
+      await chooseBoth(tester);
+
+      await choose(tester, '🍎 Food');
+
+      expect(labels(tester), ['All', 'Travel']);
+      expect(run, findsNothing);
+    });
+
+    testWidgets('are all removed by Clear in the window', (tester) async {
+      await chooseBoth(tester);
+
+      await clear(tester);
+
+      expect(find.byType(CategoryWindow), findsNothing);
+      expect(labels(tester), ['All']);
+      expect(run, findsOneWidget);
       expect(receive, findsOneWidget);
+    });
+
+    testWidgets('are all removed by applying All words', (tester) async {
+      await chooseBoth(tester);
+
+      await choose(tester, 'All words');
+
+      expect(labels(tester), ['All']);
+    });
+
+    testWidgets('offer a match mode for two active ones only', (tester) async {
+      await openApp(tester);
+      await choose(tester, '🍎 Food');
+      expect(find.byTooltip(everyOf), findsNothing);
+
+      await choose(tester, 'Travel');
+
+      expect(find.byTooltip(anyOf), findsOneWidget);
+      expect(find.byTooltip(everyOf), findsOneWidget);
+    });
+
+    testWidgets('list words in any or in every category', (tester) async {
+      await chooseBoth(tester);
+      await categories.assign('receive-id', food.id);
+      await tester.pumpAndSettle();
+      expect(run, findsOneWidget);
+      expect(receive, findsOneWidget);
+
+      await tapAndSettle(tester, find.byTooltip(everyOf));
+      expect(run, findsNothing);
+      expect(receive, findsOneWidget);
+
+      await tapAndSettle(tester, find.byTooltip(anyOf));
+      expect(run, findsOneWidget);
     });
 
     testWidgets('are absent without categories', (tester) async {
@@ -307,16 +375,25 @@ void main() {
       testWidgets('scroll when dragged with a ${device.name}', (tester) async {
         setWindowSize(tester, narrowWindow);
         await openApp(tester);
-        for (var index = 0; index < 8; index++) {
+        for (var index = 0; index < 4; index++) {
           await categories.create(
             language: Language.en,
             name: 'Category $index',
           );
         }
         await tester.pumpAndSettle();
+        await openFilter(tester);
+        for (var index = 0; index < 4; index++) {
+          await tapAndSettle(tester, row('Category $index'));
+        }
+        await tapAndSettle(tester, find.text('Show words'));
         final start = tester.getTopLeft(chip('All')).dx;
 
-        await tester.drag(chip('Food'), const Offset(-200, 0), kind: device);
+        await tester.drag(
+          chip('Category 0'),
+          const Offset(-200, 0),
+          kind: device,
+        );
         await tester.pumpAndSettle();
 
         expect(tester.getTopLeft(chip('All')).dx, lessThan(start));
@@ -338,10 +415,20 @@ void main() {
     await openApp(tester);
     await categories.unassign('run-id', food.id);
 
-    await choose(tester, 'Food');
+    await choose(tester, '🍎 Food');
     await choose(tester, 'Travel');
 
     expect(find.text('No words yet in these categories'), findsOneWidget);
+
+    await tapAndSettle(
+      tester,
+      find.byTooltip('Words in every chosen category'),
+    );
+
+    expect(
+      find.text('No words yet in all of these categories'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows all words from an empty category', (tester) async {
@@ -351,13 +438,14 @@ void main() {
     await tester.tap(find.text('Show all words'));
     await tester.pumpAndSettle();
 
+    expect(chip('Travel'), findsOneWidget);
     expect(run, findsOneWidget);
     expect(receive, findsOneWidget);
   });
 
   testWidgets('deleting the chosen category shows all words', (tester) async {
     await openApp(tester);
-    await choose(tester, 'Food');
+    await choose(tester, '🍎 Food');
 
     await openFilter(tester);
     await tester.tap(find.text('Edit'));

@@ -24,7 +24,7 @@ One widget in `ui/categories` with two modes, filter and assign, plus an edit to
 - Assign mode keeps using `WordCategoriesBloc`.
 - Edit and delete use `CategoriesBloc`.
 
-Chips keep toggling `WordsBloc` directly. A separate edit screen was rejected: the design keeps one window.
+`WordsBloc` holds the applied categories apart from the ones switched on; chips change only the latter. A separate edit screen was rejected: the design keeps one window.
 
 ### Search header
 `WordSearch` keeps the controller and provides the app bar. In a narrow window the search bar is shown when opened or when the query is not empty, inside a `PopScope` so system back closes it. The hide-on-blur behaviour is removed.
@@ -39,7 +39,7 @@ The list stays a lazy builder; each item is a row of N equal cards with intrinsi
 The chip row enables mouse drag scrolling, which Flutter leaves off by default.
 
 ### Emoji data
-`emoji_picker_flutter` 5.0.1 (MIT) supplies `emojiSetEnglish` and `emojiSetRussian` as constants. Only these two sets are referenced, so other locales are tree-shaken. Its picker widget is not used: the window follows the design with our own lazy grid. On Android its `filterUnsupported` hides glyphs the device cannot draw.
+`emoji_picker_flutter` 5.0.1 (MIT) supplies `emojiSetEnglish`, `emojiSetRussian` and `emojiSetFrance` as constants. Only these three sets are referenced, so other locales are tree-shaken. Its picker widget is not used: the window follows the design with our own lazy grid. On Android its `filterUnsupported` hides glyphs the device cannot draw.
 
 The package is wrapped by a service in `data/services/emoji/` behind an interface in `domain/models/`. Both sets are merged by glyph; each contains duplicates.
 

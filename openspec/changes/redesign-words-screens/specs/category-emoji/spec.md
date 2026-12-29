@@ -52,7 +52,7 @@ Once the user taps an offered emoji, "no emoji" or picks from the list, the syst
 - **THEN** it is shown selected and is kept on save
 
 ### Requirement: Full emoji list
-The "+" button SHALL open a "Choose emoji" window with a search field, the 30 featured emoji of the design first and then every other emoji the device can show, with "No emoji" and "Cancel". Search SHALL work offline on Russian and English names.
+The "+" button SHALL open a "Choose emoji" window with a search field, the 30 featured emoji of the design first and then every other emoji the device can show, with "No emoji" and "Cancel". Search SHALL work offline on Russian, English and French names.
 
 #### Scenario: Pick
 - **WHEN** the user taps an emoji

@@ -12,11 +12,16 @@ void main() {
       if (entry.matches(query)) entry.glyph,
   ];
 
-  for (final query in ['чемодан', 'luggage', 'ЧЕМОД', 'Lugg']) {
+  for (final query in ['чемодан', 'luggage', 'valise', 'ЧЕМОД', 'Lugg']) {
     test('finds the suitcase by "$query"', () {
       expect(search(query), contains('🧳'));
     });
   }
+
+  test('finds a French name typed without accents', () {
+    expect(search('etoile'), contains('⭐'));
+    expect(search('étoile'), contains('⭐'));
+  });
 
   test('lists every glyph once', () {
     final glyphs = [for (final entry in entries) entry.glyph];

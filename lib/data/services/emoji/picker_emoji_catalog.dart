@@ -10,7 +10,7 @@ class PickerEmojiCatalog implements EmojiCatalog {
   PickerEmojiCatalog({EmojiSupportFilter? onlySupported})
     : _onlySupported = onlySupported ?? EmojiPickerUtils().filterUnsupported;
 
-  static const _sets = [emojiSetEnglish, emojiSetRussian];
+  static const _sets = [emojiSetEnglish, emojiSetRussian, emojiSetFrance];
 
   final EmojiSupportFilter _onlySupported;
   late final Future<List<EmojiEntry>> _entries = _merge();

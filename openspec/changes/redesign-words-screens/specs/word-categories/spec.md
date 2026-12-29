@@ -3,23 +3,27 @@
 ## ADDED Requirements
 
 ### Requirement: Category chips
-When the active language has categories, the system SHALL show above the word list a sideways-scrolling row with "All" and then every category by name, without emoji, oldest first. Tapping a category SHALL add it to or remove it from the filter at once. "All" SHALL be active exactly when no category is chosen.
+When the active language has categories, the system SHALL show above the word list a sideways-scrolling row with "All" and then each category applied in the category window, by name, with its emoji when it has one, oldest first. Tapping a chip SHALL switch that category on or off in the list without removing the chip. "All" SHALL switch them all off and SHALL be active exactly when none is on. While two or more are on, a switch SHALL choose between words in any of them and words in every one. Chips SHALL be removed only by unchecking them in the window, by "Clear" or "All words" in the window, or by deleting the category.
 
-#### Scenario: Nothing chosen
-- **WHEN** no category is chosen
-- **THEN** "All" is active and all words are listed
+#### Scenario: Nothing applied
+- **WHEN** no category is applied
+- **THEN** the row holds "All" only and all words are listed
 
-#### Scenario: Choose two
-- **WHEN** the user taps "Food" and then "Travel"
-- **THEN** both chips are active, "All" is not, and words in either are listed once each
+#### Scenario: Apply two
+- **WHEN** the user applies "Food" and "Travel" in the window
+- **THEN** both chips are shown and on, and words in either are listed once each
 
-#### Scenario: Unchoose the last
-- **WHEN** the user taps the only active category
-- **THEN** "All" becomes active and all words are listed
+#### Scenario: Switch without removing
+- **WHEN** the user taps "All" or an active chip
+- **THEN** the list changes and every applied chip stays
 
-#### Scenario: Tap All
-- **WHEN** categories are chosen and the user taps "All"
-- **THEN** the choice is cleared
+#### Scenario: Every chosen category
+- **WHEN** two chips are on and the user chooses words in every one
+- **THEN** only words that are in both are listed
+
+#### Scenario: Clear
+- **WHEN** the user taps "Clear" in the window
+- **THEN** the window closes, the row holds "All" only and all words are listed
 
 #### Scenario: No categories
 - **WHEN** the active language has no categories
@@ -66,7 +70,7 @@ Opened from a word's card, the window SHALL show a checkbox per category without
 ## MODIFIED Requirements
 
 ### Requirement: Filter the word list
-The system SHALL let the user show all words or only those in any of the chosen categories, with chips or with the category window. The window SHALL show "All words" with the total and each category with its count, and SHALL apply its selection only on "Show words". The list SHALL start with all words.
+The system SHALL let the user show all words or only those in any of the chosen categories, with the category window, and switch applied ones on and off with the chips. The window SHALL show "All words" with the total and each category with its count, and SHALL apply its selection only on "Show words". The list SHALL start with all words.
 
 #### Scenario: Filtered list
 - **WHEN** the user chooses "Food"
@@ -78,7 +82,7 @@ The system SHALL let the user show all words or only those in any of the chosen 
 
 #### Scenario: Apply from the window
 - **WHEN** the user checks "Food" in the window and taps "Show words"
-- **THEN** the window closes, the "Food" chip is active and the list is filtered
+- **THEN** the window closes, the "Food" chip is shown and the list is filtered
 
 #### Scenario: Selection not applied yet
 - **WHEN** the user checks a category and has not tapped "Show words"
@@ -98,7 +102,7 @@ The system SHALL let the user show all words or only those in any of the chosen 
 
 #### Scenario: Tap a chosen category
 - **WHEN** the user taps an active category chip
-- **THEN** it is removed from the filter
+- **THEN** it is switched off and stays in the row
 
 #### Scenario: All words in the window
 - **WHEN** the user checks "All words"

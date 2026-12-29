@@ -1,22 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
 class EmptyWords extends StatelessWidget {
-  const EmptyWords.library({super.key}) : categoryCount = 0, onShowAll = null;
+  const EmptyWords.library({super.key})
+    : categoryCount = 0,
+      matchEvery = false,
+      onShowAll = null;
 
   const EmptyWords.categories({
     super.key,
     required this.categoryCount,
+    required this.matchEvery,
     required VoidCallback this.onShowAll,
   });
 
   static const _illustrationWidth = 280.0;
 
   final int categoryCount;
+  final bool matchEvery;
   final VoidCallback? onShowAll;
 
   String get _title => switch (categoryCount) {
     0 => 'No words yet',
     1 => 'No words yet in the category',
+    _ when matchEvery => 'No words yet in all of these categories',
     _ => 'No words yet in these categories',
   };
 

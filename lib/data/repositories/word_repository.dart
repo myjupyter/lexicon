@@ -87,10 +87,11 @@ class WordRepository {
     required Language language,
     WordCursor? until,
     Set<String> categoryIds = const {},
+    bool matchEvery = false,
     String query = '',
   }) {
     final select = _savedWords()
-      ..where(_matches(language, categoryIds, query))
+      ..where(_matches(language, categoryIds, matchEvery, query))
       ..orderBy(_newestFirst);
     if (until != null) select.where(_isOlder(until).not());
     return select.watch().map((rows) => rows.map(_toSavedWord).toList());
@@ -101,12 +102,13 @@ class WordRepository {
     required int pageSize,
     WordCursor? after,
     Set<String> categoryIds = const {},
+    bool matchEvery = false,
     String query = '',
   }) async {
     final words = _database.words;
     final select = _database.selectOnly(words)
       ..addColumns([words.createdAt, words.rowId])
-      ..where(_matches(language, categoryIds, query))
+      ..where(_matches(language, categoryIds, matchEvery, query))
       ..orderBy(_newestFirst)
       ..limit(1, offset: pageSize - 1);
     if (after != null) select.where(_isOlder(after));
@@ -125,12 +127,13 @@ class WordRepository {
   Stream<int> watchMatchingCount({
     required Language language,
     Set<String> categoryIds = const {},
+    bool matchEvery = false,
     String query = '',
   }) {
     final count = _database.words.id.count();
     final select = _database.selectOnly(_database.words)
       ..addColumns([count])
-      ..where(_matches(language, categoryIds, query));
+      ..where(_matches(language, categoryIds, matchEvery, query));
     return select.watchSingle().map((row) => row.read(count)!);
   }
 
@@ -142,12 +145,14 @@ class WordRepository {
   Expression<bool> _matches(
     Language language,
     Set<String> categoryIds,
+    bool matchEvery,
     String query,
   ) {
     final text = foldForSearch(query.trim());
     return Expression.and([
       _isIn(language),
-      if (categoryIds.isNotEmpty) _isInAny(categoryIds),
+      if (categoryIds.isNotEmpty)
+        matchEvery ? _isInEvery(categoryIds) : _isInAny(categoryIds),
       if (text.isNotEmpty) _contains(text),
     ]);
   }
@@ -168,6 +173,10 @@ class WordRepository {
         ..where(assignments.categoryId.isIn(categoryIds)),
     );
   }
+
+  Expression<bool> _isInEvery(Set<String> categoryIds) => Expression.and([
+    for (final id in categoryIds) _isInAny({id}),
+  ]);
 
   Expression<bool> _isOlder(WordCursor cursor) {
     final words = _database.words;

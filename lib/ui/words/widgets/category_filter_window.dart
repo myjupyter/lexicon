@@ -20,7 +20,7 @@ class CategoryFilterWindow extends StatelessWidget {
           BlocProvider.value(value: words),
           BlocProvider(
             create: (_) => CategoryDraftBloc({
-              for (final category in state.filters) category.id,
+              for (final category in state.tags) category.id,
             }),
           ),
         ],
@@ -43,6 +43,13 @@ class CategoryFilterWindow extends StatelessWidget {
             count: state is WordsLoaded ? state.totalCount : 0,
             onSelected: () => draft.add(const CategoryDraftCleared()),
           ),
+          onClear:
+              chosen.isEmpty && (state is! WordsLoaded || state.tags.isEmpty)
+              ? null
+              : () {
+                  words.add(const WordsFilterCleared());
+                  Navigator.pop(context);
+                },
           confirmLabel: 'Show words',
           onConfirm: () => words.add(WordsFilterApplied(chosen)),
         ),

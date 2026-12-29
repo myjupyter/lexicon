@@ -91,7 +91,9 @@ class WordsScreen extends StatelessWidget {
             WordsLoaded(
               :final words,
               :final categories,
+              :final tags,
               :final filters,
+              :final matchEvery,
               :final query,
               :final hasMore,
               :final totalCount,
@@ -108,7 +110,11 @@ class WordsScreen extends StatelessWidget {
                       onOpenSettings: () => _openAiModel(context),
                     ),
                   if (categories.isNotEmpty)
-                    CategoryChips(categories: categories, chosen: filters),
+                    CategoryChips(
+                      tags: tags,
+                      chosen: filters,
+                      matchEvery: matchEvery,
+                    ),
                   Expanded(
                     child: words.isEmpty && !hasMore
                         ? query.isNotEmpty
@@ -117,9 +123,10 @@ class WordsScreen extends StatelessWidget {
                               ? const EmptyWords.library()
                               : EmptyWords.categories(
                                   categoryCount: filters.length,
+                                  matchEvery: matchEvery,
                                   onShowAll: () => context
                                       .read<WordsBloc>()
-                                      .add(const WordsFilterCleared()),
+                                      .add(const WordsAllShown()),
                                 )
                         : WordList(
                             key: ValueKey(query),

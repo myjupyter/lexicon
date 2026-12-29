@@ -7,7 +7,7 @@ The words and categories screens no longer match the approved design: search and
 ## What Changes
 
 - Search: on narrow windows the magnifier replaces the app bar with a search field; on wide windows the field is always in the app bar. Matches are highlighted in yellow.
-- Category chips above the list, with "All" active when nothing is chosen.
+- Chips above the list: "All" and the categories applied in the window, switched on and off without removing them; "Clear" in the window removes them.
 - One category window for choosing, searching, creating, editing and deleting, used both to filter the list and to assign categories to a word. It is a bottom sheet below 600 logical pixels and a dialog from 600.
 - Filtering from the window applies only on "Show words"; closing it discards the selection.
 - The separate Categories screen is removed.

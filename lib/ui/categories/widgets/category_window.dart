@@ -73,6 +73,7 @@ class CategoryWindow extends StatefulWidget {
     required this.onConfirm,
     this.allWords,
     this.onCreated,
+    this.onClear,
   });
 
   final Set<String> selected;
@@ -81,6 +82,7 @@ class CategoryWindow extends StatefulWidget {
   final VoidCallback onConfirm;
   final ({int count, VoidCallback onSelected})? allWords;
   final ValueChanged<Category>? onCreated;
+  final VoidCallback? onClear;
 
   @override
   State<CategoryWindow> createState() => _CategoryWindowState();
@@ -145,13 +147,19 @@ class _CategoryWindowState extends State<CategoryWindow> {
               children: [
                 _Header(
                   title: isEditing ? 'Edit categories' : 'Categories',
-                  action: hasCategories
-                      ? TextButton(
-                          onPressed: () =>
-                              setState(() => _isEditing = !isEditing),
-                          child: Text(isEditing ? 'Done' : 'Edit'),
-                        )
-                      : null,
+                  actions: [
+                    if (hasCategories && !isEditing && widget.onClear != null)
+                      TextButton(
+                        onPressed: widget.onClear,
+                        child: const Text('Clear'),
+                      ),
+                    if (hasCategories)
+                      TextButton(
+                        onPressed: () =>
+                            setState(() => _isEditing = !isEditing),
+                        child: Text(isEditing ? 'Done' : 'Edit'),
+                      ),
+                  ],
                 ),
                 ...switch (state) {
                   CategoriesLoading() => [
@@ -261,10 +269,10 @@ class _CategoryWindowState extends State<CategoryWindow> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.title, this.action});
+  const _Header({required this.title, this.actions = const []});
 
   final String title;
-  final Widget? action;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -285,7 +293,7 @@ class _Header extends StatelessWidget {
                   ?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
-          ?action,
+          ...actions,
         ],
       ),
     );
