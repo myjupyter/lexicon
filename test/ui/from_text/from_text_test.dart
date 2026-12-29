@@ -13,10 +13,12 @@ import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/add_word/widgets/add_word_window.dart';
 import 'package:lexicon/ui/from_text/view_models/from_text_bloc.dart';
 import 'package:lexicon/ui/from_text/widgets/selectable_words.dart';
+import 'package:lexicon/ui/from_text/widgets/selection_panel.dart';
 import 'package:lexicon/ui/from_text/widgets/selection_step.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
+import '../../../testing/window.dart';
 
 const sentence = 'He gave it up.';
 
@@ -589,6 +591,17 @@ void main() {
       expect(await drafts.textDraft(Language.en), const TextDraft());
       await confirm(tester);
       expect(find.text('Nothing selected yet'), findsOneWidget);
+    });
+
+    testWidgets('leaves the text readable in a low window', (tester) async {
+      setWindowSize(tester, const Size(900, 420));
+      await open(tester);
+      await confirm(tester, ('word ' * 400).trim());
+
+      final top = tester.getTopLeft(find.byType(SelectableWords)).dy;
+      final panel = tester.getTopLeft(find.byType(SelectionPanel)).dy;
+
+      expect(panel - top, greaterThan(40));
     });
 
     testWidgets('keeps many chips in one row', (tester) async {

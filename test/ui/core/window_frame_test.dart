@@ -71,7 +71,7 @@ void main() {
       final bottom = tester.getTopLeft(find.text('Bottom'));
 
       await tester.drag(
-        find.byType(SingleChildScrollView),
+        find.byType(SingleChildScrollView).last,
         const Offset(0, -300),
       );
       await tester.pumpAndSettle();
@@ -103,6 +103,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.getBottomLeft(find.text('Bottom')).dy, lessThan(500));
+  });
+
+  testWidgets('scrolls as a whole when the keyboard leaves no room', (
+    tester,
+  ) async {
+    await open(tester, const Size(667, 375));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.text('Bottom'));
+    await tester.pumpAndSettle();
+
+    expect(tester.getBottomLeft(find.text('Bottom')).dy, lessThan(175));
   });
 
   testWidgets('a sheet closes by a swipe down', (tester) async {
