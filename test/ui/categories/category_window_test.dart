@@ -4,7 +4,9 @@ import 'package:lexicon/data/repositories/category_repository.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/emoji_catalog.dart';
 import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/ui/categories/widgets/category_dialog.dart';
 import 'package:lexicon/ui/categories/widgets/category_window.dart';
+import 'package:lexicon/ui/categories/widgets/emoji_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -129,7 +131,13 @@ void main() {
 
     await tester.tap(find.text('New category'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sport');
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(CategoryDialog),
+        matching: find.byType(TextField),
+      ),
+      'Sport',
+    );
     await tester.pump();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
@@ -150,16 +158,27 @@ void main() {
     await tapAndSettle(tester, find.text('Edit'));
   }
 
-  Future<void> save(WidgetTester tester, {String? name, String? icon}) async {
+  final nameField = find.descendant(
+    of: find.byType(CategoryDialog),
+    matching: find.byType(TextField),
+  );
+
+  Finder tile(String glyph) => find.widgetWithText(EmojiTile, glyph);
+
+  final noEmoji = find.ancestor(
+    of: find.byIcon(Icons.block),
+    matching: find.byType(EmojiTile),
+  );
+
+  bool isSelected(WidgetTester tester, Finder finder) =>
+      tester.widget<EmojiTile>(finder).isSelected;
+
+  Future<void> save(WidgetTester tester, {String? name, Finder? emoji}) async {
     if (name != null) {
-      await tester.enterText(find.widgetWithText(TextField, 'Name'), name);
+      await tester.enterText(nameField, name);
+      await tester.pump();
     }
-    if (icon != null) {
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Emoji Icon (optional)'),
-        icon,
-      );
-    }
+    if (emoji != null) await tapAndSettle(tester, emoji);
     await tester.pump();
     await tapAndSettle(tester, find.text('Save'));
   }
@@ -189,27 +208,41 @@ void main() {
     expect(find.text('🍎 Food'), findsNothing);
   });
 
-  testWidgets('creates categories with and without an icon', (tester) async {
+  testWidgets('a new category starts without emoji', (tester) async {
     await open(tester, FakeCategoryRepository());
 
     await tapAndSettle(tester, find.text('New category'));
-    await save(tester, name: 'Food', icon: '🍎');
-    await tapAndSettle(tester, find.text('New category'));
-    await save(tester, name: 'Travel', icon: '');
 
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(row('🍎 Food'), findsOneWidget);
-    expect(row('Travel'), findsOneWidget);
+    expect(find.text('Emoji (optional)'), findsOneWidget);
+    for (final glyph in ['📚', '🏠', '🍎']) {
+      expect(tile(glyph), findsOneWidget);
+    }
+    expect(isSelected(tester, noEmoji), isTrue);
+    expect(find.text('0/30'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
+          .onPressed,
+      isNull,
+    );
   });
 
-  testWidgets('limits the icon to one emoji', (tester) async {
+  testWidgets('creates categories with and without emoji', (tester) async {
     final categories = FakeCategoryRepository();
     await open(tester, categories);
 
     await tapAndSettle(tester, find.text('New category'));
-    await save(tester, name: 'Family', icon: '👨‍👩‍👧🍎');
+    await tester.enterText(nameField, 'travel');
+    await tester.pumpAndSettle();
+    expect(find.text('Suggested for “travel”'), findsOneWidget);
+    expect(isSelected(tester, tile('✈️')), isTrue);
+    await save(tester);
+    await tapAndSettle(tester, find.text('New category'));
+    await save(tester, name: 'Sport', emoji: noEmoji);
 
-    expect(categories.categories.single.icon, '👨‍👩‍👧');
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(row('✈️ travel'), findsOneWidget);
+    expect(row('Sport'), findsOneWidget);
   });
 
   testWidgets('tells that a name is taken', (tester) async {
@@ -222,19 +255,33 @@ void main() {
     expect(find.text('This name is taken.'), findsOneWidget);
     expect(categories.categories, [travel]);
 
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'travel 2');
+    await tester.enterText(nameField, 'travel 2');
     await tester.pumpAndSettle();
     expect(find.text('This name is taken.'), findsNothing);
   });
 
-  testWidgets('edits the name and icon', (tester) async {
+  testWidgets('edits the name and emoji', (tester) async {
     await edit(tester, FakeCategoryRepository(categories: [food]));
 
     await tapAndSettle(tester, find.byTooltip('Edit Food'));
-    await save(tester, name: 'Kitchen', icon: '');
+    expect(find.text('Emoji'), findsOneWidget);
+    expect(isSelected(tester, tile('🍎')), isTrue);
+    await save(tester, name: 'Kitchen', emoji: noEmoji);
 
     expect(find.text('Kitchen'), findsOneWidget);
     expect(find.text('🍎 Food'), findsNothing);
+  });
+
+  testWidgets('keeps an icon saved before that is not offered', (tester) async {
+    const family = Category(id: 'family', name: 'Family', icon: 'F');
+    final categories = FakeCategoryRepository(categories: [family]);
+    await edit(tester, categories);
+
+    await tapAndSettle(tester, find.byTooltip('Edit Family'));
+    expect(isSelected(tester, tile('F')), isTrue);
+    await save(tester, name: 'Relatives');
+
+    expect(categories.categories.single.icon, 'F');
   });
 
   Future<FakeCategoryRepository> answerDeletion(

@@ -35,6 +35,11 @@ extension AccentText on ColorScheme {
       brightness == Brightness.dark ? DarkBrandColors.accentText : primary;
 }
 
+extension WindowSurface on ColorScheme {
+  Color get windowSurface =>
+      brightness == Brightness.dark ? surfaceContainerLow : surface;
+}
+
 extension SearchHighlight on ColorScheme {
   Color get searchHighlight => brightness == Brightness.dark
       ? DarkBrandColors.searchHighlight

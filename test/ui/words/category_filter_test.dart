@@ -5,6 +5,7 @@ import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/categories/widgets/category_window.dart';
+import 'package:lexicon/ui/categories/widgets/category_dialog.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/words/widgets/add_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -170,7 +171,13 @@ void main() {
       await tapAndSettle(tester, row('🍎 Food'));
 
       await tapAndSettle(tester, find.text('New category'));
-      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sport');
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(CategoryDialog),
+          matching: find.byType(TextField),
+        ),
+        'Sport',
+      );
       await tester.pump();
       await tapAndSettle(tester, find.text('Save'));
 
@@ -410,7 +417,13 @@ void main() {
 
     await tester.tap(find.text('New category'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sport');
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(CategoryDialog),
+        matching: find.byType(TextField),
+      ),
+      'Sport',
+    );
     await tester.pump();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();

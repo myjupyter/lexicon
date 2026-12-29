@@ -3,6 +3,7 @@ import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/ui/categories/widgets/category_window.dart';
+import 'package:lexicon/ui/categories/widgets/category_dialog.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/words/widgets/word_tile.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,7 +78,13 @@ void main() {
 
     await tester.tap(find.text('New category'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sport');
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(CategoryDialog),
+        matching: find.byType(TextField),
+      ),
+      'Sport',
+    );
     await tester.pump();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
