@@ -29,4 +29,4 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 
 ## 5. Integration
 
-- [ ] 5.1 Run the app on macOS and a phone and compare with mobile mockups 33-40 and desktop mockups 22-29 in both themes; fix differences
+- [x] 5.1 Run the app on macOS and a phone and compare with mobile mockups 33-40 and desktop mockups 22-29 in both themes; fix differences
