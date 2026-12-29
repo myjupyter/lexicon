@@ -209,6 +209,19 @@ void main() {
     }
   });
 
+  testWidgets('mutes the example of a collapsed sense', (tester) async {
+    await openUnfinished(tester, twoSenseRun());
+    final example = find.text('I run every morning.');
+    final colors = Theme.of(tester.element(example)).colorScheme;
+    Color? color() => tester.widget<Text>(example).style?.color;
+    expect(color(), colors.onSurfaceVariant);
+
+    await tester.tap(find.text('бежать, бегать'));
+    await tester.pumpAndSettle();
+
+    expect(color(), isNot(colors.onSurfaceVariant));
+  });
+
   testWidgets('expands and collapses one sense', (tester) async {
     await openUnfinished(tester, twoSenseRun());
 

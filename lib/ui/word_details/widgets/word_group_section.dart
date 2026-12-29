@@ -53,7 +53,7 @@ class WordGroupSection extends StatelessWidget {
         !isConjugable && (group.details != null || detailsStateText != null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: 12,
       children: [
         Row(
           spacing: 12,

@@ -4,10 +4,16 @@ import '../../../domain/models/word_group.dart';
 import '../../core/theme.dart';
 
 class ExampleText extends StatelessWidget {
-  const ExampleText(this.example, {super.key, this.showsTranslation = true});
+  const ExampleText(
+    this.example, {
+    super.key,
+    this.showsTranslation = true,
+    this.isMuted = false,
+  });
 
   final Example example;
   final bool showsTranslation;
+  final bool isMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +25,7 @@ class ExampleText extends StatelessWidget {
           example.sentence,
           style: theme.textTheme.bodyMedium?.copyWith(
             fontStyle: FontStyle.italic,
+            color: isMuted ? theme.colorScheme.onSurfaceVariant : null,
           ),
         ),
         if (example.translation case final translation? when showsTranslation)

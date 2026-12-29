@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/word_group.dart';
+import '../../core/flat_card.dart';
 import '../../core/theme.dart';
 import 'example_text.dart';
 
@@ -23,9 +24,7 @@ class SenseCard extends StatelessWidget {
     final theme = Theme.of(context);
     final hasTranslations = sense.translations.isNotEmpty;
     final meaning = Text(sense.meaning, style: theme.textTheme.bodyLarge);
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
+    return FlatCard(
       child: Semantics(
         expanded: isExpanded,
         child: InkWell(
@@ -45,7 +44,10 @@ class SenseCard extends StatelessWidget {
                       child: hasTranslations
                           ? Text(
                               sense.translations.join(', '),
-                              style: theme.textTheme.titleMedium,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                              ),
                             )
                           : meaning,
                     ),
@@ -56,7 +58,11 @@ class SenseCard extends StatelessWidget {
                   ],
                 ),
                 if (sense.examples.firstOrNull case final example?)
-                  ExampleText(example, showsTranslation: isExpanded),
+                  ExampleText(
+                    example,
+                    showsTranslation: isExpanded,
+                    isMuted: !isExpanded,
+                  ),
                 if (isExpanded) ...[
                   if (hasTranslations) meaning,
                   if (sense.grammar.isNotEmpty) _GrammarNotes(sense.grammar),
@@ -87,7 +93,10 @@ class _MetInText extends StatelessWidget {
         Flexible(
           child: Text(
             'Met in your text',
-            style: theme.textTheme.labelMedium?.copyWith(color: color),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
       ],
@@ -103,12 +112,30 @@ class _GrammarNotes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Grammar', style: theme.textTheme.labelMedium),
-        Text(text, style: theme.textTheme.bodyMedium),
-      ],
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Grammar',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.accentText,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(text, style: theme.textTheme.bodyMedium),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
