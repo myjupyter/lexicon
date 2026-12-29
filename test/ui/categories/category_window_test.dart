@@ -132,4 +132,134 @@ void main() {
 
     expect(row('Sport'), findsOneWidget);
   });
+
+  Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> edit(
+    WidgetTester tester,
+    FakeCategoryRepository categories,
+  ) async {
+    await open(tester, categories);
+    await tapAndSettle(tester, find.text('Edit'));
+  }
+
+  Future<void> save(WidgetTester tester, {String? name, String? icon}) async {
+    if (name != null) {
+      await tester.enterText(find.widgetWithText(TextField, 'Name'), name);
+    }
+    if (icon != null) {
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Emoji Icon (optional)'),
+        icon,
+      );
+    }
+    await tester.pump();
+    await tapAndSettle(tester, find.text('Save'));
+  }
+
+  testWidgets('edit mode shows counts, edit and delete', (tester) async {
+    await edit(tester, twoCategories());
+
+    expect(find.text('Edit categories'), findsOneWidget);
+    expect(find.byType(CheckboxListTile), findsNothing);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.byTooltip('Edit Food'), findsOneWidget);
+    expect(find.byTooltip('Delete Travel'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('Done'));
+
+    expect(row('🍎 Food'), findsOneWidget);
+    expect(find.text('Edit categories'), findsNothing);
+  });
+
+  testWidgets('searches in edit mode', (tester) async {
+    await edit(tester, twoCategories());
+
+    await tester.enterText(search, 'tra');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Travel'), findsOneWidget);
+    expect(find.text('🍎 Food'), findsNothing);
+  });
+
+  testWidgets('creates categories with and without an icon', (tester) async {
+    await open(tester, FakeCategoryRepository());
+
+    await tapAndSettle(tester, find.text('New category'));
+    await save(tester, name: 'Food', icon: '🍎');
+    await tapAndSettle(tester, find.text('New category'));
+    await save(tester, name: 'Travel');
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(row('🍎 Food'), findsOneWidget);
+    expect(row('Travel'), findsOneWidget);
+  });
+
+  testWidgets('limits the icon to one emoji', (tester) async {
+    final categories = FakeCategoryRepository();
+    await open(tester, categories);
+
+    await tapAndSettle(tester, find.text('New category'));
+    await save(tester, name: 'Family', icon: '👨‍👩‍👧🍎');
+
+    expect(categories.categories.single.icon, '👨‍👩‍👧');
+  });
+
+  testWidgets('tells that a name is taken', (tester) async {
+    final categories = FakeCategoryRepository(categories: [travel]);
+    await open(tester, categories);
+
+    await tapAndSettle(tester, find.text('New category'));
+    await save(tester, name: 'travel');
+
+    expect(find.text('This name is taken.'), findsOneWidget);
+    expect(categories.categories, [travel]);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'travel 2');
+    await tester.pumpAndSettle();
+    expect(find.text('This name is taken.'), findsNothing);
+  });
+
+  testWidgets('edits the name and icon', (tester) async {
+    await edit(tester, FakeCategoryRepository(categories: [food]));
+
+    await tapAndSettle(tester, find.byTooltip('Edit Food'));
+    await save(tester, name: 'Kitchen', icon: '');
+
+    expect(find.text('Kitchen'), findsOneWidget);
+    expect(find.text('🍎 Food'), findsNothing);
+  });
+
+  Future<FakeCategoryRepository> answerDeletion(
+    WidgetTester tester,
+    String answer,
+  ) async {
+    final categories = twoCategories();
+    await edit(tester, categories);
+    await tapAndSettle(tester, find.byTooltip('Delete Food'));
+    expect(find.text('Delete “Food”?'), findsOneWidget);
+    expect(
+      find.text('Words in this category will stay in All words.'),
+      findsOneWidget,
+    );
+    await tapAndSettle(tester, find.text(answer));
+    return categories;
+  }
+
+  testWidgets('confirming deletion removes the category', (tester) async {
+    final categories = await answerDeletion(tester, 'Delete');
+
+    expect(categories.categories, [travel]);
+    expect(find.text('🍎 Food'), findsNothing);
+  });
+
+  testWidgets('cancelling deletion changes nothing', (tester) async {
+    final categories = await answerDeletion(tester, 'Cancel');
+
+    expect(categories.categories, [food, travel]);
+    expect(categories.assignments['run-id'], {food.id});
+  });
 }

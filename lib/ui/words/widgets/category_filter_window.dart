@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../categories/widgets/categories_screen.dart';
 import '../../categories/widgets/category_window.dart';
 import '../view_models/category_draft_bloc.dart';
 import '../view_models/words_bloc.dart';
@@ -46,13 +45,6 @@ class CategoryFilterWindow extends StatelessWidget {
           ),
           confirmLabel: 'Show words',
           onConfirm: () => words.add(WordsFilterApplied(chosen)),
-          headerAction: TextButton(
-            onPressed: () => Navigator.pushReplacement(
-              context,
-              CategoriesScreen.route(context, words.language),
-            ),
-            child: const Text('Edit'),
-          ),
         ),
       ),
     );

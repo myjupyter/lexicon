@@ -12,7 +12,7 @@ import 'category_dialog.dart';
 
 const _dialogWidth = 560.0;
 const _dialogHeight = 640.0;
-const _sheetHeightFactor = 0.92;
+const _sheetHeightFactor = 0.87;
 
 Future<void> showCategoryWindow(
   BuildContext context, {
@@ -76,7 +76,6 @@ class CategoryWindow extends StatefulWidget {
     required this.onConfirm,
     this.allWords,
     this.onCreated,
-    this.headerAction,
   });
 
   final Set<String> selected;
@@ -85,7 +84,6 @@ class CategoryWindow extends StatefulWidget {
   final VoidCallback onConfirm;
   final ({int count, VoidCallback onSelected})? allWords;
   final ValueChanged<Category>? onCreated;
-  final Widget? headerAction;
 
   @override
   State<CategoryWindow> createState() => _CategoryWindowState();
@@ -93,6 +91,7 @@ class CategoryWindow extends StatefulWidget {
 
 class _CategoryWindowState extends State<CategoryWindow> {
   final _query = TextEditingController();
+  bool _isEditing = false;
 
   @override
   void dispose() {
@@ -107,6 +106,23 @@ class _CategoryWindowState extends State<CategoryWindow> {
       initialName: name,
     );
     if (category != null && mounted) widget.onCreated?.call(category);
+  }
+
+  Future<void> _edit(Category category) => CategoryDialog.show(
+    context,
+    language: context.read<CategoriesBloc>().language,
+    edited: category,
+  );
+
+  Future<void> _delete(Category category) async {
+    final bloc = context.read<CategoriesBloc>();
+    final isConfirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => _DeleteDialog(name: category.name),
+    );
+    if ((isConfirmed ?? false) && !bloc.isClosed) {
+      bloc.add(CategoryDeletionConfirmed(category.id));
+    }
   }
 
   void _confirm() {
@@ -124,10 +140,22 @@ class _CategoryWindowState extends State<CategoryWindow> {
             final fit = constraints.hasTightHeight
                 ? FlexFit.tight
                 : FlexFit.loose;
+            final hasCategories =
+                state is CategoriesLoaded && state.categories.isNotEmpty;
+            final isEditing = _isEditing && hasCategories;
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _Header(title: 'Categories', action: widget.headerAction),
+                _Header(
+                  title: isEditing ? 'Edit categories' : 'Categories',
+                  action: hasCategories
+                      ? TextButton(
+                          onPressed: () =>
+                              setState(() => _isEditing = !isEditing),
+                          child: Text(isEditing ? 'Done' : 'Edit'),
+                        )
+                      : null,
+                ),
                 ...switch (state) {
                   CategoriesLoading() => [
                     Flexible(
@@ -144,7 +172,12 @@ class _CategoryWindowState extends State<CategoryWindow> {
                       child: _NoCategories(onCreate: _create),
                     ),
                   ],
-                  CategoriesLoaded() => _list(state, value.text.trim(), fit),
+                  CategoriesLoaded() => _list(
+                    state,
+                    value.text.trim(),
+                    fit,
+                    isEditing: isEditing,
+                  ),
                 },
               ],
             );
@@ -154,7 +187,12 @@ class _CategoryWindowState extends State<CategoryWindow> {
     );
   }
 
-  List<Widget> _list(CategoriesLoaded state, String query, FlexFit fit) {
+  List<Widget> _list(
+    CategoriesLoaded state,
+    String query,
+    FlexFit fit, {
+    required bool isEditing,
+  }) {
     final matches = [
       for (final category in state.categories)
         if (category.matches(query)) category,
@@ -176,7 +214,7 @@ class _CategoryWindowState extends State<CategoryWindow> {
             : ListView(
                 shrinkWrap: true,
                 children: [
-                  if (widget.allWords case final allWords?)
+                  if (widget.allWords case final allWords? when !isEditing)
                     _SelectionRow(
                       label: 'All words',
                       count: allWords.count,
@@ -186,22 +224,40 @@ class _CategoryWindowState extends State<CategoryWindow> {
                       onChanged: (_) => allWords.onSelected(),
                     ),
                   for (final category in matches)
-                    _SelectionRow(
-                      label: category.label,
-                      count: state.wordCounts[category.id]!,
-                      isSelected: widget.selected.contains(category.id),
-                      onChanged: (isSelected) =>
-                          widget.onToggle(category.id, isSelected),
-                    ),
+                    if (isEditing)
+                      _EditRow(
+                        category: category,
+                        count: state.wordCounts[category.id]!,
+                        onEdit: () => _edit(category),
+                        onDelete: () => _delete(category),
+                      )
+                    else
+                      _SelectionRow(
+                        label: category.label,
+                        count: state.wordCounts[category.id]!,
+                        isSelected: widget.selected.contains(category.id),
+                        onChanged: (isSelected) =>
+                            widget.onToggle(category.id, isSelected),
+                      ),
                 ],
               ),
       ),
       if (matches.isNotEmpty)
         _Footer(
-          children: [
-            _SecondaryButton(label: 'New category', onPressed: _create),
-            FilledButton(onPressed: _confirm, child: Text(widget.confirmLabel)),
-          ],
+          children: isEditing
+              ? [
+                  FilledButton(
+                    onPressed: _create,
+                    child: const Text('New category'),
+                  ),
+                ]
+              : [
+                  _SecondaryButton(label: 'New category', onPressed: _create),
+                  FilledButton(
+                    onPressed: _confirm,
+                    child: Text(widget.confirmLabel),
+                  ),
+                ],
         ),
     ];
   }
@@ -262,9 +318,82 @@ class _SelectionRow extends StatelessWidget {
         style: Theme.of(context).textTheme.bodyLarge
             ?.copyWith(fontWeight: FontWeight.w800),
       ),
-      secondary: Text('$count'),
+      secondary: Text('$count', style: Theme.of(context).textTheme.bodyMedium),
       value: isSelected,
       onChanged: (isSelected) => onChanged(isSelected!),
+    );
+  }
+}
+
+class _EditRow extends StatelessWidget {
+  const _EditRow({
+    required this.category,
+    required this.count,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final Category category;
+  final int count;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: const EdgeInsets.only(left: 24, right: 12),
+      title: Text(
+        category.label,
+        style: Theme.of(context).textTheme.bodyLarge
+            ?.copyWith(fontWeight: FontWeight.w800),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          Text('$count', style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(width: 8),
+          IconButton(
+            tooltip: 'Edit ${category.name}',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: onEdit,
+          ),
+          IconButton(
+            tooltip: 'Delete ${category.name}',
+            icon: const Icon(Icons.delete_outline),
+            onPressed: onDelete,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DeleteDialog extends StatelessWidget {
+  const _DeleteDialog({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: Text('Delete “$name”?'),
+      content: const Text('Words in this category will stay in All words.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: colors.error,
+            foregroundColor: colors.onError,
+          ),
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Delete'),
+        ),
+      ],
     );
   }
 }

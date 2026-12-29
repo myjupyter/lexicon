@@ -28,7 +28,7 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 - [x] 5.1 Build the window shell (sheet or dialog by width, header, search, list with counts, "No categories found" and "+ Create", "No categories yet"); verify widget tests at 599 and 600
 - [x] 5.2 Add filter mode with a draft in a bloc, "All words", "New category", "Show words" and discard on close, and open it from the header icon; verify bloc tests and the "Filter the word list" scenarios
 - [x] 5.3 Add assign mode with "Done" and use it from the word card; verify `word_categories_test.dart` against the new window
-- [ ] 5.4 Add edit mode with counts, edit, delete and the new confirmation, then remove `CategoriesScreen` and the old sheets; verify the "Delete a category" scenarios and that no old widget is referenced
+- [x] 5.4 Add edit mode with counts, edit, delete and the new confirmation, then remove `CategoriesScreen` and the old sheets; verify the "Delete a category" scenarios and that no old widget is referenced
 
 ## 6. Emoji
 

@@ -3,6 +3,7 @@ import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/ui/categories/widgets/category_window.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/words/widgets/add_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -150,9 +151,11 @@ void main() {
     expect(find.text('Travel'), findsNothing);
   });
 
-  testWidgets('category screen and word sheet follow the language', (
-    tester,
-  ) async {
+  testWidgets('the category window follows the language', (tester) async {
+    Finder inWindow(String text) => find.descendant(
+      of: find.byType(CategoryWindow),
+      matching: find.text(text),
+    );
     await openApp(tester);
     await switchTo(tester, 'Français');
 
@@ -160,8 +163,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Categories'));
     await tester.pumpAndSettle();
-    expect(find.text('Cuisine'), findsOneWidget);
-    expect(find.text('Travel'), findsNothing);
+    expect(inWindow('Cuisine'), findsOneWidget);
+    expect(inWindow('Travel'), findsNothing);
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     await tester.pageBack();
@@ -171,10 +174,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
-    expect(find.text('Cuisine'), findsOneWidget);
-    expect(find.text('Travel'), findsNothing);
+    expect(inWindow('Cuisine'), findsOneWidget);
+    expect(inWindow('Travel'), findsNothing);
 
-    await tester.tap(find.byTooltip('New category'));
+    await tester.tap(find.text('New category'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Travel');
     await tester.pump();
@@ -182,7 +185,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('This name is taken.'), findsNothing);
-    expect(find.text('Travel'), findsOneWidget);
+    expect(inWindow('Travel'), findsOneWidget);
   });
 
   testWidgets('hides the active language through Manage languages', (

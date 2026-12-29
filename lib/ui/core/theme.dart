@@ -50,6 +50,7 @@ ThemeData appTheme(Brightness brightness) {
       backgroundColor: colors.primary,
       foregroundColor: colors.onPrimary,
     ),
+    bottomSheetTheme: BottomSheetThemeData(dragHandleColor: colors.outline),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(foregroundColor: colors.accentText),
     ),
