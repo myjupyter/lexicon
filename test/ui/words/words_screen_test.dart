@@ -5,11 +5,14 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
+import 'package:lexicon/ui/words/view_models/category_draft_bloc.dart';
 import 'package:lexicon/ui/words/view_models/words_bloc.dart';
+import 'package:lexicon/ui/words/widgets/word_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
 import '../../../testing/sample_words.dart';
+import '../../../testing/window.dart';
 
 void main() {
   blocTest(
@@ -156,6 +159,32 @@ void main() {
     ],
   );
 
+  blocTest(
+    'WordsBloc applies only the categories that exist',
+    build: searchableBloc,
+    act: (bloc) => send(bloc, const [
+      WordsFilterApplied({'food', 'gone'}),
+    ]),
+    skip: 1,
+    expect: () => [
+      loaded(ids: ['run-id'], filterCount: 1),
+    ],
+  );
+
+  blocTest(
+    'CategoryDraftBloc keeps a draft of the applied filter',
+    build: () => CategoryDraftBloc({'food'}),
+    act: (bloc) => bloc
+      ..add(const CategoryDraftToggled('travel', isChosen: true))
+      ..add(const CategoryDraftToggled('food', isChosen: false))
+      ..add(const CategoryDraftCleared()),
+    expect: () => [
+      {'food', 'travel'},
+      {'travel'},
+      <String>{},
+    ],
+  );
+
   Future<void> openApp(WidgetTester tester, FakeWordRepository words) async {
     await tester.pumpWidget(
       LexiconApp(
@@ -170,31 +199,110 @@ void main() {
         languageRepository: fakeLanguages(),
         wordRepository: words,
         categoryRepository: FakeCategoryRepository(),
+        emojiCatalog: FakeEmojiCatalog(),
         wordQueue: FakeWordQueue(words),
       ),
     );
     await tester.pumpAndSettle();
   }
 
-  testWidgets('scrolling to the end loads the older words', (tester) async {
-    await openApp(tester, FakeWordRepository(numberedWords(70)));
+  Finder card(String id) => find.byWidgetPredicate(
+    (widget) => widget is WordTile && widget.saved.word.id == id,
+  );
 
+  Future<void> scrollToEnd(WidgetTester tester) async {
     for (var swipe = 0; swipe < 30; swipe++) {
       await tester.drag(find.byType(ListView), const Offset(0, -500));
       await tester.pumpAndSettle();
     }
+  }
 
-    final list = tester.widget<ListView>(find.byType(ListView));
-    expect(list.childrenDelegate.estimatedChildCount, 70);
+  for (final (window, rows) in [(narrowWindow, 70), (desktopWindow, 18)]) {
+    testWidgets('scrolling to the end loads the older words at '
+        '${window.width}', (tester) async {
+      setWindowSize(tester, window);
+      await openApp(tester, FakeWordRepository(numberedWords(70)));
+
+      await scrollToEnd(tester);
+
+      final list = tester.widget<ListView>(find.byType(ListView));
+      expect(list.childrenDelegate.estimatedChildCount, rows);
+      expect(card('word-69'), findsOneWidget);
+    });
+  }
+
+  Set<double> columnsAt(WidgetTester tester) => {
+    for (
+      var index = 0;
+      index < find.byType(WordTile).evaluate().length;
+      index++
+    )
+      tester.getTopLeft(find.byType(WordTile).at(index)).dx,
+  };
+
+  for (final (window, columns) in [
+    (narrowWindow, 1),
+    (const Size(599, 800), 1),
+    (desktopWindow, 4),
+  ]) {
+    testWidgets('shows $columns columns of cards at ${window.width}', (
+      tester,
+    ) async {
+      setWindowSize(tester, window);
+      await openApp(tester, FakeWordRepository(numberedWords(9)));
+
+      expect(columnsAt(tester), hasLength(columns));
+    });
+  }
+
+  testWidgets('orders cards left to right, then top to bottom', (tester) async {
+    setWindowSize(tester, desktopWindow);
+    await openApp(tester, FakeWordRepository(numberedWords(5)));
+
+    Offset at(int index) => tester.getTopLeft(card('word-$index'));
+
+    expect(at(1).dx, greaterThan(at(0).dx));
+    expect(at(1).dy, at(0).dy);
+    expect(at(4).dx, at(0).dx);
+    expect(at(4).dy, greaterThan(at(0).dy));
   });
 
-  testWidgets('an empty library hints at the add button', (tester) async {
-    await openApp(tester, FakeWordRepository());
+  String illustration(WidgetTester tester) =>
+      (tester.widget<Image>(find.byType(Image)).image as AssetImage).assetName;
 
-    expect(find.text('Tap + to add your first word.'), findsOneWidget);
+  for (final brightness in Brightness.values) {
+    testWidgets('an empty library shows the ${brightness.name} illustration', (
+      tester,
+    ) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+      await openApp(tester, FakeWordRepository());
+
+      expect(find.text('No words yet'), findsOneWidget);
+      expect(find.text('Add your first word to start.'), findsOneWidget);
+      expect(find.text('Show all words'), findsNothing);
+      expect(
+        illustration(tester),
+        'assets/images/empty_words_${brightness.name}.png',
+      );
+    });
+  }
+
+  testWidgets('the empty state scrolls in a short window', (tester) async {
+    setWindowSize(tester, const Size(700, 300));
+    await openApp(tester, FakeWordRepository());
+    final line = find.text('Add your first word to start.');
+
+    await tester.ensureVisible(line);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getBottomLeft(line).dy, lessThanOrEqualTo(300));
   });
 
   testWidgets('lists words in order with their previews', (tester) async {
+    setWindowSize(tester, narrowWindow);
     await openApp(tester, FakeWordRepository([englishReceive(), russianRun()]));
 
     final receive = find.textContaining('receive  /rɪˈsiːv/');
@@ -264,6 +372,7 @@ void main() {
         languageRepository: fakeLanguages(),
         wordRepository: words,
         categoryRepository: FakeCategoryRepository(),
+        emojiCatalog: FakeEmojiCatalog(),
         wordQueue: queue,
       ),
     );

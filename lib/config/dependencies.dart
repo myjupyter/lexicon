@@ -22,6 +22,7 @@ import '../data/services/auth/google_auth.dart';
 import '../data/services/auth/unsupported_auth.dart';
 import '../data/services/local_storage/app_database.dart';
 import '../data/services/connectivity/device_connectivity.dart';
+import '../data/services/emoji/picker_emoji_catalog.dart';
 import '../data/services/ai/gemini_model.dart';
 import '../data/services/notifications/local_notification_gateway.dart';
 import '../domain/use_cases/practice/reminders.dart';
@@ -166,6 +167,7 @@ LexiconApp buildApp() {
     languageRepository: languageRepository,
     wordRepository: wordRepository,
     categoryRepository: CategoryRepository(database),
+    emojiCatalog: PickerEmojiCatalog(),
     wordQueue: WordQueue(
       words: wordRepository,
       contexts: contextRepository,

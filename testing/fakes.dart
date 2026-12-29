@@ -15,6 +15,7 @@ import 'package:lexicon/domain/models/notification_gateway.dart';
 import 'package:lexicon/domain/use_cases/practice/reminders.dart';
 import 'package:lexicon/domain/models/auth.dart';
 import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/domain/models/emoji_catalog.dart';
 import 'package:lexicon/domain/models/json_schema.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
@@ -199,10 +200,11 @@ class FakeWordRepository extends Fake implements WordRepository {
     required Language language,
     WordCursor? until,
     Set<String> categoryIds = const {},
+    bool matchEvery = false,
     String query = '',
   }) => _watch(
     () => [
-      for (final saved in _matching(language, categoryIds, query))
+      for (final saved in _matching(language, categoryIds, matchEvery, query))
         if (until == null || _rowIds[saved.word.id]! >= until.rowId) saved,
     ],
   );
@@ -213,9 +215,10 @@ class FakeWordRepository extends Fake implements WordRepository {
     required int pageSize,
     WordCursor? after,
     Set<String> categoryIds = const {},
+    bool matchEvery = false,
     String query = '',
   }) async {
-    final end = _matching(language, categoryIds, query)
+    final end = _matching(language, categoryIds, matchEvery, query)
         .where(
           (saved) => after == null || _rowIds[saved.word.id]! < after.rowId,
         )
@@ -234,21 +237,28 @@ class FakeWordRepository extends Fake implements WordRepository {
   Stream<int> watchMatchingCount({
     required Language language,
     Set<String> categoryIds = const {},
+    bool matchEvery = false,
     String query = '',
-  }) => _watch(() => _matching(language, categoryIds, query).length);
+  }) =>
+      _watch(() => _matching(language, categoryIds, matchEvery, query).length);
+
+  bool _isAssigned(String wordId, Set<String> categoryIds, bool matchEvery) {
+    final assigned = categories?.assignments[wordId] ?? const <String>{};
+    return matchEvery
+        ? categoryIds.every(assigned.contains)
+        : categoryIds.any(assigned.contains);
+  }
 
   Iterable<SavedWord> _matching(
     Language language,
     Set<String> categoryIds,
+    bool matchEvery,
     String query,
   ) => words.where(
     (saved) =>
         saved.word.studiedLanguage == language &&
         (categoryIds.isEmpty ||
-            (categories?.assignments[saved.word.id]?.any(
-                  categoryIds.contains,
-                ) ??
-                false)) &&
+            _isAssigned(saved.word.id, categoryIds, matchEvery)) &&
         searchKey([
           saved.word.lemma,
           saved.word.enteredWord,
@@ -765,3 +775,23 @@ GapPreparation fakePreparation({
     ),
   );
 }
+
+class FakeEmojiCatalog implements EmojiCatalog {
+  FakeEmojiCatalog([List<EmojiEntry>? entries])
+    : entries = entries ?? sampleEmoji();
+
+  final List<EmojiEntry> entries;
+
+  @override
+  Future<List<EmojiEntry>> load() async => entries;
+}
+
+List<EmojiEntry> sampleEmoji() => [
+  EmojiEntry('✈️', ['airplane', 'travel', 'самолет']),
+  EmojiEntry('🧳', ['luggage', 'travel', 'чемодан', 'путешествие']),
+  EmojiEntry('🗺️', ['map', 'world', 'карта']),
+  EmojiEntry('📚', ['books', 'книги']),
+  EmojiEntry('🏠', ['house', 'home', 'дом']),
+  EmojiEntry('🍎', ['apple', 'fruit', 'яблоко']),
+  EmojiEntry('🦖', ['dinosaur', 'динозавр']),
+];

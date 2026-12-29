@@ -91,6 +91,7 @@ void main() {
         languageRepository: languages,
         wordRepository: FakeWordRepository(),
         categoryRepository: FakeCategoryRepository(),
+        emojiCatalog: FakeEmojiCatalog(),
         wordQueue: FakeWordQueue(),
       ),
     );

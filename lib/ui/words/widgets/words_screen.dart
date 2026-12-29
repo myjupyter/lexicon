@@ -1,21 +1,21 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language_profile.dart';
-import '../../../domain/models/category.dart';
-import '../../../domain/models/word.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
 import '../../core/missing_key_dialog.dart';
 import '../../from_text/widgets/from_text_screen.dart';
 import '../../languages/widgets/language_drawer.dart';
+import '../../languages/widgets/language_switcher.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../../word_details/widgets/word_details_screen.dart';
 import '../view_models/words_bloc.dart';
 import 'add_button.dart';
-import 'category_filter_sheet.dart';
+import 'category_chips.dart';
+import 'category_filter_window.dart';
+import 'empty_words.dart';
 import 'pause_banner.dart';
+import 'word_list.dart';
 import 'word_search.dart';
-import 'word_tile.dart';
 
 class WordsScreen extends StatelessWidget {
   const WordsScreen({super.key});
@@ -74,28 +74,21 @@ class WordsScreen extends StatelessWidget {
         );
       },
       builder: (context, state) => WordSearch(
-        builder: (context, searchToggle, searchField) => Scaffold(
-          appBar: AppBar(
-            title: Text(profileFor(context.read<WordsBloc>().language).endonym),
-            actions: [
-              if (state is WordsLoaded) ...[
-                searchToggle,
-                IconButton(
-                  tooltip: 'Filter',
-                  icon: const Icon(Icons.filter_list),
-                  onPressed: () => CategoryFilterSheet.show(context),
-                ),
-              ],
-            ],
-          ),
+        title: const LanguageSwitcher(),
+        isEnabled: state is WordsLoaded,
+        builder: (context, appBar) => Scaffold(
+          appBar: appBar,
           drawer: const LanguageDrawer(),
           body: switch (state) {
             WordsLoading() => const Center(child: CircularProgressIndicator()),
             WordsLoaded(
               :final words,
+              :final tags,
               :final filters,
+              :final matchEvery,
               :final query,
               :final hasMore,
+              :final totalCount,
               :final pause,
             ) =>
               Column(
@@ -108,17 +101,39 @@ class WordsScreen extends StatelessWidget {
                       ),
                       onOpenSettings: () => _openAiModel(context),
                     ),
-                  ?searchField,
-                  if (filters.isNotEmpty) _FilterBar(filters: filters),
+                  CategoryChips(
+                    tags: tags,
+                    chosen: filters,
+                    matchEvery: matchEvery,
+                    onOpenCategories: () => CategoryFilterWindow.show(context),
+                  ),
                   Expanded(
                     child: words.isEmpty && !hasMore
                         ? query.isNotEmpty
                               ? const _NothingFound()
-                              : filters.isEmpty
-                              ? const _EmptyLibrary()
-                              : _EmptyFilter(categoryCount: filters.length)
-                        : _WordList(
+                              : totalCount == 0 || filters.isEmpty
+                              ? const EmptyWords.library()
+                              : matchEvery && filters.length > 1
+                              ? EmptyWords.everyTag(
+                                  tagNames: [
+                                    for (final tag in filters) tag.name,
+                                  ],
+                                  onShowAny: () =>
+                                      context.read<WordsBloc>().add(
+                                        const WordsMatchModeChanged(
+                                          matchEvery: false,
+                                        ),
+                                      ),
+                                )
+                              : EmptyWords.categories(
+                                  categoryCount: filters.length,
+                                  onShowAll: () => context
+                                      .read<WordsBloc>()
+                                      .add(const WordsAllShown()),
+                                )
+                        : WordList(
                             key: ValueKey(query),
+                            query: query,
                             words: words,
                             hasMore: hasMore,
                             onWordTap: (saved) =>
@@ -141,141 +156,35 @@ class WordsScreen extends StatelessWidget {
   }
 }
 
-class _FilterBar extends StatelessWidget {
-  const _FilterBar({required this.filters});
-
-  final List<Category> filters;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          spacing: 8,
-          children: [
-            for (final category in filters)
-              ActionChip(
-                label: Text(category.label),
-                onPressed: () => CategoryFilterSheet.show(context),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _WordList extends StatelessWidget {
-  const _WordList({
-    super.key,
-    required this.words,
-    required this.hasMore,
-    required this.onWordTap,
-  });
-
-  static const _spaceForAddButton = 88.0;
-
-  final List<SavedWord> words;
-  final bool hasMore;
-  final ValueChanged<SavedWord> onWordTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.only(bottom: _spaceForAddButton),
-      itemCount: words.length + (hasMore ? 1 : 0),
-      itemBuilder: (context, index) => index == words.length
-          ? _NextPageLoader(key: ValueKey(words.length))
-          : WordTile(saved: words[index], onTap: () => onWordTap(words[index])),
-    );
-  }
-}
-
-class _NextPageLoader extends StatefulWidget {
-  const _NextPageLoader({super.key});
-
-  @override
-  State<_NextPageLoader> createState() => _NextPageLoaderState();
-}
-
-class _NextPageLoaderState extends State<_NextPageLoader> {
-  @override
-  void initState() {
-    super.initState();
-    context.read<WordsBloc>().add(const WordsNextPageRequested());
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.all(16),
-      child: Center(child: CircularProgressIndicator()),
-    );
-  }
-}
-
-class _EmptyLibrary extends StatelessWidget {
-  const _EmptyLibrary();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            Icon(
-              Icons.menu_book_outlined,
-              size: 48,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            Text('No words yet', style: theme.textTheme.titleMedium),
-            const Text(
-              'Tap + to add your first word.',
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _NothingFound extends StatelessWidget {
   const _NothingFound();
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(32),
-        child: Text('No matching words', textAlign: TextAlign.center),
-      ),
-    );
-  }
-}
-
-class _EmptyFilter extends StatelessWidget {
-  const _EmptyFilter({required this.categoryCount});
-
-  final int categoryCount;
-
-  @override
-  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
-        child: Text(
-          categoryCount == 1
-              ? 'No words in this category yet.'
-              : 'No words in these categories yet.',
-          textAlign: TextAlign.center,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            Text(
+              'No words found',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Text(
+              'Try another word or category.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
         ),
       ),
     );

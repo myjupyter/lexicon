@@ -3,6 +3,8 @@ import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/ui/categories/widgets/category_window.dart';
+import 'package:lexicon/ui/categories/widgets/category_dialog.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/words/widgets/add_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,6 +54,7 @@ void main() {
           frenchPain(),
         ], categories),
         categoryRepository: categories,
+        emojiCatalog: FakeEmojiCatalog(),
         wordQueue: FakeWordQueue(),
       ),
     );
@@ -126,28 +129,30 @@ void main() {
 
   testWidgets('switching resets the category filter', (tester) async {
     await openApp(tester);
-    await tester.tap(find.byTooltip('Filter'));
+    await tester.tap(find.byTooltip('Categories'));
     await tester.pumpAndSettle();
     expect(find.text('Cuisine'), findsNothing);
-    await tester.tap(find.text('Travel'));
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Travel'));
     await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(10, 10));
+    await tester.tap(find.text('Show words'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(ActionChip, 'Travel'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Travel'), findsOneWidget);
 
     await switchTo(tester, 'Français');
 
-    expect(find.byType(ActionChip), findsNothing);
+    expect(find.widgetWithText(ChoiceChip, 'Travel'), findsNothing);
     expect(find.text('pain'), findsOneWidget);
-    await tester.tap(find.byTooltip('Filter'));
+    await tester.tap(find.byTooltip('Categories'));
     await tester.pumpAndSettle();
-    expect(find.text('Cuisine'), findsOneWidget);
+    expect(find.widgetWithText(CheckboxListTile, 'Cuisine'), findsOneWidget);
     expect(find.text('Travel'), findsNothing);
   });
 
-  testWidgets('category screen and word sheet follow the language', (
-    tester,
-  ) async {
+  testWidgets('the category window follows the language', (tester) async {
+    Finder inWindow(String text) => find.descendant(
+      of: find.byType(CategoryWindow),
+      matching: find.text(text),
+    );
     await openApp(tester);
     await switchTo(tester, 'Français');
 
@@ -155,29 +160,35 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Categories'));
     await tester.pumpAndSettle();
-    expect(find.text('Cuisine'), findsOneWidget);
-    expect(find.text('Travel'), findsNothing);
+    expect(inWindow('Cuisine'), findsOneWidget);
+    expect(inWindow('Travel'), findsNothing);
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Filter'));
+    await tester.tap(find.byTooltip('Categories'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
-    expect(find.text('Cuisine'), findsOneWidget);
-    expect(find.text('Travel'), findsNothing);
+    expect(inWindow('Cuisine'), findsOneWidget);
+    expect(inWindow('Travel'), findsNothing);
 
-    await tester.tap(find.byTooltip('New category'));
+    await tester.tap(find.text('New category'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Travel');
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(CategoryDialog),
+        matching: find.byType(TextField),
+      ),
+      'Travel',
+    );
     await tester.pump();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     expect(find.text('This name is taken.'), findsNothing);
-    expect(find.text('Travel'), findsOneWidget);
+    expect(inWindow('✈️ Travel'), findsOneWidget);
   });
 
   testWidgets('hides the active language through Manage languages', (

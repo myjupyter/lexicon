@@ -102,6 +102,34 @@ void main() {
     await changes;
   });
 
+  test('can keep only words that are in every chosen category', () async {
+    final food = await categories.create(language: Language.en, name: 'Food');
+    final travel = await categories.create(
+      language: Language.en,
+      name: 'Travel',
+    );
+    for (final id in ['0', '2', '4']) {
+      await categories.assign(id, food.id);
+    }
+    await categories.assign('4', travel.id);
+    await categories.assign('3', travel.id);
+    final categoryIds = {food.id, travel.id};
+
+    final matching = words.watchNewestFirst(
+      language: Language.en,
+      categoryIds: categoryIds,
+      matchEvery: true,
+    );
+    final count = words.watchMatchingCount(
+      language: Language.en,
+      categoryIds: categoryIds,
+      matchEvery: true,
+    );
+
+    expect(ids(await matching.first), ['4']);
+    expect(await count.first, 1);
+  });
+
   Future<void> insertTranslated(String id, Language language) =>
       words.insertWord(
         Word(

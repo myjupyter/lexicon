@@ -31,6 +31,23 @@ void main() {
     return gesture;
   }
 
+  testWidgets('is a circle in the bottom right corner', (tester) async {
+    await pump(tester);
+
+    final button = find.byType(FloatingActionButton);
+    final screen = tester.getSize(find.byType(Scaffold));
+
+    expect(
+      tester.widget<FloatingActionButton>(button).shape,
+      const CircleBorder(),
+    );
+    expect(tester.getSize(button).width, tester.getSize(button).height);
+    expect(
+      tester.getBottomRight(button),
+      Offset(screen.width - 16, screen.height - 16),
+    );
+  });
+
   testWidgets('a tap adds a word and shows no target', (tester) async {
     await pump(tester);
 

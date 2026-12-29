@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../view_models/word_categories_bloc.dart';
-import 'word_categories_sheet.dart';
+import 'word_categories_window.dart';
 
 class WordCategoriesRow extends StatelessWidget {
   const WordCategoriesRow({super.key});
@@ -21,7 +21,7 @@ class WordCategoriesRow extends StatelessWidget {
                 color: Theme.of(context).colorScheme.error,
               ),
               label: const Text('Categories'),
-              onPressed: () => WordCategoriesSheet.show(context),
+              onPressed: () => WordCategoriesWindow.show(context),
             ),
             for (final category in state.assigned)
               Chip(label: Text(category.label)),

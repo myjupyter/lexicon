@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show immutable, listEquals, mapEquals;
+import 'package:flutter/foundation.dart'
+    show immutable, listEquals, mapEquals, setEquals;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/repositories/category_repository.dart';
@@ -24,6 +25,22 @@ final class WordsFilterToggled extends WordsEvent {
   const WordsFilterToggled(this.categoryId);
 
   final String categoryId;
+}
+
+final class WordsFilterApplied extends WordsEvent {
+  const WordsFilterApplied(this.categoryIds);
+
+  final Set<String> categoryIds;
+}
+
+final class WordsAllShown extends WordsEvent {
+  const WordsAllShown();
+}
+
+final class WordsMatchModeChanged extends WordsEvent {
+  const WordsMatchModeChanged({required this.matchEvery});
+
+  final bool matchEvery;
 }
 
 final class WordsFilterCleared extends WordsEvent {
@@ -90,7 +107,9 @@ final class WordsLoaded extends WordsState {
     this.wordCounts = const {},
     this.totalCount = 0,
     this.hasMore = false,
+    this.tags = const [],
     this.filters = const [],
+    this.matchEvery = false,
     this.query = '',
     this.pause,
     this.duplicate,
@@ -101,7 +120,9 @@ final class WordsLoaded extends WordsState {
   final Map<String, int> wordCounts;
   final int totalCount;
   final bool hasMore;
+  final List<Category> tags;
   final List<Category> filters;
+  final bool matchEvery;
   final String query;
   final StepError? pause;
   final DuplicateNotice? duplicate;
@@ -114,7 +135,9 @@ final class WordsLoaded extends WordsState {
       mapEquals(other.wordCounts, wordCounts) &&
       other.totalCount == totalCount &&
       other.hasMore == hasMore &&
+      listEquals(other.tags, tags) &&
       listEquals(other.filters, filters) &&
+      other.matchEvery == matchEvery &&
       other.query == query &&
       other.pause == pause &&
       other.duplicate == duplicate;
@@ -126,7 +149,9 @@ final class WordsLoaded extends WordsState {
     Object.hashAll(wordCounts.values),
     totalCount,
     hasMore,
+    Object.hashAll(tags),
     Object.hashAll(filters),
+    matchEvery,
     query,
     pause,
     duplicate,
@@ -144,6 +169,9 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     on<WordsRequested>(_onRequested);
     on<WordsNextPageRequested>(_onNextPageRequested);
     on<WordsFilterToggled>(_onFilterToggled);
+    on<WordsFilterApplied>(_onFilterApplied);
+    on<WordsAllShown>(_onAllShown);
+    on<WordsMatchModeChanged>(_onMatchModeChanged);
     on<WordsFilterCleared>(_onFilterCleared);
     on<WordsSearchChanged>(_onSearchChanged);
     on<WordsViewReset>(_onViewReset);
@@ -170,7 +198,9 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
   CategoryAssignments? _assignments;
   int? _totalCount;
   int? _matchingCount;
+  Set<String> _tagIds = {};
   Set<String> _filterIds = {};
+  bool _matchEvery = false;
   String _query = '';
   StepError? _pause;
   DuplicateNotice? _duplicate;
@@ -247,11 +277,49 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     return _loadFirstPage();
   }
 
+  Future<void> _onFilterApplied(
+    WordsFilterApplied event,
+    Emitter<WordsState> emit,
+  ) async {
+    final applied = event.categoryIds.intersection({
+      for (final category in _allCategories ?? const <Category>[]) category.id,
+    });
+    if (setEquals(applied, _tagIds)) return;
+    final filterIds = {
+      ..._filterIds.intersection(applied),
+      ...applied.difference(_tagIds),
+    };
+    _tagIds = applied;
+    if (setEquals(filterIds, _filterIds)) return _emitLoaded(emit);
+    _filterIds = filterIds;
+    await _loadFirstPage();
+  }
+
+  Future<void> _onAllShown(
+    WordsAllShown event,
+    Emitter<WordsState> emit,
+  ) async {
+    if (_filterIds.isEmpty) return;
+    _filterIds = {};
+    await _loadFirstPage();
+  }
+
+  Future<void> _onMatchModeChanged(
+    WordsMatchModeChanged event,
+    Emitter<WordsState> emit,
+  ) async {
+    if (event.matchEvery == _matchEvery) return;
+    _matchEvery = event.matchEvery;
+    await _loadFirstPage();
+  }
+
   Future<void> _onFilterCleared(
     WordsFilterCleared event,
     Emitter<WordsState> emit,
   ) async {
-    if (_filterIds.isEmpty) return;
+    _tagIds = {};
+    _matchEvery = false;
+    if (_filterIds.isEmpty) return _emitLoaded(emit);
     _filterIds = {};
     await _loadFirstPage();
   }
@@ -277,9 +345,9 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
   }
 
   void _dropDeletedFilters(List<Category> categories) {
-    final remaining = _filterIds.intersection({
-      for (final category in categories) category.id,
-    });
+    final existing = {for (final category in categories) category.id};
+    _tagIds = _tagIds.intersection(existing);
+    final remaining = _filterIds.intersection(existing);
     if (remaining.length == _filterIds.length) return;
     _filterIds = remaining;
     unawaited(_loadFirstPage());
@@ -300,6 +368,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
         .watchMatchingCount(
           language: language,
           categoryIds: _filterIds,
+          matchEvery: _matchEvery,
           query: _query,
         )
         .listen(
@@ -311,6 +380,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
   Future<void> _loadPage({WordCursor? after}) async {
     final generation = _generation;
     final categoryIds = _filterIds;
+    final matchEvery = _matchEvery;
     final query = _query;
     _isLoadingPage = true;
     final pageEnd = await _words.findPageEnd(
@@ -318,6 +388,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
       pageSize: _pageSize,
       after: after,
       categoryIds: categoryIds,
+      matchEvery: matchEvery,
       query: query,
     );
     if (generation != _generation) return;
@@ -328,6 +399,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
           language: language,
           until: pageEnd,
           categoryIds: categoryIds,
+          matchEvery: matchEvery,
           query: query,
         )
         .listen(
@@ -372,10 +444,15 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
         },
         totalCount: totalCount,
         hasMore: _pageEnd != null && matchingCount > words.length,
+        tags: [
+          for (final category in categories)
+            if (_tagIds.contains(category.id)) category,
+        ],
         filters: [
           for (final category in categories)
             if (_filterIds.contains(category.id)) category,
         ],
+        matchEvery: _matchEvery,
         query: _query,
         pause: _pause,
         duplicate: _duplicate,

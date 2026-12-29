@@ -34,11 +34,11 @@ The system SHALL NOT keep a second word with the same lemma (case-insensitive) i
 - **THEN** after the check the new word is removed and the text is added to the "run" card
 
 ### Requirement: Word list
-The system SHALL list the saved words of the active language newest first. Each row SHALL show the lemma (the entered word until known), the first group's transcription, a short preview from the first senses, and a mark when the word is not finished.
+The system SHALL list the saved words of the active language newest first. Each card SHALL show the lemma (the entered word until known), the first group's transcription, a short preview from the first senses, and a mark when the word is not finished.
 
 #### Scenario: Ordering
 - **WHEN** the user saved "run" and then "receive"
-- **THEN** "receive" is listed above "run"
+- **THEN** "receive" comes before "run"
 
 #### Scenario: Only the active language
 - **WHEN** words are saved in both languages and French is active
@@ -46,15 +46,15 @@ The system SHALL list the saved words of the active language newest first. Each 
 
 #### Scenario: Preview without translations
 - **WHEN** a word was saved with English as the native language
-- **THEN** its row previews the beginning of its first meaning
+- **THEN** its card previews the beginning of its first meaning
 
 #### Scenario: Empty library
 - **WHEN** no words are saved in the active language
-- **THEN** the list shows a hint to tap the add button to add the first word
+- **THEN** the empty state "No words yet" is shown
 
 #### Scenario: Unfinished word
 - **WHEN** a word is waiting, running, failed, or needs the user
-- **THEN** its row shows that state and updates without reopening the screen
+- **THEN** its card shows that state and updates without reopening the screen
 
 ### Requirement: Word details
 The system SHALL show the card with what is ready: lemma, the entered form when it differs, and the part-of-speech groups with their transcriptions and senses (translations, meaning, grammar notes, examples), plus the state of anything unfinished.
@@ -197,3 +197,44 @@ The card SHALL offer the unselected variants that share its lemma and, for a wor
 #### Scenario: Added lemma already saved
 - **WHEN** "suivre" is saved and the user adds "suivre" from the "être" card
 - **THEN** no second word is created and the user is told "suivre" is already saved
+
+### Requirement: Word cards
+The system SHALL show each word of the list as a rounded card, in one column in a window narrower than 600 logical pixels and otherwise in as many equal columns as fit, ordered left to right and top to bottom, newest first.
+
+#### Scenario: Narrow window
+- **WHEN** the list is shown in a window 390 pixels wide
+- **THEN** there is one column
+
+#### Scenario: Desktop window
+- **WHEN** the list is shown in a window 1280 pixels wide
+- **THEN** there are four columns
+
+#### Scenario: Pages
+- **WHEN** the user scrolls to the end of the grid and older words exist
+- **THEN** they are appended
+
+### Requirement: Empty states
+Without a search, an empty list SHALL show an illustration matching the theme with a title and a line below it. With no category chosen: "No words yet", "Add your first word to start." With categories chosen: "Choose another category or show all." and "Show all words" under "No words yet in the category", or "No words yet in these categories" for several. When "Every tag" is chosen and no word has all of the two or more categories that are on, it SHALL show "No words with every tag", a line naming them, and "Show words with any tag".
+
+#### Scenario: Empty library
+- **WHEN** the active language has no words
+- **THEN** the illustration, "No words yet" and its line are shown, even if a category is chosen
+
+#### Scenario: Empty category
+- **WHEN** the one chosen category has no words and the library has some
+- **THEN** the illustration and "No words yet in the category" are shown
+
+#### Scenario: Show all words
+- **WHEN** the user taps "Show all words"
+- **THEN** the choice is cleared and all words are listed
+
+#### Scenario: Little height
+- **WHEN** the illustration and text do not fit the height
+- **THEN** they can be scrolled
+
+### Requirement: Circular add button
+The system SHALL show the add button as a circle in the bottom right corner on every platform, keeping what a tap and a long press do.
+
+#### Scenario: Shape
+- **WHEN** the words screen is shown
+- **THEN** the add button is circular at the bottom right

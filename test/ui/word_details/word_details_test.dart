@@ -56,6 +56,7 @@ void main() {
         languageRepository: fakeLanguages(),
         wordRepository: words,
         categoryRepository: FakeCategoryRepository(),
+        emojiCatalog: FakeEmojiCatalog(),
         wordQueue: FakeWordQueue(words),
       ),
     );
@@ -83,6 +84,7 @@ void main() {
         languageRepository: fakeLanguages(),
         wordRepository: words,
         categoryRepository: FakeCategoryRepository(),
+        emojiCatalog: FakeEmojiCatalog(),
         wordQueue: queue,
       ),
     );
@@ -129,6 +131,7 @@ void main() {
         languageRepository: fakeLanguages([Language.fr]),
         wordRepository: words,
         categoryRepository: FakeCategoryRepository(),
+        emojiCatalog: FakeEmojiCatalog(),
         wordQueue: FakeWordQueue(words),
       ),
     );
@@ -492,6 +495,7 @@ void main() {
         languageRepository: fakeLanguages([Language.fr]),
         wordRepository: words,
         categoryRepository: FakeCategoryRepository(),
+        emojiCatalog: FakeEmojiCatalog(),
         wordQueue: queue,
       ),
     );
