@@ -10,7 +10,7 @@ Each task is at most 2 hours. After each one run `flutter analyze` and `flutter 
 
 ## 2. Selection
 
-- [ ] 2.1 Replace expression mode with `items` and `open` in `FromTextBloc`, including "Done", clearing and saving items only; verify with bloc tests for each `context-capture` selection scenario. Commit: `Collect taps into a new expression`
+- [x] 2.1 Replace expression mode with `items` and `open` in `FromTextBloc`, including "Done", clearing and saving items only; verify with bloc tests for each `context-capture` selection scenario. Commit: `Collect taps into a new expression`
 - [ ] 2.2 Build the bottom panel ("Nothing selected yet", "New expression", one row of chips, "Save words · N", errors); verify with widget tests and mobile 27-29. Commit: `Add the selection panel`
 - [ ] 2.3 Draw word pills with both colors and kept line breaks; verify against mobile 31-32 and desktop 20-21 in both themes and scroll a 2000-character text. Commit: `Highlight selected words as pills`
 
