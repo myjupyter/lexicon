@@ -10,6 +10,7 @@ import 'package:lexicon/domain/use_cases/context/text_translator.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/add_word/widgets/add_word_window.dart';
 import 'package:lexicon/ui/from_text/view_models/from_text_bloc.dart';
+import 'package:lexicon/ui/from_text/widgets/selection_step.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -348,6 +349,48 @@ void main() {
       expect(button(tester, 'Save words').onPressed, isNull);
     });
 
+    testWidgets('collects tapped words in a new expression', (tester) async {
+      await open(tester);
+      await confirm(tester);
+      expect(find.text('Nothing selected yet'), findsOneWidget);
+
+      await tapWord(tester, 'up');
+      await tapWord(tester, 'gave');
+
+      expect(find.text('Nothing selected yet'), findsNothing);
+      expect(find.text('New expression'), findsOneWidget);
+      expect(find.text('gave up'), findsOneWidget);
+      expect(find.byType(InputChip), findsNothing);
+      expect(button(tester, 'Save words').onPressed, isNull);
+
+      await tester.tap(find.byTooltip('Clear expression'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nothing selected yet'), findsOneWidget);
+    });
+
+    testWidgets('keeps many chips in one row', (tester) async {
+      await open(tester);
+      final words = [for (var i = 0; i < 12; i++) 'word$i'];
+      await confirm(tester, words.join(' '));
+      final bloc = tester
+          .element(find.byType(SelectionStep))
+          .read<FromTextBloc>();
+      for (var i = 0; i < words.length; i++) {
+        bloc
+          ..add(FromTextWordTapped(i))
+          ..add(const FromTextExpressionCompleted());
+      }
+      await tester.pumpAndSettle();
+
+      final tops = {
+        for (final chip in find.byType(InputChip).evaluate())
+          tester.getTopLeft(find.byWidget(chip.widget)).dy,
+      };
+      expect(tops, hasLength(1));
+      expect(find.text('Save words · 12'), findsOneWidget);
+    });
+
     testWidgets('explains a failed translation and still saves', (
       tester,
     ) async {
@@ -362,7 +405,7 @@ void main() {
       expect(find.text('Retry'), findsOneWidget);
 
       await addItem(tester, ['gave']);
-      await tester.tap(find.text('Save words'));
+      await tester.tap(find.text('Save words · 1'));
       await tester.pumpAndSettle();
 
       expect(queue.textSaves.single.words, ['gave']);
@@ -378,14 +421,15 @@ void main() {
       await addItem(tester, ['He']);
       await addItem(tester, ['gave', 'up']);
       expect(find.widgetWithText(InputChip, 'gave up'), findsOneWidget);
+      expect(find.text('Save words · 2'), findsOneWidget);
       await tester.tap(
         find.descendant(
           of: find.widgetWithText(InputChip, 'He'),
-          matching: find.byIcon(Icons.clear),
+          matching: find.byIcon(Icons.close),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save words'));
+      await tester.tap(find.text('Save words · 1'));
       await tester.pumpAndSettle();
 
       final save = queue.textSaves.single;
@@ -412,7 +456,7 @@ void main() {
       await confirm(tester);
       await addItem(tester, ['gave']);
 
-      await tester.tap(find.text('Save words'));
+      await tester.tap(find.text('Save words · 1'));
       await tester.pumpAndSettle();
 
       expect(result, const FromTextSaved(needsApiKey: true));

@@ -2,11 +2,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/use_cases/context/text_translator.dart';
-import '../../../domain/use_cases/word_queue.dart';
 import '../../core/run_state_text.dart';
 import '../../core/window_frame.dart';
 import '../view_models/from_text_bloc.dart';
 import 'selectable_words.dart';
+import 'selection_panel.dart';
 
 class SelectionStep extends StatelessWidget {
   const SelectionStep(this.state, {super.key});
@@ -26,10 +26,14 @@ class SelectionStep extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            Text(
-              'Tap the words you don’t know.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                'Tap the words you don’t know. '
+                'Several words can make one expression.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
             SelectableWords(
@@ -43,73 +47,7 @@ class SelectionStep extends StatelessWidget {
           ],
         ),
       ),
-      bottom: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FilledButton(
-                onPressed: state.open.isEmpty
-                    ? null
-                    : () => bloc.add(const FromTextExpressionCompleted()),
-                child: const Text('Done'),
-              ),
-            ),
-          ),
-          if (state.items.isNotEmpty)
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height / 4,
-              ),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    for (final (index, expression) in state.expressions.indexed)
-                      InputChip(
-                        label: Text(expression.text),
-                        onDeleted: () =>
-                            bloc.add(FromTextSelectionRemoved(index)),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                if (state.problem case final problem?)
-                  Text(
-                    switch (problem) {
-                      FromTextProblem.expressionTooLong =>
-                        'Use up to ${WordQueue.maxInputLength} characters '
-                            'for one expression.',
-                      FromTextProblem.saveFailed => 'Something went wrong.',
-                    },
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.error,
-                    ),
-                  ),
-                FilledButton(
-                  onPressed: state.items.isEmpty || state.isSaving
-                      ? null
-                      : () => bloc.add(const FromTextSaveRequested()),
-                  child: const Text('Save words'),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      bottom: SelectionPanel(state),
     );
   }
 }
@@ -131,6 +69,9 @@ class _Translation extends StatelessWidget {
       TranslationNotNeeded() => const SizedBox.shrink(),
       Translated(:final translation) => Card(
         margin: EdgeInsets.zero,
+        elevation: 0,
+        color: theme.colorScheme.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(translation, style: theme.textTheme.bodyLarge),
