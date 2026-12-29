@@ -20,7 +20,7 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 ## 4. Search
 
 - [x] 4.1 Move search into the app bar: replacing header with back and clear when narrow, permanent field when wide; verify widget tests for the "Search control in the app bar" scenarios
-- [ ] 4.2 Add match ranges to `utils/search_key.dart`; verify unit tests for case, diacritics, `ё`, `œ`, `й` and repeated matches
+- [x] 4.2 Add match ranges to `utils/search_key.dart`; verify unit tests for case, diacritics, `ё`, `œ`, `й` and repeated matches
 - [ ] 4.3 Highlight headword and preview and show the new nothing-found message; verify widget tests in both themes
 
 ## 5. Category window

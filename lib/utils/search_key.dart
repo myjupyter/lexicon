@@ -31,6 +31,9 @@ final _replacements = {
 };
 
 final _ignoredCombiningMarks = RegExp('[\u0300\u0301\u0302\u0308\u0327]');
+final _combiningMark = RegExp('[\u0300\u0301\u0302\u0306\u0308\u0327]');
+
+typedef MatchRange = ({int start, int end});
 
 String foldForSearch(String text) => text
     .toLowerCase()
@@ -42,3 +45,41 @@ String foldForSearch(String text) => text
 
 String searchKey(Iterable<String?> values) =>
     values.nonNulls.map(foldForSearch).join('\n');
+
+List<MatchRange> findMatches(String text, String query) {
+  final needle = foldForSearch(query.trim());
+  if (needle.isEmpty) return const [];
+  final (folded, sources) = _foldWithSources(text);
+  final matches = <MatchRange>[];
+  for (
+    var at = folded.indexOf(needle);
+    at >= 0;
+    at = folded.indexOf(needle, at + needle.length)
+  ) {
+    final start = sources[at].start;
+    final end = sources[at + needle.length - 1].end;
+    if (matches.isNotEmpty && start < matches.last.end) {
+      matches.last = (start: matches.last.start, end: end);
+    } else {
+      matches.add((start: start, end: end));
+    }
+  }
+  return matches;
+}
+
+(String, List<MatchRange>) _foldWithSources(String text) {
+  final folded = StringBuffer();
+  final sources = <MatchRange>[];
+  var start = 0;
+  while (start < text.length) {
+    var end = start + 1;
+    while (end < text.length && _combiningMark.hasMatch(text[end])) {
+      end++;
+    }
+    final piece = foldForSearch(text.substring(start, end));
+    folded.write(piece);
+    sources.addAll(List.filled(piece.length, (start: start, end: end)));
+    start = end;
+  }
+  return (folded.toString(), sources);
+}
