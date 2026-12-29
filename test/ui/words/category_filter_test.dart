@@ -123,7 +123,7 @@ void main() {
     });
 
     for (final (way, close) in <(String, Future<void> Function(WidgetTester))>[
-      ('the cross', (tester) => tester.tap(find.byTooltip('Close'))),
+      ('system back', (tester) => tester.binding.handlePopRoute()),
       ('a tap outside', (tester) => tester.tapAt(const Offset(10, 10))),
       (
         'a swipe',

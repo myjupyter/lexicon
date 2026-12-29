@@ -55,6 +55,10 @@ class _WordSearchState extends State<WordSearch> {
     _close();
   }
 
+  void _leaveIfEmpty() {
+    if (_query.text.trim().isEmpty) _leave();
+  }
+
   bool _wasReset(WordsState previous, WordsState current) =>
       previous is WordsLoaded &&
       current is WordsLoaded &&
@@ -94,6 +98,7 @@ class _WordSearchState extends State<WordSearch> {
     automaticallyImplyLeading: false,
     title: _field(
       autofocus: _isOpen,
+      onTapOutside: _leaveIfEmpty,
       leading: IconButton(
         tooltip: 'Back',
         icon: const Icon(Icons.arrow_back),
@@ -141,6 +146,7 @@ class _WordSearchState extends State<WordSearch> {
     required Widget leading,
     bool autofocus = false,
     double height = 56,
+    VoidCallback? onTapOutside,
   }) => SearchField(
     controller: _query,
     focusNode: _focus,
@@ -149,5 +155,6 @@ class _WordSearchState extends State<WordSearch> {
     height: height,
     leading: leading,
     onChanged: _search,
+    onTapOutside: onTapOutside,
   );
 }

@@ -180,19 +180,26 @@ void main() {
     expect(receive, findsOneWidget);
   });
 
-  for (final query in ['', 'бег']) {
-    testWidgets('keeps the field when focus is lost with "$query"', (
-      tester,
-    ) async {
-      await openNarrow(tester);
-      await search(tester, query);
+  testWidgets('a tap outside closes an empty field', (tester) async {
+    await openNarrow(tester);
+    await search(tester, '');
 
-      await leaveField(tester);
+    await leaveField(tester);
 
-      expect(hasKeyboard(tester), isFalse);
-      expect(field, findsOneWidget);
-    });
-  }
+    expect(field, findsNothing);
+    expect(title, findsOneWidget);
+    expect(hasKeyboard(tester), isFalse);
+  });
+
+  testWidgets('a tap outside keeps a field with text', (tester) async {
+    await openNarrow(tester);
+    await search(tester, 'бег');
+
+    await leaveField(tester);
+
+    expect(field, findsOneWidget);
+    expect(hasKeyboard(tester), isFalse);
+  });
 
   testWidgets('a wide window always has an unfocused field', (tester) async {
     setWindowSize(tester, desktopWindow);

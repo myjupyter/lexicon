@@ -9,6 +9,7 @@ class SearchField extends StatelessWidget {
     this.autofocus = false,
     this.leading,
     this.onChanged,
+    this.onTapOutside,
     this.height = 56,
   });
 
@@ -20,6 +21,7 @@ class SearchField extends StatelessWidget {
   final bool autofocus;
   final Widget? leading;
   final ValueChanged<String>? onChanged;
+  final VoidCallback? onTapOutside;
   final double height;
 
   void _clear() {
@@ -47,7 +49,10 @@ class SearchField extends StatelessWidget {
         textAlignVertical: TextAlignVertical.center,
         style: theme.textTheme.bodyLarge,
         onChanged: onChanged,
-        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+        onTapOutside: (_) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          onTapOutside?.call();
+        },
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: theme.textTheme.bodyLarge?.copyWith(color: muted),

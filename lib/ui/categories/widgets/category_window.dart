@@ -13,6 +13,7 @@ import 'category_dialog.dart';
 const _dialogWidth = 560.0;
 const _dialogHeight = 640.0;
 const _sheetHeightFactor = 0.87;
+const _pullToCloseDistance = 64.0;
 
 Future<void> showCategoryWindow(
   BuildContext context, {
@@ -38,9 +39,11 @@ Future<void> showCategoryWindow(
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: SizedBox(
-          height: MediaQuery.sizeOf(context).height * _sheetHeightFactor,
-          child: provide(child),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * _sheetHeightFactor,
+          ),
+          child: _PullToClose(child: provide(child)),
         ),
       ),
     );
@@ -62,6 +65,41 @@ Future<void> showCategoryWindow(
       ),
     ),
   );
+}
+
+class _PullToClose extends StatefulWidget {
+  const _PullToClose({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_PullToClose> createState() => _PullToCloseState();
+}
+
+class _PullToCloseState extends State<_PullToClose> {
+  double _pulled = 0;
+
+  bool _onScroll(ScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    switch (notification) {
+      case ScrollStartNotification():
+        _pulled = 0;
+      case OverscrollNotification(:final overscroll, dragDetails: _?):
+        _pulled -= overscroll;
+      case ScrollEndNotification() when _pulled > _pullToCloseDistance:
+        _pulled = 0;
+        Navigator.pop(context);
+      default:
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: widget.child,
+      );
 }
 
 class CategoryWindow extends StatefulWidget {
@@ -167,7 +205,10 @@ class _CategoryWindowState extends State<CategoryWindow> {
                       fit: fit,
                       child: const Padding(
                         padding: EdgeInsets.all(32),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: Center(
+                          heightFactor: 1,
+                          child: CircularProgressIndicator(),
+                        ),
                       ),
                     ),
                   ],
@@ -218,6 +259,9 @@ class _CategoryWindowState extends State<CategoryWindow> {
             ? _NothingFound(query: query, onCreate: () => _create(query))
             : ListView(
                 shrinkWrap: true,
+                physics: _isSheet(context)
+                    ? const ClampingScrollPhysics()
+                    : null,
                 children: [
                   if (widget.allWords case final allWords? when !isEditing)
                     _SelectionRow(
@@ -268,6 +312,9 @@ class _CategoryWindowState extends State<CategoryWindow> {
   }
 }
 
+bool _isSheet(BuildContext context) =>
+    ModalRoute.of(context) is ModalBottomSheetRoute;
+
 class _Header extends StatelessWidget {
   const _Header({required this.title, this.actions = const []});
 
@@ -276,16 +323,18 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isSheet = _isSheet(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+      padding: EdgeInsets.fromLTRB(isSheet ? 24 : 8, 0, 8, 0),
       child: Row(
         spacing: 8,
         children: [
-          IconButton(
-            tooltip: 'Close',
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.pop(context),
-          ),
+          if (!isSheet)
+            IconButton(
+              tooltip: 'Close',
+              icon: const Icon(Icons.close),
+              onPressed: () => Navigator.pop(context),
+            ),
           Expanded(
             child: Text(
               title,

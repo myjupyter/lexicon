@@ -87,13 +87,70 @@ void main() {
     }
   });
 
-  testWidgets('closes with the cross', (tester) async {
-    await open(tester, twoCategories());
+  testWidgets('a dialog closes with the cross', (tester) async {
+    await open(tester, twoCategories(), window: desktopWindow);
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
     expect(find.byType(CategoryWindow), findsNothing);
+  });
+
+  FakeCategoryRepository manyCategories(int count) => FakeCategoryRepository(
+    categories: [
+      for (var index = 0; index < count; index++)
+        Category(id: '$index', name: 'Category $index'),
+    ],
+  );
+
+  double sheetHeight(WidgetTester tester) =>
+      tester.getSize(find.byType(BottomSheet)).height;
+
+  testWidgets('a sheet grows with its list up to a limit', (tester) async {
+    final heights = <double>[];
+    for (final count in [0, 2, 5, 30]) {
+      await open(tester, manyCategories(count));
+      heights.add(sheetHeight(tester));
+      await tester.pumpWidget(const SizedBox());
+    }
+
+    expect(heights[0], lessThan(heights[1]));
+    expect(heights[1], lessThan(heights[2]));
+    expect(heights[2], lessThan(heights[3]));
+    expect(heights[3], lessThan(narrowWindow.height));
+  });
+
+  for (final (name, count) in [('empty', 0), ('short', 2), ('long', 30)]) {
+    testWidgets(
+      'a sheet with an $name list closes with a swipe down',
+      (tester) async {
+        await open(tester, manyCategories(count));
+        expect(find.byTooltip('Close'), findsNothing);
+        final list = count == 0
+            ? find.text('No categories yet')
+            : find.text('Category 1');
+
+        await tester.fling(list, const Offset(0, 500), 1500);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CategoryWindow), findsNothing);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+  }
+
+  testWidgets('a long list scrolls back without closing', (tester) async {
+    await open(tester, manyCategories(30));
+    await tester.drag(find.text('Category 5'), const Offset(0, -300));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.text('Category 8'), const Offset(0, 150));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CategoryWindow), findsOneWidget);
   });
 
   testWidgets('narrows the list by part of a name', (tester) async {
