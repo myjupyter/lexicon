@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/language.dart';
+import '../../core/pull_to_close.dart';
 import '../../core/search_field.dart';
 import '../../core/theme.dart';
 import '../../core/window_width.dart';
@@ -13,7 +14,6 @@ import 'category_dialog.dart';
 const _dialogWidth = 560.0;
 const _dialogHeight = 640.0;
 const _sheetHeightFactor = 0.87;
-const _pullToCloseDistance = 64.0;
 
 Future<void> showCategoryWindow(
   BuildContext context, {
@@ -43,7 +43,7 @@ Future<void> showCategoryWindow(
           constraints: BoxConstraints(
             maxHeight: MediaQuery.sizeOf(context).height * _sheetHeightFactor,
           ),
-          child: _PullToClose(child: provide(child)),
+          child: PullToClose(child: provide(child)),
         ),
       ),
     );
@@ -65,41 +65,6 @@ Future<void> showCategoryWindow(
       ),
     ),
   );
-}
-
-class _PullToClose extends StatefulWidget {
-  const _PullToClose({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_PullToClose> createState() => _PullToCloseState();
-}
-
-class _PullToCloseState extends State<_PullToClose> {
-  double _pulled = 0;
-
-  bool _onScroll(ScrollNotification notification) {
-    if (notification.metrics.axis != Axis.vertical) return false;
-    switch (notification) {
-      case ScrollStartNotification():
-        _pulled = 0;
-      case OverscrollNotification(:final overscroll, dragDetails: _?):
-        _pulled -= overscroll;
-      case ScrollEndNotification() when _pulled > _pullToCloseDistance:
-        _pulled = 0;
-        Navigator.pop(context);
-      default:
-    }
-    return false;
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      NotificationListener<ScrollNotification>(
-        onNotification: _onScroll,
-        child: widget.child,
-      );
 }
 
 class CategoryWindow extends StatefulWidget {
