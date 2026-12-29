@@ -7,14 +7,16 @@ import '../../../domain/models/language.dart';
 import '../view_models/category_form_bloc.dart';
 
 class CategoryDialog extends StatefulWidget {
-  const CategoryDialog({super.key, this.edited});
+  const CategoryDialog({super.key, this.edited, this.initialName = ''});
 
   final Category? edited;
+  final String initialName;
 
   static Future<Category?> show(
     BuildContext context, {
     required Language language,
     Category? edited,
+    String initialName = '',
   }) {
     final categories = context.read<CategoryRepository>();
     return showDialog<Category>(
@@ -25,7 +27,7 @@ class CategoryDialog extends StatefulWidget {
           language: language,
           editedId: edited?.id,
         ),
-        child: CategoryDialog(edited: edited),
+        child: CategoryDialog(edited: edited, initialName: initialName),
       ),
     );
   }
@@ -35,7 +37,11 @@ class CategoryDialog extends StatefulWidget {
 }
 
 class _CategoryDialogState extends State<CategoryDialog> {
-  late final _name = TextEditingController(text: widget.edited?.name);
+  late final _name = TextEditingController(
+    text:
+        widget.edited?.name ??
+        widget.initialName.characters.take(Category.maxNameLength).toString(),
+  );
   late final _icon = TextEditingController(text: widget.edited?.icon);
 
   @override
