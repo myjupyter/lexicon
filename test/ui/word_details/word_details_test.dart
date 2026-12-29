@@ -445,6 +445,25 @@ void main() {
     expect(find.textContaining('run  /'), findsOneWidget);
   });
 
+  testWidgets('asks to delete with a destructive button', (tester) async {
+    await openWord(tester, 'run');
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete word'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('The word will be removed with all its meanings.'),
+      findsOneWidget,
+    );
+    final delete = find.widgetWithText(FilledButton, 'Delete');
+    final colors = Theme.of(tester.element(delete)).colorScheme;
+    expect(
+      tester.widget<FilledButton>(delete).style?.backgroundColor?.resolve({}),
+      colors.error,
+    );
+  });
+
   testWidgets('shows filled groups and the state of the others', (
     tester,
   ) async {

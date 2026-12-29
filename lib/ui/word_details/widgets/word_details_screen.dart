@@ -12,6 +12,7 @@ import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../conjugation/widgets/conjugation_screen.dart';
 import '../../core/chevron_back_button.dart';
+import '../../core/flat_card.dart';
 import '../../core/page_column.dart';
 import '../../core/run_state_text.dart';
 import '../../core/theme.dart';
@@ -238,8 +239,13 @@ class _WordMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return PopupMenuButton<_WordAction>(
       tooltip: 'More',
+      icon: const Icon(Icons.more_horiz),
+      position: PopupMenuPosition.under,
+      color: colors.surfaceContainerLow,
+      shape: const RoundedRectangleBorder(borderRadius: flatCardRadius),
       onSelected: (action) => switch (action) {
         _WordAction.forget => onForget(),
         _WordAction.delete => onDelete(),
@@ -253,11 +259,13 @@ class _WordMenu extends StatelessWidget {
               title: Text('I forgot this word'),
             ),
           ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _WordAction.delete,
           child: ListTile(
-            leading: Icon(Icons.delete_outline),
-            title: Text('Delete word'),
+            iconColor: colors.error,
+            textColor: colors.error,
+            leading: const Icon(Icons.delete_outline),
+            title: const Text('Delete word'),
           ),
         ),
       ],
@@ -380,19 +388,10 @@ class _ForgetDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('Forgot “$lemma”?'),
-      content: const Text('Practice of this word will start again from zero.'),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Start again'),
-        ),
-      ],
+    return _ConfirmationDialog(
+      title: 'Forgot “$lemma”?',
+      message: 'Practice of this word will start again from zero.',
+      confirmLabel: 'Start again',
     );
   }
 }
@@ -404,17 +403,51 @@ class _DeleteDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return _ConfirmationDialog(
+      title: 'Delete “$lemma”?',
+      message: 'The word will be removed with all its meanings.',
+      confirmLabel: 'Delete',
+      confirmStyle: FilledButton.styleFrom(
+        backgroundColor: colors.error,
+        foregroundColor: colors.onError,
+      ),
+    );
+  }
+}
+
+class _ConfirmationDialog extends StatelessWidget {
+  const _ConfirmationDialog({
+    required this.title,
+    required this.message,
+    required this.confirmLabel,
+    this.confirmStyle,
+  });
+
+  final String title;
+  final String message;
+  final String confirmLabel;
+  final ButtonStyle? confirmStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return AlertDialog(
-      title: Text('Delete “$lemma”?'),
-      content: const Text('The word will be removed from your dictionary.'),
+      backgroundColor: theme.colorScheme.surfaceContainerLow,
+      title: Text(title),
+      titleTextStyle: theme.textTheme.headlineSmall?.copyWith(
+        fontWeight: FontWeight.w800,
+      ),
+      content: Text(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
           child: const Text('Cancel'),
         ),
         FilledButton(
+          style: confirmStyle,
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Delete'),
+          child: Text(confirmLabel),
         ),
       ],
     );
