@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/text_draft.dart';
 import 'package:lexicon/domain/use_cases/context/text_translator.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/add_word/widgets/add_word_window.dart';
@@ -22,8 +23,10 @@ const sentence = 'He gave it up.';
 void main() {
   late FakeWordQueue queue;
   late FakeTextTranslator translator;
+  late DraftRepository drafts;
 
   setUp(() {
+    drafts = fakeDrafts();
     queue = FakeWordQueue();
     translator = FakeTextTranslator();
   });
@@ -34,6 +37,7 @@ void main() {
       translator: translator,
       settings: fakeSettings(),
       queue: queue,
+      drafts: drafts,
     );
 
     FromTextSelecting selecting(FromTextBloc bloc) =>
@@ -274,6 +278,158 @@ void main() {
     });
   });
 
+  group('From text drafts', () {
+    late SettingsRepository settings;
+
+    setUp(() => settings = fakeSettings());
+
+    Future<void> send(FromTextBloc bloc, List<FromTextEvent> events) async {
+      for (final event in events) {
+        bloc.add(event);
+        await pumpEventQueue();
+      }
+    }
+
+    Future<FromTextBloc> open({Language language = Language.en}) async {
+      final bloc = FromTextBloc(
+        language: language,
+        translator: translator,
+        settings: settings,
+        queue: queue,
+        drafts: drafts,
+      );
+      addTearDown(bloc.close);
+      await send(bloc, const [FromTextOpened()]);
+      return bloc;
+    }
+
+    const selection = [
+      FromTextConfirmed(sentence),
+      FromTextWordTapped(1),
+      FromTextExpressionCompleted(),
+      FromTextWordTapped(3),
+    ];
+
+    Future<void> leave(List<FromTextEvent> events) async {
+      final bloc = await open();
+      await send(bloc, events);
+      await bloc.close();
+    }
+
+    test('resumes the selection with its translation', () async {
+      await leave(selection);
+
+      final bloc = await open();
+
+      final state = bloc.state as FromTextSelecting;
+      expect(state.items, [
+        {1},
+      ]);
+      expect(state.open, {3});
+      expect(state.translation, isA<Translated>());
+      expect(translator.translatedTexts, hasLength(1));
+    });
+
+    test('resumes the text step and keeps the selection for later', () async {
+      await leave(const [...selection, FromTextBackRequested()]);
+
+      final bloc = await open();
+      expect(bloc.state, const FromTextEntering(restored: sentence));
+      await send(bloc, const [FromTextConfirmed(sentence)]);
+
+      expect((bloc.state as FromTextSelecting).open, {3});
+    });
+
+    test('discards the selection of a text that changed', () async {
+      await leave(const [
+        ...selection,
+        FromTextBackRequested(),
+        FromTextEdited('She ran.'),
+      ]);
+
+      final bloc = await open();
+      expect(bloc.state, const FromTextEntering(restored: 'She ran.'));
+      await send(bloc, const [FromTextConfirmed('She ran.')]);
+
+      final state = bloc.state as FromTextSelecting;
+      expect(state.items, isEmpty);
+      expect(state.open, isEmpty);
+    });
+
+    test('translates again for another native language', () async {
+      await leave(selection);
+      await settings.setNativeLanguage(Language.fr);
+
+      await open();
+
+      expect(translator.translatedTexts, hasLength(2));
+    });
+
+    test('requests a translation that had not arrived', () async {
+      translator.onTranslate = (_) => Completer<TextTranslation>().future;
+      await leave(selection);
+      translator.onTranslate = (_) async => const Translated('Он сдался.');
+
+      final bloc = await open();
+
+      expect((bloc.state as FromTextSelecting).translation, isA<Translated>());
+    });
+
+    test('does not show the draft of another language', () async {
+      await leave(selection);
+
+      final bloc = await open(language: Language.fr);
+
+      expect(bloc.state, const FromTextEntering());
+    });
+
+    test('is cleared once words are saved', () async {
+      await leave(const [...selection, FromTextSaveRequested()]);
+
+      final bloc = await open();
+
+      expect(bloc.state, const FromTextEntering());
+      expect(await drafts.textDraft(Language.en), const TextDraft());
+    });
+
+    test('is kept when saving fails', () async {
+      queue.textSaveFailure = Exception('disk full');
+      final bloc = await open();
+
+      await send(bloc, const [...selection, FromTextSaveRequested()]);
+
+      expect((await drafts.textDraft(Language.en)).items, [
+        {1},
+      ]);
+    });
+
+    test('is cleared by a save that outlives the window', () async {
+      final saved = Completer<bool>();
+      queue.textSaveResult = saved.future;
+      final bloc = await open();
+      await send(bloc, const [...selection, FromTextSaveRequested()]);
+      final closing = bloc.close();
+
+      saved.complete(false);
+      await closing;
+      await pumpEventQueue();
+
+      expect(await drafts.textDraft(Language.en), const TextDraft());
+    });
+
+    test('changed after a save began survives it', () async {
+      final saved = Completer<bool>();
+      queue.textSaveResult = saved.future;
+      await leave(const [...selection, FromTextSaveRequested()]);
+      await leave(const [FromTextExpressionCompleted()]);
+
+      saved.complete(false);
+      await pumpEventQueue();
+
+      expect((await drafts.textDraft(Language.en)).items, hasLength(2));
+    });
+  });
+
   group('From text steps', () {
     Object? result;
 
@@ -282,7 +438,7 @@ void main() {
       await tester.pumpWidget(
         MultiRepositoryProvider(
           providers: [
-            RepositoryProvider<DraftRepository>.value(value: fakeDrafts()),
+            RepositoryProvider<DraftRepository>.value(value: drafts),
             RepositoryProvider<WordQueue>.value(value: queue),
             RepositoryProvider<TextTranslator>.value(value: translator),
             RepositoryProvider<SettingsRepository>.value(value: fakeSettings()),
@@ -399,6 +555,22 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.getTopLeft(find.text('Save words')), save);
       expect(tester.getTopLeft(find.byType(SelectableWords)).dy, lessThan(0));
+    });
+
+    testWidgets('resumes the step left after closing', (tester) async {
+      await open(tester);
+      await confirm(tester);
+      await tapWord(tester, 'gave');
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('New expression'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text(sentence), findsOneWidget);
     });
 
     testWidgets('keeps many chips in one row', (tester) async {

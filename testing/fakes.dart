@@ -505,6 +505,8 @@ class FakeWordQueue extends Fake implements WordQueue {
   final textSaves =
       <({String text, List<String> words, String? translation})>[];
   bool needsApiKey = false;
+  Object? textSaveFailure;
+  Future<bool>? textSaveResult;
 
   @override
   Future<bool> addFromText({
@@ -518,7 +520,8 @@ class FakeWordQueue extends Fake implements WordQueue {
       words: [for (final each in expressions) each.text],
       translation: translation,
     ));
-    return needsApiKey;
+    if (textSaveFailure case final failure?) throw failure;
+    return textSaveResult ?? needsApiKey;
   }
 
   @override

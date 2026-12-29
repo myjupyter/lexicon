@@ -47,7 +47,8 @@ class AddWordWindow extends StatefulWidget {
             translator: context.read<TextTranslator>(),
             settings: context.read<SettingsRepository>(),
             queue: context.read<WordQueue>(),
-          ),
+            drafts: context.read<DraftRepository>(),
+          )..add(const FromTextOpened()),
         ),
       ],
       child: AddWordWindow(language: language, initialStep: step),
@@ -97,6 +98,12 @@ class _AddWordWindowState extends State<AddWordWindow> {
         BlocListener<AddWordBloc, AddWordState>(
           listenWhen: (_, state) => state is AddWordCompleted,
           listener: (_, state) => _close(state),
+        ),
+        BlocListener<FromTextBloc, FromTextState>(
+          listenWhen: (_, state) =>
+              state is FromTextEntering && state.restored.isNotEmpty,
+          listener: (_, state) =>
+              _restore(_text, (state as FromTextEntering).restored),
         ),
         BlocListener<FromTextBloc, FromTextState>(
           listenWhen: (_, state) => state is FromTextSaved,

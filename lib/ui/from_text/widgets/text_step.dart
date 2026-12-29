@@ -36,6 +36,8 @@ class TextStep extends StatelessWidget {
                     maxLines: null,
                     keyboardType: TextInputType.multiline,
                     textCapitalization: TextCapitalization.sentences,
+                    onChanged: (text) =>
+                        context.read<FromTextBloc>().add(FromTextEdited(text)),
                     style: windowFieldStyle(context),
                     decoration: InputDecoration(
                       labelText: 'Text',
