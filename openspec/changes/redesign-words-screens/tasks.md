@@ -15,7 +15,7 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 
 ## 3. Chips
 
-- [ ] 3.1 Replace the filter bar with "All" plus all categories that toggle the filter, scrollable by mouse drag; verify widget tests for the "Category chips" scenarios
+- [x] 3.1 Replace the filter bar with "All" plus all categories that toggle the filter, scrollable by mouse drag; verify widget tests for the "Category chips" scenarios
 
 ## 4. Search
 

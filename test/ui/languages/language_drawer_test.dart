@@ -129,19 +129,24 @@ void main() {
     await tester.tap(find.byTooltip('Filter'));
     await tester.pumpAndSettle();
     expect(find.text('Cuisine'), findsNothing);
-    await tester.tap(find.text('Travel'));
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Travel'));
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(ActionChip, 'Travel'), findsOneWidget);
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Travel'))
+          .selected,
+      isTrue,
+    );
 
     await switchTo(tester, 'Français');
 
-    expect(find.byType(ActionChip), findsNothing);
+    expect(find.widgetWithText(ChoiceChip, 'Travel'), findsNothing);
     expect(find.text('pain'), findsOneWidget);
     await tester.tap(find.byTooltip('Filter'));
     await tester.pumpAndSettle();
-    expect(find.text('Cuisine'), findsOneWidget);
+    expect(find.widgetWithText(CheckboxListTile, 'Cuisine'), findsOneWidget);
     expect(find.text('Travel'), findsNothing);
   });
 

@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language_profile.dart';
-import '../../../domain/models/category.dart';
 import '../../add_word/widgets/add_word_sheet.dart';
 import '../../core/missing_key_dialog.dart';
 import '../../from_text/widgets/from_text_screen.dart';
@@ -11,6 +10,7 @@ import '../../settings/widgets/ai_model_screen.dart';
 import '../../word_details/widgets/word_details_screen.dart';
 import '../view_models/words_bloc.dart';
 import 'add_button.dart';
+import 'category_chips.dart';
 import 'category_filter_sheet.dart';
 import 'empty_words.dart';
 import 'pause_banner.dart';
@@ -93,6 +93,7 @@ class WordsScreen extends StatelessWidget {
             WordsLoading() => const Center(child: CircularProgressIndicator()),
             WordsLoaded(
               :final words,
+              :final categories,
               :final filters,
               :final query,
               :final hasMore,
@@ -110,7 +111,8 @@ class WordsScreen extends StatelessWidget {
                       onOpenSettings: () => _openAiModel(context),
                     ),
                   ?searchField,
-                  if (filters.isNotEmpty) _FilterBar(filters: filters),
+                  if (categories.isNotEmpty)
+                    CategoryChips(categories: categories, chosen: filters),
                   Expanded(
                     child: words.isEmpty && !hasMore
                         ? query.isNotEmpty
@@ -141,33 +143,6 @@ class WordsScreen extends StatelessWidget {
               onFromText: () => _addFromText(context),
             ),
           },
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterBar extends StatelessWidget {
-  const _FilterBar({required this.filters});
-
-  final List<Category> filters;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          spacing: 8,
-          children: [
-            for (final category in filters)
-              ActionChip(
-                label: Text(category.label),
-                onPressed: () => CategoryFilterSheet.show(context),
-              ),
-          ],
         ),
       ),
     );
