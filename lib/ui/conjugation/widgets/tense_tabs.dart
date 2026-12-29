@@ -30,6 +30,7 @@ class _TenseTabsState extends State<TenseTabs> {
           PageColumn(
             child: Text(widget.lemma, style: Theme.of(context).headwordStyle),
           ),
+          const SizedBox(height: 8),
           PageColumn(
             child: TabBar(
               labelPadding: const EdgeInsets.symmetric(horizontal: 4),
@@ -108,6 +109,8 @@ class _AspectChip extends StatelessWidget {
       selectedColor: colors.primary,
       backgroundColor: Colors.transparent,
       checkmarkColor: colors.onPrimary,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 4),
       side: BorderSide(color: isSelected ? colors.primary : colors.outline),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(8)),
@@ -137,7 +140,14 @@ class _TenseTable extends StatelessWidget {
     ];
     return FlatCard(
       child: Table(
-        columnWidths: const {0: IntrinsicColumnWidth()},
+        columnWidths: {
+          0: _isCompact
+              ? const IntrinsicColumnWidth()
+              : const MaxColumnWidth(
+                  FixedColumnWidth(64),
+                  IntrinsicColumnWidth(),
+                ),
+        },
         defaultColumnWidth: _isCompact
             ? const IntrinsicColumnWidth(flex: 1)
             : const FlexColumnWidth(),

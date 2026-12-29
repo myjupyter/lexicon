@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/conjugation.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/domain/models/languages/fr/conjugation.dart';
 import 'package:lexicon/ui/conjugation/widgets/tense_tabs.dart';
@@ -96,6 +97,43 @@ void main() {
       );
     }
   }
+
+  testWidgets('keeps both aspect chips on one line on a phone', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const cell = WordForm(text: 'go');
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: appTheme(Brightness.light),
+        home: const Scaffold(
+          body: TenseTabs(
+            lemma: 'go',
+            tenses: [
+              Tense(
+                tab: 'Present',
+                group: 'Simple · Continuous',
+                name: 'Simple',
+                persons: ['I'],
+                cells: [cell],
+              ),
+              Tense(
+                tab: 'Present',
+                group: 'Perfect · Continuous',
+                name: 'Perfect',
+                persons: ['I'],
+                cells: [cell],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    Rect chip(String label) =>
+        tester.getRect(find.widgetWithText(ChoiceChip, label));
+    expect(chip('Perfect · Continuous').top, chip('Simple · Continuous').top);
+  });
 
   for (final verb in verbs) {
     testWidgets('fits the tables of ${verb.lemma} on a phone', (tester) async {

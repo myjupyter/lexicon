@@ -30,6 +30,7 @@ class ConjugationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: pageToolbarHeight,
         leading: const ChevronBackButton(),
         centerTitle: true,
         title: Text('Conjugation', style: Theme.of(context).barTitleStyle),

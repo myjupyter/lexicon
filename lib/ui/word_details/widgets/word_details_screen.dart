@@ -185,6 +185,7 @@ class _WordPageState extends State<_WordPage> {
     final state = widget.state;
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: pageToolbarHeight,
         leading: const ChevronBackButton(),
         centerTitle: true,
         scrolledUnderElevation: 0,
@@ -244,6 +245,7 @@ class _WordMenu extends StatelessWidget {
       tooltip: 'More',
       icon: const Icon(Icons.more_horiz),
       position: PopupMenuPosition.under,
+      constraints: const BoxConstraints(minWidth: 200),
       color: colors.surfaceContainerLow,
       shape: const RoundedRectangleBorder(borderRadius: flatCardRadius),
       onSelected: (action) => switch (action) {
@@ -433,6 +435,7 @@ class _ConfirmationDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
+      insetPadding: const EdgeInsets.all(24),
       backgroundColor: theme.colorScheme.surfaceContainerLow,
       title: Text(title),
       titleTextStyle: theme.textTheme.headlineSmall?.copyWith(

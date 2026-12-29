@@ -57,6 +57,8 @@ extension SearchHighlight on ColorScheme {
       : BrandColors.searchHighlight;
 }
 
+const pageToolbarHeight = 64.0;
+
 const _tabLabelStyle = TextStyle(
   fontFamily: fontFamily,
   fontSize: 14,
@@ -107,7 +109,9 @@ ThemeData appTheme(Brightness brightness) {
     tabBarTheme: TabBarThemeData(
       labelColor: colors.accentText,
       unselectedLabelColor: colors.onSurfaceVariant,
-      indicatorColor: colors.primary,
+      indicator: UnderlineTabIndicator(
+        borderSide: BorderSide(color: colors.primary, width: 3),
+      ),
       indicatorSize: TabBarIndicatorSize.tab,
       dividerColor: colors.outline,
       labelStyle: _tabLabelStyle,

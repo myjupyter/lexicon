@@ -68,7 +68,7 @@ class _HighlightPainter extends CustomPainter {
     required this.color,
   });
 
-  static const _overhang = EdgeInsets.symmetric(horizontal: 3, vertical: 1);
+  static const _overhang = EdgeInsets.symmetric(horizontal: 2, vertical: 1);
   static const _radius = Radius.circular(6);
 
   final GlobalKey textKey;
