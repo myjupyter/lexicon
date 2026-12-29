@@ -53,6 +53,17 @@ The system SHALL say "No words found" and "Try another word or category." when a
 - **WHEN** no word matches the search text
 - **THEN** both lines are shown, without an illustration
 
+### Requirement: Search within the chosen categories
+While categories are on, search SHALL list only matching words that are in any of them, or in every one of them when "Every tag" is chosen.
+
+#### Scenario: Search and filter
+- **WHEN** "Food" is chosen and the search text matches one word inside it and one outside
+- **THEN** only the word in "Food" is listed
+
+#### Scenario: Search with every tag
+- **WHEN** "Food" and "Travel" are on with "Every tag" and the search text matches a word in one and a word in both
+- **THEN** only the word in both is listed
+
 ## REMOVED Requirements
 
 ### Requirement: Compact search control

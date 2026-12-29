@@ -18,7 +18,7 @@ The system SHALL show each word of the list as a rounded card, in one column in 
 - **THEN** they are appended
 
 ### Requirement: Empty states
-Without a search, an empty list SHALL show an illustration matching the theme with a title and a line below it. With no category chosen: "No words yet", "Add your first word to start." With categories chosen: "Choose another category or show all." and "Show all words" under "No words yet in the category", or "No words yet in these categories" for several, When "Every tag" is chosen and no word has all of the two or more categories that are on, it SHALL show "No words with every tag", a line naming them, and "Show words with any tag".
+Without a search, an empty list SHALL show an illustration matching the theme with a title and a line below it. With no category chosen: "No words yet", "Add your first word to start." With categories chosen: "Choose another category or show all." and "Show all words" under "No words yet in the category", or "No words yet in these categories" for several. When "Every tag" is chosen and no word has all of the two or more categories that are on, it SHALL show "No words with every tag", a line naming them, and "Show words with any tag".
 
 #### Scenario: Empty library
 - **WHEN** the active language has no words
