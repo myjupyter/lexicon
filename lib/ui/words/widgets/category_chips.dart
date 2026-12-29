@@ -29,54 +29,126 @@ class CategoryChips extends StatelessWidget {
     final side = isWide ? 32.0 : 16.0;
     final canChooseMode = chosen.length > 1;
     final mode = _MatchModeSwitch(matchEvery: matchEvery);
-    final chips = Expanded(
-      child: ScrollConfiguration(
-        behavior: ScrollConfiguration.of(context).copyWith(
-          dragDevices: PointerDeviceKind.values.toSet(),
-          scrollbars: false,
-        ),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
-            spacing: 8,
-            children: [
-              _Chip(
-                label: 'All',
-                isSelected: chosen.isEmpty,
-                onTap: () => bloc.add(const WordsAllShown()),
-              ),
-              for (final category in tags)
-                _Chip(
-                  label: category.label,
-                  isSelected: chosen.contains(category),
-                  onTap: () => bloc.add(WordsFilterToggled(category.id)),
-                ),
-            ],
-          ),
-        ),
+    final isModeInRow = isWide && canChooseMode;
+    final chips = <Widget>[
+      _Chip(
+        label: 'All',
+        isSelected: chosen.isEmpty,
+        onTap: () => bloc.add(const WordsAllShown()),
       ),
-    );
+      for (final category in tags)
+        _Chip(
+          label: category.label,
+          isSelected: chosen.contains(category),
+          onTap: () => bloc.add(WordsFilterToggled(category.id)),
+        ),
+    ];
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: side, vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
-          Row(
-            children: [
-              _CategoriesButton(
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: side,
+              end: isModeInRow ? side : 0,
+            ),
+            child: _ChipStrip(
+              endGap: isModeInRow ? 0 : side,
+              leading: _CategoriesButton(
                 count: tags.length,
                 onPressed: onOpenCategories,
               ),
-              chips,
-              if (isWide && canChooseMode) mode,
-            ],
+              trailing: isModeInRow ? mode : null,
+              children: chips,
+            ),
           ),
           if (!isWide && canChooseMode)
-            Align(alignment: AlignmentDirectional.centerEnd, child: mode),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: side),
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: mode,
+              ),
+            ),
         ],
       ),
+    );
+  }
+}
+
+class _ChipStrip extends StatefulWidget {
+  const _ChipStrip({
+    required this.children,
+    required this.leading,
+    required this.endGap,
+    this.trailing,
+  });
+
+  final List<Widget> children;
+  final Widget leading;
+  final Widget? trailing;
+  final double endGap;
+
+  @override
+  State<_ChipStrip> createState() => _ChipStripState();
+}
+
+class _ChipStripState extends State<_ChipStrip> {
+  static const _gap = 8.0;
+
+  final _leadingKey = GlobalKey();
+  final _trailingKey = GlobalKey();
+  double _leadingWidth = 0;
+  double _trailingWidth = 0;
+
+  void _measureOverlays() {
+    if (!mounted) return;
+    final leading = _leadingKey.currentContext?.size?.width ?? 0;
+    final trailing = _trailingKey.currentContext?.size?.width ?? 0;
+    if (leading == _leadingWidth && trailing == _trailingWidth) return;
+    setState(() {
+      _leadingWidth = leading;
+      _trailingWidth = trailing;
+    });
+  }
+
+  Widget _overlay(AlignmentDirectional alignment, Key key, Widget child) =>
+      Align(
+        alignment: alignment,
+        heightFactor: 1,
+        child: KeyedSubtree(key: key, child: child),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measureOverlays());
+    final trailing = widget.trailing;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context).copyWith(
+              dragDevices: PointerDeviceKind.values.toSet(),
+              scrollbars: false,
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsetsDirectional.only(
+                start: _leadingWidth + _gap,
+                end: trailing == null ? widget.endGap : _trailingWidth + _gap,
+              ),
+              child: Row(spacing: _gap, children: widget.children),
+            ),
+          ),
+        ),
+        _overlay(AlignmentDirectional.centerStart, _leadingKey, widget.leading),
+        if (trailing != null)
+          _overlay(AlignmentDirectional.centerEnd, _trailingKey, trailing),
+      ],
     );
   }
 }
@@ -110,7 +182,7 @@ class _CategoriesButton extends StatelessWidget {
         padding: EdgeInsets.zero,
         labelPadding: const EdgeInsets.symmetric(horizontal: _sidePadding),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        side: const BorderSide(color: Colors.transparent),
+        side: BorderSide(color: colors.surfaceContainerHigh),
       ),
     );
   }
@@ -125,7 +197,13 @@ class _MatchModeSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     return SegmentedButton<bool>(
       showSelectedIcon: false,
-      style: const ButtonStyle(visualDensity: VisualDensity.compact),
+      style: SegmentedButton.styleFrom(
+        visualDensity: VisualDensity.compact,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        selectedBackgroundColor: Theme.of(context)
+            .colorScheme
+            .secondaryContainer,
+      ),
       segments: const [
         ButtonSegment(
           value: false,

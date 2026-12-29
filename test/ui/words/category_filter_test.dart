@@ -388,6 +388,57 @@ void main() {
       }),
     );
 
+    testWidgets('slide under the button and the mode switch', (tester) async {
+      setWindowSize(tester, const Size(700, 800));
+      await openApp(tester);
+      for (var index = 0; index < 4; index++) {
+        await categories.create(language: Language.en, name: 'Category $index');
+      }
+      await tester.pumpAndSettle();
+      await openFilter(tester);
+      for (var index = 0; index < 4; index++) {
+        await tapAndSettle(tester, row('Category $index'));
+      }
+      await tapAndSettle(tester, find.text('Show words'));
+      final mode = tester.getRect(find.byType(SegmentedButton<bool>));
+      final strip = find.ancestor(
+        of: chip('All'),
+        matching: find.byType(SingleChildScrollView),
+      );
+      final button = tester.getRect(find.byType(ActionChip));
+      expect(tester.getRect(strip).left, button.left);
+      expect(tester.getRect(strip).right, mode.right);
+      expect(
+        tester.getRect(chip('All')).left,
+        greaterThanOrEqualTo(button.right),
+      );
+
+      await tester.drag(chip('Category 0'), const Offset(-2000, 0));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getRect(chip('Category 3')).right,
+        lessThanOrEqualTo(mode.left),
+      );
+      expect(tester.getRect(chip('All')).left, lessThan(button.left));
+    });
+
+    for (final size in [narrowWindow, desktopWindow]) {
+      testWidgets('start after the button at ${size.width}', (tester) async {
+        setWindowSize(tester, size);
+        await openApp(tester);
+        double gap() =>
+            tester.getRect(chip('All')).left -
+            tester.getRect(find.byType(ActionChip)).right;
+        expect(gap(), 8);
+
+        await choose(tester, '🍎 Food');
+        await choose(tester, 'Travel');
+
+        expect(gap(), 8);
+      });
+    }
+
     testWidgets('keep the categories button when dragged', (tester) async {
       setWindowSize(tester, narrowWindow);
       await chooseBoth(tester);
