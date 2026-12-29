@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'pull_to_close.dart';
@@ -7,6 +9,7 @@ const _dialogWidth = 560.0;
 const _headerHeight = 48.0;
 const _buttonHeight = 48.0;
 const _fadeHeight = 40.0;
+const _minLayoutHeight = 320.0;
 
 Future<T?> showWindow<T>(
   BuildContext context, {
@@ -93,6 +96,7 @@ class WindowFrame extends StatelessWidget {
     this.leading,
     this.onBack,
     this.scrollsBody = true,
+    this.minHeight = _minLayoutHeight,
   });
 
   final String title;
@@ -101,6 +105,9 @@ class WindowFrame extends StatelessWidget {
   final Widget body;
   final Widget bottom;
   final bool scrollsBody;
+
+  /// With less height than this the fixed parts scroll along with the body.
+  final double minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +128,7 @@ class WindowFrame extends StatelessWidget {
           style: buttons.merge(theme.textButtonTheme.style),
         ),
       ),
-      child: _layout(isSheet),
+      child: _ScrollsWhenCramped(minHeight: minHeight, child: _layout(isSheet)),
     );
   }
 
@@ -148,6 +155,28 @@ class WindowFrame extends StatelessWidget {
           child: bottom,
         ),
       ],
+    );
+  }
+}
+
+class _ScrollsWhenCramped extends StatelessWidget {
+  const _ScrollsWhenCramped({required this.minHeight, required this.child});
+
+  final double minHeight;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: math.max(constraints.maxHeight, minHeight),
+          ),
+          child: child,
+        ),
+      ),
     );
   }
 }

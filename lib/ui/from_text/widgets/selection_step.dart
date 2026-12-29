@@ -8,6 +8,9 @@ import '../view_models/from_text_bloc.dart';
 import 'selectable_words.dart';
 import 'selection_panel.dart';
 
+/// Leaves a few lines of text readable above the panel.
+const _minHeight = 420.0;
+
 class SelectionStep extends StatelessWidget {
   const SelectionStep(this.state, {super.key});
 
@@ -19,6 +22,7 @@ class SelectionStep extends StatelessWidget {
     final bloc = context.read<FromTextBloc>();
     return WindowFrame(
       title: 'From text',
+      minHeight: _minHeight,
       onBack: () => bloc.add(const FromTextBackRequested()),
       body: Padding(
         padding: const EdgeInsets.all(16),
