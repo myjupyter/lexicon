@@ -108,31 +108,12 @@ class _WordSearchState extends State<WordSearch> {
   );
 
   PreferredSizeWidget _titleBar(bool isWide) {
+    if (isWide && widget.isEnabled) return _wideBar();
     return AppBar(
       toolbarHeight: _barHeight,
-      title: isWide && widget.isEnabled
-          ? Row(
-              spacing: 24,
-              children: [
-                widget.title,
-                Expanded(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: _wideFieldWidth,
-                      ),
-                      child: _field(
-                        height: 48,
-                        leading: const Icon(Icons.search),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            )
-          : widget.title,
+      title: widget.title,
       actions: [
-        if (widget.isEnabled && !isWide)
+        if (widget.isEnabled)
           IconButton(
             tooltip: 'Search',
             icon: const Icon(Icons.search),
@@ -141,6 +122,33 @@ class _WordSearchState extends State<WordSearch> {
       ],
     );
   }
+
+  PreferredSizeWidget _wideBar() => AppBar(
+    toolbarHeight: _barHeight,
+    automaticallyImplyLeading: false,
+    titleSpacing: 0,
+    title: SizedBox(
+      height: _barHeight,
+      child: NavigationToolbar(
+        middleSpacing: 24,
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(
+              width: kToolbarHeight,
+              child: Center(child: DrawerButton()),
+            ),
+            const SizedBox(width: NavigationToolbar.kMiddleSpacing),
+            widget.title,
+          ],
+        ),
+        middle: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _wideFieldWidth),
+          child: _field(height: 48, leading: const Icon(Icons.search)),
+        ),
+      ),
+    ),
+  );
 
   Widget _field({
     required Widget leading,
