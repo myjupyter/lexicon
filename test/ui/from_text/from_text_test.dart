@@ -10,6 +10,7 @@ import 'package:lexicon/domain/use_cases/context/text_translator.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/add_word/widgets/add_word_window.dart';
 import 'package:lexicon/ui/from_text/view_models/from_text_bloc.dart';
+import 'package:lexicon/ui/from_text/widgets/selectable_words.dart';
 import 'package:lexicon/ui/from_text/widgets/selection_step.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -367,6 +368,35 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Nothing selected yet'), findsOneWidget);
+    });
+
+    testWidgets('marks the pill with its punctuation, not the saved word', (
+      tester,
+    ) async {
+      await open(tester);
+      await confirm(tester, 'Run,\n"up." - now');
+
+      expect(find.text('Run,'), findsOneWidget);
+      expect(find.text('"up."'), findsOneWidget);
+      await addItem(tester, ['up']);
+
+      expect(find.widgetWithText(InputChip, 'up'), findsOneWidget);
+    });
+
+    testWidgets('scrolls the longest text above the panel', (tester) async {
+      await open(tester);
+      await confirm(tester, ('word ' * 400).trim());
+      final save = tester.getTopLeft(find.text('Save words'));
+
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, -2000),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getTopLeft(find.text('Save words')), save);
+      expect(tester.getTopLeft(find.byType(SelectableWords)).dy, lessThan(0));
     });
 
     testWidgets('keeps many chips in one row', (tester) async {

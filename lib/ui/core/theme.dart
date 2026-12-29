@@ -27,6 +27,7 @@ abstract final class DarkBrandColors {
   static const error = Color(0xFFFFB4AB);
   static const onError = Color(0xFF410002);
   static const searchHighlight = Color(0xFF6B5A00);
+  static const markedWord = Color(0xFF334893);
 }
 
 extension AccentText on ColorScheme {
@@ -38,6 +39,16 @@ extension AccentText on ColorScheme {
 extension WindowSurface on ColorScheme {
   Color get windowSurface =>
       brightness == Brightness.dark ? surfaceContainerLow : surface;
+}
+
+extension MarkedWord on ColorScheme {
+  Color get markedWord => brightness == Brightness.dark
+      ? DarkBrandColors.markedWord
+      : BrandColors.primaryLight;
+
+  Color get onMarkedWord => brightness == Brightness.dark
+      ? DarkBrandColors.textPrimary
+      : BrandColors.navy;
 }
 
 extension SearchHighlight on ColorScheme {
