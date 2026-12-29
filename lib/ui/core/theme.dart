@@ -74,6 +74,11 @@ extension HeadwordStyle on ThemeData {
     fontWeight: FontWeight.w800,
   );
 
+  TextStyle? get variantTitleStyle => textTheme.titleMedium?.copyWith(
+    fontSize: 17,
+    fontWeight: FontWeight.w800,
+  );
+
   TextStyle? get barTitleStyle =>
       textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w800);
 }

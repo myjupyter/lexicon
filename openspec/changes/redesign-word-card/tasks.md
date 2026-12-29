@@ -16,7 +16,7 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 - [x] 2.5 Restyle the forms table and form cards; verify `details_block_test.dart`
 - [x] 2.6 Restyle the "From your texts" cards and put the translation in the shared style; verify `word_texts_test.dart` with and without a translation
 - [x] 2.7 Paint the rounded highlight; verify widget tests for a wrapping multi-word span and a large text scale
-- [ ] 2.8 Restyle processing state, variant choice and "Also spelled this way"; verify their existing tests
+- [x] 2.8 Restyle processing state, variant choice and "Also spelled this way"; verify their existing tests
 
 ## 3. Menu and dialogs
 

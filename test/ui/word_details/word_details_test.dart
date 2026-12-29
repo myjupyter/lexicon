@@ -711,6 +711,8 @@ void main() {
     expect(find.text('Also spelled this way'), findsOneWidget);
     expect(find.text('башня\nNoun (feminine)'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Add'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add'));
     await tester.pump();
 

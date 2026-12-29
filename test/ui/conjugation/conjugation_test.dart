@@ -224,7 +224,7 @@ void main() {
     );
 
     expect(tester.getSize(find.byType(PageColumn)).width, 1280);
-    expect(tester.getRect(find.byType(LinearProgressIndicator)).left, 288);
+    expect(tester.getRect(find.byType(LinearProgressIndicator)).left, 292);
   });
 
   testWidgets('shows a saved French conjugation as a table', (tester) async {
