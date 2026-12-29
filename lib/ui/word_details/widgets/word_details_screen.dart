@@ -11,6 +11,7 @@ import '../../../domain/models/word_group.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../conjugation/widgets/conjugation_screen.dart';
+import '../../core/page_column.dart';
 import '../../core/run_state_text.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../view_models/word_categories_bloc.dart';
@@ -250,68 +251,67 @@ class _WordCard extends StatelessWidget {
     final word = saved.word;
     final texts = context.watch<WordTextsBloc>().state;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        16 + MediaQuery.paddingOf(context).bottom,
+      padding: EdgeInsets.only(
+        bottom: 16 + MediaQuery.paddingOf(context).bottom,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Text(word.headword, style: theme.textTheme.headlineMedium),
-          if (word.wasEnteredDifferently)
-            Text('Entered as “${word.enteredWord}”', style: secondaryText),
-          const WordCategoriesRow(),
-          if (!saved.isFinished)
-            RunStateCard(
-              run: saved.run!,
-              language: word.studiedLanguage,
-              onRetry: () => context.read<WordDetailsBloc>().add(
-                const WordRetryRequested(),
+      child: PageColumn(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Text(word.headword, style: theme.textTheme.headlineMedium),
+            if (word.wasEnteredDifferently)
+              Text('Entered as “${word.enteredWord}”', style: secondaryText),
+            const WordCategoriesRow(),
+            if (!saved.isFinished)
+              RunStateCard(
+                run: saved.run!,
+                language: word.studiedLanguage,
+                onRetry: () => context.read<WordDetailsBloc>().add(
+                  const WordRetryRequested(),
+                ),
+                onAcceptSuggestion: () => context.read<WordDetailsBloc>().add(
+                  const WordSuggestionAccepted(),
+                ),
+                onOpenSettings: () =>
+                    Navigator.push(context, AiModelScreen.route()),
               ),
-              onAcceptSuggestion: () => context.read<WordDetailsBloc>().add(
-                const WordSuggestionAccepted(),
+            if (saved.run?.error == StepError.ambiguous)
+              VariantChoice(
+                variants: word.variants,
+                onConfirmed: (variants) => context.read<WordDetailsBloc>().add(
+                  WordVariantsChosen(variants),
+                ),
               ),
-              onOpenSettings: () =>
-                  Navigator.push(context, AiModelScreen.route()),
-            ),
-          if (saved.run?.error == StepError.ambiguous)
-            VariantChoice(
-              variants: word.variants,
-              onConfirmed: (variants) => context.read<WordDetailsBloc>().add(
-                WordVariantsChosen(variants),
+            if (word.groups.isNotEmpty)
+              WordGroups(
+                language: word.studiedLanguage,
+                hasTranslations: word.studiedLanguage != word.nativeLanguage,
+                groups: word.groups,
+                metSenses: texts.metSenses,
+                stateTexts: [
+                  for (var index = 0; index < word.groups.length; index++)
+                    _stateTextFor(index),
+                ],
+                detailsStateTexts: [
+                  for (var index = 0; index < word.groups.length; index++)
+                    _detailsStateTextFor(index),
+                ],
+                onConjugate: (groupIndex) => Navigator.push(
+                  context,
+                  ConjugationScreen.route(word.id, groupIndex),
+                ),
               ),
-            ),
-          if (word.groups.isNotEmpty)
-            WordGroups(
-              language: word.studiedLanguage,
-              hasTranslations: word.studiedLanguage != word.nativeLanguage,
-              groups: word.groups,
-              metSenses: texts.metSenses,
-              stateTexts: [
-                for (var index = 0; index < word.groups.length; index++)
-                  _stateTextFor(index),
-              ],
-              detailsStateTexts: [
-                for (var index = 0; index < word.groups.length; index++)
-                  _detailsStateTextFor(index),
-              ],
-              onConjugate: (groupIndex) => Navigator.push(
-                context,
-                ConjugationScreen.route(word.id, groupIndex),
+            if (texts.texts.isNotEmpty) WordTexts(texts: texts.texts),
+            if (word.lemma != null && word.variants.isNotEmpty)
+              OtherVariants(
+                variants: word.variants,
+                onAdded: (variant) => context.read<WordDetailsBloc>().add(
+                  WordVariantAdded(variant),
+                ),
               ),
-            ),
-          if (texts.texts.isNotEmpty) WordTexts(texts: texts.texts),
-          if (word.lemma != null && word.variants.isNotEmpty)
-            OtherVariants(
-              variants: word.variants,
-              onAdded: (variant) => context.read<WordDetailsBloc>().add(
-                WordVariantAdded(variant),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

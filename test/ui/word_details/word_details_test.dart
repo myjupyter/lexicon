@@ -297,6 +297,37 @@ void main() {
     }
   });
 
+  void useWindow(WidgetTester tester, double width, {double height = 700}) {
+    tester.view.physicalSize = Size(width, height);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  testWidgets('centres the card in a wide window', (tester) async {
+    useWindow(tester, 1280, height: 300);
+    await openWord(tester, 'run');
+
+    final card = tester.getRect(find.byType(Card).first);
+    expect(card.width, 728);
+    expect(card.center.dx, 640);
+    expect(tester.getRect(find.byTooltip('More')).right, greaterThan(1200));
+
+    final headword = tester.getTopLeft(find.text('run'));
+    await tester.dragFrom(const Offset(100, 250), const Offset(0, -100));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('run')).dy, lessThan(headword.dy));
+  });
+
+  testWidgets('fills a phone window with the card', (tester) async {
+    useWindow(tester, 390);
+    await openWord(tester, 'run');
+
+    final card = tester.getRect(find.byType(Card).first);
+    expect(card.left, 16);
+    expect(card.right, 374);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('names a single part of speech without tabs', (tester) async {
     await openWord(tester, 'run');
 

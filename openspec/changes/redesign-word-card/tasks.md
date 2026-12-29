@@ -4,7 +4,7 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 
 ## 1. Foundations
 
-- [ ] 1.1 Add the centred 760 px column in `ui/core`, use it on the card and all conjugation states; verify widget tests at 1280 and 390, including scrolling over a margin
+- [x] 1.1 Add the centred 760 px column in `ui/core`, use it on the card and all conjugation states; verify widget tests at 1280 and 390, including scrolling over a margin
 - [ ] 1.2 Set the tab indicator to `primary` and add the shared translation style, used by `ExampleText`; verify a look at both themes
 
 ## 2. Word card

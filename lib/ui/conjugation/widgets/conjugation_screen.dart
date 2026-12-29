@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/use_cases/word_queue.dart';
+import '../../core/page_column.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../../word_details/widgets/run_state_card.dart';
 import '../view_models/conjugation_bloc.dart';
@@ -70,19 +71,18 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        16 + MediaQuery.paddingOf(context).bottom,
+      padding: EdgeInsets.only(
+        bottom: 16 + MediaQuery.paddingOf(context).bottom,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Text(lemma, style: Theme.of(context).textTheme.headlineMedium),
-          ...children,
-        ],
+      child: PageColumn(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Text(lemma, style: Theme.of(context).textTheme.headlineMedium),
+            ...children,
+          ],
+        ),
       ),
     );
   }

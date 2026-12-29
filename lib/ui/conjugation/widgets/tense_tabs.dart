@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/conjugation.dart';
 import '../../../domain/models/word_group.dart';
+import '../../core/page_column.dart';
 
 class TenseTabs extends StatefulWidget {
   const TenseTabs({super.key, required this.lemma, required this.tenses});
@@ -24,16 +25,17 @@ class _TenseTabsState extends State<TenseTabs> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+          PageColumn(
             child: Text(
               widget.lemma,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
           ),
-          TabBar(
-            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-            tabs: [for (final tab in tabs) Tab(text: tab)],
+          PageColumn(
+            child: TabBar(
+              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+              tabs: [for (final tab in tabs) Tab(text: tab)],
+            ),
           ),
           Expanded(
             child: TabBarView(children: [for (final tab in tabs) _page(tab)]),
@@ -48,35 +50,35 @@ class _TenseTabsState extends State<TenseTabs> {
     final groups = {for (final tense in tenses) tense.group};
     final selected = _selectedGroups[tab] ?? groups.first;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        12,
-        16,
-        16 + MediaQuery.paddingOf(context).bottom,
+      padding: EdgeInsets.only(
+        top: 12,
+        bottom: 16 + MediaQuery.paddingOf(context).bottom,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          if (groups.length > 1)
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final group in groups)
-                  ChoiceChip(
-                    visualDensity: VisualDensity.compact,
-                    label: Text(group),
-                    selected: group == selected,
-                    onSelected: (_) =>
-                        setState(() => _selectedGroups[tab] = group),
-                  ),
-              ],
-            ),
-          _TenseTable([
-            for (final tense in tenses)
-              if (tense.group == selected) tense,
-          ]),
-        ],
+      child: PageColumn(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            if (groups.length > 1)
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final group in groups)
+                    ChoiceChip(
+                      visualDensity: VisualDensity.compact,
+                      label: Text(group),
+                      selected: group == selected,
+                      onSelected: (_) =>
+                          setState(() => _selectedGroups[tab] = group),
+                    ),
+                ],
+              ),
+            _TenseTable([
+              for (final tense in tenses)
+                if (tense.group == selected) tense,
+            ]),
+          ],
+        ),
       ),
     );
   }

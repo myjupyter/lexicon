@@ -5,6 +5,7 @@ import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/ui/core/page_column.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -191,6 +192,39 @@ void main() {
     );
 
     expect(page.position.maxScrollExtent, 0);
+  });
+
+  testWidgets('centres a column in a wide window', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openConjugation(tester, verb('go', details: englishDetails()));
+
+    for (final finder in [find.byType(TabBar), find.byType(Table)]) {
+      final rect = tester.getRect(finder);
+      expect(rect.width, 728);
+      expect(rect.center.dx, 640);
+    }
+  });
+
+  testWidgets('centres the column while a conjugation is pending', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openConjugation(
+      tester,
+      verb(
+        'aimer',
+        language: Language.fr,
+        details: frenchDetails,
+        run: runState(PipelineStatus.running, wordId: 'verb-id'),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(PageColumn)).width, 1280);
+    expect(tester.getRect(find.byType(LinearProgressIndicator)).left, 288);
   });
 
   testWidgets('shows a saved French conjugation as a table', (tester) async {
