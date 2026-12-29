@@ -74,20 +74,17 @@ class WordsScreen extends StatelessWidget {
         );
       },
       builder: (context, state) => WordSearch(
-        builder: (context, searchToggle, searchField) => Scaffold(
-          appBar: AppBar(
-            title: Text(profileFor(context.read<WordsBloc>().language).endonym),
-            actions: [
-              if (state is WordsLoaded) ...[
-                searchToggle,
-                IconButton(
-                  tooltip: 'Filter',
-                  icon: const Icon(Icons.filter_list),
-                  onPressed: () => CategoryFilterSheet.show(context),
-                ),
-              ],
-            ],
+        title: profileFor(context.read<WordsBloc>().language).endonym,
+        isEnabled: state is WordsLoaded,
+        actions: [
+          IconButton(
+            tooltip: 'Filter',
+            icon: const Icon(Icons.filter_list),
+            onPressed: () => CategoryFilterSheet.show(context),
           ),
+        ],
+        builder: (context, appBar) => Scaffold(
+          appBar: appBar,
           drawer: const LanguageDrawer(),
           body: switch (state) {
             WordsLoading() => const Center(child: CircularProgressIndicator()),
@@ -110,7 +107,6 @@ class WordsScreen extends StatelessWidget {
                       ),
                       onOpenSettings: () => _openAiModel(context),
                     ),
-                  ?searchField,
                   if (categories.isNotEmpty)
                     CategoryChips(categories: categories, chosen: filters),
                   Expanded(

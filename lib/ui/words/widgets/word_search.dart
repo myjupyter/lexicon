@@ -1,12 +1,23 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/search_field.dart';
+import '../../core/window_width.dart';
 import '../view_models/words_bloc.dart';
 
 class WordSearch extends StatefulWidget {
-  const WordSearch({super.key, required this.builder});
+  const WordSearch({
+    super.key,
+    required this.title,
+    required this.isEnabled,
+    required this.actions,
+    required this.builder,
+  });
 
-  final Widget Function(BuildContext context, Widget toggle, Widget? field)
+  final String title;
+  final bool isEnabled;
+  final List<Widget> actions;
+  final Widget Function(BuildContext context, PreferredSizeWidget appBar)
   builder;
 
   @override
@@ -14,11 +25,12 @@ class WordSearch extends StatefulWidget {
 }
 
 class _WordSearchState extends State<WordSearch> {
-  final _query = TextEditingController();
-  late final _focus = FocusNode()..addListener(_closeWhenLeftEmpty);
-  bool _isOpen = false;
+  static const _barHeight = 64.0;
+  static const _wideFieldWidth = 576.0;
 
-  bool get _isBlank => _query.text.trim().isEmpty;
+  final _query = TextEditingController();
+  final _focus = FocusNode();
+  bool _isOpen = false;
 
   @override
   void dispose() {
@@ -27,13 +39,7 @@ class _WordSearchState extends State<WordSearch> {
     super.dispose();
   }
 
-  void _open() {
-    if (_isOpen) {
-      _focus.requestFocus();
-    } else {
-      setState(() => _isOpen = true);
-    }
-  }
+  void _open() => setState(() => _isOpen = true);
 
   void _close() {
     _query.clear();
@@ -41,15 +47,13 @@ class _WordSearchState extends State<WordSearch> {
     setState(() => _isOpen = false);
   }
 
-  void _closeWhenLeftEmpty() {
-    if (_isOpen && !_focus.hasFocus && _isBlank) _close();
+  void _search(String text) {
+    if (!isWideWindow(context)) _isOpen = true;
+    context.read<WordsBloc>().add(WordsSearchChanged(text));
   }
 
-  void _search(String text) =>
-      context.read<WordsBloc>().add(WordsSearchChanged(text));
-
-  void _clear() {
-    _search('');
+  void _leave() {
+    context.read<WordsBloc>().add(const WordsSearchChanged(''));
     _close();
   }
 
@@ -61,44 +65,99 @@ class _WordSearchState extends State<WordSearch> {
 
   @override
   Widget build(BuildContext context) {
+    final isWide = isWideWindow(context);
     return BlocListener<WordsBloc, WordsState>(
       listenWhen: _wasReset,
       listener: (context, state) {
-        if (!_isBlank) _close();
+        if (_query.text.trim().isNotEmpty) _close();
       },
-      child: widget.builder(
-        context,
-        TextFieldTapRegion(
-          child: IconButton(
-            tooltip: 'Search',
-            icon: const Icon(Icons.search),
-            onPressed: _open,
-          ),
-        ),
-        _isOpen ? _field() : null,
+      child: ValueListenableBuilder(
+        valueListenable: _query,
+        builder: (context, value, _) {
+          final isReplaced =
+              !isWide && widget.isEnabled && (_isOpen || value.text.isNotEmpty);
+          return PopScope(
+            canPop: !isReplaced,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) _leave();
+            },
+            child: widget.builder(
+              context,
+              isReplaced ? _searchBar() : _titleBar(isWide),
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _field() => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-    child: TextField(
-      controller: _query,
-      focusNode: _focus,
-      autofocus: true,
-      autocorrect: false,
-      textInputAction: TextInputAction.search,
-      onChanged: _search,
-      onTapOutside: (_) => _focus.unfocus(),
-      decoration: InputDecoration(
-        hintText: 'Search words',
-        border: const OutlineInputBorder(),
-        suffixIcon: IconButton(
-          tooltip: 'Clear search',
-          icon: const Icon(Icons.close),
-          onPressed: _clear,
-        ),
+  PreferredSizeWidget _searchBar() => AppBar(
+    toolbarHeight: _barHeight,
+    automaticallyImplyLeading: false,
+    title: _field(
+      autofocus: _isOpen,
+      leading: IconButton(
+        tooltip: 'Back',
+        icon: const Icon(Icons.arrow_back),
+        onPressed: _leave,
       ),
     ),
+  );
+
+  PreferredSizeWidget _titleBar(bool isWide) {
+    final theme = Theme.of(context);
+    final title = Text(
+      widget.title,
+      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+    );
+    return AppBar(
+      toolbarHeight: _barHeight,
+      title: isWide && widget.isEnabled
+          ? Row(
+              spacing: 24,
+              children: [
+                title,
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: _wideFieldWidth,
+                      ),
+                      child: _field(
+                        height: 48,
+                        leading: const Icon(Icons.search),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : title,
+      actions: [
+        if (widget.isEnabled) ...[
+          if (!isWide)
+            IconButton(
+              tooltip: 'Search',
+              icon: const Icon(Icons.search),
+              onPressed: _open,
+            ),
+          ...widget.actions,
+        ],
+      ],
+    );
+  }
+
+  Widget _field({
+    required Widget leading,
+    bool autofocus = false,
+    double height = 56,
+  }) => SearchField(
+    controller: _query,
+    focusNode: _focus,
+    hint: 'Search words',
+    autofocus: autofocus,
+    height: height,
+    leading: leading,
+    onChanged: _search,
   );
 }

@@ -265,7 +265,7 @@ void main() {
 
     await tester.tap(find.byType(AddButton));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'ship');
+    await tester.enterText(find.byType(TextField).last, 'ship');
     await tester.pump();
     await tester.tap(find.text('Analyze'));
     await tester.pumpAndSettle();
@@ -324,11 +324,12 @@ void main() {
   testWidgets('searches categories by name', (tester) async {
     await openApp(tester);
     await openFilter(tester);
-    expect(find.byType(TextField), findsNothing);
+    final field = find.widgetWithText(TextField, 'Search categories');
+    expect(field, findsNothing);
     await tester.tap(find.byTooltip('Search categories'));
     await tester.pumpAndSettle();
     Future<void> search(String query) async {
-      await tester.enterText(find.byType(TextField), query);
+      await tester.enterText(field, query);
       await tester.pumpAndSettle();
     }
 
@@ -341,7 +342,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Close search'));
     await tester.pumpAndSettle();
-    expect(find.byType(TextField), findsNothing);
+    expect(field, findsNothing);
     expect(find.widgetWithText(ListTile, '🍎 Food'), findsOneWidget);
     expect(find.widgetWithText(ListTile, 'Travel'), findsOneWidget);
   });

@@ -34,7 +34,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), input);
+    await tester.enterText(find.byType(TextField).last, input);
     await tester.pump();
     await tester.tap(find.text('Analyze'));
     await tester.pumpAndSettle();
