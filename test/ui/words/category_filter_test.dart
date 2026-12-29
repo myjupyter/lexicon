@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
+import 'package:lexicon/ui/categories/widgets/category_window.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/words/widgets/add_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,14 +54,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> choose(WidgetTester tester, String label) async {
-    await openFilter(tester);
-    await tester.tap(find.widgetWithText(ListTile, label));
+  Future<void> choose(WidgetTester tester, String name) async {
+    await tester.tap(find.widgetWithText(ChoiceChip, name));
     await tester.pumpAndSettle();
-    if (label != 'All words') {
-      await tester.tapAt(const Offset(10, 10));
-      await tester.pumpAndSettle();
-    }
   }
 
   Finder chip(String label) => find.widgetWithText(ChoiceChip, label);
@@ -71,31 +67,143 @@ void main() {
   final run = find.textContaining('run  /');
   final receive = find.textContaining('receive  /');
 
-  Finder count(String label, String value) => find.descendant(
-    of: find.widgetWithText(ListTile, label),
-    matching: find.text(value),
-  );
+  Finder row(String label) => find.widgetWithText(CheckboxListTile, label);
 
-  testWidgets('starts with all words and shows counts', (tester) async {
-    await openApp(tester);
-    expect(run, findsOneWidget);
-    expect(receive, findsOneWidget);
+  Finder count(String label, String value) =>
+      find.descendant(of: row(label), matching: find.text(value));
 
-    await openFilter(tester);
+  bool isChecked(WidgetTester tester, String label) =>
+      tester.widget<CheckboxListTile>(row(label)).value!;
 
-    expect(count('All words', '2'), findsOneWidget);
-    expect(count('🍎 Food', '1'), findsOneWidget);
-    expect(count('Travel', '0'), findsOneWidget);
+  Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  group('the category window', () {
+    Future<void> open(WidgetTester tester) async {
+      setWindowSize(tester, narrowWindow);
+      await openApp(tester);
+      await openFilter(tester);
+    }
+
+    testWidgets('shows all words checked and the counts', (tester) async {
+      await open(tester);
+
+      expect(isChecked(tester, 'All words'), isTrue);
+      expect(count('All words', '2'), findsOneWidget);
+      expect(count('🍎 Food', '1'), findsOneWidget);
+      expect(count('Travel', '0'), findsOneWidget);
+    });
+
+    testWidgets('applies the selection on Show words only', (tester) async {
+      await open(tester);
+
+      await tapAndSettle(tester, row('🍎 Food'));
+      expect(isChecked(tester, 'All words'), isFalse);
+      expect(receive, findsOneWidget);
+
+      await tapAndSettle(tester, find.text('Show words'));
+
+      expect(find.byType(CategoryWindow), findsNothing);
+      expect(isActive(tester, 'Food'), isTrue);
+      expect(run, findsOneWidget);
+      expect(receive, findsNothing);
+    });
+
+    for (final (way, close) in <(String, Future<void> Function(WidgetTester))>[
+      ('the cross', (tester) => tester.tap(find.byTooltip('Close'))),
+      ('a tap outside', (tester) => tester.tapAt(const Offset(10, 10))),
+      (
+        'a swipe',
+        (tester) =>
+            tester.fling(find.text('Categories'), const Offset(0, 600), 2000),
+      ),
+    ]) {
+      testWidgets('discards the selection on $way', (tester) async {
+        await open(tester);
+        await tapAndSettle(tester, row('🍎 Food'));
+
+        await close(tester);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CategoryWindow), findsNothing);
+        expect(isActive(tester, 'All'), isTrue);
+        expect(receive, findsOneWidget);
+        await openFilter(tester);
+        expect(isChecked(tester, '🍎 Food'), isFalse);
+      });
+    }
+
+    testWidgets('starts from the applied filter', (tester) async {
+      setWindowSize(tester, narrowWindow);
+      await openApp(tester);
+      await choose(tester, 'Travel');
+
+      await openFilter(tester);
+
+      expect(isChecked(tester, 'Travel'), isTrue);
+      expect(isChecked(tester, '🍎 Food'), isFalse);
+      expect(isChecked(tester, 'All words'), isFalse);
+    });
+
+    testWidgets('unchecks everything for All words and stays open', (
+      tester,
+    ) async {
+      await open(tester);
+      await tapAndSettle(tester, row('🍎 Food'));
+      await tapAndSettle(tester, row('Travel'));
+
+      await tapAndSettle(tester, row('All words'));
+
+      expect(isChecked(tester, 'All words'), isTrue);
+      expect(isChecked(tester, '🍎 Food'), isFalse);
+      expect(isChecked(tester, 'Travel'), isFalse);
+      expect(find.byType(CategoryWindow), findsOneWidget);
+    });
+
+    testWidgets('keeps the selection when a category is created', (
+      tester,
+    ) async {
+      await open(tester);
+      await tapAndSettle(tester, row('🍎 Food'));
+
+      await tapAndSettle(tester, find.text('New category'));
+      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sport');
+      await tester.pump();
+      await tapAndSettle(tester, find.text('Save'));
+
+      expect(isChecked(tester, '🍎 Food'), isTrue);
+      expect(isChecked(tester, 'Sport'), isFalse);
+    });
+
+    testWidgets('applies a checked category hidden by the search', (
+      tester,
+    ) async {
+      await open(tester);
+      await tapAndSettle(tester, row('🍎 Food'));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Search categories'),
+        'tra',
+      );
+      await tester.pumpAndSettle();
+      expect(row('🍎 Food'), findsNothing);
+
+      await tapAndSettle(tester, find.text('Show words'));
+
+      expect(isActive(tester, 'Food'), isTrue);
+      expect(receive, findsNothing);
+    });
   });
 
   testWidgets('lists only the words of the chosen category', (tester) async {
     await openApp(tester);
 
-    await choose(tester, '🍎 Food');
+    await choose(tester, 'Food');
     expect(run, findsOneWidget);
     expect(receive, findsNothing);
 
-    await choose(tester, 'All words');
+    await choose(tester, 'All');
     expect(receive, findsOneWidget);
   });
 
@@ -103,14 +211,14 @@ void main() {
     await openApp(tester);
     await categories.assign('receive-id', travel.id);
 
-    await choose(tester, '🍎 Food');
+    await choose(tester, 'Food');
     await choose(tester, 'Travel');
     expect(isActive(tester, 'Food'), isTrue);
     expect(isActive(tester, 'Travel'), isTrue);
     expect(run, findsOneWidget);
     expect(receive, findsOneWidget);
 
-    await choose(tester, '🍎 Food');
+    await choose(tester, 'Food');
     expect(isActive(tester, 'Food'), isFalse);
     expect(isActive(tester, 'Travel'), isTrue);
     expect(run, findsNothing);
@@ -222,7 +330,7 @@ void main() {
     await openApp(tester);
     await categories.unassign('run-id', food.id);
 
-    await choose(tester, '🍎 Food');
+    await choose(tester, 'Food');
     await choose(tester, 'Travel');
 
     expect(find.text('No words yet in these categories'), findsOneWidget);
@@ -241,7 +349,7 @@ void main() {
 
   testWidgets('deleting the chosen category shows all words', (tester) async {
     await openApp(tester);
-    await choose(tester, '🍎 Food');
+    await choose(tester, 'Food');
 
     await openFilter(tester);
     await tester.tap(find.text('Edit'));
@@ -296,9 +404,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     await openFilter(tester);
-    expect(find.byTooltip('Search categories'), findsNothing);
+    expect(find.text('No categories yet'), findsOneWidget);
 
-    await tester.tap(find.text('Add'));
+    await tester.tap(find.text('New category'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sport');
     await tester.pump();
@@ -319,31 +427,5 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No words yet'), findsOneWidget);
-  });
-
-  testWidgets('searches categories by name', (tester) async {
-    await openApp(tester);
-    await openFilter(tester);
-    final field = find.widgetWithText(TextField, 'Search categories');
-    expect(field, findsNothing);
-    await tester.tap(find.byTooltip('Search categories'));
-    await tester.pumpAndSettle();
-    Future<void> search(String query) async {
-      await tester.enterText(field, query);
-      await tester.pumpAndSettle();
-    }
-
-    await search(' TRA ');
-    expect(find.widgetWithText(ListTile, 'Travel'), findsOneWidget);
-    expect(find.widgetWithText(ListTile, '🍎 Food'), findsNothing);
-
-    await search('zzz');
-    expect(find.text('No matching categories'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Close search'));
-    await tester.pumpAndSettle();
-    expect(field, findsNothing);
-    expect(find.widgetWithText(ListTile, '🍎 Food'), findsOneWidget);
-    expect(find.widgetWithText(ListTile, 'Travel'), findsOneWidget);
   });
 }

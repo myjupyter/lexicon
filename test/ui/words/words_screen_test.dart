@@ -5,6 +5,7 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
+import 'package:lexicon/ui/words/view_models/category_draft_bloc.dart';
 import 'package:lexicon/ui/words/view_models/words_bloc.dart';
 import 'package:lexicon/ui/words/widgets/word_tile.dart';
 import 'package:material_ui/material_ui.dart';
@@ -155,6 +156,32 @@ void main() {
     skip: 1,
     expect: () => [
       loaded(ids: ['run-id'], query: 'run'),
+    ],
+  );
+
+  blocTest(
+    'WordsBloc applies only the categories that exist',
+    build: searchableBloc,
+    act: (bloc) => send(bloc, const [
+      WordsFilterApplied({'food', 'gone'}),
+    ]),
+    skip: 1,
+    expect: () => [
+      loaded(ids: ['run-id'], filterCount: 1),
+    ],
+  );
+
+  blocTest(
+    'CategoryDraftBloc keeps a draft of the applied filter',
+    build: () => CategoryDraftBloc({'food'}),
+    act: (bloc) => bloc
+      ..add(const CategoryDraftToggled('travel', isChosen: true))
+      ..add(const CategoryDraftToggled('food', isChosen: false))
+      ..add(const CategoryDraftCleared()),
+    expect: () => [
+      {'food', 'travel'},
+      {'travel'},
+      <String>{},
     ],
   );
 

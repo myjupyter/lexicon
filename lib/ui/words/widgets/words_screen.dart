@@ -11,7 +11,7 @@ import '../../word_details/widgets/word_details_screen.dart';
 import '../view_models/words_bloc.dart';
 import 'add_button.dart';
 import 'category_chips.dart';
-import 'category_filter_sheet.dart';
+import 'category_filter_window.dart';
 import 'empty_words.dart';
 import 'pause_banner.dart';
 import 'word_list.dart';
@@ -80,7 +80,7 @@ class WordsScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Filter',
             icon: const Icon(Icons.filter_list),
-            onPressed: () => CategoryFilterSheet.show(context),
+            onPressed: () => CategoryFilterWindow.show(context),
           ),
         ],
         builder: (context, appBar) => Scaffold(

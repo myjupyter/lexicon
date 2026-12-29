@@ -131,7 +131,7 @@ void main() {
     expect(find.text('Cuisine'), findsNothing);
     await tester.tap(find.widgetWithText(CheckboxListTile, 'Travel'));
     await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(10, 10));
+    await tester.tap(find.text('Show words'));
     await tester.pumpAndSettle();
     expect(
       tester

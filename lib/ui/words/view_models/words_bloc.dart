@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show immutable, listEquals, mapEquals;
+import 'package:flutter/foundation.dart'
+    show immutable, listEquals, mapEquals, setEquals;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/repositories/category_repository.dart';
@@ -24,6 +25,12 @@ final class WordsFilterToggled extends WordsEvent {
   const WordsFilterToggled(this.categoryId);
 
   final String categoryId;
+}
+
+final class WordsFilterApplied extends WordsEvent {
+  const WordsFilterApplied(this.categoryIds);
+
+  final Set<String> categoryIds;
 }
 
 final class WordsFilterCleared extends WordsEvent {
@@ -144,6 +151,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     on<WordsRequested>(_onRequested);
     on<WordsNextPageRequested>(_onNextPageRequested);
     on<WordsFilterToggled>(_onFilterToggled);
+    on<WordsFilterApplied>(_onFilterApplied);
     on<WordsFilterCleared>(_onFilterCleared);
     on<WordsSearchChanged>(_onSearchChanged);
     on<WordsViewReset>(_onViewReset);
@@ -245,6 +253,18 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     _filterIds = {..._filterIds};
     if (!_filterIds.remove(event.categoryId)) _filterIds.add(event.categoryId);
     return _loadFirstPage();
+  }
+
+  Future<void> _onFilterApplied(
+    WordsFilterApplied event,
+    Emitter<WordsState> emit,
+  ) async {
+    final applied = event.categoryIds.intersection({
+      for (final category in _allCategories ?? const <Category>[]) category.id,
+    });
+    if (setEquals(applied, _filterIds)) return;
+    _filterIds = applied;
+    await _loadFirstPage();
   }
 
   Future<void> _onFilterCleared(
