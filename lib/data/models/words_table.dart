@@ -13,6 +13,7 @@ class Words extends Table {
   TextColumn get variantsJson => text().nullable()();
   TextColumn get modelId => text()();
   IntColumn get createdAt => integer()();
+  TextColumn get searchKey => text().withDefault(const Constant(''))();
 
   @override
   Set<Column> get primaryKey => {id};

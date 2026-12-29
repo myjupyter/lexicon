@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
@@ -74,6 +75,84 @@ void main() {
         isA<WordsLoaded>()
             .having((state) => state.words.length, 'words', length)
             .having((state) => state.hasMore, 'hasMore', hasMore),
+    ],
+  );
+
+  WordsBloc searchableBloc({int pageSize = WordsBloc.defaultPageSize}) {
+    final categories = FakeCategoryRepository(
+      categories: [const Category(id: 'food', name: 'Food')],
+      assignments: {
+        'run-id': {'food'},
+      },
+    );
+    return WordsBloc(
+      language: Language.en,
+      words: FakeWordRepository([englishReceive(), russianRun()], categories),
+      categories: categories,
+      queue: FakeWordQueue(),
+      pageSize: pageSize,
+    );
+  }
+
+  Future<void> send(WordsBloc bloc, List<WordsEvent> events) async {
+    for (final event in [const WordsRequested(), ...events]) {
+      bloc.add(event);
+      await pumpEventQueue();
+    }
+  }
+
+  TypeMatcher<WordsLoaded> loaded({
+    required List<String> ids,
+    String query = '',
+    int filterCount = 0,
+  }) => isA<WordsLoaded>()
+      .having(
+        (state) => [for (final saved in state.words) saved.word.id],
+        'words',
+        ids,
+      )
+      .having((state) => state.query, 'query', query)
+      .having((state) => state.filters.length, 'filters', filterCount)
+      .having((state) => state.hasMore, 'hasMore', false);
+
+  blocTest(
+    'WordsBloc keeps the search when all categories are shown',
+    build: searchableBloc,
+    act: (bloc) => send(bloc, const [
+      WordsSearchChanged('бег'),
+      WordsFilterToggled('food'),
+      WordsFilterCleared(),
+    ]),
+    skip: 1,
+    expect: () => [
+      loaded(ids: ['run-id'], query: 'бег'),
+      loaded(ids: ['run-id'], query: 'бег', filterCount: 1),
+      loaded(ids: ['run-id'], query: 'бег'),
+    ],
+  );
+
+  blocTest(
+    'WordsBloc clears the search and the filter on reset',
+    build: searchableBloc,
+    act: (bloc) => send(bloc, const [
+      WordsFilterToggled('food'),
+      WordsSearchChanged('receive'),
+      WordsViewReset(),
+    ]),
+    skip: 2,
+    expect: () => [
+      loaded(ids: [], query: 'receive', filterCount: 1),
+      loaded(ids: ['receive-id', 'run-id']),
+    ],
+  );
+
+  blocTest(
+    'WordsBloc counts only matching words for more pages',
+    build: () => searchableBloc(pageSize: 1),
+    act: (bloc) => send(bloc, const [WordsSearchChanged('run')]),
+    skip: 1,
+    expect: () => [
+      loaded(ids: ['run-id'], query: 'run'),
     ],
   );
 

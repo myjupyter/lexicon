@@ -41,7 +41,7 @@ The system SHALL let the user add and remove any number of categories on a saved
 - **THEN** the categories remain and their word counts decrease
 
 ### Requirement: Filter the word list
-The system SHALL let the user show all words or only those in any of the chosen categories, choosing one or several from a list with the number of words in each. It SHALL start with all words and SHALL show every chosen category above the list, in a row that scrolls sideways.
+The system SHALL let the user show all words or only those in any of the chosen categories, choosing one or several from a list, opened by a filter icon in the app bar, with the number of words in each. It SHALL start with all words. While categories are chosen it SHALL show each of them above the list, in a row that scrolls sideways.
 
 #### Scenario: Filtered list
 - **WHEN** the user chooses "Food"
@@ -58,6 +58,14 @@ The system SHALL let the user show all words or only those in any of the chosen 
 #### Scenario: Adding a word while filtered
 - **WHEN** the user adds a word while a category is chosen
 - **THEN** the list returns to all words so the new word is visible
+
+#### Scenario: No filter
+- **WHEN** no category is chosen
+- **THEN** no row is shown above the list
+
+#### Scenario: Tap a chosen category
+- **WHEN** the user taps a chosen category above the list
+- **THEN** the filter list opens
 
 ### Requirement: Create from the filter list
 The system SHALL let the user create a category from the list used to filter words, including when no words are saved.

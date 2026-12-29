@@ -30,6 +30,16 @@ final class WordsFilterCleared extends WordsEvent {
   const WordsFilterCleared();
 }
 
+final class WordsSearchChanged extends WordsEvent {
+  const WordsSearchChanged(this.query);
+
+  final String query;
+}
+
+final class WordsViewReset extends WordsEvent {
+  const WordsViewReset();
+}
+
 final class WordsNextPageRequested extends WordsEvent {
   const WordsNextPageRequested();
 }
@@ -42,6 +52,13 @@ final class _WordsReceived extends WordsEvent {
   const _WordsReceived(this.words, this.generation);
 
   final List<SavedWord> words;
+  final int generation;
+}
+
+final class _MatchesCounted extends WordsEvent {
+  const _MatchesCounted(this.count, this.generation);
+
+  final int count;
   final int generation;
 }
 
@@ -74,6 +91,7 @@ final class WordsLoaded extends WordsState {
     this.totalCount = 0,
     this.hasMore = false,
     this.filters = const [],
+    this.query = '',
     this.pause,
     this.duplicate,
   });
@@ -84,6 +102,7 @@ final class WordsLoaded extends WordsState {
   final int totalCount;
   final bool hasMore;
   final List<Category> filters;
+  final String query;
   final StepError? pause;
   final DuplicateNotice? duplicate;
 
@@ -96,6 +115,7 @@ final class WordsLoaded extends WordsState {
       other.totalCount == totalCount &&
       other.hasMore == hasMore &&
       listEquals(other.filters, filters) &&
+      other.query == query &&
       other.pause == pause &&
       other.duplicate == duplicate;
 
@@ -107,6 +127,7 @@ final class WordsLoaded extends WordsState {
     totalCount,
     hasMore,
     Object.hashAll(filters),
+    query,
     pause,
     duplicate,
   );
@@ -124,8 +145,11 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     on<WordsNextPageRequested>(_onNextPageRequested);
     on<WordsFilterToggled>(_onFilterToggled);
     on<WordsFilterCleared>(_onFilterCleared);
+    on<WordsSearchChanged>(_onSearchChanged);
+    on<WordsViewReset>(_onViewReset);
     on<WordsPauseRetried>((event, emit) => _queue.resume());
     on<_WordsReceived>(_onWordsReceived);
+    on<_MatchesCounted>(_onMatchesCounted);
   }
 
   static const defaultPageSize = 30;
@@ -137,6 +161,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
   final int _pageSize;
 
   StreamSubscription<List<SavedWord>>? _pageSubscription;
+  StreamSubscription<int>? _countSubscription;
   int _generation = 0;
   bool _isLoadingPage = false;
   WordCursor? _pageEnd;
@@ -144,7 +169,9 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
   List<Category>? _allCategories;
   CategoryAssignments? _assignments;
   int? _totalCount;
+  int? _matchingCount;
   Set<String> _filterIds = {};
+  String _query = '';
   StepError? _pause;
   DuplicateNotice? _duplicate;
 
@@ -152,6 +179,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
   Future<void> close() async {
     _generation++;
     await _pageSubscription?.cancel();
+    await _countSubscription?.cancel();
     return super.close();
   }
 
@@ -228,6 +256,26 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     await _loadFirstPage();
   }
 
+  Future<void> _onSearchChanged(
+    WordsSearchChanged event,
+    Emitter<WordsState> emit,
+  ) async {
+    final query = event.query.trim();
+    if (query == _query) return;
+    _query = query;
+    await _loadFirstPage();
+  }
+
+  Future<void> _onViewReset(
+    WordsViewReset event,
+    Emitter<WordsState> emit,
+  ) async {
+    if (_filterIds.isEmpty && _query.isEmpty) return;
+    _filterIds = {};
+    _query = '';
+    await _loadFirstPage();
+  }
+
   void _dropDeletedFilters(List<Category> categories) {
     final remaining = _filterIds.intersection({
       for (final category in categories) category.id,
@@ -240,18 +288,37 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
   Future<void> _loadFirstPage() {
     _generation++;
     _loadedWords = null;
+    _watchMatchingCount();
     return _loadPage();
+  }
+
+  void _watchMatchingCount() {
+    final generation = _generation;
+    _matchingCount = null;
+    unawaited(_countSubscription?.cancel());
+    _countSubscription = _words
+        .watchMatchingCount(
+          language: language,
+          categoryIds: _filterIds,
+          query: _query,
+        )
+        .listen(
+          (count) => add(_MatchesCounted(count, generation)),
+          onError: addError,
+        );
   }
 
   Future<void> _loadPage({WordCursor? after}) async {
     final generation = _generation;
     final categoryIds = _filterIds;
+    final query = _query;
     _isLoadingPage = true;
     final pageEnd = await _words.findPageEnd(
       language: language,
       pageSize: _pageSize,
       after: after,
       categoryIds: categoryIds,
+      query: query,
     );
     if (generation != _generation) return;
     _pageEnd = pageEnd;
@@ -261,6 +328,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
           language: language,
           until: pageEnd,
           categoryIds: categoryIds,
+          query: query,
         )
         .listen(
           (words) => add(_WordsReceived(words, generation)),
@@ -275,22 +343,25 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     _emitLoaded(emit);
   }
 
+  void _onMatchesCounted(_MatchesCounted event, Emitter<WordsState> emit) {
+    if (event.generation != _generation) return;
+    _matchingCount = event.count;
+    _emitLoaded(emit);
+  }
+
   void _emitLoaded(Emitter<WordsState> emit) {
     final words = _loadedWords;
     final categories = _allCategories;
     final assignments = _assignments;
     final totalCount = _totalCount;
+    final matchingCount = _matchingCount;
     if (words == null ||
+        matchingCount == null ||
         categories == null ||
         assignments == null ||
         totalCount == null) {
       return;
     }
-    final matchingCount = _filterIds.isEmpty
-        ? totalCount
-        : assignments.values
-              .where((ids) => ids.any(_filterIds.contains))
-              .length;
     emit(
       WordsLoaded(
         words: words,
@@ -305,6 +376,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
           for (final category in categories)
             if (_filterIds.contains(category.id)) category,
         ],
+        query: _query,
         pause: _pause,
         duplicate: _duplicate,
       ),

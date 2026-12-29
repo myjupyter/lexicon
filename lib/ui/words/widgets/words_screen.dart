@@ -14,6 +14,7 @@ import '../view_models/words_bloc.dart';
 import 'add_button.dart';
 import 'category_filter_sheet.dart';
 import 'pause_banner.dart';
+import 'word_search.dart';
 import 'word_tile.dart';
 
 class WordsScreen extends StatelessWidget {
@@ -30,7 +31,7 @@ class WordsScreen extends StatelessWidget {
   Future<void> _addFromText(BuildContext context) async {
     final words = context.read<WordsBloc>();
     final wasSaved = await FromTextScreen.open(context, words.language);
-    if (wasSaved && !words.isClosed) words.add(const WordsFilterCleared());
+    if (wasSaved && !words.isClosed) words.add(const WordsViewReset());
   }
 
   Future<void> _addWord(BuildContext context) async {
@@ -41,7 +42,7 @@ class WordsScreen extends StatelessWidget {
       onFromText: () => _addFromText(context),
     );
     if (completed == null || !context.mounted) return;
-    context.read<WordsBloc>().add(const WordsFilterCleared());
+    context.read<WordsBloc>().add(const WordsViewReset());
     if (completed.wasAlreadySaved) {
       messenger.showSnackBar(
         const SnackBar(
@@ -72,52 +73,69 @@ class WordsScreen extends StatelessWidget {
           SnackBar(content: Text('“$lemma” is already in your dictionary.')),
         );
       },
-      builder: (context, state) => Scaffold(
-        appBar: AppBar(
-          title: Text(profileFor(context.read<WordsBloc>().language).endonym),
-        ),
-        drawer: const LanguageDrawer(),
-        body: switch (state) {
-          WordsLoading() => const Center(child: CircularProgressIndicator()),
-          WordsLoaded(
-            :final words,
-            :final filters,
-            :final hasMore,
-            :final pause,
-          ) =>
-            Column(
-              children: [
-                if (pause != null)
-                  PauseBanner(
-                    reason: pause,
-                    onRetry: () => context.read<WordsBloc>().add(
-                      const WordsPauseRetried(),
-                    ),
-                    onOpenSettings: () => _openAiModel(context),
-                  ),
-                _FilterBar(filters: filters),
-                Expanded(
-                  child: words.isEmpty && !hasMore
-                      ? filters.isEmpty
-                            ? const _EmptyLibrary()
-                            : _EmptyFilter(categoryCount: filters.length)
-                      : _WordList(
-                          words: words,
-                          hasMore: hasMore,
-                          onWordTap: (saved) =>
-                              _openWord(context, saved.word.id),
-                        ),
+      builder: (context, state) => WordSearch(
+        builder: (context, searchToggle, searchField) => Scaffold(
+          appBar: AppBar(
+            title: Text(profileFor(context.read<WordsBloc>().language).endonym),
+            actions: [
+              if (state is WordsLoaded) ...[
+                searchToggle,
+                IconButton(
+                  tooltip: 'Filter',
+                  icon: const Icon(Icons.filter_list),
+                  onPressed: () => CategoryFilterSheet.show(context),
                 ),
               ],
-            ),
-        },
-        floatingActionButton: switch (state) {
-          WordsLoading() => null,
-          WordsLoaded() => AddButton(
-            onAdd: () => _addWord(context),
-            onFromText: () => _addFromText(context),
+            ],
           ),
-        },
+          drawer: const LanguageDrawer(),
+          body: switch (state) {
+            WordsLoading() => const Center(child: CircularProgressIndicator()),
+            WordsLoaded(
+              :final words,
+              :final filters,
+              :final query,
+              :final hasMore,
+              :final pause,
+            ) =>
+              Column(
+                children: [
+                  if (pause != null)
+                    PauseBanner(
+                      reason: pause,
+                      onRetry: () => context.read<WordsBloc>().add(
+                        const WordsPauseRetried(),
+                      ),
+                      onOpenSettings: () => _openAiModel(context),
+                    ),
+                  ?searchField,
+                  if (filters.isNotEmpty) _FilterBar(filters: filters),
+                  Expanded(
+                    child: words.isEmpty && !hasMore
+                        ? query.isNotEmpty
+                              ? const _NothingFound()
+                              : filters.isEmpty
+                              ? const _EmptyLibrary()
+                              : _EmptyFilter(categoryCount: filters.length)
+                        : _WordList(
+                            key: ValueKey(query),
+                            words: words,
+                            hasMore: hasMore,
+                            onWordTap: (saved) =>
+                                _openWord(context, saved.word.id),
+                          ),
+                  ),
+                ],
+              ),
+          },
+          floatingActionButton: switch (state) {
+            WordsLoading() => null,
+            WordsLoaded() => AddButton(
+              onAdd: () => _addWord(context),
+              onFromText: () => _addFromText(context),
+            ),
+          },
+        ),
       ),
     );
   }
@@ -130,7 +148,6 @@ class _FilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void openFilter() => CategoryFilterSheet.show(context);
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: SingleChildScrollView(
@@ -139,14 +156,11 @@ class _FilterBar extends StatelessWidget {
         child: Row(
           spacing: 8,
           children: [
-            ActionChip(
-              avatar: const Icon(Icons.filter_list),
-              label: Text(filters.isEmpty ? 'All words' : 'Filter'),
-              tooltip: 'Filter',
-              onPressed: openFilter,
-            ),
             for (final category in filters)
-              ActionChip(label: Text(category.label), onPressed: openFilter),
+              ActionChip(
+                label: Text(category.label),
+                onPressed: () => CategoryFilterSheet.show(context),
+              ),
           ],
         ),
       ),
@@ -156,6 +170,7 @@ class _FilterBar extends StatelessWidget {
 
 class _WordList extends StatelessWidget {
   const _WordList({
+    super.key,
     required this.words,
     required this.hasMore,
     required this.onWordTap,
@@ -227,6 +242,20 @@ class _EmptyLibrary extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _NothingFound extends StatelessWidget {
+  const _NothingFound();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(32),
+        child: Text('No matching words', textAlign: TextAlign.center),
       ),
     );
   }

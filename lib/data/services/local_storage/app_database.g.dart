@@ -125,6 +125,18 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _searchKeyMeta = const VerificationMeta(
+    'searchKey',
+  );
+  @override
+  late final GeneratedColumn<String> searchKey = GeneratedColumn<String>(
+    'search_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -138,6 +150,7 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     variantsJson,
     modelId,
     createdAt,
+    searchKey,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -237,6 +250,12 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('search_key')) {
+      context.handle(
+        _searchKeyMeta,
+        searchKey.isAcceptableOrUnknown(data['search_key']!, _searchKeyMeta),
+      );
+    }
     return context;
   }
 
@@ -294,6 +313,10 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      searchKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}search_key'],
+      )!,
     );
   }
 
@@ -315,6 +338,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
   final String? variantsJson;
   final String modelId;
   final int createdAt;
+  final String searchKey;
   const WordRow({
     required this.id,
     required this.enteredWord,
@@ -327,6 +351,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     this.variantsJson,
     required this.modelId,
     required this.createdAt,
+    required this.searchKey,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -350,6 +375,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     }
     map['model_id'] = Variable<String>(modelId);
     map['created_at'] = Variable<int>(createdAt);
+    map['search_key'] = Variable<String>(searchKey);
     return map;
   }
 
@@ -374,6 +400,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           : Value(variantsJson),
       modelId: Value(modelId),
       createdAt: Value(createdAt),
+      searchKey: Value(searchKey),
     );
   }
 
@@ -394,6 +421,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       variantsJson: serializer.fromJson<String?>(json['variantsJson']),
       modelId: serializer.fromJson<String>(json['modelId']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      searchKey: serializer.fromJson<String>(json['searchKey']),
     );
   }
   @override
@@ -411,6 +439,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       'variantsJson': serializer.toJson<String?>(variantsJson),
       'modelId': serializer.toJson<String>(modelId),
       'createdAt': serializer.toJson<int>(createdAt),
+      'searchKey': serializer.toJson<String>(searchKey),
     };
   }
 
@@ -426,6 +455,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     Value<String?> variantsJson = const Value.absent(),
     String? modelId,
     int? createdAt,
+    String? searchKey,
   }) => WordRow(
     id: id ?? this.id,
     enteredWord: enteredWord ?? this.enteredWord,
@@ -438,6 +468,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     variantsJson: variantsJson.present ? variantsJson.value : this.variantsJson,
     modelId: modelId ?? this.modelId,
     createdAt: createdAt ?? this.createdAt,
+    searchKey: searchKey ?? this.searchKey,
   );
   WordRow copyWithCompanion(WordsCompanion data) {
     return WordRow(
@@ -464,6 +495,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           : this.variantsJson,
       modelId: data.modelId.present ? data.modelId.value : this.modelId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      searchKey: data.searchKey.present ? data.searchKey.value : this.searchKey,
     );
   }
 
@@ -480,7 +512,8 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           ..write('groupsJson: $groupsJson, ')
           ..write('variantsJson: $variantsJson, ')
           ..write('modelId: $modelId, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('searchKey: $searchKey')
           ..write(')'))
         .toString();
   }
@@ -498,6 +531,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     variantsJson,
     modelId,
     createdAt,
+    searchKey,
   );
   @override
   bool operator ==(Object other) =>
@@ -513,7 +547,8 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           other.groupsJson == this.groupsJson &&
           other.variantsJson == this.variantsJson &&
           other.modelId == this.modelId &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.searchKey == this.searchKey);
 }
 
 class WordsCompanion extends UpdateCompanion<WordRow> {
@@ -528,6 +563,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
   final Value<String?> variantsJson;
   final Value<String> modelId;
   final Value<int> createdAt;
+  final Value<String> searchKey;
   final Value<int> rowid;
   const WordsCompanion({
     this.id = const Value.absent(),
@@ -541,6 +577,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     this.variantsJson = const Value.absent(),
     this.modelId = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.searchKey = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WordsCompanion.insert({
@@ -555,6 +592,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     this.variantsJson = const Value.absent(),
     required String modelId,
     required int createdAt,
+    this.searchKey = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        enteredWord = Value(enteredWord),
@@ -575,6 +613,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     Expression<String>? variantsJson,
     Expression<String>? modelId,
     Expression<int>? createdAt,
+    Expression<String>? searchKey,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -589,6 +628,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
       if (variantsJson != null) 'variants_json': variantsJson,
       if (modelId != null) 'model_id': modelId,
       if (createdAt != null) 'created_at': createdAt,
+      if (searchKey != null) 'search_key': searchKey,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -605,6 +645,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     Value<String?>? variantsJson,
     Value<String>? modelId,
     Value<int>? createdAt,
+    Value<String>? searchKey,
     Value<int>? rowid,
   }) {
     return WordsCompanion(
@@ -619,6 +660,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
       variantsJson: variantsJson ?? this.variantsJson,
       modelId: modelId ?? this.modelId,
       createdAt: createdAt ?? this.createdAt,
+      searchKey: searchKey ?? this.searchKey,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -659,6 +701,9 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (searchKey.present) {
+      map['search_key'] = Variable<String>(searchKey.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -679,6 +724,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
           ..write('variantsJson: $variantsJson, ')
           ..write('modelId: $modelId, ')
           ..write('createdAt: $createdAt, ')
+          ..write('searchKey: $searchKey, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5175,6 +5221,7 @@ typedef $$WordsTableCreateCompanionBuilder = WordsCompanion Function({
   Value<String?> variantsJson,
   required String modelId,
   required int createdAt,
+  Value<String> searchKey,
   Value<int> rowid,
 });
 typedef $$WordsTableUpdateCompanionBuilder = WordsCompanion Function({
@@ -5189,6 +5236,7 @@ typedef $$WordsTableUpdateCompanionBuilder = WordsCompanion Function({
   Value<String?> variantsJson,
   Value<String> modelId,
   Value<int> createdAt,
+  Value<String> searchKey,
   Value<int> rowid,
 });
 
@@ -5332,6 +5380,11 @@ class $$WordsTableFilterComposer extends Composer<_$AppDatabase, $WordsTable> {
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get searchKey => $composableBuilder(
+    column: $table.searchKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5499,6 +5552,11 @@ class $$WordsTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get searchKey => $composableBuilder(
+    column: $table.searchKey,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WordsTableAnnotationComposer
@@ -5554,6 +5612,9 @@ class $$WordsTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get searchKey =>
+      $composableBuilder(column: $table.searchKey, builder: (column) => column);
 
   Expression<T> wordCategoriesRefs<T extends Object>(
     Expression<T> Function($$WordCategoriesTableAnnotationComposer a) f,
@@ -5701,6 +5762,7 @@ class $$WordsTableTableManager
                 Value<String?> variantsJson = const Value.absent(),
                 Value<String> modelId = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<String> searchKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WordsCompanion(
                 id: id,
@@ -5714,6 +5776,7 @@ class $$WordsTableTableManager
                 variantsJson: variantsJson,
                 modelId: modelId,
                 createdAt: createdAt,
+                searchKey: searchKey,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5729,6 +5792,7 @@ class $$WordsTableTableManager
                 Value<String?> variantsJson = const Value.absent(),
                 required String modelId,
                 required int createdAt,
+                Value<String> searchKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WordsCompanion.insert(
                 id: id,
@@ -5742,6 +5806,7 @@ class $$WordsTableTableManager
                 variantsJson: variantsJson,
                 modelId: modelId,
                 createdAt: createdAt,
+                searchKey: searchKey,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
