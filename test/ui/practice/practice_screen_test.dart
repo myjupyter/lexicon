@@ -27,6 +27,7 @@ void main() {
         gapPreparation: fakePreparation(),
         practice: fakePractice(repository, () => DateTime(2026, 3, 10)),
         textTranslator: FakeTextTranslator(),
+        draftRepository: fakeDrafts(),
         contextRepository: FakeContextRepository(),
         settingsRepository: fakeSettings(),
         languageRepository: fakeLanguages(studied),

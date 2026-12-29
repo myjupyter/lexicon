@@ -23,6 +23,7 @@ void main() {
         gapPreparation: fakePreparation(),
         practice: fakePractice(repository),
         textTranslator: FakeTextTranslator(),
+        draftRepository: fakeDrafts(),
         contextRepository: FakeContextRepository(),
         settingsRepository: fakeSettings(),
         languageRepository: fakeLanguages(),

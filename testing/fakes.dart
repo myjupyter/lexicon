@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/draft_repository.dart';
 import 'package:lexicon/data/repositories/auth_repository.dart';
 import 'package:lexicon/data/repositories/category_repository.dart';
 import 'package:lexicon/data/repositories/context_repository.dart';
@@ -154,6 +155,8 @@ class FakePreferences extends Fake implements SharedPreferencesAsync {
   @override
   Future<void> remove(String key) async => values.remove(key);
 }
+
+DraftRepository fakeDrafts() => DraftRepository(FakePreferences());
 
 SettingsRepository fakeSettings({String? apiKey = 'secret-1234'}) =>
     SettingsRepository(

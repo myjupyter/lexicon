@@ -46,6 +46,7 @@ void main() {
         gapPreparation: fakePreparation(),
         practice: fakePractice(),
         textTranslator: FakeTextTranslator(),
+        draftRepository: fakeDrafts(),
         contextRepository: FakeContextRepository(),
         settingsRepository: fakeSettings(),
         languageRepository: languages,
