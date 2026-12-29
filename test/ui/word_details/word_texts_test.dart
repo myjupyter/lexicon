@@ -87,6 +87,34 @@ void main() {
     );
   });
 
+  testWidgets('styles a translation like an example translation', (
+    tester,
+  ) async {
+    await openRun(tester, [
+      met('one', 'She runs a shop.', translation: 'Она держит магазин.'),
+    ]);
+
+    final translation = find.text('Она держит магазин.');
+    final theme = Theme.of(tester.element(translation));
+    expect(
+      tester.widget<Text>(translation).style?.color,
+      theme.colorScheme.onSurfaceVariant,
+    );
+  });
+
+  testWidgets('shows only the text without a translation', (tester) async {
+    await openRun(tester, [met('one', 'She runs a shop.')]);
+
+    final card = find.ancestor(
+      of: find.text('She runs a shop.', findRichText: true),
+      matching: find.byType(Card),
+    );
+    expect(
+      find.descendant(of: card, matching: find.byType(Text)),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('shows every text of a word', (tester) async {
     await openRun(tester, [
       met('new', 'She runs a shop.'),

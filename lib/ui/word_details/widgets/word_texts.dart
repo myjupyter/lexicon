@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/source_context.dart';
+import '../../core/flat_card.dart';
+import '../../core/theme.dart';
 
 class WordTexts extends StatelessWidget {
   const WordTexts({super.key, required this.texts});
@@ -11,9 +13,12 @@ class WordTexts extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: 12,
       children: [
-        Text('From your texts', style: Theme.of(context).textTheme.titleMedium),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text('From your texts', style: Theme.of(context).sectionStyle),
+        ),
         for (final saved in texts)
           _TextCard(saved, key: ValueKey(saved.link.id)),
       ],
@@ -29,12 +34,11 @@ class _TextCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
+    return FlatCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 8,
           children: [
             Text.rich(
@@ -42,12 +46,7 @@ class _TextCard extends StatelessWidget {
               style: theme.textTheme.bodyLarge,
             ),
             if (saved.context.translation case final translation?)
-              Text(
-                translation,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.secondary,
-                ),
-              ),
+              Text(translation, style: theme.translationStyle),
           ],
         ),
       ),
