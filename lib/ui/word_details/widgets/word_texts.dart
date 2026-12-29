@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/source_context.dart';
 import '../../core/flat_card.dart';
 import '../../core/theme.dart';
+import 'highlighted_text.dart';
 
 class WordTexts extends StatelessWidget {
   const WordTexts({super.key, required this.texts});
@@ -41,8 +42,9 @@ class _TextCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 8,
           children: [
-            Text.rich(
-              TextSpan(children: _spans(theme.colorScheme)),
+            HighlightedText(
+              saved.context.text,
+              spans: saved.link.spans,
               style: theme.textTheme.bodyLarge,
             ),
             if (saved.context.translation case final translation?)
@@ -51,28 +53,5 @@ class _TextCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  List<InlineSpan> _spans(ColorScheme colors) {
-    final text = saved.context.text;
-    final highlighted = TextStyle(
-      fontWeight: FontWeight.bold,
-      color: colors.onPrimaryContainer,
-      backgroundColor: colors.primaryContainer,
-    );
-    var end = 0;
-    final spans = <InlineSpan>[];
-    for (final span in saved.link.spans) {
-      spans
-        ..add(TextSpan(text: text.substring(end, span.start)))
-        ..add(
-          TextSpan(
-            text: text.substring(span.start, span.end),
-            style: highlighted,
-          ),
-        );
-      end = span.end;
-    }
-    return spans..add(TextSpan(text: text.substring(end)));
   }
 }
