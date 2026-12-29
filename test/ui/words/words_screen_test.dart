@@ -239,10 +239,38 @@ void main() {
     expect(at(4).dy, greaterThan(at(0).dy));
   });
 
-  testWidgets('an empty library hints at the add button', (tester) async {
-    await openApp(tester, FakeWordRepository());
+  String illustration(WidgetTester tester) =>
+      (tester.widget<Image>(find.byType(Image)).image as AssetImage).assetName;
 
-    expect(find.text('Tap + to add your first word.'), findsOneWidget);
+  for (final brightness in Brightness.values) {
+    testWidgets('an empty library shows the ${brightness.name} illustration', (
+      tester,
+    ) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+      await openApp(tester, FakeWordRepository());
+
+      expect(find.text('No words yet'), findsOneWidget);
+      expect(find.text('Add your first word to start.'), findsOneWidget);
+      expect(find.text('Show all words'), findsNothing);
+      expect(
+        illustration(tester),
+        'assets/images/empty_words_${brightness.name}.png',
+      );
+    });
+  }
+
+  testWidgets('the empty state scrolls in a short window', (tester) async {
+    setWindowSize(tester, const Size(700, 300));
+    await openApp(tester, FakeWordRepository());
+    final line = find.text('Add your first word to start.');
+
+    await tester.ensureVisible(line);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getBottomLeft(line).dy, lessThanOrEqualTo(300));
   });
 
   testWidgets('lists words in order with their previews', (tester) async {

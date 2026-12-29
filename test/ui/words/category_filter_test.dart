@@ -14,6 +14,7 @@ const travel = Category(id: 'travel', name: 'Travel');
 void main() {
   late FakeCategoryRepository categories;
   late FakeWordQueue queue;
+  late FakeWordRepository words;
 
   Future<void> openApp(WidgetTester tester) async {
     categories = FakeCategoryRepository(
@@ -22,10 +23,7 @@ void main() {
         'run-id': {food.id},
       },
     );
-    final words = FakeWordRepository([
-      englishReceive(),
-      russianRun(),
-    ], categories);
+    words = FakeWordRepository([englishReceive(), russianRun()], categories);
     queue = FakeWordQueue(words);
     await tester.pumpWidget(
       LexiconApp(
@@ -141,7 +139,30 @@ void main() {
 
     await choose(tester, 'Travel');
 
-    expect(find.text('No words in this category yet.'), findsOneWidget);
+    expect(find.text('No words yet in the category'), findsOneWidget);
+    expect(find.text('Choose another category or show all.'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('tells that several categories have no words', (tester) async {
+    await openApp(tester);
+    await categories.unassign('run-id', food.id);
+
+    await choose(tester, '🍎 Food');
+    await choose(tester, 'Travel');
+
+    expect(find.text('No words yet in these categories'), findsOneWidget);
+  });
+
+  testWidgets('shows all words from an empty category', (tester) async {
+    await openApp(tester);
+    await choose(tester, 'Travel');
+
+    await tester.tap(find.text('Show all words'));
+    await tester.pumpAndSettle();
+
+    expect(run, findsOneWidget);
+    expect(receive, findsOneWidget);
   });
 
   testWidgets('deleting the chosen category shows all words', (tester) async {
@@ -211,6 +232,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(count('Sport', '0'), findsOneWidget);
+  });
+
+  testWidgets('an empty library stays so when a category is chosen', (
+    tester,
+  ) async {
+    await openApp(tester);
+    await choose(tester, 'Travel');
+
+    await words.delete('run-id');
+    await words.delete('receive-id');
+    await tester.pumpAndSettle();
+
+    expect(find.text('No words yet'), findsOneWidget);
   });
 
   testWidgets('searches categories by name', (tester) async {

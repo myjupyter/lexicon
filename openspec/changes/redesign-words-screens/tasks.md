@@ -11,7 +11,7 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 
 - [x] 2.1 Restyle `WordTile` as a card keeping its content, and lay cards out in lazy rows of N columns; verify widget tests for 1 column at 390, 4 at 1280, and paging
 - [x] 2.2 Make the add button circular; verify the add button tests and a check of its shape
-- [ ] 2.3 Add the three empty states with the illustration and "Show all words"; verify widget tests for each, both themes and a short window (spec `word-library`)
+- [x] 2.3 Add the three empty states with the illustration and "Show all words"; verify widget tests for each, both themes and a short window (spec `word-library`)
 
 ## 3. Chips
 

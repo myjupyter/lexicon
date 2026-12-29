@@ -12,6 +12,7 @@ import '../../word_details/widgets/word_details_screen.dart';
 import '../view_models/words_bloc.dart';
 import 'add_button.dart';
 import 'category_filter_sheet.dart';
+import 'empty_words.dart';
 import 'pause_banner.dart';
 import 'word_list.dart';
 import 'word_search.dart';
@@ -95,6 +96,7 @@ class WordsScreen extends StatelessWidget {
               :final filters,
               :final query,
               :final hasMore,
+              :final totalCount,
               :final pause,
             ) =>
               Column(
@@ -113,9 +115,14 @@ class WordsScreen extends StatelessWidget {
                     child: words.isEmpty && !hasMore
                         ? query.isNotEmpty
                               ? const _NothingFound()
-                              : filters.isEmpty
-                              ? const _EmptyLibrary()
-                              : _EmptyFilter(categoryCount: filters.length)
+                              : totalCount == 0 || filters.isEmpty
+                              ? const EmptyWords.library()
+                              : EmptyWords.categories(
+                                  categoryCount: filters.length,
+                                  onShowAll: () => context
+                                      .read<WordsBloc>()
+                                      .add(const WordsFilterCleared()),
+                                )
                         : WordList(
                             key: ValueKey(query),
                             words: words,
@@ -167,36 +174,6 @@ class _FilterBar extends StatelessWidget {
   }
 }
 
-class _EmptyLibrary extends StatelessWidget {
-  const _EmptyLibrary();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            Icon(
-              Icons.menu_book_outlined,
-              size: 48,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            Text('No words yet', style: theme.textTheme.titleMedium),
-            const Text(
-              'Tap + to add your first word.',
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _NothingFound extends StatelessWidget {
   const _NothingFound();
 
@@ -206,27 +183,6 @@ class _NothingFound extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.all(32),
         child: Text('No matching words', textAlign: TextAlign.center),
-      ),
-    );
-  }
-}
-
-class _EmptyFilter extends StatelessWidget {
-  const _EmptyFilter({required this.categoryCount});
-
-  final int categoryCount;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Text(
-          categoryCount == 1
-              ? 'No words in this category yet.'
-              : 'No words in these categories yet.',
-          textAlign: TextAlign.center,
-        ),
       ),
     );
   }
