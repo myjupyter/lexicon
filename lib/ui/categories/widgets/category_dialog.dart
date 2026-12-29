@@ -123,6 +123,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
                   state is CategoryFormSaving || value.text.trim().isEmpty
                   ? null
                   : _save,
+              style: FilledButton.styleFrom(minimumSize: const Size(88, 48)),
               child: const Text('Save'),
             ),
           ),

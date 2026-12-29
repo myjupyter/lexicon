@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme.dart';
+
 class EmojiTile extends StatelessWidget {
   const EmojiTile({
     super.key,
@@ -35,7 +37,7 @@ class EmojiTile extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(_radius),
             side: isSelected
-                ? BorderSide(color: colors.primary, width: 2)
+                ? BorderSide(color: colors.accentText, width: 2)
                 : BorderSide(color: colors.outline),
           ),
           clipBehavior: Clip.antiAlias,

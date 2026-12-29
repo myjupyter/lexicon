@@ -315,7 +315,7 @@ class _SelectionRow extends StatelessWidget {
         style: Theme.of(context).textTheme.bodyLarge
             ?.copyWith(fontWeight: FontWeight.w800),
       ),
-      secondary: Text('$count', style: Theme.of(context).textTheme.bodyMedium),
+      secondary: _Count(count),
       value: isSelected,
       onChanged: (isSelected) => onChanged(isSelected!),
     );
@@ -348,7 +348,7 @@ class _EditRow extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 4,
         children: [
-          Text('$count', style: Theme.of(context).textTheme.bodyMedium),
+          _Count(count),
           const SizedBox(width: 8),
           IconButton(
             tooltip: 'Edit ${category.name}',
@@ -366,6 +366,23 @@ class _EditRow extends StatelessWidget {
   }
 }
 
+class _Count extends StatelessWidget {
+  const _Count(this.count);
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      '$count',
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
 class _DeleteDialog extends StatelessWidget {
   const _DeleteDialog({required this.name});
 
@@ -373,11 +390,20 @@ class _DeleteDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return AlertDialog(
       backgroundColor: colors.windowSurface,
-      title: Text('Delete “$name”?'),
-      content: const Text('Words in this category will stay in All words.'),
+      title: Text(
+        'Delete “$name”?',
+        style: theme.textTheme.headlineSmall?.copyWith(
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      content: Text(
+        'Words in this category will stay in All words.',
+        style: TextStyle(color: colors.onSurfaceVariant),
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
@@ -387,6 +413,7 @@ class _DeleteDialog extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: colors.error,
             foregroundColor: colors.onError,
+            minimumSize: const Size(88, 48),
           ),
           onPressed: () => Navigator.pop(context, true),
           child: const Text('Delete'),

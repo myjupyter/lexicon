@@ -40,4 +40,4 @@ Each task is at most 2 hours and ends with its own commit and a short message. `
 
 ## 7. Integration
 
-- [ ] 7.1 Run the app on macOS and a phone or emulator and compare every screen of `words-redesign.zip` in both themes; verify by listing any differences left and why
+- [x] 7.1 Run the app on macOS and a phone or emulator and compare every screen of `words-redesign.zip` in both themes; verify by listing any differences left and why
