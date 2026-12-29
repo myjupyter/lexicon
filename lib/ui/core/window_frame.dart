@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'pull_to_close.dart';
-import 'theme.dart';
 import 'window_width.dart';
 
 const _dialogWidth = 560.0;
 const _headerHeight = 48.0;
+const _buttonHeight = 48.0;
 
 Future<T?> showWindow<T>(
   BuildContext context, {
@@ -13,7 +13,7 @@ Future<T?> showWindow<T>(
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  final background = Theme.of(context).colorScheme.windowSurface;
+  final background = Theme.of(context).colorScheme.surfaceContainerLow;
   final barrierLabel = MaterialLocalizations.of(context)
       .modalBarrierDismissLabel;
   return navigator.push<T>(
@@ -23,6 +23,7 @@ Future<T?> showWindow<T>(
             themes: themes,
             builder: (context) => Dialog(
               backgroundColor: background,
+              insetPadding: const EdgeInsets.all(40),
               clipBehavior: Clip.antiAlias,
               child: SizedBox(width: _dialogWidth, child: builder(context)),
             ),
@@ -103,6 +104,27 @@ class WindowFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSheet = _isSheet(context);
+    final theme = Theme.of(context);
+    final buttonText = WidgetStatePropertyAll(
+      theme.textTheme.labelLarge?.copyWith(
+        fontSize: 15,
+        fontWeight: FontWeight.w800,
+      ),
+    );
+    const buttonSize = WidgetStatePropertyAll(Size(64, _buttonHeight));
+    final buttons = ButtonStyle(minimumSize: buttonSize, textStyle: buttonText);
+    return Theme(
+      data: theme.copyWith(
+        filledButtonTheme: FilledButtonThemeData(style: buttons),
+        textButtonTheme: TextButtonThemeData(
+          style: buttons.merge(theme.textButtonTheme.style),
+        ),
+      ),
+      child: _layout(isSheet),
+    );
+  }
+
+  Widget _layout(bool isSheet) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,7 +194,7 @@ class _WindowHeader extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: Theme.of(context).textTheme.titleLarge
-          ?.copyWith(fontWeight: FontWeight.w800),
+          ?.copyWith(fontSize: 20, fontWeight: FontWeight.w800),
     );
     final close = hasClose
         ? IconButton(
@@ -194,7 +216,10 @@ class _WindowHeader extends StatelessWidget {
                         ? null
                         : IconButton(
                             tooltip: 'Back',
-                            icon: const Icon(Icons.arrow_back_ios_new),
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new,
+                              size: 20,
+                            ),
                             onPressed: onBack,
                           ),
                   ),
