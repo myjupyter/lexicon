@@ -55,6 +55,8 @@ All are in `lib/ui/core`.
 
 | Name                                  | Use                                             |
 | ------------------------------------- | ----------------------------------------------- |
+| `ConfirmationDialog`                  | a question with Cancel and a confirm action; `isDestructive` when it deletes |
+| `EmptyState`                          | an empty list or failed screen; `fitsContent` inside a window |
 | `FlatCard`                            | a card; pass `color` on a window background or for a chosen card |
 | `SearchField`                         | a search input                                  |
 | `SectionTitle`                        | heading of a settings group                     |

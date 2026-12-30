@@ -21,7 +21,7 @@ Every task ends with `flutter analyze` and `flutter test` passing, then a commit
 
 - [x] 3.1 Add `ConfirmationDialog` and use it for word deletion, forgetting a word, category deletion and the missing key prompt; verify the dialog tests, including the error color on both deletions
 - [x] 3.2 Add `EmptyState` and use it for the empty word list, nothing found, no categories and the failed gap-fill session; verify with tests for each message and action
-- [ ] 3.3 Add the confirmation dialog and empty state to `docs/design_guide.md`; verify every name in the guide exists in `lib/`
+- [x] 3.3 Add the confirmation dialog and empty state to `docs/design_guide.md`; verify every name in the guide exists in `lib/`
 
 ## 4. One modal helper
 
