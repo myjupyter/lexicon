@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/emoji_catalog.dart';
+import '../../core/empty_state.dart';
 import '../../core/search_field.dart';
-import '../../core/theme.dart';
 import '../view_models/emoji_list_bloc.dart';
 import 'emoji_tile.dart';
 
@@ -50,7 +50,6 @@ class _EmojiDialogState extends State<EmojiDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Dialog(
-      backgroundColor: theme.colorScheme.windowSurface,
       insetPadding: const EdgeInsets.all(24),
       child: SizedBox(
         width: _width,
@@ -61,12 +60,7 @@ class _EmojiDialogState extends State<EmojiDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
             children: [
-              Text(
-                'Choose emoji',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              Text('Choose emoji', style: theme.dialogTheme.titleTextStyle),
               SearchField(
                 controller: _query,
                 hint: 'Search emoji',
@@ -79,7 +73,7 @@ class _EmojiDialogState extends State<EmojiDialog> {
                 child: BlocBuilder<EmojiListBloc, List<String>?>(
                   builder: (context, glyphs) => switch (glyphs) {
                     null => const Center(child: CircularProgressIndicator()),
-                    [] => const Center(child: Text('No emoji found')),
+                    [] => const EmptyState(title: 'No emoji found'),
                     _ => GridView.builder(
                       gridDelegate:
                           const SliverGridDelegateWithMaxCrossAxisExtent(

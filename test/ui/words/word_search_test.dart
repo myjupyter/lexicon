@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
@@ -77,6 +78,7 @@ void main() {
     expect(field, findsOneWidget);
     expect(title, findsNothing);
     expect(back, findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_ios_new), findsOneWidget);
     expect(clear, findsNothing);
     expect(hasKeyboard(tester), isTrue);
   });
@@ -96,6 +98,7 @@ void main() {
     await search(tester, 'zzz');
 
     expect(find.text('No words found'), findsOneWidget);
+    expect(find.byType(EmptyState), findsOneWidget);
     expect(find.text('Try another word or category.'), findsOneWidget);
     expect(find.byType(Image), findsNothing);
   });

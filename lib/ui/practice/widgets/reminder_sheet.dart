@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/practice.dart';
 import '../../core/adaptive_modal.dart';
+import '../../core/bottom_safe_padding.dart';
 import '../../core/section_title.dart';
 import '../view_models/reminder_bloc.dart';
 import 'practice_choices.dart';
@@ -49,9 +50,7 @@ class _ReminderSheet extends StatelessWidget {
         final theme = Theme.of(context);
         final bloc = context.read<ReminderBloc>();
         return SingleChildScrollView(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.paddingOf(context).bottom,
-          ),
+          padding: EdgeInsets.only(bottom: bottomSafePadding(context, 0)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

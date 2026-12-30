@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language.dart';
 import '../../../domain/models/pipeline.dart';
-import '../../core/flat_card.dart';
 import '../../core/run_state_text.dart';
+import '../../core/theme.dart';
 
 class RunStateCard extends StatelessWidget {
   const RunStateCard({
@@ -40,7 +40,7 @@ class RunStateCard extends StatelessWidget {
       liveRegion: true,
       child: Card.filled(
         margin: EdgeInsets.zero,
-        shape: const RoundedRectangleBorder(borderRadius: flatCardRadius),
+        shape: const RoundedRectangleBorder(borderRadius: cardRadius),
         color: _needsUser ? colors.errorContainer : colors.secondaryContainer,
         child: Padding(
           padding: const EdgeInsets.all(16),

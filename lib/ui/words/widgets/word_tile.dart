@@ -5,6 +5,7 @@ import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/models/word_group.dart';
 import '../../../utils/search_key.dart';
+import '../../core/flat_card.dart';
 import '../../core/run_state_text.dart';
 import '../../core/theme.dart';
 
@@ -17,7 +18,6 @@ class WordTile extends StatelessWidget {
   });
 
   static const _previewedSenses = 2;
-  static const _radius = 12.0;
 
   final SavedWord saved;
   final VoidCallback onTap;
@@ -60,10 +60,7 @@ class WordTile extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    return Material(
-      color: theme.colorScheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(_radius),
-      clipBehavior: Clip.antiAlias,
+    return FlatCard(
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -79,10 +76,7 @@ class WordTile extends StatelessWidget {
                       TextSpan(text: '  ${group.transcription}', style: muted),
                   ],
                 ),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: theme.itemTitleStyle,
               ),
               if (preview != null)
                 Text.rich(

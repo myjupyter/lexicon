@@ -1,7 +1,100 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/part_of_speech.dart';
 import '../../../domain/models/practice.dart';
+import '../../core/bottom_safe_padding.dart';
+import '../../core/page_app_bar.dart';
 import '../../core/theme.dart';
+import '../../core/word_labels.dart';
+
+class SessionAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const SessionAppBar({super.key, required this.title, this.position});
+
+  final String title;
+  final (int number, int total)? position;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(pageToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    return PageAppBar(
+      title: title,
+      actions: [
+        if (position case (final number, final total))
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 16),
+            child: Text('$number of $total'),
+          ),
+      ],
+    );
+  }
+}
+
+class PartOfSpeechLabel extends StatelessWidget {
+  const PartOfSpeechLabel(
+    this.partOfSpeech, {
+    super.key,
+    required this.isSecondLook,
+  });
+
+  final PartOfSpeech partOfSpeech;
+  final bool isSecondLook;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      isSecondLook ? '${partOfSpeech.label} · Once more' : partOfSpeech.label,
+      textAlign: TextAlign.center,
+      style: theme.textTheme.labelLarge?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+class AnswerField extends StatelessWidget {
+  const AnswerField({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    required this.onSubmitted,
+    this.errorText,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final VoidCallback onSubmitted;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      focusNode: focusNode,
+      autofocus: true,
+      autocorrect: false,
+      enableSuggestions: false,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) => onSubmitted(),
+      decoration: InputDecoration(labelText: 'Word', errorText: errorText),
+    );
+  }
+}
+
+class SaveError extends StatelessWidget {
+  const SaveError({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'Could not save the answer, try again',
+      textAlign: TextAlign.center,
+      style: TextStyle(color: Theme.of(context).colorScheme.error),
+    );
+  }
+}
 
 class PracticeCardLayout extends StatelessWidget {
   const PracticeCardLayout({super.key, required this.children});
@@ -19,7 +112,7 @@ class PracticeCardLayout extends StatelessWidget {
               16,
               16,
               16,
-              16 + MediaQuery.paddingOf(context).bottom,
+              bottomSafePadding(context),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

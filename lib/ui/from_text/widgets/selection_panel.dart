@@ -1,9 +1,9 @@
-import 'dart:ui';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/use_cases/word_queue.dart';
+import '../../core/drag_to_scroll.dart';
+import '../../core/theme.dart';
 import '../view_models/from_text_bloc.dart';
 
 class SelectionPanel extends StatelessWidget {
@@ -94,7 +94,7 @@ class _NewExpression extends StatelessWidget {
     final bloc = context.read<FromTextBloc>();
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: cardRadius,
         border: Border.all(color: theme.colorScheme.primary, width: 2),
       ),
       child: Padding(
@@ -114,12 +114,7 @@ class _NewExpression extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    Text(
-                      expression,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                    Text(expression, style: theme.strongStyle),
                   ],
                 ),
               ),
@@ -149,12 +144,7 @@ class _Items extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ScrollConfiguration(
-      behavior: ScrollConfiguration.of(context).copyWith(
-        dragDevices: PointerDeviceKind.values.toSet(),
-        scrollbars: false,
-      ),
+    return DragToScroll(
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -164,16 +154,8 @@ class _Items extends StatelessWidget {
             for (final (index, expression) in state.expressions.indexed)
               InputChip(
                 label: Text(expression.text),
-                labelStyle: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
                 padding: const EdgeInsets.all(8),
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                color: const WidgetStatePropertyAll(Colors.transparent),
-                side: BorderSide(color: theme.colorScheme.outline),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
                 deleteIcon: const Icon(Icons.close, size: 18),
                 onDeleted: () => context.read<FromTextBloc>().add(
                   FromTextSelectionRemoved(index),

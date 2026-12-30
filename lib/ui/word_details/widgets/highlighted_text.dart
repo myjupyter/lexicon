@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/source_context.dart';
+import '../../core/theme.dart';
 
 class HighlightedText extends StatefulWidget {
   const HighlightedText(
@@ -22,11 +23,7 @@ class HighlightedText extends StatefulWidget {
 class _HighlightedTextState extends State<HighlightedText> {
   final _textKey = GlobalKey();
 
-  List<InlineSpan> _inlineSpans(Color highlightedColor) {
-    final highlighted = TextStyle(
-      fontWeight: FontWeight.w800,
-      color: highlightedColor,
-    );
+  List<InlineSpan> _inlineSpans(TextStyle highlighted) {
     var end = 0;
     final result = <InlineSpan>[];
     for (final span in widget.spans) {
@@ -45,15 +42,15 @@ class _HighlightedTextState extends State<HighlightedText> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
     return CustomPaint(
       painter: _HighlightPainter(
         textKey: _textKey,
         spans: widget.spans,
-        color: colors.primary,
+        color: theme.colorScheme.primary,
       ),
       child: Text.rich(
-        TextSpan(children: _inlineSpans(colors.onPrimary)),
+        TextSpan(children: _inlineSpans(theme.highlightSpanStyle)),
         key: _textKey,
         style: widget.style,
       ),

@@ -6,7 +6,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/use_cases/context/text_translator.dart';
 import '../../../domain/use_cases/word_queue.dart';
-import '../../core/window_frame.dart';
+import '../../core/adaptive_modal.dart';
 import '../../from_text/view_models/from_text_bloc.dart';
 import '../../from_text/widgets/selection_step.dart';
 import '../../from_text/widgets/text_step.dart';
@@ -30,8 +30,9 @@ class AddWordWindow extends StatefulWidget {
     BuildContext context,
     Language language, {
     AddWordStep step = AddWordStep.word,
-  }) => showWindow<Object>(
+  }) => showAdaptiveModal<Object>(
     context,
+    maxDialogHeight: double.infinity,
     builder: (context) => MultiBlocProvider(
       providers: [
         BlocProvider(

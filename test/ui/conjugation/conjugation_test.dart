@@ -5,10 +5,12 @@ import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/ui/core/page_column.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../testing/chip_look.dart';
 import '../../../testing/fakes.dart';
 import '../../../testing/sample_words.dart';
 
@@ -104,6 +106,21 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
   }
+
+  testWidgets('shows the empty state once the word is gone', (tester) async {
+    await openConjugation(tester, verb('go', details: englishDetails()));
+
+    await words.delete(words.words.single.word.id);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.widgetWithText(
+        EmptyState,
+        'This conjugation is no longer available.',
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('offers conjugation for a verb with forms', (tester) async {
     await openWord(tester, verb('go', details: englishDetails()));
@@ -201,6 +218,8 @@ void main() {
         tester.widget(find.widgetWithText(ChoiceChip, label));
     expect(chip('Simple · Continuous').selected, isTrue);
     expect(chip('Perfect · Continuous').selected, isFalse);
+    expectSharedChipLook(tester, 'Simple · Continuous', selected: true);
+    expectSharedChipLook(tester, 'Perfect · Continuous', selected: false);
     final border = tester.widget<Table>(find.byType(Table)).border!;
     expect(border.verticalInside, BorderSide.none);
     expect(border.top, BorderSide.none);

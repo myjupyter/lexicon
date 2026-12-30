@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
 import 'package:lexicon/ui/core/window_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +20,7 @@ void main() {
       MaterialApp(
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () => showWindow<void>(
+            onPressed: () => showAdaptiveModal<void>(
               context,
               builder: (context) => PopScope(
                 canPop: canPop,

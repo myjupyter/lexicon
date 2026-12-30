@@ -1,8 +1,7 @@
-import 'dart:ui' show PointerDeviceKind;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language_level.dart';
+import '../../core/drag_to_scroll.dart';
 
 class LevelPicker extends StatefulWidget {
   const LevelPicker({super.key, required this.level, required this.onChanged});
@@ -88,37 +87,36 @@ class _LevelPickerState extends State<LevelPicker> {
                   color: colors.secondaryContainer,
                 ),
               ),
-              NotificationListener<ScrollEndNotification>(
-                onNotification: _save,
-                child: ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context).copyWith(
-                    scrollbars: false,
-                    dragDevices: PointerDeviceKind.values.toSet(),
-                  ),
-                  child: ListWheelScrollView(
-                    controller: _wheel,
-                    itemExtent: _itemExtent,
-                    physics: const FixedExtentScrollPhysics(),
-                    overAndUnderCenterOpacity: 0.4,
-                    onSelectedItemChanged: (index) =>
-                        setState(() => _index = index),
-                    children: [
-                      for (final (index, level) in _items.indexed)
-                        Semantics(
-                          button: true,
-                          selected: index == _index,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => _scrollTo(index),
-                            child: Center(
-                              child: Text(
-                                _label(level),
-                                style: theme.textTheme.titleLarge,
+              NotificationListener<ScrollNotification>(
+                onNotification: (_) => true,
+                child: NotificationListener<ScrollEndNotification>(
+                  onNotification: _save,
+                  child: DragToScroll(
+                    child: ListWheelScrollView(
+                      controller: _wheel,
+                      itemExtent: _itemExtent,
+                      physics: const FixedExtentScrollPhysics(),
+                      overAndUnderCenterOpacity: 0.4,
+                      onSelectedItemChanged: (index) =>
+                          setState(() => _index = index),
+                      children: [
+                        for (final (index, level) in _items.indexed)
+                          Semantics(
+                            button: true,
+                            selected: index == _index,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => _scrollTo(index),
+                              child: Center(
+                                child: Text(
+                                  _label(level),
+                                  style: theme.textTheme.titleLarge,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../add_word/view_models/add_word_bloc.dart';
 import '../../add_word/widgets/add_word_window.dart';
+import '../../core/empty_state.dart';
 import '../../core/missing_key_dialog.dart';
 import '../../from_text/view_models/from_text_bloc.dart';
 import '../../languages/widgets/language_drawer.dart';
@@ -63,7 +64,7 @@ class WordsScreen extends StatelessWidget {
   }
 
   Future<void> _offerApiKey(BuildContext context, String savedMessage) async {
-    final shouldOpenSettings = await MissingKeyDialog.show(
+    final shouldOpenSettings = await showMissingKeyDialog(
       context,
       savedMessage: savedMessage,
     );
@@ -120,7 +121,10 @@ class WordsScreen extends StatelessWidget {
                   Expanded(
                     child: words.isEmpty && !hasMore
                         ? query.isNotEmpty
-                              ? const _NothingFound()
+                              ? const EmptyState(
+                                  title: 'No words found',
+                                  message: 'Try another word or category.',
+                                )
                               : totalCount == 0 || filters.isEmpty
                               ? const EmptyWords.library()
                               : matchEvery && filters.length > 1
@@ -161,41 +165,6 @@ class WordsScreen extends StatelessWidget {
                   _openAddWindow(context, step: AddWordStep.fromText),
             ),
           },
-        ),
-      ),
-    );
-  }
-}
-
-class _NothingFound extends StatelessWidget {
-  const _NothingFound();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            Text(
-              'No words found',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            Text(
-              'Try another word or category.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
         ),
       ),
     );

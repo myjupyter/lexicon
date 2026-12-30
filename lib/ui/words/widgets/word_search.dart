@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/search_field.dart';
+import '../../core/theme.dart';
 import '../../core/window_width.dart';
 import '../view_models/words_bloc.dart';
 
@@ -23,7 +24,6 @@ class WordSearch extends StatefulWidget {
 }
 
 class _WordSearchState extends State<WordSearch> {
-  static const _barHeight = 64.0;
   static const _wideFieldWidth = 576.0;
 
   final _query = TextEditingController();
@@ -94,14 +94,14 @@ class _WordSearchState extends State<WordSearch> {
   }
 
   PreferredSizeWidget _searchBar() => AppBar(
-    toolbarHeight: _barHeight,
     automaticallyImplyLeading: false,
+    centerTitle: false,
     title: _field(
       autofocus: _isOpen,
       onTapOutside: _leaveIfEmpty,
       leading: IconButton(
         tooltip: 'Back',
-        icon: const Icon(Icons.arrow_back),
+        icon: const BackButtonIcon(),
         onPressed: _leave,
       ),
     ),
@@ -110,7 +110,7 @@ class _WordSearchState extends State<WordSearch> {
   PreferredSizeWidget _titleBar(bool isWide) {
     if (isWide && widget.isEnabled) return _wideBar();
     return AppBar(
-      toolbarHeight: _barHeight,
+      centerTitle: false,
       title: widget.title,
       actions: [
         if (widget.isEnabled)
@@ -124,11 +124,11 @@ class _WordSearchState extends State<WordSearch> {
   }
 
   PreferredSizeWidget _wideBar() => AppBar(
-    toolbarHeight: _barHeight,
     automaticallyImplyLeading: false,
+    centerTitle: false,
     titleSpacing: 0,
     title: SizedBox(
-      height: _barHeight,
+      height: pageToolbarHeight,
       child: NavigationToolbar(
         middleSpacing: 24,
         leading: Row(

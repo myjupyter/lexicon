@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/conjugation.dart';
 import '../../../domain/models/word_group.dart';
+import '../../core/bottom_safe_padding.dart';
 import '../../core/flat_card.dart';
 import '../../core/page_column.dart';
 import '../../core/theme.dart';
@@ -50,10 +51,7 @@ class _TenseTabsState extends State<TenseTabs> {
     final groups = {for (final tense in tenses) tense.group};
     final selected = _selectedGroups[tab] ?? groups.first;
     return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        top: 12,
-        bottom: 16 + MediaQuery.paddingOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(top: 12, bottom: bottomSafePadding(context)),
       child: PageColumn(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -96,25 +94,12 @@ class _AspectChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     return ChoiceChip(
       label: Text(label),
-      labelStyle: theme.textTheme.labelLarge?.copyWith(
-        color: isSelected ? colors.onPrimary : colors.onSurface,
-        fontWeight: FontWeight.w800,
-      ),
       selected: isSelected,
       onSelected: (_) => onSelected(),
-      selectedColor: colors.primary,
-      backgroundColor: Colors.transparent,
-      checkmarkColor: colors.onPrimary,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-      side: BorderSide(color: isSelected ? colors.primary : colors.outline),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-      ),
     );
   }
 }
@@ -162,13 +147,7 @@ class _TenseTable extends StatelessWidget {
             children: [
               const SizedBox.shrink(),
               for (final tense in tenses)
-                _cell(
-                  tense.name,
-                  theme.textTheme.titleSmall?.copyWith(
-                    color: theme.colorScheme.onSecondaryContainer,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+                _cell(tense.name, theme.tableHeaderStyle),
             ],
           ),
           for (final person in rows)
@@ -206,11 +185,7 @@ class _TenseTable extends StatelessWidget {
       children: [
         Text(
           form.text,
-          style:
-              (_isCompact
-                      ? theme.textTheme.bodyMedium
-                      : theme.textTheme.bodyLarge)
-                  ?.copyWith(fontWeight: FontWeight.w800),
+          style: _isCompact ? theme.compactStrongStyle : theme.strongStyle,
         ),
         if (form.transcription case final transcription?)
           Text(

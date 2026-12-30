@@ -8,6 +8,8 @@ Lexicon is a Flutter app for capturing words in a language the user is learning.
 
 Before adding or changing code in `lib/`, read `docs/arch_guide.md` and follow it.
 
+Before adding or changing UI, read `docs/design_guide.md` and follow it.
+
 ## OpenSpec
 
 Use OpenSpec (`openspec` CLI, `openspec/` folder, OpenSpec skills) **only when the user explicitly asks for it**. Do not start proposals, specs, or apply workflows on your own initiative. Otherwise, work directly on the request.

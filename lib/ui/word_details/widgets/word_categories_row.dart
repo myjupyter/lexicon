@@ -26,10 +26,6 @@ class WordCategoriesRow extends StatelessWidget {
   }
 }
 
-const _shape = RoundedRectangleBorder(
-  borderRadius: BorderRadius.all(Radius.circular(8)),
-);
-
 class _CategoriesButton extends StatelessWidget {
   const _CategoriesButton();
 
@@ -44,7 +40,7 @@ class _CategoriesButton extends StatelessWidget {
         fixedSize: const Size(44, 32),
         minimumSize: const Size(44, 32),
         padding: EdgeInsets.zero,
-        shape: _shape,
+        shape: const RoundedRectangleBorder(borderRadius: controlRadius),
       ),
       iconSize: 20,
       icon: const Icon(Icons.new_label_outlined),
@@ -60,15 +56,8 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Chip(
       label: Text(label),
-      labelStyle: theme.textTheme.labelLarge?.copyWith(
-        fontWeight: FontWeight.w800,
-      ),
-      backgroundColor: Colors.transparent,
-      side: BorderSide(color: theme.colorScheme.outline),
-      shape: _shape,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
   }

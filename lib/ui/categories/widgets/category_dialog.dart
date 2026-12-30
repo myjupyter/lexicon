@@ -65,7 +65,6 @@ class _CategoryDialogState extends State<CategoryDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final border = OutlineInputBorder(borderRadius: BorderRadius.circular(12));
     return BlocConsumer<CategoryFormBloc, CategoryFormState>(
       listener: (context, state) {
         if (state case CategoryFormSaved(:final category)) {
@@ -73,13 +72,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
         }
       },
       builder: (context, state) => AlertDialog(
-        backgroundColor: colors.windowSurface,
-        title: Text(
-          widget.edited == null ? 'New category' : 'Edit category',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+        title: Text(widget.edited == null ? 'New category' : 'Edit category'),
         scrollable: true,
         content: SizedBox(
           width: _contentWidth,
@@ -101,10 +94,6 @@ class _CategoryDialogState extends State<CategoryDialog> {
                 onEditingComplete: () {},
                 onSubmitted: (_) => _save(),
                 decoration: InputDecoration(
-                  border: border,
-                  focusedBorder: border.copyWith(
-                    borderSide: BorderSide(color: colors.accentText, width: 2),
-                  ),
                   errorText: _errorText(state),
                   errorMaxLines: 2,
                 ),

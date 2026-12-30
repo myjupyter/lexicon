@@ -5,6 +5,7 @@ import '../../../domain/models/language.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../core/adaptive_modal.dart';
 import '../../core/language_flag.dart';
+import '../../core/page_app_bar.dart';
 import '../../core/theme.dart';
 import '../view_models/languages_bloc.dart';
 import 'language_level_sheet.dart';
@@ -21,7 +22,7 @@ class MyLanguagesScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final selection = context.watch<LanguagesBloc>().state.selection!;
     return Scaffold(
-      appBar: AppBar(title: const Text('My languages')),
+      appBar: const PageAppBar(title: 'My languages'),
       body: ListView(
         children: [
           for (final language in selection.studied)

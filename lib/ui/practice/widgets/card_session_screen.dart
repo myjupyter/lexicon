@@ -8,7 +8,6 @@ import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/practice/review/reviews.dart';
 import '../../core/adaptive_modal.dart';
-import '../../core/word_labels.dart';
 import '../view_models/card_session_bloc.dart';
 import 'practice_card_parts.dart';
 import 'session_summary_view.dart';
@@ -39,15 +38,12 @@ class CardSessionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CardSessionBloc, CardSessionState>(
       builder: (context, state) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Cards'),
-          actions: [
-            if (state case CardSessionCard(:final number, :final total))
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 16),
-                child: Text('$number of $total'),
-              ),
-          ],
+        appBar: SessionAppBar(
+          title: 'Cards',
+          position: switch (state) {
+            CardSessionCard(:final number, :final total) => (number, total),
+            _ => null,
+          },
         ),
         body: switch (state) {
           CardSessionLoading() => const Center(
@@ -111,14 +107,9 @@ class _CardViewState extends State<_CardView> {
     final question = card.question;
     return PracticeCardLayout(
       children: [
-        Text(
-          card.isSecondLook
-              ? '${question.partOfSpeech.label} · Once more'
-              : question.partOfSpeech.label,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        PartOfSpeechLabel(
+          question.partOfSpeech,
+          isSecondLook: card.isSecondLook,
         ),
         Text(
           question.prompt,
@@ -130,12 +121,7 @@ class _CardViewState extends State<_CardView> {
         else if (card.options == null)
           _field(),
         const Spacer(),
-        if (card.isFailed)
-          Text(
-            'Could not save the answer, try again',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: theme.colorScheme.error),
-          ),
+        if (card.isFailed) const SaveError(),
         if (card.result != null)
           _next
         else if (card.options case final options?)
@@ -146,19 +132,11 @@ class _CardViewState extends State<_CardView> {
     );
   }
 
-  Widget _field() => TextField(
+  Widget _field() => AnswerField(
     controller: _input,
     focusNode: _focus,
-    autofocus: true,
-    autocorrect: false,
-    enableSuggestions: false,
-    textInputAction: TextInputAction.done,
-    onSubmitted: (_) => _check(),
-    decoration: InputDecoration(
-      border: const OutlineInputBorder(),
-      labelText: 'Word',
-      errorText: widget.card.isWrong ? 'Not quite, try again' : null,
-    ),
+    onSubmitted: _check,
+    errorText: widget.card.isWrong ? 'Not quite, try again' : null,
   );
 
   List<Widget> _typingActions() {

@@ -36,11 +36,6 @@ extension AccentText on ColorScheme {
       brightness == Brightness.dark ? DarkBrandColors.accentText : primary;
 }
 
-extension WindowSurface on ColorScheme {
-  Color get windowSurface =>
-      brightness == Brightness.dark ? surfaceContainerLow : surface;
-}
-
 extension MarkedWord on ColorScheme {
   Color get markedWord => brightness == Brightness.dark
       ? DarkBrandColors.markedWord
@@ -59,6 +54,10 @@ extension SearchHighlight on ColorScheme {
 
 const pageToolbarHeight = 64.0;
 
+const controlRadius = BorderRadius.all(Radius.circular(8));
+const fieldRadius = BorderRadius.all(Radius.circular(12));
+const cardRadius = BorderRadius.all(Radius.circular(16));
+
 const _tabLabelStyle = TextStyle(
   fontFamily: fontFamily,
   fontSize: 14,
@@ -76,13 +75,49 @@ extension HeadwordStyle on ThemeData {
     fontWeight: FontWeight.w800,
   );
 
-  TextStyle? get variantTitleStyle => textTheme.titleMedium?.copyWith(
+  TextStyle? get itemTitleStyle => textTheme.titleMedium?.copyWith(
     fontSize: 17,
     fontWeight: FontWeight.w800,
   );
 
-  TextStyle? get barTitleStyle =>
+  TextStyle? get panelTitleStyle =>
       textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w800);
+
+  TextStyle? get switcherTitleStyle =>
+      textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800);
+
+  TextStyle? get strongStyle =>
+      textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w800);
+
+  TextStyle? get compactStrongStyle =>
+      textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800);
+
+  TextStyle? get tappableWordStyle =>
+      textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700);
+
+  TextStyle? get buttonLabelStyle =>
+      textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800);
+
+  TextStyle? get captionStyle => textTheme.labelMedium?.copyWith(
+    color: colorScheme.accentText,
+    fontWeight: FontWeight.w800,
+  );
+
+  TextStyle? get badgeStyle => textTheme.labelSmall?.copyWith(
+    color: colorScheme.onSurfaceVariant,
+    fontWeight: FontWeight.w800,
+  );
+
+  TextStyle? get tableHeaderStyle => textTheme.titleSmall?.copyWith(
+    color: colorScheme.onSecondaryContainer,
+    fontWeight: FontWeight.w800,
+  );
+
+  TextStyle get highlightSpanStyle =>
+      TextStyle(color: colorScheme.onPrimary, fontWeight: FontWeight.w800);
+
+  TextStyle get answerSpanStyle =>
+      TextStyle(color: colorScheme.accentText, fontWeight: FontWeight.bold);
 }
 
 extension TranslationStyle on ThemeData {
@@ -106,6 +141,7 @@ ThemeData appTheme(Brightness brightness) {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(foregroundColor: colors.accentText),
     ),
+    chipTheme: _chipTheme(colors),
     tabBarTheme: TabBarThemeData(
       labelColor: colors.accentText,
       unselectedLabelColor: colors.onSurfaceVariant,
@@ -117,7 +153,18 @@ ThemeData appTheme(Brightness brightness) {
       labelStyle: _tabLabelStyle,
       unselectedLabelStyle: _tabLabelStyle,
     ),
+    appBarTheme: _appBarTheme(colors),
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) =>
+          const Icon(Icons.arrow_back_ios_new, size: 20),
+    ),
+    dialogTheme: _dialogTheme(colors),
     inputDecorationTheme: InputDecorationThemeData(
+      border: const OutlineInputBorder(borderRadius: fieldRadius),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: fieldRadius,
+        borderSide: BorderSide(color: colors.accentText, width: 2),
+      ),
       floatingLabelStyle: WidgetStateTextStyle.resolveWith(
         (states) => TextStyle(
           color: states.contains(WidgetState.error)
@@ -126,6 +173,56 @@ ThemeData appTheme(Brightness brightness) {
               ? colors.accentText
               : colors.onSurfaceVariant,
         ),
+      ),
+    ),
+  );
+}
+
+AppBarThemeData _appBarTheme(ColorScheme colors) => AppBarThemeData(
+  toolbarHeight: pageToolbarHeight,
+  centerTitle: true,
+  titleTextStyle: TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w800,
+    height: 1.27,
+    color: colors.onSurface,
+  ),
+);
+
+DialogThemeData _dialogTheme(ColorScheme colors) => DialogThemeData(
+  backgroundColor: colors.surfaceContainerLow,
+  titleTextStyle: TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 24,
+    fontWeight: FontWeight.w800,
+    height: 1.33,
+    color: colors.onSurface,
+  ),
+);
+
+ChipThemeData _chipTheme(ColorScheme colors) {
+  Color whenSelected(Set<WidgetState> states, Color selected, Color other) =>
+      states.contains(WidgetState.selected) ? selected : other;
+  return ChipThemeData(
+    color: WidgetStateProperty.resolveWith(
+      (states) => whenSelected(states, colors.primary, Colors.transparent),
+    ),
+    side: WidgetStateBorderSide.resolveWith(
+      (states) => BorderSide(
+        color: whenSelected(states, colors.primary, colors.outline),
+      ),
+    ),
+    shape: const RoundedRectangleBorder(borderRadius: controlRadius),
+    checkmarkColor: colors.onPrimary,
+    labelStyle: TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 14,
+      fontWeight: FontWeight.w800,
+      letterSpacing: 0.1,
+      height: 1.43,
+      color: WidgetStateColor.resolveWith(
+        (states) => whenSelected(states, colors.onPrimary, colors.onSurface),
       ),
     ),
   );

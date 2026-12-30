@@ -18,7 +18,6 @@ class EmojiTile extends StatelessWidget {
   }) : child = Text(glyph, style: const TextStyle(fontSize: 22));
 
   static const size = 44.0;
-  static const _radius = 12.0;
 
   final Widget child;
   final VoidCallback onTap;
@@ -35,7 +34,7 @@ class EmojiTile extends StatelessWidget {
         child: Material(
           color: isSelected ? colors.surfaceContainerHigh : Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_radius),
+            borderRadius: fieldRadius,
             side: isSelected
                 ? BorderSide(color: colors.accentText, width: 2)
                 : BorderSide(color: colors.outline),

@@ -11,8 +11,9 @@ import '../../../domain/models/word_group.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../conjugation/widgets/conjugation_screen.dart';
-import '../../core/chevron_back_button.dart';
-import '../../core/flat_card.dart';
+import '../../core/bottom_safe_padding.dart';
+import '../../core/confirmation_dialog.dart';
+import '../../core/empty_state.dart';
 import '../../core/page_column.dart';
 import '../../core/run_state_text.dart';
 import '../../core/theme.dart';
@@ -68,11 +69,14 @@ class WordDetailsScreen extends StatelessWidget {
 
   Future<void> _confirmDeletion(BuildContext context, String lemma) async {
     final bloc = context.read<WordDetailsBloc>();
-    final isConfirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => _DeleteDialog(lemma: lemma),
+    final isConfirmed = await ConfirmationDialog.show(
+      context,
+      title: 'Delete “$lemma”?',
+      message: 'The word will be removed with all its meanings.',
+      confirmLabel: 'Delete',
+      isDestructive: true,
     );
-    if ((isConfirmed ?? false) && !bloc.isClosed) {
+    if (isConfirmed && !bloc.isClosed) {
       bloc.add(const WordDeletionConfirmed());
     }
   }
@@ -80,11 +84,13 @@ class WordDetailsScreen extends StatelessWidget {
   Future<void> _confirmForgetting(BuildContext context, String lemma) async {
     final bloc = context.read<WordPracticeBloc>();
     final messenger = ScaffoldMessenger.of(context);
-    final isConfirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => _ForgetDialog(lemma: lemma),
+    final isConfirmed = await ConfirmationDialog.show(
+      context,
+      title: 'Forgot “$lemma”?',
+      message: 'Practice of this word will start again from zero.',
+      confirmLabel: 'Start again',
     );
-    if ((isConfirmed ?? false) && !bloc.isClosed) {
+    if (isConfirmed && !bloc.isClosed) {
       bloc.add(const WordForgetConfirmed());
       messenger.showSnackBar(
         SnackBar(content: Text('“$lemma” will be practised from zero.')),
@@ -185,9 +191,6 @@ class _WordPageState extends State<_WordPage> {
     final state = widget.state;
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: pageToolbarHeight,
-        leading: const ChevronBackButton(),
-        centerTitle: true,
         scrolledUnderElevation: 0,
         backgroundColor: _isHeadwordHidden
             ? theme.colorScheme.secondaryContainer
@@ -195,7 +198,6 @@ class _WordPageState extends State<_WordPage> {
         title: switch (state) {
           WordDetailsLoaded(:final saved) when _isHeadwordHidden => Text(
             saved.word.headword,
-            style: theme.barTitleStyle,
           ),
           _ => null,
         },
@@ -205,8 +207,8 @@ class _WordPageState extends State<_WordPage> {
         WordDetailsLoading() => const Center(
           child: CircularProgressIndicator(),
         ),
-        WordDetailsMissing() => const Center(
-          child: Text('This word is no longer saved.'),
+        WordDetailsMissing() => const EmptyState(
+          title: 'This word is no longer saved.',
         ),
         WordDetailsDeleted() ||
         WordDetailsReplaced() => const SizedBox.shrink(),
@@ -247,7 +249,7 @@ class _WordMenu extends StatelessWidget {
       position: PopupMenuPosition.under,
       constraints: const BoxConstraints(minWidth: 200),
       color: colors.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: flatCardRadius),
+      shape: const RoundedRectangleBorder(borderRadius: cardRadius),
       onSelected: (action) => switch (action) {
         _WordAction.forget => onForget(),
         _WordAction.delete => onDelete(),
@@ -317,9 +319,7 @@ class _WordCard extends StatelessWidget {
     final word = saved.word;
     final texts = context.watch<WordTextsBloc>().state;
     return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        bottom: 16 + MediaQuery.paddingOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: bottomSafePadding(context)),
       child: PageColumn(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -379,80 +379,6 @@ class _WordCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _ForgetDialog extends StatelessWidget {
-  const _ForgetDialog({required this.lemma});
-
-  final String lemma;
-
-  @override
-  Widget build(BuildContext context) {
-    return _ConfirmationDialog(
-      title: 'Forgot “$lemma”?',
-      message: 'Practice of this word will start again from zero.',
-      confirmLabel: 'Start again',
-    );
-  }
-}
-
-class _DeleteDialog extends StatelessWidget {
-  const _DeleteDialog({required this.lemma});
-
-  final String lemma;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return _ConfirmationDialog(
-      title: 'Delete “$lemma”?',
-      message: 'The word will be removed with all its meanings.',
-      confirmLabel: 'Delete',
-      confirmStyle: FilledButton.styleFrom(
-        backgroundColor: colors.error,
-        foregroundColor: colors.onError,
-      ),
-    );
-  }
-}
-
-class _ConfirmationDialog extends StatelessWidget {
-  const _ConfirmationDialog({
-    required this.title,
-    required this.message,
-    required this.confirmLabel,
-    this.confirmStyle,
-  });
-
-  final String title;
-  final String message;
-  final String confirmLabel;
-  final ButtonStyle? confirmStyle;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return AlertDialog(
-      insetPadding: const EdgeInsets.all(24),
-      backgroundColor: theme.colorScheme.surfaceContainerLow,
-      title: Text(title),
-      titleTextStyle: theme.textTheme.headlineSmall?.copyWith(
-        fontWeight: FontWeight.w800,
-      ),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          style: confirmStyle,
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(confirmLabel),
-        ),
-      ],
     );
   }
 }

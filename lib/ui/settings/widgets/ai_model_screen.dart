@@ -5,6 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/models/language_model.dart';
 import '../../../domain/models/pipeline.dart';
+import '../../core/bottom_safe_padding.dart';
+import '../../core/page_app_bar.dart';
 import '../../core/run_state_text.dart';
 import '../../core/section_title.dart';
 import '../../core/theme.dart';
@@ -27,14 +29,12 @@ class AiModelScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('AI model')),
+      appBar: const PageAppBar(title: 'AI model'),
       body: BlocBuilder<AiModelBloc, AiModelState>(
         builder: (context, state) => state.isLoading
             ? const Center(child: CircularProgressIndicator())
             : ListView(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.paddingOf(context).bottom,
-                ),
+                padding: EdgeInsets.only(bottom: bottomSafePadding(context, 0)),
                 children: [
                   const SectionTitle('Provider'),
                   const ListTile(

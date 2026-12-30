@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/language_profile.dart';
+import '../../core/adaptive_modal.dart';
 import '../../core/language_flag.dart';
 import '../../core/theme.dart';
 import '../../core/window_width.dart';
@@ -44,11 +45,9 @@ class _Switcher extends StatelessWidget {
 
   Future<void> _openSheet(BuildContext context) async {
     final counts = context.read<WordCountsBloc>();
-    final picked = await showModalBottomSheet<Language>(
-      context: context,
+    final picked = await showAdaptiveModal<Language>(
+      context,
       showDragHandle: true,
-      isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.windowSurface,
       builder: (_) => BlocProvider.value(
         value: counts,
         child: _LanguageSheet(studied: studied, active: active),
@@ -65,7 +64,7 @@ class _Switcher extends StatelessWidget {
     return MenuAnchor(
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(
-          Theme.of(context).colorScheme.windowSurface,
+          Theme.of(context).colorScheme.surfaceContainerLow,
         ),
         padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
       ),
@@ -101,7 +100,7 @@ class _Title extends StatelessWidget {
     return Tooltip(
       message: 'Change language',
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: fieldRadius,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
@@ -114,9 +113,7 @@ class _Title extends StatelessWidget {
                 child: Text(
                   profileFor(active).endonym,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: theme.switcherTitleStyle,
                 ),
               ),
               const Icon(Icons.keyboard_arrow_down),
@@ -146,11 +143,7 @@ class _LanguageSheet extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(
-                'Language',
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
+              child: Text('Language', style: Theme.of(context).panelTitleStyle),
             ),
             for (final language in studied)
               _LanguageTile(
@@ -192,10 +185,7 @@ class _LanguageTile extends StatelessWidget {
         Expanded(
           child: Text(
             profileFor(language).endonym,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: colors.onSurface,
-            ),
+            style: theme.strongStyle?.copyWith(color: colors.onSurface),
           ),
         ),
         if (count != null)
@@ -220,7 +210,7 @@ class _LanguageTile extends StatelessWidget {
         EdgeInsets.symmetric(horizontal: 16),
       ),
       shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        RoundedRectangleBorder(borderRadius: cardRadius),
       ),
     );
     return closesMenu

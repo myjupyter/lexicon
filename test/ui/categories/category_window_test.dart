@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/data/repositories/category_repository.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/emoji_catalog.dart';
@@ -74,6 +75,19 @@ void main() {
 
     expect(find.byType(Dialog), findsOneWidget);
     expect(find.byType(BottomSheet), findsNothing);
+  });
+
+  testWidgets('has tall extra bold window buttons', (tester) async {
+    await open(tester, twoCategories());
+
+    final button = find.widgetWithText(FilledButton, 'New category');
+    final label = find.descendant(of: button, matching: find.byType(RichText));
+
+    expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+    expect(
+      tester.widget<RichText>(label).text.style!.fontWeight,
+      FontWeight.w800,
+    );
   });
 
   testWidgets('lists categories with their word counts', (tester) async {
@@ -170,6 +184,7 @@ void main() {
     await tester.enterText(search, 'sport');
     await tester.pumpAndSettle();
     expect(find.text('No categories found'), findsOneWidget);
+    expect(find.byType(EmptyState), findsOneWidget);
 
     await tester.tap(find.text('+ Create “sport”'));
     await tester.pumpAndSettle();
@@ -184,6 +199,7 @@ void main() {
   testWidgets('offers a new category when there are none', (tester) async {
     await open(tester, FakeCategoryRepository());
     expect(find.text('No categories yet'), findsOneWidget);
+    expect(find.byType(EmptyState), findsOneWidget);
     expect(search, findsNothing);
 
     await tester.tap(find.text('New category'));
@@ -362,6 +378,21 @@ void main() {
 
     expect(categories.categories, [travel]);
     expect(find.text('🍎 Food'), findsNothing);
+  });
+
+  testWidgets('shows deletion in the error color', (tester) async {
+    await edit(tester, twoCategories());
+    await tapAndSettle(tester, find.byTooltip('Delete Food'));
+
+    final delete = find.widgetWithText(FilledButton, 'Delete');
+    final colors = Theme.of(tester.element(delete)).colorScheme;
+
+    expect(
+      tester.widget<FilledButton>(delete).style?.backgroundColor?.resolve({}),
+      colors.error,
+    );
+    final label = find.descendant(of: delete, matching: find.byType(RichText));
+    expect(tester.widget<RichText>(label).text.style!.fontSize, 14);
   });
 
   testWidgets('cancelling deletion changes nothing', (tester) async {

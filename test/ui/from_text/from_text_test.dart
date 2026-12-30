@@ -11,12 +11,14 @@ import 'package:lexicon/domain/models/text_draft.dart';
 import 'package:lexicon/domain/use_cases/context/text_translator.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/add_word/widgets/add_word_window.dart';
+import 'package:lexicon/ui/core/theme.dart';
 import 'package:lexicon/ui/from_text/view_models/from_text_bloc.dart';
 import 'package:lexicon/ui/from_text/widgets/selectable_words.dart';
 import 'package:lexicon/ui/from_text/widgets/selection_panel.dart';
 import 'package:lexicon/ui/from_text/widgets/selection_step.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../testing/chip_look.dart';
 import '../../../testing/fakes.dart';
 import '../../../testing/window.dart';
 
@@ -446,6 +448,7 @@ void main() {
             RepositoryProvider<SettingsRepository>.value(value: fakeSettings()),
           ],
           child: MaterialApp(
+            theme: appTheme(Brightness.light),
             home: Builder(
               builder: (context) => TextButton(
                 onPressed: () async => result = await AddWordWindow.show(
@@ -541,6 +544,7 @@ void main() {
       await addItem(tester, ['up']);
 
       expect(find.widgetWithText(InputChip, 'up'), findsOneWidget);
+      expectSharedChipLook(tester, 'up', within: InputChip, selected: false);
     });
 
     testWidgets('scrolls the longest text above the panel', (tester) async {

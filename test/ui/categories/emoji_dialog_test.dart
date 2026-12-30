@@ -6,6 +6,7 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/ui/categories/widgets/category_dialog.dart';
 import 'package:lexicon/ui/categories/widgets/emoji_dialog.dart';
 import 'package:lexicon/ui/categories/widgets/emoji_tile.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -93,6 +94,18 @@ void main() {
       expect(inChooser(find.byType(EmojiTile)), findsOneWidget);
     });
   }
+
+  testWidgets('shows the empty state when nothing matches', (tester) async {
+    await openChooser(tester);
+
+    await tester.enterText(inChooser(find.byType(TextField)), 'zzz');
+    await tester.pumpAndSettle();
+
+    expect(
+      inChooser(find.widgetWithText(EmptyState, 'No emoji found')),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('marks the current choice', (tester) async {
     await openChooser(tester, name: 'travel');

@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
@@ -281,6 +282,7 @@ void main() {
       await openApp(tester, FakeWordRepository());
 
       expect(find.text('No words yet'), findsOneWidget);
+      expect(find.byType(EmptyState), findsOneWidget);
       expect(find.text('Add your first word to start.'), findsOneWidget);
       expect(find.text('Show all words'), findsNothing);
       expect(

@@ -8,6 +8,9 @@ import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/practice/reminders.dart';
 import '../../core/adaptive_grid.dart';
+import '../../core/bottom_safe_padding.dart';
+import '../../core/flat_card.dart';
+import '../../core/page_app_bar.dart';
 import '../view_models/check_learned_bloc.dart';
 import '../view_models/practice_bloc.dart';
 import '../view_models/reminder_bloc.dart';
@@ -52,8 +55,8 @@ class PracticeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Practice'),
+      appBar: PageAppBar(
+        title: 'Practice',
         actions: [
           const CheckLearnedButton(),
           if (context.read<Reminders>().isSupported) const ReminderButton(),
@@ -68,7 +71,7 @@ class PracticeScreen extends StatelessWidget {
               16,
               16,
               16,
-              16 + MediaQuery.paddingOf(context).bottom,
+              bottomSafePadding(context),
             ),
             child: AdaptiveGrid(
               children: [
@@ -99,7 +102,7 @@ class _ExerciseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final answered = min(status.answered, status.size);
-    return Card(
+    return FlatCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

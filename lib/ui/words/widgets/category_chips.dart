@@ -1,9 +1,8 @@
-import 'dart:ui';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/category.dart';
+import '../../core/drag_to_scroll.dart';
 import '../../core/theme.dart';
 import '../../core/window_width.dart';
 import '../view_models/words_bloc.dart';
@@ -130,11 +129,7 @@ class _ChipStripState extends State<_ChipStrip> {
       children: [
         SizedBox(
           width: double.infinity,
-          child: ScrollConfiguration(
-            behavior: ScrollConfiguration.of(context).copyWith(
-              dragDevices: PointerDeviceKind.values.toSet(),
-              scrollbars: false,
-            ),
+          child: DragToScroll(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: EdgeInsetsDirectional.only(
@@ -181,7 +176,6 @@ class _CategoriesButton extends StatelessWidget {
         color: WidgetStatePropertyAll(colors.surfaceContainerHigh),
         padding: EdgeInsets.zero,
         labelPadding: const EdgeInsets.symmetric(horizontal: _sidePadding),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         side: BorderSide(color: colors.surfaceContainerHigh),
       ),
     );
@@ -237,24 +231,12 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
       onSelected: (_) => onTap(),
       showCheckmark: false,
-      color: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? colors.primary
-            : colors.surface,
-      ),
-      labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-        color: isSelected ? colors.onPrimary : colors.onSurface,
-        fontWeight: FontWeight.w700,
-      ),
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      side: BorderSide(color: isSelected ? colors.primary : colors.outline),
     );
   }
 }

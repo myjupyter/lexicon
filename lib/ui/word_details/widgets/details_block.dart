@@ -35,7 +35,7 @@ class DetailsBlock extends StatelessWidget {
             margin: EdgeInsets.zero,
             color: theme.colorScheme.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: flatCardRadius,
+              borderRadius: cardRadius,
               side: BorderSide(color: theme.colorScheme.outline),
             ),
             child: Padding(
@@ -88,13 +88,7 @@ class _FormsTable extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                value.text,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              Text(value.text, style: theme.itemTitleStyle),
             ],
           ),
       ],
@@ -121,20 +115,8 @@ class _FormCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.accentText,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  form.text,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+                Text(label, style: theme.captionStyle),
+                Text(form.text, style: theme.itemTitleStyle),
                 if (form.transcription case final transcription?)
                   Text(
                     transcription,

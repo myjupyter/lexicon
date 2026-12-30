@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/language.dart';
+import '../../core/flat_card.dart';
 import '../../core/language_flag.dart';
 import '../../core/lexicon_logo.dart';
+import '../../core/page_app_bar.dart';
 import '../../core/theme.dart';
 import '../view_models/languages_bloc.dart';
 
@@ -46,8 +48,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isAdding ? 'Add language' : 'Languages you study'),
+      appBar: PageAppBar(
+        title: _isAdding ? 'Add language' : 'Languages you study',
       ),
       body: Column(
         children: [
@@ -104,9 +106,7 @@ class _LanguageCard extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isChosen,
-      child: Card.outlined(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
+      child: FlatCard(
         color: isChosen ? theme.colorScheme.secondaryContainer : null,
         child: InkWell(
           onTap: onTap,
