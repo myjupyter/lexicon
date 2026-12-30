@@ -33,4 +33,4 @@ Every task ends with `flutter analyze` and `flutter test` passing, then a commit
 
 ## 5. Integration check
 
-- [ ] 5.1 Run the app on a phone simulator and macOS, in light and dark, and open every screen, sheet and dialog; verify against `specs/design-system/spec.md` and fix what differs
+- [x] 5.1 Run the app on a phone simulator and macOS, in light and dark, and open every screen, sheet and dialog; verify against `specs/design-system/spec.md` and fix what differs
