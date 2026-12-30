@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/language.dart';
+import '../../core/confirmation_dialog.dart';
 import '../../core/pull_to_close.dart';
 import '../../core/search_field.dart';
 import '../../core/theme.dart';
@@ -115,11 +116,14 @@ class _CategoryWindowState extends State<CategoryWindow> {
 
   Future<void> _delete(Category category) async {
     final bloc = context.read<CategoriesBloc>();
-    final isConfirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => _DeleteDialog(name: category.name),
+    final isConfirmed = await ConfirmationDialog.show(
+      context,
+      title: 'Delete “${category.name}”?',
+      message: 'Words in this category will stay in All words.',
+      confirmLabel: 'Delete',
+      isDestructive: true,
     );
-    if ((isConfirmed ?? false) && !bloc.isClosed) {
+    if (isConfirmed && !bloc.isClosed) {
       bloc.add(CategoryDeletionConfirmed(category.id));
     }
   }
@@ -386,37 +390,6 @@ class _Count extends StatelessWidget {
       style: theme.textTheme.bodyMedium?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
       ),
-    );
-  }
-}
-
-class _DeleteDialog extends StatelessWidget {
-  const _DeleteDialog({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return AlertDialog(
-      title: Text('Delete “$name”?'),
-      content: const Text('Words in this category will stay in All words.'),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: colors.error,
-            foregroundColor: colors.onError,
-            minimumSize: const Size(88, 48),
-          ),
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Delete'),
-        ),
-      ],
     );
   }
 }

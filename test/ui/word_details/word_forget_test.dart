@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
 import '../../../testing/sample_words.dart';
@@ -57,6 +58,8 @@ void main() {
     await tester.tap(find.text('I forgot this word'));
     await tester.pumpAndSettle();
     expect(repository.progress[key]!.halfPoints, 10);
+    final confirm = find.widgetWithText(FilledButton, 'Start again');
+    expect(tester.widget<FilledButton>(confirm).style, isNull);
     await tester.tap(find.text('Start again'));
     await tester.pumpAndSettle();
 

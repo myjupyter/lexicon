@@ -64,7 +64,7 @@ class WordsScreen extends StatelessWidget {
   }
 
   Future<void> _offerApiKey(BuildContext context, String savedMessage) async {
-    final shouldOpenSettings = await MissingKeyDialog.show(
+    final shouldOpenSettings = await showMissingKeyDialog(
       context,
       savedMessage: savedMessage,
     );

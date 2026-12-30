@@ -364,6 +364,19 @@ void main() {
     expect(find.text('🍎 Food'), findsNothing);
   });
 
+  testWidgets('shows deletion in the error color', (tester) async {
+    await edit(tester, twoCategories());
+    await tapAndSettle(tester, find.byTooltip('Delete Food'));
+
+    final delete = find.widgetWithText(FilledButton, 'Delete');
+    final colors = Theme.of(tester.element(delete)).colorScheme;
+
+    expect(
+      tester.widget<FilledButton>(delete).style?.backgroundColor?.resolve({}),
+      colors.error,
+    );
+  });
+
   testWidgets('cancelling deletion changes nothing', (tester) async {
     final categories = await answerDeletion(tester, 'Cancel');
 

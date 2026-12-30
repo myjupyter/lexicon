@@ -12,6 +12,7 @@ import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../conjugation/widgets/conjugation_screen.dart';
 import '../../core/bottom_safe_padding.dart';
+import '../../core/confirmation_dialog.dart';
 import '../../core/page_column.dart';
 import '../../core/run_state_text.dart';
 import '../../core/theme.dart';
@@ -67,11 +68,14 @@ class WordDetailsScreen extends StatelessWidget {
 
   Future<void> _confirmDeletion(BuildContext context, String lemma) async {
     final bloc = context.read<WordDetailsBloc>();
-    final isConfirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => _DeleteDialog(lemma: lemma),
+    final isConfirmed = await ConfirmationDialog.show(
+      context,
+      title: 'Delete “$lemma”?',
+      message: 'The word will be removed with all its meanings.',
+      confirmLabel: 'Delete',
+      isDestructive: true,
     );
-    if ((isConfirmed ?? false) && !bloc.isClosed) {
+    if (isConfirmed && !bloc.isClosed) {
       bloc.add(const WordDeletionConfirmed());
     }
   }
@@ -79,11 +83,13 @@ class WordDetailsScreen extends StatelessWidget {
   Future<void> _confirmForgetting(BuildContext context, String lemma) async {
     final bloc = context.read<WordPracticeBloc>();
     final messenger = ScaffoldMessenger.of(context);
-    final isConfirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => _ForgetDialog(lemma: lemma),
+    final isConfirmed = await ConfirmationDialog.show(
+      context,
+      title: 'Forgot “$lemma”?',
+      message: 'Practice of this word will start again from zero.',
+      confirmLabel: 'Start again',
     );
-    if ((isConfirmed ?? false) && !bloc.isClosed) {
+    if (isConfirmed && !bloc.isClosed) {
       bloc.add(const WordForgetConfirmed());
       messenger.showSnackBar(
         SnackBar(content: Text('“$lemma” will be practised from zero.')),
@@ -372,75 +378,6 @@ class _WordCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _ForgetDialog extends StatelessWidget {
-  const _ForgetDialog({required this.lemma});
-
-  final String lemma;
-
-  @override
-  Widget build(BuildContext context) {
-    return _ConfirmationDialog(
-      title: 'Forgot “$lemma”?',
-      message: 'Practice of this word will start again from zero.',
-      confirmLabel: 'Start again',
-    );
-  }
-}
-
-class _DeleteDialog extends StatelessWidget {
-  const _DeleteDialog({required this.lemma});
-
-  final String lemma;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return _ConfirmationDialog(
-      title: 'Delete “$lemma”?',
-      message: 'The word will be removed with all its meanings.',
-      confirmLabel: 'Delete',
-      confirmStyle: FilledButton.styleFrom(
-        backgroundColor: colors.error,
-        foregroundColor: colors.onError,
-      ),
-    );
-  }
-}
-
-class _ConfirmationDialog extends StatelessWidget {
-  const _ConfirmationDialog({
-    required this.title,
-    required this.message,
-    required this.confirmLabel,
-    this.confirmStyle,
-  });
-
-  final String title;
-  final String message;
-  final String confirmLabel;
-  final ButtonStyle? confirmStyle;
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      insetPadding: const EdgeInsets.all(24),
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          style: confirmStyle,
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(confirmLabel),
-        ),
-      ],
     );
   }
 }
