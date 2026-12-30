@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/language.dart';
+import '../../core/flat_card.dart';
 import '../../core/language_flag.dart';
 import '../../core/lexicon_logo.dart';
 import '../../core/page_app_bar.dart';
@@ -105,9 +106,7 @@ class _LanguageCard extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isChosen,
-      child: Card.outlined(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
+      child: FlatCard(
         color: isChosen ? theme.colorScheme.secondaryContainer : null,
         child: InkWell(
           onTap: onTap,

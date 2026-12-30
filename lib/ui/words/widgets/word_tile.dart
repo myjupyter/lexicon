@@ -5,6 +5,7 @@ import '../../../domain/models/pipeline.dart';
 import '../../../domain/models/word.dart';
 import '../../../domain/models/word_group.dart';
 import '../../../utils/search_key.dart';
+import '../../core/flat_card.dart';
 import '../../core/run_state_text.dart';
 import '../../core/theme.dart';
 
@@ -59,10 +60,7 @@ class WordTile extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    return Material(
-      color: theme.colorScheme.surfaceContainerLow,
-      borderRadius: fieldRadius,
-      clipBehavior: Clip.antiAlias,
+    return FlatCard(
       child: InkWell(
         onTap: onTap,
         child: Padding(

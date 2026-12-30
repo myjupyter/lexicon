@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_selection.dart';
+import 'package:lexicon/ui/core/flat_card.dart';
 import 'package:lexicon/ui/core/language_flag.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/words/widgets/add_button.dart';
@@ -54,6 +55,20 @@ void main() {
     await tester.pump();
 
     expect(continueButton(tester).onPressed, isNull);
+  });
+
+  testWidgets('marks a chosen language card', (tester) async {
+    await openApp(tester);
+    Color? colorOf(String name) =>
+        tester.widget<FlatCard>(find.widgetWithText(FlatCard, name)).color;
+
+    await tester.tap(find.text('English'));
+    await tester.pump();
+    final colors = Theme.of(tester.element(find.text('English'))).colorScheme;
+
+    expect(colorOf('English'), colors.secondaryContainer);
+    expect(colorOf('Français'), isNull);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
   });
 
   testWidgets('selects both languages and does not ask again', (tester) async {

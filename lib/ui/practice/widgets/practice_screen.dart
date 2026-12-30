@@ -9,6 +9,7 @@ import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/practice/reminders.dart';
 import '../../core/adaptive_grid.dart';
 import '../../core/bottom_safe_padding.dart';
+import '../../core/flat_card.dart';
 import '../../core/page_app_bar.dart';
 import '../view_models/check_learned_bloc.dart';
 import '../view_models/practice_bloc.dart';
@@ -101,7 +102,7 @@ class _ExerciseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final answered = min(status.answered, status.size);
-    return Card(
+    return FlatCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
