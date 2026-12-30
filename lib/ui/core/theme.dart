@@ -122,6 +122,7 @@ ThemeData appTheme(Brightness brightness) {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(foregroundColor: colors.accentText),
     ),
+    chipTheme: _chipTheme(colors),
     tabBarTheme: TabBarThemeData(
       labelColor: colors.accentText,
       unselectedLabelColor: colors.onSurfaceVariant,
@@ -142,6 +143,33 @@ ThemeData appTheme(Brightness brightness) {
               ? colors.accentText
               : colors.onSurfaceVariant,
         ),
+      ),
+    ),
+  );
+}
+
+ChipThemeData _chipTheme(ColorScheme colors) {
+  Color whenSelected(Set<WidgetState> states, Color selected, Color other) =>
+      states.contains(WidgetState.selected) ? selected : other;
+  return ChipThemeData(
+    color: WidgetStateProperty.resolveWith(
+      (states) => whenSelected(states, colors.primary, Colors.transparent),
+    ),
+    side: WidgetStateBorderSide.resolveWith(
+      (states) => BorderSide(
+        color: whenSelected(states, colors.primary, colors.outline),
+      ),
+    ),
+    shape: const RoundedRectangleBorder(borderRadius: controlRadius),
+    checkmarkColor: colors.onPrimary,
+    labelStyle: TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 14,
+      fontWeight: FontWeight.w800,
+      letterSpacing: 0.1,
+      height: 1.43,
+      color: WidgetStateColor.resolveWith(
+        (states) => whenSelected(states, colors.onPrimary, colors.onSurface),
       ),
     ),
   );

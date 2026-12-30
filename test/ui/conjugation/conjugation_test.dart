@@ -9,6 +9,7 @@ import 'package:lexicon/ui/core/page_column.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../testing/chip_look.dart';
 import '../../../testing/fakes.dart';
 import '../../../testing/sample_words.dart';
 
@@ -201,6 +202,8 @@ void main() {
         tester.widget(find.widgetWithText(ChoiceChip, label));
     expect(chip('Simple · Continuous').selected, isTrue);
     expect(chip('Perfect · Continuous').selected, isFalse);
+    expectSharedChipLook(tester, 'Simple · Continuous', selected: true);
+    expectSharedChipLook(tester, 'Perfect · Continuous', selected: false);
     final border = tester.widget<Table>(find.byType(Table)).border!;
     expect(border.verticalInside, BorderSide.none);
     expect(border.top, BorderSide.none);

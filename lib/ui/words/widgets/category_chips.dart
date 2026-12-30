@@ -176,7 +176,6 @@ class _CategoriesButton extends StatelessWidget {
         color: WidgetStatePropertyAll(colors.surfaceContainerHigh),
         padding: EdgeInsets.zero,
         labelPadding: const EdgeInsets.symmetric(horizontal: _sidePadding),
-        shape: RoundedRectangleBorder(borderRadius: controlRadius),
         side: BorderSide(color: colors.surfaceContainerHigh),
       ),
     );
@@ -232,24 +231,12 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
       onSelected: (_) => onTap(),
       showCheckmark: false,
-      color: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? colors.primary
-            : colors.surface,
-      ),
-      labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-        color: isSelected ? colors.onPrimary : colors.onSurface,
-        fontWeight: FontWeight.w700,
-      ),
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      shape: RoundedRectangleBorder(borderRadius: controlRadius),
-      side: BorderSide(color: isSelected ? colors.primary : colors.outline),
     );
   }
 }

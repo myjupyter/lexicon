@@ -4,6 +4,7 @@ import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/practice/view_models/reminder_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../testing/chip_look.dart';
 import '../../../testing/fakes.dart';
 
 void main() {
@@ -78,6 +79,15 @@ void main() {
 
     expect(repository.value.weekdays, {1, 2, 3, 4, 5});
     expect(gateway.scheduled, hasLength(5));
+  });
+
+  testWidgets('draws days with the shared chip look', (tester) async {
+    await open(tester);
+    await tap(tester, 'Reminder');
+    await tap(tester, 'Sat');
+
+    expectSharedChipLook(tester, 'Mon', selected: true);
+    expectSharedChipLook(tester, 'Sat', selected: false);
   });
 
   testWidgets('keeps the reminder off when refused', (tester) async {

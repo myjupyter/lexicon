@@ -94,23 +94,12 @@ class _AspectChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     return ChoiceChip(
       label: Text(label),
-      labelStyle: theme.textTheme.labelLarge?.copyWith(
-        color: isSelected ? colors.onPrimary : colors.onSurface,
-        fontWeight: FontWeight.w800,
-      ),
       selected: isSelected,
       onSelected: (_) => onSelected(),
-      selectedColor: colors.primary,
-      backgroundColor: Colors.transparent,
-      checkmarkColor: colors.onPrimary,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-      side: BorderSide(color: isSelected ? colors.primary : colors.outline),
-      shape: const RoundedRectangleBorder(borderRadius: controlRadius),
     );
   }
 }

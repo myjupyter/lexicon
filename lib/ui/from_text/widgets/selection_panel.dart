@@ -144,7 +144,6 @@ class _Items extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return DragToScroll(
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -155,16 +154,8 @@ class _Items extends StatelessWidget {
             for (final (index, expression) in state.expressions.indexed)
               InputChip(
                 label: Text(expression.text),
-                labelStyle: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
                 padding: const EdgeInsets.all(8),
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                color: const WidgetStatePropertyAll(Colors.transparent),
-                side: BorderSide(color: theme.colorScheme.outline),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
                 deleteIcon: const Icon(Icons.close, size: 18),
                 onDeleted: () => context.read<FromTextBloc>().add(
                   FromTextSelectionRemoved(index),

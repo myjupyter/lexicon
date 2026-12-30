@@ -10,6 +10,7 @@ import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/words/widgets/add_button.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../testing/chip_look.dart';
 import '../../../testing/fakes.dart';
 import '../../../testing/sample_words.dart';
 import '../../../testing/window.dart';
@@ -258,6 +259,13 @@ void main() {
       await choose(tester, '🍎 Food');
       await choose(tester, 'Travel');
     }
+
+    testWidgets('use the shared chip look', (tester) async {
+      await chooseBoth(tester);
+
+      expectSharedChipLook(tester, 'Travel', selected: true);
+      expectSharedChipLook(tester, 'All', selected: false);
+    });
 
     testWidgets('are only All while nothing is chosen', (tester) async {
       await openApp(tester);

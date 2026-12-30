@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/use_cases/practice/practice.dart';
+import 'package:lexicon/ui/core/theme.dart';
 import 'package:lexicon/ui/practice/view_models/exercise_settings_bloc.dart';
 import 'package:lexicon/ui/practice/widgets/exercise_settings_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../testing/chip_look.dart';
 import '../../../testing/fakes.dart';
 
 void main() {
@@ -46,6 +48,7 @@ void main() {
           RepositoryProvider<Practice>.value(value: fakePractice(repository)),
         ],
         child: MaterialApp(
+          theme: appTheme(Brightness.light),
           home: Builder(
             builder: (context) => TextButton(
               onPressed: () => showExerciseSettings(
@@ -72,6 +75,13 @@ void main() {
     final french = await saved(Language.fr);
     expect(french.batchSize, 20);
     expect((await saved(Language.en)).batchSize, 10);
+  });
+
+  testWidgets('draws sizes with the shared chip look', (tester) async {
+    await open(tester, Language.en);
+
+    expectSharedChipLook(tester, '10', selected: true);
+    expectSharedChipLook(tester, '20', selected: false);
   });
 
   testWidgets('shows only the portion size', (tester) async {
