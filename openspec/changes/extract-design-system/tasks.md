@@ -6,7 +6,7 @@ Every task ends with `flutter analyze` and `flutter test` passing, then a commit
 
 - [x] 1.1 Add the radius constants and the named text styles (`itemTitleStyle`, `panelTitleStyle`, `strongStyle`) and replace the matching inline styles and radii in all widgets; verify a search finds no hand-written title styles outside `ui/core`
 - [x] 1.2 Move the shared parts of the card and gap-fill sessions into `practice_card_parts.dart`; verify both session test files pass unchanged
-- [ ] 1.3 Add one bottom safe area padding helper and one "drag to scroll" scroll behavior and use them; verify existing tests pass unchanged
+- [x] 1.3 Add one bottom safe area padding helper and one "drag to scroll" scroll behavior and use them; verify existing tests pass unchanged
 - [ ] 1.4 Write `docs/design_guide.md` with the text styles, radii, existing shared widgets and the rules for adding a new element (see design.md), and add a line to `AGENTS.md` to read it and follow it before adding or changing UI; verify every name in the guide exists in `lib/`
 
 ## 2. Component themes

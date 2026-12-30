@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/use_cases/word_queue.dart';
+import '../../core/bottom_safe_padding.dart';
 import '../../core/chevron_back_button.dart';
 import '../../core/page_column.dart';
 import '../../core/theme.dart';
@@ -78,9 +79,7 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        bottom: 16 + MediaQuery.paddingOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: bottomSafePadding(context)),
       child: PageColumn(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

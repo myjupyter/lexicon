@@ -1,8 +1,7 @@
-import 'dart:ui' show PointerDeviceKind;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language_level.dart';
+import '../../core/drag_to_scroll.dart';
 
 class LevelPicker extends StatefulWidget {
   const LevelPicker({super.key, required this.level, required this.onChanged});
@@ -90,11 +89,7 @@ class _LevelPickerState extends State<LevelPicker> {
               ),
               NotificationListener<ScrollEndNotification>(
                 onNotification: _save,
-                child: ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context).copyWith(
-                    scrollbars: false,
-                    dragDevices: PointerDeviceKind.values.toSet(),
-                  ),
+                child: DragToScroll(
                   child: ListWheelScrollView(
                     controller: _wheel,
                     itemExtent: _itemExtent,

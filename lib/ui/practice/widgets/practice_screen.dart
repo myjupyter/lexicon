@@ -8,6 +8,7 @@ import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/practice/reminders.dart';
 import '../../core/adaptive_grid.dart';
+import '../../core/bottom_safe_padding.dart';
 import '../view_models/check_learned_bloc.dart';
 import '../view_models/practice_bloc.dart';
 import '../view_models/reminder_bloc.dart';
@@ -68,7 +69,7 @@ class PracticeScreen extends StatelessWidget {
               16,
               16,
               16,
-              16 + MediaQuery.paddingOf(context).bottom,
+              bottomSafePadding(context),
             ),
             child: AdaptiveGrid(
               children: [

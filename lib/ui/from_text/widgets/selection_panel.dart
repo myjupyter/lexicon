@@ -1,9 +1,8 @@
-import 'dart:ui';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/use_cases/word_queue.dart';
+import '../../core/drag_to_scroll.dart';
 import '../../core/theme.dart';
 import '../view_models/from_text_bloc.dart';
 
@@ -146,11 +145,7 @@ class _Items extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ScrollConfiguration(
-      behavior: ScrollConfiguration.of(context).copyWith(
-        dragDevices: PointerDeviceKind.values.toSet(),
-        scrollbars: false,
-      ),
+    return DragToScroll(
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),

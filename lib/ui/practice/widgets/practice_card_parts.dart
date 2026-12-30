@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/part_of_speech.dart';
 import '../../../domain/models/practice.dart';
+import '../../core/bottom_safe_padding.dart';
 import '../../core/theme.dart';
 import '../../core/word_labels.dart';
 
@@ -114,7 +115,7 @@ class PracticeCardLayout extends StatelessWidget {
               16,
               16,
               16,
-              16 + MediaQuery.paddingOf(context).bottom,
+              bottomSafePadding(context),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

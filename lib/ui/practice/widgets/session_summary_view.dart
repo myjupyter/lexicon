@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/language.dart';
+import '../../core/bottom_safe_padding.dart';
 import '../../word_details/widgets/word_details_screen.dart';
 import '../view_models/session_results.dart';
 
@@ -96,12 +97,7 @@ class SessionSummaryView extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            8,
-            16,
-            16 + MediaQuery.paddingOf(context).bottom,
-          ),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, bottomSafePadding(context)),
           child: FilledButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Done'),

@@ -1,9 +1,8 @@
-import 'dart:ui';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/category.dart';
+import '../../core/drag_to_scroll.dart';
 import '../../core/theme.dart';
 import '../../core/window_width.dart';
 import '../view_models/words_bloc.dart';
@@ -130,11 +129,7 @@ class _ChipStripState extends State<_ChipStrip> {
       children: [
         SizedBox(
           width: double.infinity,
-          child: ScrollConfiguration(
-            behavior: ScrollConfiguration.of(context).copyWith(
-              dragDevices: PointerDeviceKind.values.toSet(),
-              scrollbars: false,
-            ),
+          child: DragToScroll(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: EdgeInsetsDirectional.only(

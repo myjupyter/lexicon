@@ -5,6 +5,7 @@ import '../../../domain/models/language.dart';
 import '../../../domain/models/practice.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../../core/adaptive_modal.dart';
+import '../../core/bottom_safe_padding.dart';
 import '../../core/section_title.dart';
 import '../view_models/exercise_settings_bloc.dart';
 import 'practice_choices.dart';
@@ -41,9 +42,7 @@ class _ExerciseSettingsSheet extends StatelessWidget {
         final settings = state.settings;
         if (settings == null) return const SizedBox.shrink();
         return SingleChildScrollView(
-          padding: EdgeInsets.only(
-            bottom: 16 + MediaQuery.paddingOf(context).bottom,
-          ),
+          padding: EdgeInsets.only(bottom: bottomSafePadding(context)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

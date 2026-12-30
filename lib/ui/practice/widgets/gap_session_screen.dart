@@ -12,6 +12,7 @@ import '../../../domain/use_cases/practice/gaps/gap_preparation.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/practice/review/reviews.dart';
 import '../../core/adaptive_modal.dart';
+import '../../core/bottom_safe_padding.dart';
 import '../../core/run_state_text.dart';
 import '../../core/theme.dart';
 import '../../settings/widgets/ai_model_screen.dart';
@@ -99,12 +100,7 @@ class _PreparationView extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            8,
-            16,
-            16 + MediaQuery.paddingOf(context).bottom,
-          ),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, bottomSafePadding(context)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,

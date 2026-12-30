@@ -11,6 +11,7 @@ import '../../../domain/models/word_group.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../conjugation/widgets/conjugation_screen.dart';
+import '../../core/bottom_safe_padding.dart';
 import '../../core/chevron_back_button.dart';
 import '../../core/page_column.dart';
 import '../../core/run_state_text.dart';
@@ -316,9 +317,7 @@ class _WordCard extends StatelessWidget {
     final word = saved.word;
     final texts = context.watch<WordTextsBloc>().state;
     return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        bottom: 16 + MediaQuery.paddingOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: bottomSafePadding(context)),
       child: PageColumn(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

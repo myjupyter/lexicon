@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/adaptive_modal.dart';
+import '../../core/bottom_safe_padding.dart';
 import '../view_models/check_learned_bloc.dart';
 import 'practice_choices.dart';
 
@@ -40,9 +41,7 @@ class _CheckLearnedSheet extends StatelessWidget {
       builder: (context, state) {
         final bloc = context.read<CheckLearnedBloc>();
         return SingleChildScrollView(
-          padding: EdgeInsets.only(
-            bottom: 16 + MediaQuery.paddingOf(context).bottom,
-          ),
+          padding: EdgeInsets.only(bottom: bottomSafePadding(context)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

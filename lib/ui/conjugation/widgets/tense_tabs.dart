@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/conjugation.dart';
 import '../../../domain/models/word_group.dart';
+import '../../core/bottom_safe_padding.dart';
 import '../../core/flat_card.dart';
 import '../../core/page_column.dart';
 import '../../core/theme.dart';
@@ -50,10 +51,7 @@ class _TenseTabsState extends State<TenseTabs> {
     final groups = {for (final tense in tenses) tense.group};
     final selected = _selectedGroups[tab] ?? groups.first;
     return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        top: 12,
-        bottom: 16 + MediaQuery.paddingOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(top: 12, bottom: bottomSafePadding(context)),
       child: PageColumn(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
