@@ -90,6 +90,8 @@ class _ServerAddressDialogState extends State<ServerAddressDialog> {
     null => null,
     InvalidAddress() =>
       'Enter an address that starts with http:// or https://.',
+    IncompatibleAddress() =>
+      'This is not an OpenAI-compatible API. The address usually ends in /v1.',
     InsecureAddress() =>
       'Use https. Plain http works only on this device or your local network.',
     Network() => 'The server cannot be reached.',

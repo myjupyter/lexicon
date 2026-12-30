@@ -6,6 +6,7 @@ import '../../models/pipeline.dart';
 import '../../models/retry_policy.dart';
 import '../../models/word.dart';
 import '../../models/word_group.dart';
+import '../../models/word_variant.dart';
 import '../context/text_links.dart';
 import '../pipeline/step_handler.dart';
 import 'classify_parser.dart';
@@ -61,21 +62,70 @@ class RefillHandler implements StepHandler {
   }
 
   List<WordGroup> _freshGroups(Word word, Classification classification) {
+    final sameWord = [
+      if (classification case ValidWord(:final variants))
+        for (final variant in variants)
+          if (lookupKey(variant.lemma) == lookupKey(word.headword)) variant,
+    ];
     final isNarrowedToOneMeaning = word.groups.any(
       (group) => group.hint != null,
     );
-    if (classification case ValidWord(:final variants)
-        when !isNarrowedToOneMeaning) {
-      final sameWord = [
-        for (final variant in variants)
-          if (lookupKey(variant.lemma) == lookupKey(word.headword)) variant,
-      ];
-      if (sameWord.length == 1) return sameWord.single.groups;
-      if (sameWord.length > 1) {
-        return [for (final variant in sameWord) ...variant.hintedGroups];
+    final groups = switch (sameWord) {
+      [] => [for (final group in word.groups) group.withoutContent()],
+      _ when isNarrowedToOneMeaning => [
+        for (final group in word.groups) _corrected(group, word, sameWord),
+      ],
+      [final only] => only.groups,
+      _ => [for (final variant in sameWord) ...variant.hintedGroups],
+    };
+    return _keepingContent(groups, word.groups);
+  }
+
+  WordGroup _corrected(WordGroup old, Word word, List<WordVariant> sameWord) {
+    final fresh = [
+      for (final variant in sameWord)
+        for (final group in variant.groups)
+          if (group.partOfSpeech == old.partOfSpeech) group,
+    ];
+    final isOnlyOne =
+        word.groups
+            .where((group) => group.partOfSpeech == old.partOfSpeech)
+            .length ==
+        1;
+    if (fresh.length != 1 || !isOnlyOne) return old.withoutContent();
+    return switch (old.hint) {
+      final hint? => fresh.single.withHint(hint),
+      null => fresh.single,
+    };
+  }
+
+  List<WordGroup> _keepingContent(
+    List<WordGroup> groups,
+    List<WordGroup> previous,
+  ) {
+    final unused = [...previous];
+    final matches = List<WordGroup?>.filled(groups.length, null);
+    void match(bool Function(WordGroup group, WordGroup old) isSame) {
+      for (final (index, group) in groups.indexed) {
+        if (matches[index] != null) continue;
+        final found = unused.indexWhere((old) => isSame(group, old));
+        if (found >= 0) matches[index] = unused.removeAt(found);
       }
     }
-    return [for (final group in word.groups) group.withoutContent()];
+
+    match(
+      (group, old) =>
+          group.partOfSpeech == old.partOfSpeech &&
+          group.transcription == old.transcription,
+    );
+    match((group, old) => group.partOfSpeech == old.partOfSpeech);
+    return [
+      for (final (index, group) in groups.indexed)
+        switch (matches[index]) {
+          final old? => group.withContentOf(old),
+          null => group,
+        },
+    ];
   }
 
   Future<void> _replaceContent(

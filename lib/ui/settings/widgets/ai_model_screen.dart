@@ -56,11 +56,6 @@ class AiModelScreen extends StatelessWidget {
                   const Divider(),
                   const SectionTitle('Model'),
                   _ModelTile(state: state),
-                  ListTile(
-                    leading: const Icon(Icons.keyboard_outlined),
-                    title: const Text('Type a model ID'),
-                    onTap: () => ModelIdDialog.show(context),
-                  ),
                   if (state.models case ModelListFailed(:final error))
                     _ModelListFailure(
                       error: error,
@@ -79,19 +74,20 @@ class AiModelScreen extends StatelessWidget {
 String _providerErrorText(
   LanguageModelException error, {
   required bool isOwnServer,
-}) => error is Network && isOwnServer
-    ? 'The server cannot be reached'
-    : stepErrorText(switch (error) {
-        InvalidKey() => StepError.invalidKey,
-        ModelUnavailable() => StepError.modelUnavailable,
-        RateLimited() => StepError.rateLimited,
-        RegionUnsupported() => StepError.regionUnsupported,
-        Network() => StepError.network,
-        Blocked() => StepError.blocked,
-        Truncated() ||
-        EmptyResponse() ||
-        ServerError() => StepError.serverError,
-      });
+}) => switch (error) {
+  Network() when isOwnServer => 'The server cannot be reached',
+  EmptyResponse() when isOwnServer =>
+    'The server does not answer like an OpenAI-compatible API',
+  _ => stepErrorText(switch (error) {
+    InvalidKey() => StepError.invalidKey,
+    ModelUnavailable() => StepError.modelUnavailable,
+    RateLimited() => StepError.rateLimited,
+    RegionUnsupported() => StepError.regionUnsupported,
+    Network() => StepError.network,
+    Blocked() => StepError.blocked,
+    Truncated() || EmptyResponse() || ServerError() => StepError.serverError,
+  }),
+};
 
 class _AddressTile extends StatelessWidget {
   const _AddressTile({required this.address});
@@ -124,6 +120,7 @@ class _ApiKeyTile extends StatelessWidget {
       subtitle: Text(switch (maskedApiKey) {
         null when state.provider!.requiresKey => 'Tap to add a key',
         null => 'The key is optional',
+        _ when state.provider!.hasCustomAddress => 'Saved',
         _ => 'Verified',
       }),
       trailing: Icon(maskedApiKey == null ? Icons.add : Icons.edit_outlined),
@@ -172,10 +169,16 @@ class _ModelTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final models = state.models;
+    final listed = switch (models) {
+      ModelListLoaded(:final modelIds) when modelIds.isNotEmpty => modelIds,
+      _ => null,
+    };
     return ListTile(
       leading: const Icon(Icons.memory),
       title: Text(state.modelId ?? 'Choose a model'),
-      subtitle: state.isModelUnlisted
+      subtitle: state.isAddressMissing
+          ? const Text('Add the server address first')
+          : state.isModelUnlisted
           ? Text(
               'Not available from this provider',
               style: TextStyle(color: Theme.of(context).colorScheme.error),
@@ -188,18 +191,11 @@ class _ModelTile extends StatelessWidget {
               dimension: 24,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : Icon(
-              state.isModelTyped ? Icons.edit_outlined : Icons.arrow_drop_down,
-            ),
-      enabled: state.isModelTyped || models is ModelListLoaded,
-      onTap: switch (models) {
-        _ when state.isModelTyped => () => ModelIdDialog.show(context),
-        ModelListLoaded(:final modelIds) => () => ModelPickerSheet.show(
-          context,
-          modelIds,
-        ),
-        _ => null,
-      },
+          : Icon(listed == null ? Icons.edit_outlined : Icons.arrow_drop_down),
+      enabled: !state.isAddressMissing,
+      onTap: () => listed == null
+          ? ModelIdDialog.show(context)
+          : ModelPickerSheet.show(context, listed),
     );
   }
 }

@@ -6,6 +6,10 @@ final class InvalidAddress extends AddressException {
   const InvalidAddress();
 }
 
+final class IncompatibleAddress extends AddressException {
+  const IncompatibleAddress();
+}
+
 final class InsecureAddress extends AddressException {
   const InsecureAddress();
 }

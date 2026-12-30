@@ -68,17 +68,25 @@ class OpenAiCompatibleModel implements AiClient {
   }
 
   @override
-  Future<void> checkModel(String modelId) => _complete(
-    modelId: modelId,
-    systemInstruction: 'Answer in JSON.',
-    userMessage: 'ping',
-    responseSchema: const JsonSchema.object(
-      required: ['reply'],
-      properties: {'reply': JsonSchema.string()},
-    ),
-    outputLimit: _checkOutputLimit,
-    onBadRequest: const ModelUnavailable(),
-  );
+  Future<void> checkModel(String modelId) async {
+    final response = await _complete(
+      modelId: modelId,
+      systemInstruction: 'Answer in JSON.',
+      userMessage: 'ping',
+      responseSchema: const JsonSchema.object(
+        required: ['reply'],
+        properties: {'reply': JsonSchema.string()},
+      ),
+      outputLimit: _checkOutputLimit,
+      onBadRequest: const ModelUnavailable(),
+    );
+    if (_transport.decodeBody(response) case {
+      'choices': [{'message': Map<String, dynamic> _}, ...],
+    }) {
+      return;
+    }
+    throw const EmptyResponse();
+  }
 
   @override
   Future<List<String>> listTextModels() async {
@@ -86,6 +94,7 @@ class OpenAiCompatibleModel implements AiClient {
     final body = _transport.decodeBody(await _getModels(await _savedKey()));
     final models = switch (body) {
       {'data': final List<dynamic> data} => data,
+      {'object': 'list', 'data': null} => const <dynamic>[],
       final List<dynamic> data => data,
       _ => throw const EmptyResponse(),
     };

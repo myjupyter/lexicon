@@ -243,6 +243,40 @@ void main() {
       expect(after.groups.first.senses!.first.meaning, 'new meaning');
     });
 
+    test('corrects the transcription of a card with one meaning', () async {
+      final wordId = await addFilled();
+      final word = await wordOf(wordId);
+      await words.updateWord(
+        word.copyWith(
+          groups: [for (final group in word.groups) group.withHint('move')],
+        ),
+      );
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('new meaning')
+          : classifyResponse(groups: const [('verb', '/fixed/')]);
+
+      await refill(wordId);
+
+      final group = (await wordOf(wordId)).groups.single;
+      expect(group.transcription, '/fixed/');
+      expect(group.hint, 'move');
+    });
+
+    test('keeps the old content until new content arrives', () async {
+      final wordId = await addFilled();
+      final before = await wordOf(wordId);
+      model.respond = (message) => message.startsWith('Word:')
+          ? throw const InvalidKey()
+          : classifyResponse();
+
+      await refill(wordId);
+
+      final after = await wordOf(wordId);
+      expect((await runOf(wordId))!.status, isNot(PipelineStatus.done));
+      expect(after.groups.first.senses, before.groups.first.senses);
+      expect(after.groups.first.details, before.groups.first.details);
+    });
+
     test('keeps the old content when the request fails', () async {
       final wordId = await addFilled();
       final before = await wordOf(wordId);

@@ -53,12 +53,12 @@ class WordsScreen extends StatelessWidget {
       case AddWordCompleted(needsAiSetup: true):
         await _offerAiSetup(
           context,
-          'Your word is saved and will be filled once you add a key.',
+          'Your word is saved and will be filled once you set up AI.',
         );
       case FromTextSaved(needsAiSetup: true):
         await _offerAiSetup(
           context,
-          'Your words are saved and will be filled once you add a key.',
+          'Your words are saved and will be filled once you set up AI.',
         );
     }
   }

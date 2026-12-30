@@ -5,15 +5,16 @@ import '../../core/adaptive_modal.dart';
 import '../../core/empty_state.dart';
 import '../../core/search_field.dart';
 import '../view_models/ai_model_bloc.dart';
+import 'model_id_dialog.dart';
 
 class ModelPickerSheet extends StatefulWidget {
   const ModelPickerSheet({super.key, required this.modelIds});
 
   final List<String> modelIds;
 
-  static Future<void> show(BuildContext context, List<String> modelIds) {
+  static Future<void> show(BuildContext context, List<String> modelIds) async {
     final bloc = context.read<AiModelBloc>();
-    return showAdaptiveModal<void>(
+    final isTyping = await showAdaptiveModal<bool>(
       context,
       showDragHandle: true,
       builder: (_) => BlocProvider.value(
@@ -21,6 +22,7 @@ class ModelPickerSheet extends StatefulWidget {
         child: ModelPickerSheet(modelIds: modelIds),
       ),
     );
+    if (isTyping == true && context.mounted) await ModelIdDialog.show(context);
   }
 
   @override
@@ -81,6 +83,11 @@ class _ModelPickerSheetState extends State<ModelPickerSheet> {
                       ),
                   ],
                 ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.keyboard_outlined),
+          title: const Text('Type a model ID'),
+          onTap: () => Navigator.pop(context, true),
         ),
       ],
     );

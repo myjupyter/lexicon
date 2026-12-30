@@ -210,6 +210,9 @@ class WordGroup {
     hint: hint,
   );
 
+  WordGroup withContentOf(WordGroup other) =>
+      _copyWith(senses: other.senses, details: other.details);
+
   WordGroup withSenses(List<WordSense> senses) => _copyWith(senses: senses);
 
   WordGroup withHint(String hint) => _copyWith(hint: hint);

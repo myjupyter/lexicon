@@ -257,6 +257,19 @@ void main() {
     expect(sent()['max_completion_tokens'], 256);
   });
 
+  for (final body in <Object>[
+    <String, dynamic>{},
+    {'models': <Object>[]},
+    {'choices': <Object>[]},
+  ]) {
+    test('a check fails on the reply $body', () {
+      expect(
+        model(body: body).checkModel('gpt-next'),
+        throwsA(isA<EmptyResponse>()),
+      );
+    });
+  }
+
   test('a rejected check means the model is unavailable', () {
     expect(
       model(status: 400, body: error('unsupported')).checkModel('gpt-next'),
@@ -459,6 +472,22 @@ void main() {
       );
 
       expect(requests, hasLength(1));
+    });
+
+    test('lists nothing for a server without models', () async {
+      final listed = await model(
+        provider: server,
+        body: {'object': 'list', 'data': null},
+      ).listTextModels();
+
+      expect(listed, isEmpty);
+    });
+
+    test('does not read the native LM Studio list', () {
+      expect(
+        model(provider: server, body: {'models': <Object>[]}).listTextModels(),
+        throwsA(isA<EmptyResponse>()),
+      );
     });
 
     test('lists every model of the server', () async {

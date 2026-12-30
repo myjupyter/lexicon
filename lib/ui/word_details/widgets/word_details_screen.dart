@@ -105,7 +105,8 @@ class WordDetailsScreen extends StatelessWidget {
       title: 'Refill “$lemma”?',
       message:
           'AI will write the meanings, examples and forms again. Categories, '
-          'texts and practice progress stay.',
+          'texts and practice progress stay. The word itself does not change: '
+          'if it is the wrong word, delete it and add it again.',
       confirmLabel: 'Refill',
     );
     if (isConfirmed && !bloc.isClosed) {

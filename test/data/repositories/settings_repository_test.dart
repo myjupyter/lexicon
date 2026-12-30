@@ -263,6 +263,26 @@ void main() {
       expect(await service().serverAddress(), 'http://localhost:1/v1');
     });
 
+    test('does not save an address with an unreadable model list', () async {
+      catalog.listFailure = const EmptyResponse();
+
+      await expectLater(
+        service().saveServerAddress('http://localhost:1234/api/v1'),
+        throwsA(isA<IncompatibleAddress>()),
+      );
+
+      expect(await service().serverAddress(), isNull);
+    });
+
+    test('saves a key for a server without a model list', () async {
+      await service().saveServerAddress('http://localhost:1/v1');
+      verifier.failure = const ModelUnavailable();
+
+      await service().saveApiKey('server-key1');
+
+      expect(customKey.apiKey, 'server-key1');
+    });
+
     test('a new address removes the key and model of the old one', () async {
       await service().saveServerAddress('http://localhost:1/v1');
       await service().saveApiKey('server-key1');

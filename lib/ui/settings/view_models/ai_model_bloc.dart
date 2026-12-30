@@ -172,7 +172,7 @@ class AiModelState {
   bool get isModelTyped => provider?.listsModels == false;
 
   bool get isModelUnlisted => switch (models) {
-    ModelListLoaded(:final modelIds) =>
+    ModelListLoaded(:final modelIds) when modelIds.isNotEmpty =>
       modelId != null && !modelIds.contains(modelId),
     _ => false,
   };

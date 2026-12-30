@@ -267,6 +267,7 @@ void main() {
 
       await tapText(tester, defaultModel);
       expect(find.text('gemini-next'), findsNothing);
+      await tapText(tester, 'Cancel');
       await tester.ensureVisible(find.text('Check'));
       expect(canCheck(tester), isFalse);
     });
@@ -391,12 +392,25 @@ void main() {
       catalog.listFailure = const Network();
       await openScreen(tester);
 
-      await tapText(tester, 'Type a model ID');
+      await tapText(tester, defaultModel);
       await tester.enterText(find.byType(TextField), ' my-model ');
       await tester.pump();
       await tapText(tester, 'Use');
 
       expect(find.text('my-model'), findsOneWidget);
+      expect(await service.modelId(), 'my-model');
+    });
+
+    testWidgets('a model ID can be typed from the model list', (tester) async {
+      await openScreen(tester);
+      expect(find.text('Type a model ID'), findsNothing);
+
+      await tapText(tester, defaultModel);
+      await tapText(tester, 'Type a model ID');
+      await tester.enterText(find.byType(TextField), 'my-model');
+      await tester.pump();
+      await tapText(tester, 'Use');
+
       expect(await service.modelId(), 'my-model');
     });
 
@@ -409,6 +423,9 @@ void main() {
       expect(find.textContaining('your server'), findsOneWidget);
       await tester.ensureVisible(find.text('Check'));
       expect(canCheck(tester), isFalse);
+      expect(find.text('Add the server address first'), findsOneWidget);
+      await tapText(tester, 'Choose a model');
+      expect(find.byType(TextField), findsNothing);
 
       await tapText(tester, 'No server address');
       await tester.enterText(
@@ -420,6 +437,8 @@ void main() {
 
       expect(find.text('http://192.168.1.20:11434/v1'), findsOneWidget);
       expect(find.text('The key is optional'), findsOneWidget);
+      await submitKey(tester, 'server-key1');
+      expect(find.text('Saved'), findsOneWidget);
       await tapText(tester, 'Choose a model');
       await tapText(tester, 'llama3');
       expect(canCheck(tester), isTrue);
@@ -437,6 +456,12 @@ void main() {
         'server',
         null,
         'Enter an address that starts with http:// or https://.',
+      ),
+      (
+        'a server with another API',
+        'http://localhost:1234/api/v1',
+        const EmptyResponse(),
+        'This is not an OpenAI-compatible API. The address usually ends in /v1.',
       ),
       (
         'a server that does not answer',

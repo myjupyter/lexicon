@@ -129,7 +129,11 @@ class SettingsRepository {
   Future<void> saveApiKey(String apiKey) async {
     final selected = await _required();
     final trimmedKey = apiKey.trim();
-    await (await _client(selected)).verifyKey(trimmedKey);
+    try {
+      await (await _client(selected)).verifyKey(trimmedKey);
+    } on ModelUnavailable {
+      if (!selected.hasCustomAddress) rethrow;
+    }
     if (selected.hasCustomAddress &&
         selected.baseUrl != await serverAddress()) {
       return;
@@ -154,6 +158,8 @@ class SettingsRepository {
       await _connect(server, _HeldKey(null)).listTextModels();
     } on Network {
       rethrow;
+    } on EmptyResponse {
+      throw const IncompatibleAddress();
     } on LanguageModelException {
       return;
     }
