@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/adaptive_modal.dart';
-import '../view_models/ai_model_bloc.dart';
-import 'provider_logo.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
+import 'package:lexicon/ui/settings/view_models/ai_model_bloc.dart';
+import 'package:lexicon/ui/settings/widgets/provider_logo.dart';
 
 class ProviderPickerSheet extends StatelessWidget {
   const ProviderPickerSheet({super.key});

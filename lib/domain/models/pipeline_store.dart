@@ -1,5 +1,5 @@
-import 'pipeline.dart';
-import 'run_scope.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/run_scope.dart';
 
 abstract interface class PipelineStore {
   Future<T> transaction<T>(Future<T> Function() action);

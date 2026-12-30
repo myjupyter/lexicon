@@ -1,16 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/repositories/word_repository.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/models/language_profile.dart';
-import '../../core/adaptive_modal.dart';
-import '../../core/language_flag.dart';
-import '../../core/theme.dart';
-import '../../core/window_width.dart';
-import '../view_models/languages_bloc.dart';
-import '../view_models/word_counts_bloc.dart';
-import 'my_languages_screen.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
+import 'package:lexicon/ui/core/language_flag.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/core/window_width.dart';
+import 'package:lexicon/ui/languages/view_models/languages_bloc.dart';
+import 'package:lexicon/ui/languages/view_models/word_counts_bloc.dart';
+import 'package:lexicon/ui/languages/widgets/my_languages_screen.dart';
 
 const _manageLabel = 'Manage languages';
 
@@ -265,7 +265,7 @@ class _LanguageTile extends StatelessWidget {
       padding: const WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: 16),
       ),
-      shape: WidgetStatePropertyAll(
+      shape: const WidgetStatePropertyAll(
         RoundedRectangleBorder(borderRadius: cardRadius),
       ),
     );

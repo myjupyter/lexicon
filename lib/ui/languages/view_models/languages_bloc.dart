@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/language_repository.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/models/language_level.dart';
-import '../../../domain/models/language_selection.dart';
+import 'package:lexicon/data/repositories/language_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_level.dart';
+import 'package:lexicon/domain/models/language_selection.dart';
 
 sealed class LanguagesEvent {
   const LanguagesEvent();

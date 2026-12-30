@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import '../models/connectivity_source.dart';
-import 'pipeline/pipeline_worker.dart';
+import 'package:lexicon/domain/models/connectivity_source.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
 
 class ResumeTriggers {
   ResumeTriggers({

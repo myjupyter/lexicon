@@ -1,19 +1,19 @@
 import 'dart:convert';
 import 'dart:math';
 
-import '../../../../data/repositories/context_repository.dart';
-import '../../../../data/repositories/word_repository.dart';
-import '../../../models/gap_task.dart';
-import '../../../models/language.dart';
-import '../../../models/language_level.dart';
-import '../../../models/pipeline.dart';
-import '../../../models/retry_policy.dart';
-import '../../enrichment/enrichment.dart';
-import '../../pipeline/pipeline_definition.dart';
-import '../../pipeline/step_handler.dart';
-import '../sense_selection.dart';
-import 'gap_parser.dart';
-import 'gap_prompt.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/gap_task.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_level.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_definition.dart';
+import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
+import 'package:lexicon/domain/use_cases/practice/sense_selection.dart';
+import 'package:lexicon/domain/use_cases/practice/gaps/gap_parser.dart';
+import 'package:lexicon/domain/use_cases/practice/gaps/gap_prompt.dart';
 
 const prepareGapsPipeline = 'prepare_gaps';
 const practiceSubjectType = 'practice';

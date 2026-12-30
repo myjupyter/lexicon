@@ -1,13 +1,13 @@
-import '../../../data/repositories/word_repository.dart';
-import '../../models/conjugation.dart';
-import '../../models/language_profile.dart';
-import '../../models/pipeline.dart';
-import '../../models/retry_policy.dart';
-import '../enrichment/enrichment.dart';
-import '../enrichment/group_message.dart';
-import '../pipeline/step_handler.dart';
-import 'conjugation_parser.dart';
-import 'conjugation_prompt.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/conjugation.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
+import 'package:lexicon/domain/use_cases/enrichment/group_message.dart';
+import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
+import 'package:lexicon/domain/use_cases/conjugation/conjugation_parser.dart';
+import 'package:lexicon/domain/use_cases/conjugation/conjugation_prompt.dart';
 
 class ConjugateHandler implements StepHandler {
   const ConjugateHandler({required this._requests, required this._words});

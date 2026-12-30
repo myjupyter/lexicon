@@ -1,6 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 
-import '../../../domain/models/connectivity_source.dart';
+import 'package:lexicon/domain/models/connectivity_source.dart';
 
 class DeviceConnectivity implements ConnectivitySource {
   DeviceConnectivity(this._connectivity);

@@ -1,23 +1,23 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../add_word/view_models/add_word_bloc.dart';
-import '../../add_word/widgets/add_word_window.dart';
-import '../../core/empty_state.dart';
-import '../../core/ai_setup_dialog.dart';
-import '../../from_text/view_models/from_text_bloc.dart';
-import '../../languages/widgets/language_drawer.dart';
-import '../../languages/widgets/language_switcher.dart';
-import '../../settings/widgets/ai_model_screen.dart';
-import '../../word_details/widgets/word_details_screen.dart';
-import '../view_models/words_bloc.dart';
-import 'add_button.dart';
-import 'category_chips.dart';
-import 'category_filter_window.dart';
-import 'empty_words.dart';
-import 'pause_banner.dart';
-import 'word_list.dart';
-import 'word_search.dart';
+import 'package:lexicon/ui/add_word/view_models/add_word_bloc.dart';
+import 'package:lexicon/ui/add_word/widgets/add_word_window.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
+import 'package:lexicon/ui/core/ai_setup_dialog.dart';
+import 'package:lexicon/ui/from_text/view_models/from_text_bloc.dart';
+import 'package:lexicon/ui/languages/widgets/language_drawer.dart';
+import 'package:lexicon/ui/languages/widgets/language_switcher.dart';
+import 'package:lexicon/ui/settings/widgets/ai_model_screen.dart';
+import 'package:lexicon/ui/word_details/widgets/word_details_screen.dart';
+import 'package:lexicon/ui/words/view_models/words_bloc.dart';
+import 'package:lexicon/ui/words/widgets/add_button.dart';
+import 'package:lexicon/ui/words/widgets/category_chips.dart';
+import 'package:lexicon/ui/words/widgets/category_filter_window.dart';
+import 'package:lexicon/ui/words/widgets/empty_words.dart';
+import 'package:lexicon/ui/words/widgets/pause_banner.dart';
+import 'package:lexicon/ui/words/widgets/word_list.dart';
+import 'package:lexicon/ui/words/widgets/word_search.dart';
 
 class WordsScreen extends StatelessWidget {
   const WordsScreen({super.key});

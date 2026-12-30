@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/repositories/category_repository.dart';
-import '../../../domain/models/category.dart';
-import '../../../domain/models/emoji_catalog.dart';
-import '../../../domain/models/language.dart';
-import '../../core/theme.dart';
-import '../view_models/category_form_bloc.dart';
-import 'emoji_dialog.dart';
-import 'emoji_tile.dart';
+import 'package:lexicon/data/repositories/category_repository.dart';
+import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/domain/models/emoji_catalog.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/categories/view_models/category_form_bloc.dart';
+import 'package:lexicon/ui/categories/widgets/emoji_dialog.dart';
+import 'package:lexicon/ui/categories/widgets/emoji_tile.dart';
 
 class CategoryDialog extends StatefulWidget {
   const CategoryDialog({super.key, this.edited, this.initialName = ''});

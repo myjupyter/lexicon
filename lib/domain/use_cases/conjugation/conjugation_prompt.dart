@@ -1,6 +1,6 @@
-import '../../models/conjugation.dart';
-import '../../models/json_schema.dart';
-import '../../models/language_profile.dart';
+import 'package:lexicon/domain/models/conjugation.dart';
+import 'package:lexicon/domain/models/json_schema.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
 
 class ConjugationPrompt {
   const ConjugationPrompt({required this.studied});

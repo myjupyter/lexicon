@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../domain/models/language.dart';
-import '../../domain/models/source_context.dart';
-import '../services/local_storage/app_database.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/source_context.dart';
+import 'package:lexicon/data/services/local_storage/app_database.dart';
 
 class ContextRepository {
   const ContextRepository(this._database);

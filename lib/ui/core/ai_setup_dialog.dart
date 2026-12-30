@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'confirmation_dialog.dart';
+import 'package:lexicon/ui/core/confirmation_dialog.dart';
 
 Future<bool> showAiSetupDialog(
   BuildContext context, {

@@ -1,5 +1,5 @@
-import '../../domain/models/gender.dart';
-import '../../domain/models/part_of_speech.dart';
+import 'package:lexicon/domain/models/gender.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
 
 extension PartOfSpeechLabels on PartOfSpeech {
   String get label => switch (this) {

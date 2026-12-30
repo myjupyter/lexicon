@@ -1,4 +1,4 @@
-import '../../../domain/models/json_schema.dart';
+import 'package:lexicon/domain/models/json_schema.dart';
 
 Map<String, dynamic> toStrictSchema(
   JsonSchema schema, {

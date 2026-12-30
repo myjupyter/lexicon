@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/draft_repository.dart';
-import '../../../data/repositories/settings_repository.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/models/pipeline.dart';
-import '../../../domain/models/text_draft.dart';
-import '../../../domain/models/text_tokens.dart';
-import '../../../domain/use_cases/context/text_translator.dart';
-import '../../../domain/use_cases/word_queue.dart';
+import 'package:lexicon/data/repositories/draft_repository.dart';
+import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/text_draft.dart';
+import 'package:lexicon/domain/models/text_tokens.dart';
+import 'package:lexicon/domain/use_cases/context/text_translator.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
 
 sealed class FromTextEvent {
   const FromTextEvent();

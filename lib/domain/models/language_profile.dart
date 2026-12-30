@@ -1,11 +1,11 @@
-import 'conjugation.dart';
-import 'details_spec.dart';
-import 'gender.dart';
-import 'language.dart';
-import 'languages/en/profile.dart';
-import 'languages/fr/profile.dart';
-import 'part_of_speech.dart';
-import 'word_group.dart';
+import 'package:lexicon/domain/models/conjugation.dart';
+import 'package:lexicon/domain/models/details_spec.dart';
+import 'package:lexicon/domain/models/gender.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/languages/en/profile.dart';
+import 'package:lexicon/domain/models/languages/fr/profile.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
+import 'package:lexicon/domain/models/word_group.dart';
 
 class LanguageProfile {
   const LanguageProfile({

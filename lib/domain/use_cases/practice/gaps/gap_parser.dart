@@ -1,6 +1,6 @@
-import '../../../models/gap_task.dart';
-import '../../enrichment/response_json.dart';
-import '../answer_check.dart';
+import 'package:lexicon/domain/models/gap_task.dart';
+import 'package:lexicon/domain/use_cases/enrichment/response_json.dart';
+import 'package:lexicon/domain/use_cases/practice/answer_check.dart';
 
 const _distractorCount = 3;
 final _gaps = RegExp('_{2,}');

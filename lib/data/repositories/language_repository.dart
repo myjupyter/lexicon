@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../domain/models/language.dart';
-import '../../domain/models/language_level.dart';
-import '../../domain/models/language_selection.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_level.dart';
+import 'package:lexicon/domain/models/language_selection.dart';
 
 class LanguageRepository {
   LanguageRepository(this._preferences);

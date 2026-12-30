@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/part_of_speech.dart';
-import '../../../domain/models/practice.dart';
-import '../../core/bottom_safe_padding.dart';
-import '../../core/page_app_bar.dart';
-import '../../core/theme.dart';
-import '../../core/word_labels.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/ui/core/bottom_safe_padding.dart';
+import 'package:lexicon/ui/core/page_app_bar.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/core/word_labels.dart';
 
 class SessionAppBar extends StatelessWidget implements PreferredSizeWidget {
   const SessionAppBar({super.key, required this.title, this.position});

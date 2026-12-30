@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import 'gender.dart';
-import 'part_of_speech.dart';
+import 'package:lexicon/domain/models/gender.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
 
 @immutable
 class Example {

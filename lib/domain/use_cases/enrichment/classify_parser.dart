@@ -1,11 +1,11 @@
-import '../../models/gender.dart';
-import '../../models/language_profile.dart';
-import '../../models/part_of_speech.dart';
-import '../../models/pipeline.dart';
-import '../../models/word_group.dart';
-import '../../models/word_variant.dart';
-import 'classify_prompt.dart';
-import 'response_json.dart';
+import 'package:lexicon/domain/models/gender.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/models/word_variant.dart';
+import 'package:lexicon/domain/use_cases/enrichment/classify_prompt.dart';
+import 'package:lexicon/domain/use_cases/enrichment/response_json.dart';
 
 sealed class Classification {
   const Classification();

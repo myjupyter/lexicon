@@ -1,13 +1,13 @@
-import '../../../data/repositories/word_repository.dart';
-import '../../models/language_profile.dart';
-import '../../models/pipeline.dart';
-import '../../models/retry_policy.dart';
-import '../../models/word_group.dart';
-import '../pipeline/step_handler.dart';
-import 'details_parser.dart';
-import 'details_prompt.dart';
-import 'enrichment.dart';
-import 'group_message.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
+import 'package:lexicon/domain/use_cases/enrichment/details_parser.dart';
+import 'package:lexicon/domain/use_cases/enrichment/details_prompt.dart';
+import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
+import 'package:lexicon/domain/use_cases/enrichment/group_message.dart';
 
 class DetailsHandler implements StepHandler {
   const DetailsHandler({required this._requests, required this._words});

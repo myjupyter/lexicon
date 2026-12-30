@@ -1,4 +1,4 @@
-import 'json_schema.dart';
+import 'package:lexicon/domain/models/json_schema.dart';
 
 abstract interface class LanguageModel {
   Future<String> generateJson({

@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart';
 
-import '../../domain/models/pipeline.dart';
-import '../../domain/models/pipeline_store.dart';
-import '../../domain/models/run_scope.dart';
-import '../services/local_storage/app_database.dart';
-import 'run_rows.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/pipeline_store.dart';
+import 'package:lexicon/domain/models/run_scope.dart';
+import 'package:lexicon/data/services/local_storage/app_database.dart';
+import 'package:lexicon/data/repositories/run_rows.dart';
 
 class PipelineRepository implements PipelineStore {
   const PipelineRepository(this._database);

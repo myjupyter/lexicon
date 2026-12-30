@@ -1,17 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/repositories/draft_repository.dart';
-import '../../../data/repositories/settings_repository.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/use_cases/context/text_translator.dart';
-import '../../../domain/use_cases/word_queue.dart';
-import '../../core/adaptive_modal.dart';
-import '../../from_text/view_models/from_text_bloc.dart';
-import '../../from_text/widgets/selection_step.dart';
-import '../../from_text/widgets/text_step.dart';
-import '../view_models/add_word_bloc.dart';
-import 'word_step.dart';
+import 'package:lexicon/data/repositories/draft_repository.dart';
+import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/use_cases/context/text_translator.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
+import 'package:lexicon/ui/from_text/view_models/from_text_bloc.dart';
+import 'package:lexicon/ui/from_text/widgets/selection_step.dart';
+import 'package:lexicon/ui/from_text/widgets/text_step.dart';
+import 'package:lexicon/ui/add_word/view_models/add_word_bloc.dart';
+import 'package:lexicon/ui/add_word/widgets/word_step.dart';
 
 enum AddWordStep { word, fromText }
 

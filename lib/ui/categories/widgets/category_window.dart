@@ -1,16 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/repositories/category_repository.dart';
-import '../../../domain/models/category.dart';
-import '../../../domain/models/language.dart';
-import '../../core/adaptive_modal.dart';
-import '../../core/confirmation_dialog.dart';
-import '../../core/empty_state.dart';
-import '../../core/search_field.dart';
-import '../../core/theme.dart';
-import '../view_models/categories_bloc.dart';
-import 'category_dialog.dart';
+import 'package:lexicon/data/repositories/category_repository.dart';
+import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
+import 'package:lexicon/ui/core/confirmation_dialog.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
+import 'package:lexicon/ui/core/search_field.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/categories/view_models/categories_bloc.dart';
+import 'package:lexicon/ui/categories/widgets/category_dialog.dart';
 
 const _sheetHeightFactor = 0.87;
 

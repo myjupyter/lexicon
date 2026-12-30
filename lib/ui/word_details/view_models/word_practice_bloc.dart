@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../domain/use_cases/practice/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/practice.dart';
 
 sealed class WordPracticeEvent {
   const WordPracticeEvent();

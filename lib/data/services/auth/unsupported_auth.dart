@@ -1,4 +1,4 @@
-import '../../../domain/models/auth.dart';
+import 'package:lexicon/domain/models/auth.dart';
 
 class UnsupportedAuth implements AuthGateway {
   const UnsupportedAuth();

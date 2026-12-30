@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import '../../../../data/repositories/word_repository.dart';
-import '../../../models/language.dart';
-import '../../../models/pipeline.dart';
-import '../../../models/practice.dart';
-import '../../../models/retry_policy.dart';
-import '../../pipeline/step_handler.dart';
-import '../answer_check.dart';
-import '../review/review_pipeline.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
+import 'package:lexicon/domain/use_cases/practice/answer_check.dart';
+import 'package:lexicon/domain/use_cases/practice/review/review_pipeline.dart';
 
 enum GapAction { typed, chosen, revealed }
 

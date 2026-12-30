@@ -1,25 +1,25 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/repositories/context_repository.dart';
-import '../../../data/repositories/language_repository.dart';
-import '../../../data/repositories/word_repository.dart';
-import '../../../domain/models/gap_task.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/models/pipeline.dart';
-import '../../../domain/models/practice.dart';
-import '../../../domain/use_cases/practice/gaps/gap_preparation.dart';
-import '../../../domain/use_cases/practice/practice.dart';
-import '../../../domain/use_cases/practice/review/reviews.dart';
-import '../../core/adaptive_modal.dart';
-import '../../core/bottom_safe_padding.dart';
-import '../../core/empty_state.dart';
-import '../../core/run_state_text.dart';
-import '../../core/theme.dart';
-import '../../settings/widgets/ai_model_screen.dart';
-import '../view_models/gap_session_bloc.dart';
-import 'practice_card_parts.dart';
-import 'session_summary_view.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
+import 'package:lexicon/data/repositories/language_repository.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/gap_task.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/gaps/gap_preparation.dart';
+import 'package:lexicon/domain/use_cases/practice/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/review/reviews.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
+import 'package:lexicon/ui/core/bottom_safe_padding.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
+import 'package:lexicon/ui/core/run_state_text.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/settings/widgets/ai_model_screen.dart';
+import 'package:lexicon/ui/practice/view_models/gap_session_bloc.dart';
+import 'package:lexicon/ui/practice/widgets/practice_card_parts.dart';
+import 'package:lexicon/ui/practice/widgets/session_summary_view.dart';
 
 class GapSessionScreen extends StatelessWidget {
   const GapSessionScreen({super.key});

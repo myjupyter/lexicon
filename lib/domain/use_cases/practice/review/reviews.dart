@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../models/pipeline.dart';
-import '../../../models/pipeline_store.dart';
-import '../../../models/practice.dart';
-import '../../../models/word.dart';
-import '../../pipeline/pipeline_worker.dart';
-import 'review_pipeline.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/pipeline_store.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
+import 'package:lexicon/domain/use_cases/practice/review/review_pipeline.dart';
 
 @immutable
 sealed class ReviewOutcome {

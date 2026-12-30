@@ -1,5 +1,5 @@
-import '../../models/pipeline.dart';
-import '../../models/pipeline_store.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/pipeline_store.dart';
 
 Future<void> requeueRun(PipelineStore store, PipelineRun run) async {
   for (final step in await store.stepsOf(run.id)) {

@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/details_spec.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/models/language_profile.dart';
-import '../../../domain/models/word_group.dart';
-import '../../core/theme.dart';
-import '../../core/word_labels.dart';
-import 'details_block.dart';
-import 'sense_card.dart';
-import 'view_switch.dart';
+import 'package:lexicon/domain/models/details_spec.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/core/word_labels.dart';
+import 'package:lexicon/ui/word_details/widgets/details_block.dart';
+import 'package:lexicon/ui/word_details/widgets/sense_card.dart';
+import 'package:lexicon/ui/word_details/widgets/view_switch.dart';
 
 class WordGroupSection extends StatelessWidget {
   const WordGroupSection({

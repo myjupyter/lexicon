@@ -1,7 +1,7 @@
-import '../../details_spec.dart';
-import '../../language_profile.dart';
-import '../../part_of_speech.dart';
-import 'conjugation.dart';
+import 'package:lexicon/domain/models/details_spec.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
+import 'package:lexicon/domain/models/languages/en/conjugation.dart';
 
 const _englishVerbForms = [
   FormSpec('past', 'Past', 'the past simple, keeping any particle'),

@@ -1,6 +1,6 @@
-import '../../models/conjugation.dart';
-import '../../models/word_group.dart';
-import '../enrichment/response_json.dart';
+import 'package:lexicon/domain/models/conjugation.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/use_cases/enrichment/response_json.dart';
 
 class ConjugationParser {
   const ConjugationParser(this.tables);

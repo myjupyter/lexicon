@@ -5,11 +5,11 @@ import 'package:drift/drift.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../domain/models/language.dart';
-import '../../domain/models/pipeline.dart';
-import '../../domain/models/practice.dart';
-import '../../domain/models/word.dart';
-import '../services/local_storage/app_database.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/data/services/local_storage/app_database.dart';
 
 class PracticeRepository {
   PracticeRepository(this._database, this._preferences);

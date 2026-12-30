@@ -1,7 +1,7 @@
-import '../../models/word_group.dart';
-import 'examples.dart';
-import 'group_prompt.dart';
-import 'response_json.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/use_cases/enrichment/examples.dart';
+import 'package:lexicon/domain/use_cases/enrichment/group_prompt.dart';
+import 'package:lexicon/domain/use_cases/enrichment/response_json.dart';
 
 class GroupParser {
   const GroupParser({required this.expectsTranslations});

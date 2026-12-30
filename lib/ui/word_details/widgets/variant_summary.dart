@@ -1,5 +1,5 @@
-import '../../../domain/models/word_variant.dart';
-import '../../core/word_labels.dart';
+import 'package:lexicon/domain/models/word_variant.dart';
+import 'package:lexicon/ui/core/word_labels.dart';
 
 String variantSummary(WordVariant variant) {
   final parts = [

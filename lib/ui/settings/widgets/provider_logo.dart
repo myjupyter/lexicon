@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/ai_provider.dart';
+import 'package:lexicon/domain/models/ai_provider.dart';
 
 class ProviderLogo extends StatelessWidget {
   const ProviderLogo(this.provider, {super.key});

@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import '../../../../data/repositories/word_repository.dart';
-import '../../../models/pipeline.dart';
-import '../../../models/practice.dart';
-import '../../../models/retry_policy.dart';
-import '../../../models/word.dart';
-import '../../pipeline/step_handler.dart';
-import '../review/review_pipeline.dart';
-import '../answer_check.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
+import 'package:lexicon/domain/use_cases/practice/review/review_pipeline.dart';
+import 'package:lexicon/domain/use_cases/practice/answer_check.dart';
 
 enum CardAction { typed, chosen, revealed }
 

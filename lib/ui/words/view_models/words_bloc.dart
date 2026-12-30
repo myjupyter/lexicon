@@ -4,14 +4,14 @@ import 'package:flutter/foundation.dart'
     show immutable, listEquals, mapEquals, setEquals;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/category_repository.dart';
-import '../../../data/repositories/word_repository.dart';
-import '../../../domain/models/category.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/models/pipeline.dart';
-import '../../../domain/models/word.dart';
-import '../../../domain/models/word_cursor.dart';
-import '../../../domain/use_cases/word_queue.dart';
+import 'package:lexicon/data/repositories/category_repository.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_cursor.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
 
 sealed class WordsEvent {
   const WordsEvent();

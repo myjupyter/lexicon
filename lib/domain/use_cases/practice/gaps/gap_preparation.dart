@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../models/gap_task.dart';
-import '../../../models/language.dart';
-import '../../../models/language_level.dart';
-import '../../../models/pipeline.dart';
-import '../../../models/pipeline_store.dart';
-import '../../pipeline/pipeline_worker.dart';
-import 'gap_pipeline.dart';
-import 'gap_prompt.dart';
+import 'package:lexicon/domain/models/gap_task.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_level.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/pipeline_store.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
+import 'package:lexicon/domain/use_cases/practice/gaps/gap_pipeline.dart';
+import 'package:lexicon/domain/use_cases/practice/gaps/gap_prompt.dart';
 
 @immutable
 sealed class PreparationResult {

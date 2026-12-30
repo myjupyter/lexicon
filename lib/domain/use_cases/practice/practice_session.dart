@@ -1,8 +1,8 @@
 import 'dart:collection';
 
-import '../../models/practice.dart';
-import 'portion.dart';
-import 'practice.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/portion.dart';
+import 'package:lexicon/domain/use_cases/practice/practice.dart';
 
 typedef SessionTurn = ({String wordId, bool isSecondLook});
 

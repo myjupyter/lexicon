@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/category_repository.dart';
-import '../../../domain/models/category.dart';
-import '../../../domain/models/emoji_catalog.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/use_cases/emoji/suggest_emoji.dart';
+import 'package:lexicon/data/repositories/category_repository.dart';
+import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/domain/models/emoji_catalog.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/use_cases/emoji/suggest_emoji.dart';
 
 sealed class CategoryFormEvent {
   const CategoryFormEvent();

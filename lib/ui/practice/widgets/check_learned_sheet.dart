@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/adaptive_modal.dart';
-import '../../core/bottom_safe_padding.dart';
-import '../view_models/check_learned_bloc.dart';
-import 'practice_choices.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
+import 'package:lexicon/ui/core/bottom_safe_padding.dart';
+import 'package:lexicon/ui/practice/view_models/check_learned_bloc.dart';
+import 'package:lexicon/ui/practice/widgets/practice_choices.dart';
 
 const _checkIntervals = [14, 30, 60, 90];
 const _defaultCheckInterval = 30;

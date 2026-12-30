@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/word_repository.dart';
-import '../../../domain/models/language.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
 
 class WordCountsRequested {
   const WordCountsRequested(this.languages);

@@ -2,16 +2,16 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
-import '../../domain/models/language.dart';
-import '../../domain/models/word.dart';
-import '../../domain/models/word_cursor.dart';
-import '../../domain/models/word_group.dart';
-import '../../domain/models/word_variant.dart';
-import '../../utils/lookup_key.dart';
-import '../../utils/search_key.dart';
-import '../services/local_storage/app_database.dart';
-import 'orphan_contexts.dart';
-import 'run_rows.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_cursor.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/models/word_variant.dart';
+import 'package:lexicon/utils/lookup_key.dart';
+import 'package:lexicon/utils/search_key.dart';
+import 'package:lexicon/data/services/local_storage/app_database.dart';
+import 'package:lexicon/data/repositories/orphan_contexts.dart';
+import 'package:lexicon/data/repositories/run_rows.dart';
 
 class WordRepository {
   const WordRepository(this._database);

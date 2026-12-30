@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language.dart';
-import '../../../domain/models/pipeline.dart';
-import '../../../domain/models/word.dart';
-import '../../../domain/models/word_group.dart';
-import '../../../utils/search_key.dart';
-import '../../core/flat_card.dart';
-import '../../core/run_state_text.dart';
-import '../../core/theme.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/utils/search_key.dart';
+import 'package:lexicon/ui/core/flat_card.dart';
+import 'package:lexicon/ui/core/run_state_text.dart';
+import 'package:lexicon/ui/core/theme.dart';
 
 class WordTile extends StatelessWidget {
   const WordTile({

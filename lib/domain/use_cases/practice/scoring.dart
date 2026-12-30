@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import '../../models/practice.dart';
+import 'package:lexicon/domain/models/practice.dart';
 
 const maxHalfPoints = 10;
 const _failurePenalty = 4;

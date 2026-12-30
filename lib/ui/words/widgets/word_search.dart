@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/search_field.dart';
-import '../../core/theme.dart';
-import '../../core/window_width.dart';
-import '../view_models/words_bloc.dart';
+import 'package:lexicon/ui/core/search_field.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/core/window_width.dart';
+import 'package:lexicon/ui/words/view_models/words_bloc.dart';
 
 class WordSearch extends StatefulWidget {
   const WordSearch({

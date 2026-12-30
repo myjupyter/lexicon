@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/word_repository.dart';
-import '../../../domain/models/conjugation.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/models/language_profile.dart';
-import '../../../domain/models/pipeline.dart';
-import '../../../domain/models/word.dart';
-import '../../../domain/use_cases/word_queue.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/conjugation.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
 
 sealed class ConjugationEvent {
   const ConjugationEvent();

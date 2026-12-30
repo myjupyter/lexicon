@@ -1,17 +1,17 @@
-import '../../../data/repositories/context_repository.dart';
-import '../../../data/repositories/word_repository.dart';
-import '../../../utils/lookup_key.dart';
-import '../../models/language_profile.dart';
-import '../../models/pipeline.dart';
-import '../../models/retry_policy.dart';
-import '../../models/word.dart';
-import '../../models/word_group.dart';
-import '../../models/word_variant.dart';
-import '../context/text_links.dart';
-import '../pipeline/step_handler.dart';
-import 'classify_parser.dart';
-import 'classify_prompt.dart';
-import 'enrichment.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/utils/lookup_key.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/models/word_variant.dart';
+import 'package:lexicon/domain/use_cases/context/text_links.dart';
+import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
+import 'package:lexicon/domain/use_cases/enrichment/classify_parser.dart';
+import 'package:lexicon/domain/use_cases/enrichment/classify_prompt.dart';
+import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
 
 class RefillHandler implements StepHandler {
   const RefillHandler({

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'theme.dart';
+import 'package:lexicon/ui/core/theme.dart';
 
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key});

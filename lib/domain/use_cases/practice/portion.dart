@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import '../../models/practice.dart';
-import 'scoring.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/scoring.dart';
 
 int checkLimit(int size) => max(1, size * 3 ~/ 10);
 

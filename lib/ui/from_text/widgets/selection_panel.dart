@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/use_cases/word_queue.dart';
-import '../../core/drag_to_scroll.dart';
-import '../../core/theme.dart';
-import '../view_models/from_text_bloc.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
+import 'package:lexicon/ui/core/drag_to_scroll.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/from_text/view_models/from_text_bloc.dart';
 
 class SelectionPanel extends StatelessWidget {
   const SelectionPanel(this.state, {super.key});

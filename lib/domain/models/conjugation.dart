@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'word_group.dart';
+import 'package:lexicon/domain/models/word_group.dart';
 
 @immutable
 class TableSpec {

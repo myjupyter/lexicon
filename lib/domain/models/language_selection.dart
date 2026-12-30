@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart' show immutable, listEquals, mapEquals;
 
-import 'language.dart';
-import 'language_level.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_level.dart';
 
 @immutable
 class LanguageSelection {

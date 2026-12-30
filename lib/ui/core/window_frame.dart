@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'adaptive_modal.dart';
-import 'theme.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
+import 'package:lexicon/ui/core/theme.dart';
 
 const _headerHeight = 48.0;
 const _fadeHeight = 40.0;

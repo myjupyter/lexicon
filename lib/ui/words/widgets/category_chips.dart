@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/category.dart';
-import '../../core/drag_to_scroll.dart';
-import '../../core/theme.dart';
-import '../../core/window_width.dart';
-import '../view_models/words_bloc.dart';
+import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/ui/core/drag_to_scroll.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/core/window_width.dart';
+import 'package:lexicon/ui/words/view_models/words_bloc.dart';
 
 class CategoryChips extends StatelessWidget {
   const CategoryChips({

@@ -1,4 +1,4 @@
-import '../../models/word_group.dart';
+import 'package:lexicon/domain/models/word_group.dart';
 
 String groupMessage(String lemma, WordGroup group) => [
   'Word: $lemma',

@@ -1,9 +1,9 @@
-import '../../../data/repositories/context_repository.dart';
-import '../../models/pipeline.dart';
-import '../../models/retry_policy.dart';
-import '../enrichment/enrichment.dart';
-import '../pipeline/step_handler.dart';
-import 'text_translator.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
+import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
+import 'package:lexicon/domain/use_cases/context/text_translator.dart';
 
 class TranslateHandler implements StepHandler {
   const TranslateHandler({required this._translator, required this._contexts});

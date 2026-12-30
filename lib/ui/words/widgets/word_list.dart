@@ -3,10 +3,10 @@ import 'dart:math';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/word.dart';
-import '../../core/window_width.dart';
-import '../view_models/words_bloc.dart';
-import 'word_tile.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/ui/core/window_width.dart';
+import 'package:lexicon/ui/words/view_models/words_bloc.dart';
+import 'package:lexicon/ui/words/widgets/word_tile.dart';
 
 class WordList extends StatelessWidget {
   const WordList({

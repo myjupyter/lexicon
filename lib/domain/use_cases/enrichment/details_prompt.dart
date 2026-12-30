@@ -1,8 +1,8 @@
-import '../../models/details_spec.dart';
-import '../../models/json_schema.dart';
-import '../../models/language.dart';
-import '../../models/language_profile.dart';
-import 'examples.dart';
+import 'package:lexicon/domain/models/details_spec.dart';
+import 'package:lexicon/domain/models/json_schema.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/use_cases/enrichment/examples.dart';
 
 class DetailsPrompt {
   const DetailsPrompt({

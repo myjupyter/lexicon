@@ -1,16 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/repositories/context_repository.dart';
-import '../../../data/repositories/word_repository.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/models/practice.dart';
-import '../../../domain/use_cases/practice/practice.dart';
-import '../../../domain/use_cases/practice/review/reviews.dart';
-import '../../core/adaptive_modal.dart';
-import '../view_models/card_session_bloc.dart';
-import 'practice_card_parts.dart';
-import 'session_summary_view.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/review/reviews.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
+import 'package:lexicon/ui/practice/view_models/card_session_bloc.dart';
+import 'package:lexicon/ui/practice/widgets/practice_card_parts.dart';
+import 'package:lexicon/ui/practice/widgets/session_summary_view.dart';
 
 class CardSessionScreen extends StatelessWidget {
   const CardSessionScreen({super.key});

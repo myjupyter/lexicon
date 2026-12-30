@@ -2,27 +2,27 @@ import 'dart:async';
 
 import 'package:uuid/uuid.dart';
 
-import '../../data/repositories/context_repository.dart';
-import '../../data/repositories/language_repository.dart';
-import '../../data/repositories/settings_repository.dart';
-import '../../data/repositories/word_repository.dart';
-import '../models/language.dart';
-import '../models/language_profile.dart';
-import '../models/pipeline.dart';
-import '../models/pipeline_store.dart';
-import '../models/source_context.dart';
-import '../models/text_tokens.dart';
-import '../models/word.dart';
-import '../models/word_group.dart';
-import '../models/word_variant.dart';
-import '../../utils/lookup_key.dart';
-import 'conjugation/conjugation_pipeline.dart';
-import 'context/text_links.dart';
-import 'context/translation_pipeline.dart';
-import 'enrichment/enrichment.dart';
-import 'pipeline/pipeline_definition.dart';
-import 'pipeline/pipeline_worker.dart';
-import 'pipeline/run_edits.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
+import 'package:lexicon/data/repositories/language_repository.dart';
+import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/pipeline_store.dart';
+import 'package:lexicon/domain/models/source_context.dart';
+import 'package:lexicon/domain/models/text_tokens.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/models/word_variant.dart';
+import 'package:lexicon/utils/lookup_key.dart';
+import 'package:lexicon/domain/use_cases/conjugation/conjugation_pipeline.dart';
+import 'package:lexicon/domain/use_cases/context/text_links.dart';
+import 'package:lexicon/domain/use_cases/context/translation_pipeline.dart';
+import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_definition.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
+import 'package:lexicon/domain/use_cases/pipeline/run_edits.dart';
 
 sealed class AddWordException implements Exception {
   const AddWordException();

@@ -1,13 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/use_cases/context/text_translator.dart';
-import '../../core/flat_card.dart';
-import '../../core/run_state_text.dart';
-import '../../core/window_frame.dart';
-import '../view_models/from_text_bloc.dart';
-import 'selectable_words.dart';
-import 'selection_panel.dart';
+import 'package:lexicon/domain/use_cases/context/text_translator.dart';
+import 'package:lexicon/ui/core/flat_card.dart';
+import 'package:lexicon/ui/core/run_state_text.dart';
+import 'package:lexicon/ui/core/window_frame.dart';
+import 'package:lexicon/ui/from_text/view_models/from_text_bloc.dart';
+import 'package:lexicon/ui/from_text/widgets/selectable_words.dart';
+import 'package:lexicon/ui/from_text/widgets/selection_panel.dart';
 
 /// Leaves a few lines of text readable above the panel.
 const _minHeight = 420.0;

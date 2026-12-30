@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language.dart';
-import '../../core/bottom_safe_padding.dart';
-import '../../word_details/widgets/word_details_screen.dart';
-import '../view_models/session_results.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/ui/core/bottom_safe_padding.dart';
+import 'package:lexicon/ui/word_details/widgets/word_details_screen.dart';
+import 'package:lexicon/ui/practice/view_models/session_results.dart';
 
 typedef _Group = ({
   String label,

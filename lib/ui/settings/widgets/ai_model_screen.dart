@@ -2,21 +2,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../data/repositories/settings_repository.dart';
-import '../../../domain/models/language_model.dart';
-import '../../../domain/models/pipeline.dart';
-import '../../core/bottom_safe_padding.dart';
-import '../../core/page_app_bar.dart';
-import '../../core/run_state_text.dart';
-import '../../core/section_title.dart';
-import '../../core/theme.dart';
-import '../view_models/ai_model_bloc.dart';
-import 'api_key_dialog.dart';
-import 'model_id_dialog.dart';
-import 'model_picker_sheet.dart';
-import 'provider_logo.dart';
-import 'provider_picker_sheet.dart';
-import 'server_address_dialog.dart';
+import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/ui/core/bottom_safe_padding.dart';
+import 'package:lexicon/ui/core/page_app_bar.dart';
+import 'package:lexicon/ui/core/run_state_text.dart';
+import 'package:lexicon/ui/core/section_title.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/settings/view_models/ai_model_bloc.dart';
+import 'package:lexicon/ui/settings/widgets/api_key_dialog.dart';
+import 'package:lexicon/ui/settings/widgets/model_id_dialog.dart';
+import 'package:lexicon/ui/settings/widgets/model_picker_sheet.dart';
+import 'package:lexicon/ui/settings/widgets/provider_logo.dart';
+import 'package:lexicon/ui/settings/widgets/provider_picker_sheet.dart';
+import 'package:lexicon/ui/settings/widgets/server_address_dialog.dart';
 
 class AiModelScreen extends StatelessWidget {
   const AiModelScreen({super.key});

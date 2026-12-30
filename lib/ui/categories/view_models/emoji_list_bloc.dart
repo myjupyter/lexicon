@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../domain/models/emoji_catalog.dart';
+import 'package:lexicon/domain/models/emoji_catalog.dart';
 
 sealed class EmojiListEvent {
   const EmojiListEvent();

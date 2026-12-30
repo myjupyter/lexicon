@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/auth_repository.dart';
 import 'package:lexicon/domain/models/auth.dart';
 
 import '../../../testing/fakes.dart';
@@ -12,7 +13,7 @@ void main() {
     gateway = FakeAuthGateway();
   });
 
-  createRepository() =>
+  AuthRepository createRepository() =>
       fakeAuthRepository(gateway: gateway, preferences: preferences);
 
   test('has no account before signing in', () async {

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/word_group.dart';
-import '../../core/flat_card.dart';
-import '../../core/theme.dart';
-import 'example_text.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/ui/core/flat_card.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/word_details/widgets/example_text.dart';
 
 class SenseCard extends StatelessWidget {
   const SenseCard({

@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme.dart';
-import '../view_models/word_categories_bloc.dart';
-import 'word_categories_window.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/word_details/view_models/word_categories_bloc.dart';
+import 'package:lexicon/ui/word_details/widgets/word_categories_window.dart';
 
 class WordCategoriesRow extends StatelessWidget {
   const WordCategoriesRow({super.key});

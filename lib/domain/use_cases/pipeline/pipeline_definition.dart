@@ -1,5 +1,5 @@
-import '../../models/pipeline.dart';
-import 'step_handler.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
 
 class PipelineDefinition {
   const PipelineDefinition({

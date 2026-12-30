@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/window_field.dart';
-import '../../core/window_frame.dart';
-import '../view_models/from_text_bloc.dart';
+import 'package:lexicon/ui/core/window_field.dart';
+import 'package:lexicon/ui/core/window_frame.dart';
+import 'package:lexicon/ui/from_text/view_models/from_text_bloc.dart';
 
 const _clearButtonSpace = 52.0;
 

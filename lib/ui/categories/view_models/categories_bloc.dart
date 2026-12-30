@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart' show immutable, listEquals, mapEquals;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/category_repository.dart';
-import '../../../domain/models/category.dart';
-import '../../../domain/models/language.dart';
+import 'package:lexicon/data/repositories/category_repository.dart';
+import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/domain/models/language.dart';
 
 sealed class CategoriesEvent {
   const CategoriesEvent();

@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/adaptive_modal.dart';
-import '../../core/empty_state.dart';
-import '../../core/search_field.dart';
-import '../view_models/ai_model_bloc.dart';
-import 'model_id_dialog.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
+import 'package:lexicon/ui/core/search_field.dart';
+import 'package:lexicon/ui/settings/view_models/ai_model_bloc.dart';
+import 'package:lexicon/ui/settings/widgets/model_id_dialog.dart';
 
 class ModelPickerSheet extends StatefulWidget {
   const ModelPickerSheet({super.key, required this.modelIds});

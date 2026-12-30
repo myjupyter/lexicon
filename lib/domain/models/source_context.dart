@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'language.dart';
+import 'package:lexicon/domain/models/language.dart';
 
 const contextSubjectType = 'context';
 const translatePipeline = 'translate';

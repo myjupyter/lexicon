@@ -1,8 +1,8 @@
 import 'dart:math';
 
-import '../../../../utils/lookup_key.dart';
-import '../../../models/part_of_speech.dart';
-import '../../../models/word.dart';
+import 'package:lexicon/utils/lookup_key.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
+import 'package:lexicon/domain/models/word.dart';
 
 const _maxOptions = 8;
 const _minOptions = 4;

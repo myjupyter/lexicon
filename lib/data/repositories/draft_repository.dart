@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../domain/models/language.dart';
-import '../../domain/models/text_draft.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/text_draft.dart';
 
 /// Unfinished input of the add-word window, kept on this device only.
 class DraftRepository {

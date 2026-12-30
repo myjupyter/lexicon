@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language.dart';
-import '../../../domain/models/pipeline.dart';
-import '../../core/run_state_text.dart';
-import '../../core/theme.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/ui/core/run_state_text.dart';
+import 'package:lexicon/ui/core/theme.dart';
 
 class RunStateCard extends StatelessWidget {
   const RunStateCard({

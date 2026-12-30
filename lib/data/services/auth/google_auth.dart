@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-import '../../../domain/models/auth.dart';
+import 'package:lexicon/domain/models/auth.dart';
 
 class GoogleAuth implements AuthGateway {
   GoogleAuth(this._google, {this._isConfigured});

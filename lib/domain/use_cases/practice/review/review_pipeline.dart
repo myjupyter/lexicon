@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import '../../../models/pipeline.dart';
-import '../../../models/practice.dart';
-import '../../../models/retry_policy.dart';
-import '../../../models/word.dart';
-import '../../pipeline/pipeline_definition.dart';
-import '../../pipeline/step_handler.dart';
-import '../practice.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_definition.dart';
+import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
+import 'package:lexicon/domain/use_cases/practice/practice.dart';
 
 const answerStep = 'answer';
 const checkStep = 'check';

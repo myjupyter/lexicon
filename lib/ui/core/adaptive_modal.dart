@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'pull_to_close.dart';
-import 'window_width.dart';
+import 'package:lexicon/ui/core/pull_to_close.dart';
+import 'package:lexicon/ui/core/window_width.dart';
 
 const _dialogWidth = 560.0;
 const _dialogHeight = 640.0;

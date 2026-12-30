@@ -1,7 +1,7 @@
-import '../../models/details_spec.dart';
-import '../../models/word_group.dart';
-import 'examples.dart';
-import 'response_json.dart';
+import 'package:lexicon/domain/models/details_spec.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/use_cases/enrichment/examples.dart';
+import 'package:lexicon/domain/use_cases/enrichment/response_json.dart';
 
 class DetailsParser {
   const DetailsParser(this.spec, {required this.expectsTranslations});

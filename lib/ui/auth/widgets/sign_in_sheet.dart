@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/adaptive_modal.dart';
-import '../../core/lexicon_logo.dart';
-import '../view_models/account_bloc.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
+import 'package:lexicon/ui/core/lexicon_logo.dart';
+import 'package:lexicon/ui/auth/view_models/account_bloc.dart';
 
 Future<void> showSignInSheet(BuildContext context) {
   final bloc = context.read<AccountBloc>()..add(const SignInOpened());

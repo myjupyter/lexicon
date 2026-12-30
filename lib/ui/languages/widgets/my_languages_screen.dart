@@ -1,15 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language.dart';
-import '../../../domain/models/language_profile.dart';
-import '../../core/adaptive_modal.dart';
-import '../../core/language_flag.dart';
-import '../../core/page_app_bar.dart';
-import '../../core/theme.dart';
-import '../view_models/languages_bloc.dart';
-import 'language_level_sheet.dart';
-import 'language_selection_screen.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
+import 'package:lexicon/ui/core/language_flag.dart';
+import 'package:lexicon/ui/core/page_app_bar.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/languages/view_models/languages_bloc.dart';
+import 'package:lexicon/ui/languages/widgets/language_level_sheet.dart';
+import 'package:lexicon/ui/languages/widgets/language_selection_screen.dart';
 
 class MyLanguagesScreen extends StatelessWidget {
   const MyLanguagesScreen({super.key});

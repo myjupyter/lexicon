@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/auth_repository.dart';
-import '../../../domain/models/auth.dart';
+import 'package:lexicon/data/repositories/auth_repository.dart';
+import 'package:lexicon/domain/models/auth.dart';
 
 sealed class AccountEvent {
   const AccountEvent();

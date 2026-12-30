@@ -3,19 +3,19 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/context_repository.dart';
-import '../../../data/repositories/word_repository.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/models/practice.dart';
-import '../../../domain/models/word.dart';
-import '../../../domain/use_cases/practice/cards/card_check.dart';
-import '../../../domain/use_cases/practice/cards/card_question.dart';
-import '../../../domain/use_cases/practice/cards/hints.dart';
-import '../../../domain/use_cases/practice/cards/word_options.dart';
-import '../../../domain/use_cases/practice/practice.dart';
-import '../../../domain/use_cases/practice/practice_session.dart';
-import '../../../domain/use_cases/practice/review/reviews.dart';
-import 'session_results.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/use_cases/practice/cards/card_check.dart';
+import 'package:lexicon/domain/use_cases/practice/cards/card_question.dart';
+import 'package:lexicon/domain/use_cases/practice/cards/hints.dart';
+import 'package:lexicon/domain/use_cases/practice/cards/word_options.dart';
+import 'package:lexicon/domain/use_cases/practice/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/practice_session.dart';
+import 'package:lexicon/domain/use_cases/practice/review/reviews.dart';
+import 'package:lexicon/ui/practice/view_models/session_results.dart';
 
 sealed class CardSessionEvent {
   const CardSessionEvent();

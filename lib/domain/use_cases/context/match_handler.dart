@@ -1,14 +1,14 @@
-import '../../../data/repositories/context_repository.dart';
-import '../../../data/repositories/word_repository.dart';
-import '../../models/pipeline.dart';
-import '../../models/retry_policy.dart';
-import '../../models/source_context.dart';
-import '../../models/word.dart';
-import '../../models/word_group.dart';
-import '../enrichment/enrichment.dart';
-import '../enrichment/response_json.dart';
-import '../pipeline/step_handler.dart';
-import 'match_prompt.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/models/source_context.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
+import 'package:lexicon/domain/use_cases/enrichment/response_json.dart';
+import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
+import 'package:lexicon/domain/use_cases/context/match_prompt.dart';
 
 typedef _Choice = ({int groupIndex, int senseIndex, String line});
 

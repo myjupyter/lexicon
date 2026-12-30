@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import '../../../models/gap_task.dart';
-import '../../../models/json_schema.dart';
-import '../../../models/language.dart';
-import '../../../models/language_level.dart';
-import '../../../models/word.dart';
-import '../sense_selection.dart';
+import 'package:lexicon/domain/models/gap_task.dart';
+import 'package:lexicon/domain/models/json_schema.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_level.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/use_cases/practice/sense_selection.dart';
 
 const defaultGapLevel = LanguageLevel.b1;
 

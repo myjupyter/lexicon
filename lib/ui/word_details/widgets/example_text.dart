@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/word_group.dart';
-import '../../core/theme.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/ui/core/theme.dart';
 
 class ExampleText extends StatelessWidget {
   const ExampleText(

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'theme.dart';
+import 'package:lexicon/ui/core/theme.dart';
 
 class FlatCard extends StatelessWidget {
   const FlatCard({super.key, required this.child, this.color});
