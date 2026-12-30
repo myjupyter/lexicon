@@ -5,6 +5,7 @@ import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/language.dart';
 import '../../core/confirmation_dialog.dart';
+import '../../core/empty_state.dart';
 import '../../core/pull_to_close.dart';
 import '../../core/search_field.dart';
 import '../../core/theme.dart';
@@ -441,16 +442,12 @@ class _NoCategories extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 16,
-        children: [
-          const Text('No categories yet'),
-          FilledButton(onPressed: onCreate, child: const Text('New category')),
-        ],
-      ),
+    return EmptyState(
+      fitsContent: true,
+      title: 'No categories yet',
+      actions: [
+        FilledButton(onPressed: onCreate, child: const Text('New category')),
+      ],
     );
   }
 }
@@ -463,30 +460,19 @@ class _NothingFound extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 24,
-        children: [
-          Text(
-            'No categories found',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+    return EmptyState(
+      fitsContent: true,
+      title: 'No categories found',
+      actions: [
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(56),
+            shape: const RoundedRectangleBorder(borderRadius: cardRadius),
           ),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(56),
-              shape: RoundedRectangleBorder(borderRadius: cardRadius),
-            ),
-            onPressed: onCreate,
-            child: Text('+ Create “$query”'),
-          ),
-        ],
-      ),
+          onPressed: onCreate,
+          child: Text('+ Create “$query”'),
+        ),
+      ],
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/data/repositories/category_repository.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/emoji_catalog.dart';
@@ -170,6 +171,7 @@ void main() {
     await tester.enterText(search, 'sport');
     await tester.pumpAndSettle();
     expect(find.text('No categories found'), findsOneWidget);
+    expect(find.byType(EmptyState), findsOneWidget);
 
     await tester.tap(find.text('+ Create “sport”'));
     await tester.pumpAndSettle();
@@ -184,6 +186,7 @@ void main() {
   testWidgets('offers a new category when there are none', (tester) async {
     await open(tester, FakeCategoryRepository());
     expect(find.text('No categories yet'), findsOneWidget);
+    expect(find.byType(EmptyState), findsOneWidget);
     expect(search, findsNothing);
 
     await tester.tap(find.text('New category'));

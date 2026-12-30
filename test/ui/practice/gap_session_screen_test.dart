@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/models/word.dart';
@@ -86,6 +87,7 @@ void main() {
     await open(tester);
     await tester.pumpAndSettle();
     expect(find.text('Needs an internet connection'), findsOneWidget);
+    expect(find.byType(EmptyState), findsOneWidget);
 
     model.respond = gapResponse;
     await tap(tester, 'Retry');
@@ -98,6 +100,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Add a Gemini API key to get sentences'), findsOneWidget);
+    expect(find.byType(EmptyState), findsOneWidget);
     await tap(tester, 'Open settings');
 
     expect(find.text('AI model'), findsWidgets);

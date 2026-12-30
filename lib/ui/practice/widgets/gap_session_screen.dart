@@ -13,6 +13,7 @@ import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/practice/review/reviews.dart';
 import '../../core/adaptive_modal.dart';
 import '../../core/bottom_safe_padding.dart';
+import '../../core/empty_state.dart';
 import '../../core/run_state_text.dart';
 import '../../core/theme.dart';
 import '../../settings/widgets/ai_model_screen.dart';
@@ -139,36 +140,27 @@ class _FailureView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 16,
-          children: [
-            Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
-            Text(
-              error == StepError.missingKey
-                  ? 'Add a Gemini API key to get sentences'
-                  : stepErrorText(error),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium,
-            ),
-            FilledButton(
-              onPressed: () => context.read<GapSessionBloc>().add(
-                const GapSessionRequested(),
-              ),
-              child: const Text('Retry'),
-            ),
-            if (isFixedInSettings(error))
-              TextButton(
-                onPressed: () => Navigator.push(context, AiModelScreen.route()),
-                child: const Text('Open settings'),
-              ),
-          ],
-        ),
+    return EmptyState(
+      illustration: Icon(
+        Icons.error_outline,
+        size: 48,
+        color: Theme.of(context).colorScheme.error,
       ),
+      title: error == StepError.missingKey
+          ? 'Add a Gemini API key to get sentences'
+          : stepErrorText(error),
+      actions: [
+        FilledButton(
+          onPressed: () =>
+              context.read<GapSessionBloc>().add(const GapSessionRequested()),
+          child: const Text('Retry'),
+        ),
+        if (isFixedInSettings(error))
+          TextButton(
+            onPressed: () => Navigator.push(context, AiModelScreen.route()),
+            child: const Text('Open settings'),
+          ),
+      ],
     );
   }
 }
