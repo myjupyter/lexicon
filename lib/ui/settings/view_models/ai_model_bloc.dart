@@ -13,6 +13,12 @@ final class AiModelOpened extends AiModelEvent {
   const AiModelOpened();
 }
 
+final class ProviderSelected extends AiModelEvent {
+  const ProviderSelected(this.provider);
+
+  final AiProvider provider;
+}
+
 final class ApiKeyDialogOpened extends AiModelEvent {
   const ApiKeyDialogOpened();
 }
@@ -194,7 +200,8 @@ class AiModelState {
 
 class AiModelBloc extends Bloc<AiModelEvent, AiModelState> {
   AiModelBloc(this._settings) : super(const AiModelState()) {
-    on<AiModelOpened>(_onOpened);
+    on<AiModelOpened>((event, emit) => _load(emit));
+    on<ProviderSelected>(_onProviderSelected);
     on<ApiKeyDialogOpened>(
       (event, emit) => emit(state.withApiKey(state.maskedApiKey)),
     );
@@ -206,13 +213,24 @@ class AiModelBloc extends Bloc<AiModelEvent, AiModelState> {
   }
 
   final SettingsRepository _settings;
+  int _providerRevision = 0;
   int _listRevision = 0;
   int _checkRevision = 0;
 
-  Future<void> _onOpened(
-    AiModelOpened event,
+  List<AiProvider> get providers => _settings.providers;
+
+  Future<void> _onProviderSelected(
+    ProviderSelected event,
     Emitter<AiModelState> emit,
   ) async {
+    if (event.provider == state.provider) return;
+    _providerRevision++;
+    _discardPendingResults();
+    await _settings.setProvider(event.provider);
+    await _load(emit);
+  }
+
+  Future<void> _load(Emitter<AiModelState> emit) async {
     emit(
       AiModelState(
         provider: await _settings.provider(),
@@ -229,9 +247,11 @@ class AiModelBloc extends Bloc<AiModelEvent, AiModelState> {
   ) async {
     if (state.apiKeyStatus == ApiKeyStatus.verifying) return;
     emit(state.withApiKey(state.maskedApiKey, status: ApiKeyStatus.verifying));
+    final providerRevision = _providerRevision;
     try {
       await _settings.saveApiKey(event.apiKey);
       final maskedApiKey = await _settings.maskedApiKey();
+      if (providerRevision != _providerRevision) return;
       _discardPendingResults();
       emit(
         state
@@ -243,9 +263,11 @@ class AiModelBloc extends Bloc<AiModelEvent, AiModelState> {
       );
       add(const ModelListRequested());
     } on LanguageModelException catch (error) {
+      if (providerRevision != _providerRevision) return;
       emit(state.withApiKey(state.maskedApiKey, error: error));
     } catch (error, stackTrace) {
       addError(error, stackTrace);
+      if (providerRevision != _providerRevision) return;
       emit(state.withApiKey(state.maskedApiKey, error: const ServerError()));
     }
   }

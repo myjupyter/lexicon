@@ -12,7 +12,9 @@ import '../../core/section_title.dart';
 import '../../core/theme.dart';
 import '../view_models/ai_model_bloc.dart';
 import 'api_key_dialog.dart';
+import 'model_id_dialog.dart';
 import 'model_picker_sheet.dart';
+import 'provider_picker_sheet.dart';
 
 class AiModelScreen extends StatelessWidget {
   const AiModelScreen({super.key});
@@ -40,6 +42,8 @@ class AiModelScreen extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.auto_awesome_outlined),
                     title: Text(state.provider!.name),
+                    trailing: const Icon(Icons.arrow_drop_down),
+                    onTap: () => ProviderPickerSheet.show(context),
                   ),
                   _ApiKeyTile(maskedApiKey: state.maskedApiKey),
                   if (state.provider!.keyGuideUrl case final url?)
@@ -48,6 +52,11 @@ class AiModelScreen extends StatelessWidget {
                   const Divider(),
                   const SectionTitle('Model'),
                   _ModelTile(state: state),
+                  ListTile(
+                    leading: const Icon(Icons.keyboard_outlined),
+                    title: const Text('Type a model ID'),
+                    onTap: () => ModelIdDialog.show(context),
+                  ),
                   if (state.models case ModelListFailed(:final error))
                     _ModelListFailure(error: error),
                   const Divider(),
@@ -136,6 +145,8 @@ class _ModelTile extends StatelessWidget {
               'Not available from this provider',
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             )
+          : state.modelId == null && state.canListModels
+          ? const Text('A model is needed to use AI')
           : null,
       trailing: models is ModelListLoading
           ? const SizedBox.square(

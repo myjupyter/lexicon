@@ -18,9 +18,11 @@ class SettingsRepository {
     required this._preferences,
     required this._keyStores,
     required this._connect,
+    this.providers = aiProviders,
   });
 
   static const _modelEntry = 'model_id';
+  static const _providerEntry = 'ai_provider';
   static const _nativeLanguageEntry = 'native_lang';
   static const _themeEntry = 'theme';
   static const _visibleKeyCharacters = 4;
@@ -28,6 +30,7 @@ class SettingsRepository {
   final SharedPreferencesAsync _preferences;
   final KeyStore Function(AiProvider provider) _keyStores;
   final AiClientFactory _connect;
+  final List<AiProvider> providers;
   final _providerChanges = StreamController<void>.broadcast();
 
   Stream<void> get providerChanges => _providerChanges.stream;
@@ -48,7 +51,18 @@ class SettingsRepository {
   Future<void> setThemePreference(ThemePreference preference) =>
       _preferences.setString(_themeEntry, preference.name);
 
-  Future<AiProvider> provider() async => geminiProvider;
+  Future<AiProvider> provider() async {
+    final id = await _preferences.getString(_providerEntry);
+    return providers.firstWhere(
+      (each) => each.id == id,
+      orElse: () => geminiProvider,
+    );
+  }
+
+  Future<void> setProvider(AiProvider selected) async {
+    await _preferences.setString(_providerEntry, selected.id);
+    _providerChanges.add(null);
+  }
 
   Future<String?> modelId() async => _modelIdOf(await provider());
 

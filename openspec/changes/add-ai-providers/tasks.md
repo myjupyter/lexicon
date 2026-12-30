@@ -11,12 +11,12 @@ Every group ends with `flutter analyze` and `flutter test` passing and a short c
 
 ## 2. Provider choice and OpenAI
 
-- [ ] 2.1 Extract the shared transport and error mapping from `GeminiModel`. Verify the existing adapter tests pass unchanged
-- [ ] 2.2 Add `OpenAiCompatibleModel` with key check, filtered model list, connection check and native schema, confirmed against OpenAI's docs. Verify with adapter tests for requests, errors and schema conversion
-- [ ] 2.3 Store the active provider and emit a change that resumes the queue. Verify with tests for switching and switching back
-- [ ] 2.4 Add the provider picker to the AI model screen, the "choose a model" state and manual model entry; discard pending results on switch. Verify with bloc and widget tests
+- [x] 2.1 Extract the shared transport and error mapping from `GeminiModel`. Verify the existing adapter tests pass unchanged
+- [x] 2.2 Add `OpenAiCompatibleModel` with key check, filtered model list, connection check and native schema, confirmed against OpenAI's docs. Verify with adapter tests for requests, errors and schema conversion
+- [x] 2.3 Store the active provider and emit a change that resumes the queue. Verify with tests for switching and switching back
+- [x] 2.4 Add the provider picker to the AI model screen, the "choose a model" state and manual model entry; discard pending results on switch. Verify with bloc and widget tests
 - [ ] 2.5 Check OpenAI with a real key: save, list, check, add a word, fill the gaps
-- [ ] 2.6 Commit group 2
+- [x] 2.6 Commit group 2
 
 ## 3. Mistral, DeepSeek, GLM
 

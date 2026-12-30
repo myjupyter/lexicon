@@ -140,6 +140,33 @@ void main() {
       verify: (_) async => expect(await service.modelId(), 'gemini-next'),
     );
 
+    blocTest(
+      'switching the provider loads its settings without old results',
+      build: () => AiModelBloc(service),
+      seed: () =>
+          withKey.copyWith(models: listed, check: const CheckSucceeded()),
+      act: (bloc) => bloc.add(const ProviderSelected(openAiProvider)),
+      expect: () => [const AiModelState(provider: openAiProvider)],
+    );
+
+    blocTest(
+      'discards a check result that arrives after switching',
+      setUp: () => catalog.checkGate = Completer<void>(),
+      build: () => AiModelBloc(service),
+      seed: () => withKey,
+      act: (bloc) async {
+        bloc.add(const ConnectionCheckRequested());
+        await pumpEventQueue();
+        bloc.add(const ProviderSelected(openAiProvider));
+        await pumpEventQueue();
+        catalog.checkGate!.complete();
+      },
+      expect: () => [
+        withKey.copyWith(check: const CheckRunning()),
+        const AiModelState(provider: openAiProvider),
+      ],
+    );
+
     test('marks a chosen model that is no longer listed', () {
       expect(
         withKey
@@ -324,6 +351,41 @@ void main() {
       await tapText(tester, 'Try again');
 
       expect(find.text('Needs an internet connection'), findsNothing);
+    });
+
+    testWidgets('another provider asks for its key and then a model', (
+      tester,
+    ) async {
+      catalog.modelIds = ['gpt-next'];
+      await openScreen(tester);
+
+      await tapText(tester, 'Google Gemini');
+      await tapText(tester, 'OpenAI');
+      expect(find.text('Not set'), findsOneWidget);
+      expect(find.text('Choose a model'), findsOneWidget);
+      expect(find.textContaining('sent to OpenAI'), findsOneWidget);
+
+      await submitKey(tester, 'openai-key2');
+      expect(find.text('A model is needed to use AI'), findsOneWidget);
+      await tester.ensureVisible(find.text('Check'));
+      expect(canCheck(tester), isFalse);
+
+      await tapText(tester, 'Choose a model');
+      await tapText(tester, 'gpt-next');
+      expect(canCheck(tester), isTrue);
+    });
+
+    testWidgets('a model ID can be typed when the list fails', (tester) async {
+      catalog.listFailure = const Network();
+      await openScreen(tester);
+
+      await tapText(tester, 'Type a model ID');
+      await tester.enterText(find.byType(TextField), ' my-model ');
+      await tester.pump();
+      await tapText(tester, 'Use');
+
+      expect(find.text('my-model'), findsOneWidget);
+      expect(await service.modelId(), 'my-model');
     });
 
     testWidgets('the check shows its result', (tester) async {

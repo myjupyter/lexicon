@@ -25,9 +25,11 @@ import '../data/services/local_storage/app_database.dart';
 import '../data/services/connectivity/device_connectivity.dart';
 import '../data/services/emoji/picker_emoji_catalog.dart';
 import '../data/services/ai/gemini_model.dart';
+import '../data/services/ai/openai_compatible_model.dart';
 import '../data/services/notifications/local_notification_gateway.dart';
 import '../domain/use_cases/practice/reminders.dart';
 import '../data/services/local_storage/key_store.dart';
+import '../domain/models/ai_provider.dart';
 import '../domain/models/auth.dart';
 import '../domain/models/practice.dart';
 import '../domain/models/run_scope.dart';
@@ -57,8 +59,14 @@ LexiconApp buildApp() {
     preferences: SharedPreferencesAsync(),
     keyStores: (provider) =>
         SecureKeyStore(secureStorage, providerId: provider.id),
-    connect: (provider, keyStore) =>
-        GeminiModel(client: httpClient, keyStore: keyStore),
+    connect: (provider, keyStore) => switch (provider.api) {
+      AiApi.gemini => GeminiModel(client: httpClient, keyStore: keyStore),
+      AiApi.openAiCompatible => OpenAiCompatibleModel(
+        provider: provider,
+        client: httpClient,
+        keyStore: keyStore,
+      ),
+    },
   );
   final languageRepository = LanguageRepository(SharedPreferencesAsync());
   final database = AppDatabase.onDevice();

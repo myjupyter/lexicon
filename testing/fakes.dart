@@ -163,12 +163,14 @@ SettingsRepository fakeSettings({
   String? apiKey = 'secret-1234',
   SharedPreferencesAsync? preferences,
   KeyStore? keyStore,
+  Map<String, KeyStore>? otherKeyStores,
   ApiKeyVerifier? verifier,
   ModelCatalog? catalog,
   LanguageModel? model,
 }) {
   final keyStores = <String, KeyStore>{
     geminiProvider.id: keyStore ?? FakeKeyStore(apiKey),
+    ...?otherKeyStores,
   };
   final client = FakeAiClient(
     model: model ?? FakeLanguageModel(),
