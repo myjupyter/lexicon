@@ -13,6 +13,7 @@ class AiProvider {
     this.defaultModelId,
     this.baseUrl,
     this.hasCustomAddress = false,
+    this.hasMonochromeLogo = false,
     this.fallsBackToJsonOnly = false,
     this.outputLimitParameter = 'max_tokens',
     this.responseMode = ResponseMode.schema,
@@ -36,6 +37,7 @@ class AiProvider {
   final String? defaultModelId;
   final String? baseUrl;
   final bool hasCustomAddress;
+  final bool hasMonochromeLogo;
   final bool fallsBackToJsonOnly;
   final String outputLimitParameter;
   final ResponseMode responseMode;
@@ -59,6 +61,7 @@ class AiProvider {
     defaultModelId: defaultModelId,
     baseUrl: address,
     hasCustomAddress: hasCustomAddress,
+    hasMonochromeLogo: hasMonochromeLogo,
     fallsBackToJsonOnly: fallsBackToJsonOnly,
     outputLimitParameter: outputLimitParameter,
     responseMode: responseMode,
@@ -91,6 +94,7 @@ const geminiProvider = AiProvider(
 
 const openAiProvider = AiProvider(
   id: 'openai',
+  hasMonochromeLogo: true,
   name: 'OpenAI',
   api: AiApi.openAiCompatible,
   dataNotice:

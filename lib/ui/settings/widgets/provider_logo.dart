@@ -19,7 +19,7 @@ class ProviderLogo extends StatelessWidget {
       assetOf(provider),
       width: _size,
       height: _size,
-      color: IconTheme.of(context).color,
+      color: provider.hasMonochromeLogo ? IconTheme.of(context).color : null,
       excludeFromSemantics: true,
     );
   }
