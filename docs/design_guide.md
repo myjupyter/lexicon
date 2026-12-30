@@ -49,6 +49,14 @@ Named styles are `ThemeData` extensions in `theme.dart`: `Theme.of(context).item
 
 Radii computed from a size, painter details, the drag handle and word marks stay local.
 
+## Sheet or dialog
+
+Open every secondary window with `showAdaptiveModal`; never open a bottom sheet or dialog window another way. It opens a bottom sheet in an app window narrower than `wideWindowWidth` and a dialog otherwise, on every platform. It handles the keyboard, closing by a tap outside and pulling a sheet down. A vertical scroller that must not close the sheet, such as a wheel, stops its scroll notifications. Use `isSheet` to tell the two forms apart.
+
+Text and filled buttons in such a window are tall with extra bold labels. Do not set their size or text style.
+
+A question or a short input uses a dialog (`ConfirmationDialog`, `AlertDialog`). Practice sessions are screens and use `adaptiveScreenRoute`.
+
 ## Shared widgets
 
 All are in `lib/ui/core`.
@@ -62,10 +70,9 @@ All are in `lib/ui/core`.
 | `SectionTitle`                        | heading of a settings group                     |
 | `PageColumn`                          | page content with a limited width               |
 | `AdaptiveGrid`                        | cards in one or more columns                    |
-| `WindowFrame`, `showWindow`           | a window with a header and fixed bottom buttons |
-| `showAdaptiveModal`                   | a sheet on mobile, a dialog on desktop          |
+| `showAdaptiveModal`                   | a secondary window                              |
+| `WindowFrame`                         | a window with a header and fixed bottom buttons |
 | `adaptiveScreenRoute`                 | a full screen on mobile, a dialog on desktop    |
-| `PullToClose`                         | closes a sheet when its content is pulled down  |
 | `DragToScroll`                        | scrolling by dragging with any pointer          |
 | `bottomSafePadding`                   | bottom padding of a scrollable page or sheet    |
 | `windowFieldStyle`                    | the large text of a window field                |
