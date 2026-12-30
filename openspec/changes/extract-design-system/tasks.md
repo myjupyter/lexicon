@@ -25,7 +25,7 @@ Every task ends with `flutter analyze` and `flutter test` passing, then a commit
 
 ## 4. One modal helper
 
-- [ ] 4.1 Merge the window helpers into `showAdaptiveModal` with width deciding the form, and move the window button style into it; verify add-word, category and window frame tests in narrow and wide windows
+- [x] 4.1 Merge the window helpers into `showAdaptiveModal` with width deciding the form, and move the window button style into it; verify add-word, category and window frame tests in narrow and wide windows
 - [ ] 4.2 Move the settings, practice, sign-in, language level and language switcher sheets to it; verify with a test that each is a sheet at 500 px and a dialog at 1000 px
 - [ ] 4.3 Add the sheet or dialog rule and window buttons to `docs/design_guide.md`; verify every name in the guide exists in `lib/`
 

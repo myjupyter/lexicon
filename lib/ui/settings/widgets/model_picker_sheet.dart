@@ -43,46 +43,41 @@ class _ModelPickerSheetState extends State<ModelPickerSheet> {
       for (final modelId in widget.modelIds)
         if (modelId.toLowerCase().contains(query)) modelId,
     ];
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: SearchField(
-              controller: _query,
-              hint: 'Search models',
-              height: 48,
-              leading: const Icon(Icons.search),
-              // On mobile the keyboard would cover the list right away.
-              autofocus: isDesktop,
-              onChanged: (_) => setState(() {}),
-            ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          child: SearchField(
+            controller: _query,
+            hint: 'Search models',
+            height: 48,
+            leading: const Icon(Icons.search),
+            // On mobile the keyboard would cover the list right away.
+            autofocus: isDesktop,
+            onChanged: (_) => setState(() {}),
           ),
-          Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                for (final modelId in matches)
-                  ListTile(
-                    title: Text(modelId),
-                    selected: modelId == chosen,
-                    trailing: modelId == chosen
-                        ? const Icon(Icons.check)
-                        : null,
-                    onTap: () {
-                      context.read<AiModelBloc>().add(ModelSelected(modelId));
-                      Navigator.pop(context);
-                    },
-                  ),
-                if (matches.isEmpty)
-                  const ListTile(title: Text('No matching models')),
-              ],
-            ),
+        ),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final modelId in matches)
+                ListTile(
+                  title: Text(modelId),
+                  selected: modelId == chosen,
+                  trailing: modelId == chosen ? const Icon(Icons.check) : null,
+                  onTap: () {
+                    context.read<AiModelBloc>().add(ModelSelected(modelId));
+                    Navigator.pop(context);
+                  },
+                ),
+              if (matches.isEmpty)
+                const ListTile(title: Text('No matching models')),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

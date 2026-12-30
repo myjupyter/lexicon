@@ -4,17 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories/category_repository.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/language.dart';
+import '../../core/adaptive_modal.dart';
 import '../../core/confirmation_dialog.dart';
 import '../../core/empty_state.dart';
-import '../../core/pull_to_close.dart';
 import '../../core/search_field.dart';
 import '../../core/theme.dart';
-import '../../core/window_width.dart';
 import '../view_models/categories_bloc.dart';
 import 'category_dialog.dart';
 
-const _dialogWidth = 560.0;
-const _dialogHeight = 640.0;
 const _sheetHeightFactor = 0.87;
 
 Future<void> showCategoryWindow(
@@ -29,40 +26,10 @@ Future<void> showCategoryWindow(
           ..add(const CategoriesRequested()),
     child: window,
   );
-  if (!isWideWindow(context)) {
-    return showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * _sheetHeightFactor,
-          ),
-          child: PullToClose(child: provide(child)),
-        ),
-      ),
-    );
-  }
-  return showDialog<void>(
-    context: context,
-    builder: (context) => Dialog(
-      clipBehavior: Clip.antiAlias,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: _dialogHeight),
-        child: SizedBox(
-          width: _dialogWidth,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: provide(child),
-          ),
-        ),
-      ),
-    ),
+  return showAdaptiveModal<void>(
+    context,
+    showDragHandle: true,
+    builder: (context) => provide(child),
   );
 }
 
@@ -136,6 +103,17 @@ class _CategoryWindowState extends State<CategoryWindow> {
 
   @override
   Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: isSheet(context)
+            ? MediaQuery.sizeOf(context).height * _sheetHeightFactor
+            : double.infinity,
+      ),
+      child: _content(),
+    );
+  }
+
+  Widget _content() {
     return BlocBuilder<CategoriesBloc, CategoriesState>(
       builder: (context, state) => LayoutBuilder(
         builder: (context, constraints) => ValueListenableBuilder(
@@ -226,7 +204,7 @@ class _CategoryWindowState extends State<CategoryWindow> {
             ? _NothingFound(query: query, onCreate: () => _create(query))
             : ListView(
                 shrinkWrap: true,
-                physics: _isSheet(context)
+                physics: isSheet(context)
                     ? const ClampingScrollPhysics()
                     : null,
                 children: [
@@ -279,9 +257,6 @@ class _CategoryWindowState extends State<CategoryWindow> {
   }
 }
 
-bool _isSheet(BuildContext context) =>
-    ModalRoute.of(context) is ModalBottomSheetRoute;
-
 class _Header extends StatelessWidget {
   const _Header({required this.title, this.actions = const []});
 
@@ -290,13 +265,13 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isSheet = _isSheet(context);
+    final inSheet = isSheet(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(isSheet ? 24 : 8, 0, 8, 0),
+      padding: EdgeInsets.fromLTRB(inSheet ? 24 : 8, 0, 8, 0),
       child: Row(
         spacing: 8,
         children: [
-          if (!isSheet)
+          if (!inSheet)
             IconButton(
               tooltip: 'Close',
               icon: const Icon(Icons.close),

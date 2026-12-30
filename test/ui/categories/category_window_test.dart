@@ -77,6 +77,19 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
   });
 
+  testWidgets('has tall extra bold window buttons', (tester) async {
+    await open(tester, twoCategories());
+
+    final button = find.widgetWithText(FilledButton, 'New category');
+    final label = find.descendant(of: button, matching: find.byType(RichText));
+
+    expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+    expect(
+      tester.widget<RichText>(label).text.style!.fontWeight,
+      FontWeight.w800,
+    );
+  });
+
   testWidgets('lists categories with their word counts', (tester) async {
     await open(tester, twoCategories());
 
@@ -378,6 +391,8 @@ void main() {
       tester.widget<FilledButton>(delete).style?.backgroundColor?.resolve({}),
       colors.error,
     );
+    final label = find.descendant(of: delete, matching: find.byType(RichText));
+    expect(tester.widget<RichText>(label).text.style!.fontSize, 14);
   });
 
   testWidgets('cancelling deletion changes nothing', (tester) async {

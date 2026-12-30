@@ -22,7 +22,7 @@ class ConfirmationDialog extends StatelessWidget {
     bool isDestructive = false,
   }) async =>
       await showDialog<bool>(
-        context: context,
+        context: Navigator.of(context, rootNavigator: true).context,
         builder: (_) => ConfirmationDialog(
           title: title,
           message: message,
