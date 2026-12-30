@@ -30,7 +30,7 @@ class OtherVariants extends StatelessWidget {
           FlatCard(
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-              title: Text(variant.lemma, style: theme.variantTitleStyle),
+              title: Text(variant.lemma, style: theme.itemTitleStyle),
               subtitle: Text(
                 variantSummary(variant),
                 style: theme.translationStyle,

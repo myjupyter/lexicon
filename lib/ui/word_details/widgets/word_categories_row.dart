@@ -26,9 +26,7 @@ class WordCategoriesRow extends StatelessWidget {
   }
 }
 
-const _shape = RoundedRectangleBorder(
-  borderRadius: BorderRadius.all(Radius.circular(8)),
-);
+const _shape = RoundedRectangleBorder(borderRadius: controlRadius);
 
 class _CategoriesButton extends StatelessWidget {
   const _CategoriesButton();

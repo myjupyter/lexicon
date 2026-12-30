@@ -61,12 +61,7 @@ class _EmojiDialogState extends State<EmojiDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
             children: [
-              Text(
-                'Choose emoji',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              Text('Choose emoji', style: theme.panelTitleStyle),
               SearchField(
                 controller: _query,
                 hint: 'Search emoji',

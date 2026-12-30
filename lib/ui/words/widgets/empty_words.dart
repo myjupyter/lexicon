@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme.dart';
+
 class EmptyWords extends StatelessWidget {
   const EmptyWords.library({super.key})
     : categoryCount = 0,
@@ -70,10 +72,7 @@ class EmptyWords extends StatelessWidget {
                   Text(
                     _title,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: theme.sectionStyle,
                   ),
                   Text(
                     _line,

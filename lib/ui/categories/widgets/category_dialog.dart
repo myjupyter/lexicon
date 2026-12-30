@@ -65,7 +65,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final border = OutlineInputBorder(borderRadius: BorderRadius.circular(12));
+    final border = const OutlineInputBorder(borderRadius: fieldRadius);
     return BlocConsumer<CategoryFormBloc, CategoryFormState>(
       listener: (context, state) {
         if (state case CategoryFormSaved(:final category)) {
@@ -76,9 +76,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
         backgroundColor: colors.windowSurface,
         title: Text(
           widget.edited == null ? 'New category' : 'Edit category',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
+          style: theme.dialogTitleStyle,
         ),
         scrollable: true,
         content: SizedBox(

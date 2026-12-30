@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../add_word/view_models/add_word_bloc.dart';
 import '../../add_word/widgets/add_word_window.dart';
 import '../../core/missing_key_dialog.dart';
+import '../../core/theme.dart';
 import '../../from_text/view_models/from_text_bloc.dart';
 import '../../languages/widgets/language_drawer.dart';
 import '../../languages/widgets/language_switcher.dart';
@@ -183,10 +184,7 @@ class _NothingFound extends StatelessWidget {
             Text(
               'No words found',
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
+              style: theme.sectionStyle,
             ),
             Text(
               'Try another word or category.',

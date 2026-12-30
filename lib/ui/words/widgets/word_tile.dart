@@ -17,7 +17,6 @@ class WordTile extends StatelessWidget {
   });
 
   static const _previewedSenses = 2;
-  static const _radius = 12.0;
 
   final SavedWord saved;
   final VoidCallback onTap;
@@ -62,7 +61,7 @@ class WordTile extends StatelessWidget {
     );
     return Material(
       color: theme.colorScheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(_radius),
+      borderRadius: fieldRadius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -79,10 +78,7 @@ class WordTile extends StatelessWidget {
                       TextSpan(text: '  ${group.transcription}', style: muted),
                   ],
                 ),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: theme.itemTitleStyle,
               ),
               if (preview != null)
                 Text.rich(

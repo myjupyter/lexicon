@@ -181,7 +181,7 @@ class _CategoriesButton extends StatelessWidget {
         color: WidgetStatePropertyAll(colors.surfaceContainerHigh),
         padding: EdgeInsets.zero,
         labelPadding: const EdgeInsets.symmetric(horizontal: _sidePadding),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(borderRadius: controlRadius),
         side: BorderSide(color: colors.surfaceContainerHigh),
       ),
     );
@@ -253,7 +253,7 @@ class _Chip extends StatelessWidget {
         fontWeight: FontWeight.w700,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: RoundedRectangleBorder(borderRadius: controlRadius),
       side: BorderSide(color: isSelected ? colors.primary : colors.outline),
     );
   }

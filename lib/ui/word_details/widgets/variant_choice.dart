@@ -46,7 +46,7 @@ class _VariantChoiceState extends State<VariantChoice> {
               contentPadding: const EdgeInsets.symmetric(horizontal: 8),
               title: Text(
                 variant.lemma,
-                style: Theme.of(context).variantTitleStyle,
+                style: Theme.of(context).itemTitleStyle,
               ),
               subtitle: Text(
                 variantSummary(variant),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/use_cases/context/text_translator.dart';
 import '../../core/run_state_text.dart';
+import '../../core/theme.dart';
 import '../../core/window_frame.dart';
 import '../view_models/from_text_bloc.dart';
 import 'selectable_words.dart';
@@ -76,7 +77,7 @@ class _Translation extends StatelessWidget {
         margin: EdgeInsets.zero,
         elevation: 0,
         color: theme.colorScheme.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: cardRadius),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(translation, style: theme.textTheme.bodyLarge),

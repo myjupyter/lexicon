@@ -165,15 +165,7 @@ class _Transcription extends StatelessWidget {
             ),
           ),
         ),
-        Flexible(
-          child: Text(
-            text,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
+        Flexible(child: Text(text, style: theme.sectionStyle)),
       ],
     );
   }

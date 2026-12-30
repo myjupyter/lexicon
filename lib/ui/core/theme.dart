@@ -59,6 +59,10 @@ extension SearchHighlight on ColorScheme {
 
 const pageToolbarHeight = 64.0;
 
+const controlRadius = BorderRadius.all(Radius.circular(8));
+const fieldRadius = BorderRadius.all(Radius.circular(12));
+const cardRadius = BorderRadius.all(Radius.circular(16));
+
 const _tabLabelStyle = TextStyle(
   fontFamily: fontFamily,
   fontSize: 14,
@@ -76,13 +80,25 @@ extension HeadwordStyle on ThemeData {
     fontWeight: FontWeight.w800,
   );
 
-  TextStyle? get variantTitleStyle => textTheme.titleMedium?.copyWith(
+  TextStyle? get itemTitleStyle => textTheme.titleMedium?.copyWith(
     fontSize: 17,
     fontWeight: FontWeight.w800,
   );
 
   TextStyle? get barTitleStyle =>
       textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w800);
+
+  TextStyle? get panelTitleStyle =>
+      textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w800);
+
+  TextStyle? get dialogTitleStyle =>
+      textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800);
+
+  TextStyle? get switcherTitleStyle =>
+      textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800);
+
+  TextStyle? get strongStyle =>
+      textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w800);
 }
 
 extension TranslationStyle on ThemeData {

@@ -112,9 +112,7 @@ class _AspectChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       labelPadding: const EdgeInsets.symmetric(horizontal: 4),
       side: BorderSide(color: isSelected ? colors.primary : colors.outline),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: controlRadius),
     );
   }
 }

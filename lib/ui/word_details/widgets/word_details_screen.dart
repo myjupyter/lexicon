@@ -12,7 +12,6 @@ import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../conjugation/widgets/conjugation_screen.dart';
 import '../../core/chevron_back_button.dart';
-import '../../core/flat_card.dart';
 import '../../core/page_column.dart';
 import '../../core/run_state_text.dart';
 import '../../core/theme.dart';
@@ -247,7 +246,7 @@ class _WordMenu extends StatelessWidget {
       position: PopupMenuPosition.under,
       constraints: const BoxConstraints(minWidth: 200),
       color: colors.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: flatCardRadius),
+      shape: const RoundedRectangleBorder(borderRadius: cardRadius),
       onSelected: (action) => switch (action) {
         _WordAction.forget => onForget(),
         _WordAction.delete => onDelete(),
@@ -438,9 +437,7 @@ class _ConfirmationDialog extends StatelessWidget {
       insetPadding: const EdgeInsets.all(24),
       backgroundColor: theme.colorScheme.surfaceContainerLow,
       title: Text(title),
-      titleTextStyle: theme.textTheme.headlineSmall?.copyWith(
-        fontWeight: FontWeight.w800,
-      ),
+      titleTextStyle: theme.dialogTitleStyle,
       content: Text(message),
       actions: [
         TextButton(

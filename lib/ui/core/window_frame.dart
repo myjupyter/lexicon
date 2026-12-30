@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'pull_to_close.dart';
+import 'theme.dart';
 import 'window_width.dart';
 
 const _dialogWidth = 560.0;
@@ -302,8 +303,7 @@ class _WindowHeader extends StatelessWidget {
       title,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.titleLarge
-          ?.copyWith(fontSize: 20, fontWeight: FontWeight.w800),
+      style: Theme.of(context).panelTitleStyle,
     );
     final close = hasClose
         ? IconButton(

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-const flatCardRadius = BorderRadius.all(Radius.circular(16));
+import 'theme.dart';
 
 class FlatCard extends StatelessWidget {
   const FlatCard({super.key, required this.child});
@@ -13,7 +13,7 @@ class FlatCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       elevation: 0,
       color: Theme.of(context).colorScheme.surfaceContainerLow,
-      shape: const RoundedRectangleBorder(borderRadius: flatCardRadius),
+      shape: const RoundedRectangleBorder(borderRadius: cardRadius),
       clipBehavior: Clip.antiAlias,
       child: child,
     );

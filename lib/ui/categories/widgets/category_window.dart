@@ -301,11 +301,7 @@ class _Header extends StatelessWidget {
               onPressed: () => Navigator.pop(context),
             ),
           Expanded(
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
-            ),
+            child: Text(title, style: Theme.of(context).panelTitleStyle),
           ),
           ...actions,
         ],
@@ -332,11 +328,7 @@ class _SelectionRow extends StatelessWidget {
     return CheckboxListTile(
       controlAffinity: ListTileControlAffinity.leading,
       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-      title: Text(
-        label,
-        style: Theme.of(context).textTheme.bodyLarge
-            ?.copyWith(fontWeight: FontWeight.w800),
-      ),
+      title: Text(label, style: Theme.of(context).strongStyle),
       secondary: _Count(count),
       value: isSelected,
       onChanged: (isSelected) => onChanged(isSelected!),
@@ -361,11 +353,7 @@ class _EditRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.only(left: 24, right: 12),
-      title: Text(
-        category.label,
-        style: Theme.of(context).textTheme.bodyLarge
-            ?.copyWith(fontWeight: FontWeight.w800),
-      ),
+      title: Text(category.label, style: Theme.of(context).strongStyle),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 4,
@@ -416,12 +404,7 @@ class _DeleteDialog extends StatelessWidget {
     final colors = theme.colorScheme;
     return AlertDialog(
       backgroundColor: colors.windowSurface,
-      title: Text(
-        'Delete “$name”?',
-        style: theme.textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w800,
-        ),
-      ),
+      title: Text('Delete “$name”?', style: theme.dialogTitleStyle),
       content: Text(
         'Words in this category will stay in All words.',
         style: TextStyle(color: colors.onSurfaceVariant),
@@ -531,9 +514,7 @@ class _NothingFound extends StatelessWidget {
           OutlinedButton(
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(56),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: cardRadius),
             ),
             onPressed: onCreate,
             child: Text('+ Create “$query”'),

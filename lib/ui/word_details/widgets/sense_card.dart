@@ -44,10 +44,7 @@ class SenseCard extends StatelessWidget {
                       child: hasTranslations
                           ? Text(
                               sense.translations.join(', '),
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                              ),
+                              style: theme.itemTitleStyle,
                             )
                           : meaning,
                     ),
@@ -115,7 +112,7 @@ class _GrammarNotes extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: fieldRadius,
       ),
       child: SizedBox(
         width: double.infinity,

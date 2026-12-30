@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/use_cases/word_queue.dart';
+import '../../core/theme.dart';
 import '../view_models/from_text_bloc.dart';
 
 class SelectionPanel extends StatelessWidget {
@@ -94,7 +95,7 @@ class _NewExpression extends StatelessWidget {
     final bloc = context.read<FromTextBloc>();
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: cardRadius,
         border: Border.all(color: theme.colorScheme.primary, width: 2),
       ),
       child: Padding(
@@ -114,12 +115,7 @@ class _NewExpression extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    Text(
-                      expression,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                    Text(expression, style: theme.strongStyle),
                   ],
                 ),
               ),

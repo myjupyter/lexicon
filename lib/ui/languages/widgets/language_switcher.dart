@@ -101,7 +101,7 @@ class _Title extends StatelessWidget {
     return Tooltip(
       message: 'Change language',
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: fieldRadius,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
@@ -114,9 +114,7 @@ class _Title extends StatelessWidget {
                 child: Text(
                   profileFor(active).endonym,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: theme.switcherTitleStyle,
                 ),
               ),
               const Icon(Icons.keyboard_arrow_down),
@@ -146,11 +144,7 @@ class _LanguageSheet extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(
-                'Language',
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
+              child: Text('Language', style: Theme.of(context).panelTitleStyle),
             ),
             for (final language in studied)
               _LanguageTile(
@@ -192,10 +186,7 @@ class _LanguageTile extends StatelessWidget {
         Expanded(
           child: Text(
             profileFor(language).endonym,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: colors.onSurface,
-            ),
+            style: theme.strongStyle?.copyWith(color: colors.onSurface),
           ),
         ),
         if (count != null)
@@ -220,7 +211,7 @@ class _LanguageTile extends StatelessWidget {
         EdgeInsets.symmetric(horizontal: 16),
       ),
       shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        RoundedRectangleBorder(borderRadius: cardRadius),
       ),
     );
     return closesMenu
