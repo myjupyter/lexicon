@@ -1,12 +1,23 @@
 import 'dart:convert';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
+import 'package:lexicon/data/repositories/pipeline_repository.dart';
 import 'package:lexicon/data/services/ai/openai_compatible_model.dart';
+import 'package:lexicon/data/services/local_storage/app_database.dart';
 import 'package:lexicon/domain/models/ai_provider.dart';
 import 'package:lexicon/domain/models/json_schema.dart';
+import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/source_context.dart';
+import 'package:lexicon/domain/use_cases/context/text_translator.dart';
+import 'package:lexicon/domain/use_cases/context/translation_pipeline.dart';
+import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
 
 import '../../../../testing/fakes.dart';
 
@@ -251,5 +262,147 @@ void main() {
       model(status: 400, body: error('unsupported')).checkModel('gpt-next'),
       throwsA(isA<ModelUnavailable>()),
     );
+  });
+
+  group('JSON only', () {
+    test('writes the schema into the instruction', () async {
+      await generate(
+        model(provider: deepSeekProvider, body: answer('{"word":"run"}')),
+      );
+
+      final body = sent();
+      expect(body['response_format'], {'type': 'json_object'});
+      expect(body['max_tokens'], 8192);
+      expect(body['thinking'], {'type': 'disabled'});
+      final instruction = body['messages'][0]['content'] as String;
+      expect(instruction, startsWith('Explain the word.'));
+      expect(instruction, contains(jsonEncode(schema.toMap())));
+    });
+
+    test('an invalid answer is retried once and then reported', () async {
+      final database = AppDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      final contexts = ContextRepository(database);
+      final pipeline = PipelineRepository(database);
+      final adapter = model(
+        provider: deepSeekProvider,
+        body: answer('{"unexpected":true}'),
+      );
+      final worker = PipelineWorker(
+        store: pipeline,
+        pipelines: [
+          translationPipeline(
+            translator: TextTranslator(
+              ModelRequests(settings: fakeSettings(model: adapter)),
+            ),
+            contexts: contexts,
+          ),
+        ],
+      );
+      addTearDown(worker.dispose);
+      await contexts.save(
+        SourceContext(
+          id: 'text',
+          studiedLanguage: Language.en,
+          nativeLanguage: Language.ru,
+          text: 'He gave up.',
+          createdAt: DateTime(2026),
+        ),
+      );
+      await pipeline.insertRun(
+        PipelineRun(
+          id: 'run',
+          subject: const Subject(contextSubjectType, 'text'),
+          type: translatePipeline,
+          createdAt: DateTime(2026),
+          lane: 'en',
+        ),
+        const [NewStep(translateStep)],
+      );
+
+      await worker.wake();
+
+      final run = await pipeline.findRunForSubject(
+        const Subject(contextSubjectType, 'text'),
+        translatePipeline,
+      );
+      expect(run!.status, PipelineStatus.failed);
+      expect(run.error, StepError.invalidOutput);
+      expect(requests, hasLength(2));
+    });
+  });
+
+  test('verifies a GLM key with a minimal request', () async {
+    await model(provider: glmProvider).verifyKey('glm-key');
+
+    expect(
+      requests.single.url.toString(),
+      'https://api.z.ai/api/paas/v4/chat/completions',
+    );
+    expect(sent()['max_tokens'], 1);
+  });
+
+  test('asks no model list from a provider without one', () async {
+    expect(await model(provider: glmProvider).listTextModels(), isEmpty);
+    expect(requests, isEmpty);
+  });
+
+  final glmErrors = <String, (int, String, Matcher)>{
+    'an empty balance': (429, '1113', isA<InvalidKey>()),
+    'a rate limit': (429, '1302', isA<RateLimited>()),
+    'an unknown model': (400, '1211', isA<ModelUnavailable>()),
+    'filtered input': (400, '1301', isA<Blocked>()),
+  };
+  glmErrors.forEach((name, expected) {
+    test('maps $name from GLM', () {
+      final (status, code, matcher) = expected;
+
+      expect(
+        generate(
+          model(provider: glmProvider, status: status, body: error(code)),
+        ),
+        throwsA(matcher),
+      );
+    });
+  });
+
+  final filtered = <AiProvider, (List<Map<String, Object>>, List<String>)>{
+    mistralProvider: (
+      [
+        {'id': 'mistral-large-latest'},
+        {'id': 'mistral-embed'},
+        {'id': 'mistral-ocr-4'},
+        {
+          'id': 'voxtral-mini',
+          'capabilities': {'completion_chat': false},
+        },
+      ],
+      ['mistral-large-latest'],
+    ),
+    deepSeekProvider: (
+      [
+        {
+          'id': 'deepseek-flash',
+          'output_modalities': ['text'],
+        },
+        {
+          'id': 'deepseek-speech',
+          'output_modalities': ['audio'],
+        },
+      ],
+      ['deepseek-flash'],
+    ),
+  };
+  filtered.forEach((provider, expected) {
+    test('lists only text models of ${provider.name}', () async {
+      final (data, ids) = expected;
+
+      final listed = await model(
+        provider: provider,
+        body: {'data': data},
+      ).listTextModels();
+
+      expect(listed, ids);
+    });
   });
 }

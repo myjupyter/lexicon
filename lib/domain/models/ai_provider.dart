@@ -1,5 +1,7 @@
 enum AiApi { gemini, openAiCompatible }
 
+enum ResponseMode { schema, jsonOnly }
+
 class AiProvider {
   const AiProvider({
     required this.id,
@@ -11,6 +13,13 @@ class AiProvider {
     this.defaultModelId,
     this.baseUrl,
     this.outputLimitParameter = 'max_tokens',
+    this.responseMode = ResponseMode.schema,
+    this.extraParameters = const {},
+    this.listsModels = true,
+    this.keyCheckModelId,
+    this.balanceErrorCodes = const {},
+    this.unknownModelErrorCodes = const {},
+    this.blockedErrorCodes = const {},
     this.textModelPrefixes = const [],
     this.excludedModelMarkers = const [],
     this.timeout = const Duration(seconds: 45),
@@ -25,6 +34,13 @@ class AiProvider {
   final String? defaultModelId;
   final String? baseUrl;
   final String outputLimitParameter;
+  final ResponseMode responseMode;
+  final Map<String, Object> extraParameters;
+  final bool listsModels;
+  final String? keyCheckModelId;
+  final Set<String> balanceErrorCodes;
+  final Set<String> unknownModelErrorCodes;
+  final Set<String> blockedErrorCodes;
   final List<String> textModelPrefixes;
   final List<String> excludedModelMarkers;
   final Duration timeout;
@@ -74,4 +90,63 @@ const openAiProvider = AiProvider(
   ],
 );
 
-const aiProviders = [geminiProvider, openAiProvider];
+const mistralProvider = AiProvider(
+  id: 'mistral',
+  name: 'Mistral',
+  api: AiApi.openAiCompatible,
+  dataNotice:
+      'Your requests are sent to Mistral. Mistral may use them to train its '
+      'models unless training is turned off for your account.',
+  keyGuideUrl: 'https://console.mistral.ai',
+  baseUrl: 'https://api.mistral.ai/v1',
+  excludedModelMarkers: [
+    'clipstral',
+    'embed',
+    'moderation',
+    'ocr',
+    'shieldstral',
+    'timestral',
+    'transcribe',
+    'tts',
+  ],
+);
+
+const deepSeekProvider = AiProvider(
+  id: 'deepseek',
+  name: 'DeepSeek',
+  api: AiApi.openAiCompatible,
+  dataNotice:
+      'Your requests are sent to DeepSeek, which processes data in China and '
+      'may use it to train its models.',
+  keyGuideUrl: 'https://platform.deepseek.com/api_keys',
+  baseUrl: 'https://api.deepseek.com',
+  responseMode: ResponseMode.jsonOnly,
+  extraParameters: {
+    'thinking': {'type': 'disabled'},
+  },
+);
+
+const glmProvider = AiProvider(
+  id: 'glm',
+  name: 'GLM',
+  api: AiApi.openAiCompatible,
+  dataNotice:
+      'Your requests are sent to Z.ai and processed in Singapore. Z.ai says '
+      'API data is not used for training.',
+  keyGuideUrl: 'https://z.ai/manage-apikey/apikey-list',
+  baseUrl: 'https://api.z.ai/api/paas/v4',
+  responseMode: ResponseMode.jsonOnly,
+  listsModels: false,
+  keyCheckModelId: 'glm-5.3-flash',
+  balanceErrorCodes: {'1113'},
+  unknownModelErrorCodes: {'1211', '1311'},
+  blockedErrorCodes: {'1301'},
+);
+
+const aiProviders = [
+  geminiProvider,
+  openAiProvider,
+  mistralProvider,
+  deepSeekProvider,
+  glmProvider,
+];

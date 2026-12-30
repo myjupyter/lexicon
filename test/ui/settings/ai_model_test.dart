@@ -375,6 +375,18 @@ void main() {
       expect(canCheck(tester), isTrue);
     });
 
+    testWidgets('without a model list the model is typed', (tester) async {
+      await service.setProvider(glmProvider);
+      await openScreen(tester);
+
+      await tapText(tester, 'Choose a model');
+      await tester.enterText(find.byType(TextField), 'glm-next');
+      await tester.pump();
+      await tapText(tester, 'Use');
+
+      expect(find.text('glm-next'), findsOneWidget);
+    });
+
     testWidgets('a model ID can be typed when the list fails', (tester) async {
       catalog.listFailure = const Network();
       await openScreen(tester);

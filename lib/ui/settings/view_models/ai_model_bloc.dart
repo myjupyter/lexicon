@@ -146,6 +146,8 @@ class AiModelState {
 
   bool get canCheck => canListModels && modelId != null;
 
+  bool get isModelTyped => provider?.listsModels == false;
+
   bool get isModelUnlisted => switch (models) {
     ModelListLoaded(:final modelIds) =>
       modelId != null && !modelIds.contains(modelId),
@@ -292,7 +294,7 @@ class AiModelBloc extends Bloc<AiModelEvent, AiModelState> {
     ModelListRequested event,
     Emitter<AiModelState> emit,
   ) async {
-    if (!state.canListModels) return;
+    if (!state.canListModels || state.isModelTyped) return;
     final revision = ++_listRevision;
     emit(state.copyWith(models: const ModelListLoading()));
     ModelList models;

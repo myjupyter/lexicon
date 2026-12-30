@@ -20,10 +20,10 @@ Every group ends with `flutter analyze` and `flutter test` passing and a short c
 
 ## 3. Mistral, DeepSeek, GLM
 
-- [ ] 3.1 Add the JSON-only response mode. Verify with adapter tests that the schema is in the instruction and invalid answers are retried once
-- [ ] 3.2 Confirm each provider's key check, model list, response format and limit parameter against its official docs; add the three descriptions and filters. Verify with adapter tests
+- [x] 3.1 Add the JSON-only response mode. Verify with adapter tests that the schema is in the instruction and invalid answers are retried once
+- [x] 3.2 Confirm each provider's key check, model list, response format and limit parameter against its official docs; add the three descriptions and filters. Verify with adapter tests
 - [ ] 3.3 Check each of the three with a real key, as in 2.5
-- [ ] 3.4 Commit group 3
+- [x] 3.4 Commit group 3
 
 ## 4. Anthropic
 

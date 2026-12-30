@@ -82,6 +82,7 @@ class OpenAiCompatibleModel implements AiClient {
 
   @override
   Future<List<String>> listTextModels() async {
+    if (!_provider.listsModels) return const [];
     final body = _transport.decodeBody(await _getModels(await _savedKey()));
     final models = switch (body) {
       {'data': final List<dynamic> data} => data,
@@ -95,10 +96,28 @@ class OpenAiCompatibleModel implements AiClient {
   }
 
   @override
-  Future<void> verifyKey(String apiKey) => _getModels(apiKey);
+  Future<void> verifyKey(String apiKey) => switch (_provider.keyCheckModelId) {
+    final modelId? => _send(
+      'POST',
+      'chat/completions',
+      apiKey,
+      body: {
+        'model': modelId,
+        'messages': [
+          {'role': 'user', 'content': 'ping'},
+        ],
+        _provider.outputLimitParameter: 1,
+      },
+    ),
+    null => _getModels(apiKey),
+  };
 
   bool _isTextModel(Object? model, String id) {
     if (model case {'capabilities': {'completion_chat': false}}) return false;
+    if (model case {'output_modalities': final List<dynamic> outputs}
+        when !outputs.contains('text')) {
+      return false;
+    }
     return _provider.isTextModel(id);
   }
 
@@ -126,20 +145,41 @@ class OpenAiCompatibleModel implements AiClient {
     body: {
       'model': modelId,
       'messages': [
-        {'role': 'system', 'content': systemInstruction},
+        {
+          'role': 'system',
+          'content': _instruction(systemInstruction, responseSchema),
+        },
         {'role': 'user', 'content': userMessage},
       ],
-      'response_format': {
-        'type': 'json_schema',
-        'json_schema': {
-          'name': 'response',
-          'strict': true,
-          'schema': toStrictSchema(responseSchema),
-        },
-      },
+      'response_format': _responseFormat(responseSchema),
       _provider.outputLimitParameter: outputLimit,
+      ..._provider.extraParameters,
     },
   );
+
+  String _instruction(
+    String systemInstruction,
+    JsonSchema schema,
+  ) => switch (_provider.responseMode) {
+    ResponseMode.schema => systemInstruction,
+    ResponseMode.jsonOnly =>
+      '$systemInstruction\n\n'
+          'Answer with a single JSON object that matches this JSON Schema:\n'
+          '${jsonEncode(schema.toMap())}',
+  };
+
+  Map<String, dynamic> _responseFormat(JsonSchema schema) =>
+      switch (_provider.responseMode) {
+        ResponseMode.schema => {
+          'type': 'json_schema',
+          'json_schema': {
+            'name': 'response',
+            'strict': true,
+            'schema': toStrictSchema(schema),
+          },
+        },
+        ResponseMode.jsonOnly => {'type': 'json_object'},
+      };
 
   Future<http.Response> _send(
     String method,
@@ -173,12 +213,18 @@ class OpenAiCompatibleModel implements AiClient {
   ) {
     final codes = _errorCodes(body);
     bool isBalanceCode(String code) =>
-        _balanceCodes.contains(code) || _balanceCodeSuffixes.any(code.endsWith);
+        _balanceCodes.contains(code) ||
+        _provider.balanceErrorCodes.contains(code) ||
+        _balanceCodeSuffixes.any(code.endsWith);
+    bool isUnknownModelCode(String code) =>
+        _unknownModelCodes.contains(code) ||
+        _provider.unknownModelErrorCodes.contains(code);
     if (_regionMarkers.any(body.contains)) return const RegionUnsupported();
     if (codes.any(isBalanceCode)) return const InvalidKey();
-    if (codes.any(_unknownModelCodes.contains)) return const ModelUnavailable();
+    if (codes.any(isUnknownModelCode)) return const ModelUnavailable();
+    if (codes.any(_provider.blockedErrorCodes.contains)) return const Blocked();
     return switch (status) {
-      HttpStatus.badRequest => onBadRequest,
+      HttpStatus.badRequest || HttpStatus.unprocessableEntity => onBadRequest,
       HttpStatus.unauthorized ||
       HttpStatus.paymentRequired ||
       HttpStatus.forbidden => const InvalidKey(),

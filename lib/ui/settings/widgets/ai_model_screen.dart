@@ -153,11 +153,18 @@ class _ModelTile extends StatelessWidget {
               dimension: 24,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : const Icon(Icons.arrow_drop_down),
-      enabled: models is ModelListLoaded,
-      onTap: models is ModelListLoaded
-          ? () => ModelPickerSheet.show(context, models.modelIds)
-          : null,
+          : Icon(
+              state.isModelTyped ? Icons.edit_outlined : Icons.arrow_drop_down,
+            ),
+      enabled: state.isModelTyped || models is ModelListLoaded,
+      onTap: switch (models) {
+        _ when state.isModelTyped => () => ModelIdDialog.show(context),
+        ModelListLoaded(:final modelIds) => () => ModelPickerSheet.show(
+          context,
+          modelIds,
+        ),
+        _ => null,
+      },
     );
   }
 }
