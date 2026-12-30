@@ -15,7 +15,7 @@ Every task ends with `flutter analyze` and `flutter test` passing, then a commit
 - [x] 2.2 Add dialog and input themes, switch dialogs and windows to `surfaceContainerLow`, remove `windowSurface` and local borders, use `SearchField` for model search; verify with tests for dialog background and field radius
 - [x] 2.3 Add the app bar and back icon themes and `PageAppBar`, use it on every titled screen, remove `ChevronBackButton`; verify with tests for title centering and the chevron on settings and search
 - [x] 2.4 Use `FlatCard` for word tiles, practice exercises, language selection and text translation; verify with tests that a chosen language stays marked
-- [ ] 2.5 Describe the component themes, cards and page app bar in `docs/design_guide.md`; verify every name in the guide exists in `lib/`
+- [x] 2.5 Describe the component themes, cards and page app bar in `docs/design_guide.md`; verify every name in the guide exists in `lib/`
 
 ## 3. Shared widgets
 

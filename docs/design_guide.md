@@ -13,6 +13,18 @@ Read this before adding or changing UI. The app uses Material 3. This guide name
 
 `appTheme` in `theme.dart` builds the light and dark themes. Take colors from `Theme.of(context).colorScheme`. Use `accentText` for primary colored text and icons.
 
+Plain Material widgets already look right. Do not set their colors, shapes, borders or title styles where they are used.
+
+| Component theme          | Gives                                                              |
+| ------------------------ | ------------------------------------------------------------------ |
+| `chipTheme`              | `controlRadius`, extra bold label, primary fill when selected, outline otherwise |
+| `dialogTheme`            | `surfaceContainerLow` background, extra bold title                 |
+| `inputDecorationTheme`   | outlined fields with `fieldRadius`; use `SearchField` for search   |
+| `appBarTheme`            | height `pageToolbarHeight`, centred extra bold title               |
+| `actionIconTheme`        | chevron back button; use `BackButtonIcon` in a custom one          |
+
+An app bar that is not a titled screen sets `centerTitle: false`.
+
 ## Text styles
 
 Named styles are `ThemeData` extensions in `theme.dart`: `Theme.of(context).itemTitleStyle`.
@@ -43,7 +55,7 @@ All are in `lib/ui/core`.
 
 | Name                                  | Use                                             |
 | ------------------------------------- | ----------------------------------------------- |
-| `FlatCard`                            | a card                                          |
+| `FlatCard`                            | a card; pass `color` on a window background or for a chosen card |
 | `SearchField`                         | a search input                                  |
 | `SectionTitle`                        | heading of a settings group                     |
 | `PageColumn`                          | page content with a limited width               |
