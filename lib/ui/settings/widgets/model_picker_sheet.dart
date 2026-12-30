@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/adaptive_modal.dart';
+import '../../core/empty_state.dart';
 import '../../core/search_field.dart';
 import '../view_models/ai_model_bloc.dart';
 
@@ -59,23 +60,27 @@ class _ModelPickerSheetState extends State<ModelPickerSheet> {
           ),
         ),
         Flexible(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              for (final modelId in matches)
-                ListTile(
-                  title: Text(modelId),
-                  selected: modelId == chosen,
-                  trailing: modelId == chosen ? const Icon(Icons.check) : null,
-                  onTap: () {
-                    context.read<AiModelBloc>().add(ModelSelected(modelId));
-                    Navigator.pop(context);
-                  },
+          child: matches.isEmpty
+              ? const EmptyState(fitsContent: true, title: 'No matching models')
+              : ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final modelId in matches)
+                      ListTile(
+                        title: Text(modelId),
+                        selected: modelId == chosen,
+                        trailing: modelId == chosen
+                            ? const Icon(Icons.check)
+                            : null,
+                        onTap: () {
+                          context.read<AiModelBloc>().add(
+                            ModelSelected(modelId),
+                          );
+                          Navigator.pop(context);
+                        },
+                      ),
+                  ],
                 ),
-              if (matches.isEmpty)
-                const ListTile(title: Text('No matching models')),
-            ],
-          ),
         ),
       ],
     );

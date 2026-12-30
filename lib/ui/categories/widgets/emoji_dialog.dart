@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/emoji_catalog.dart';
+import '../../core/empty_state.dart';
 import '../../core/search_field.dart';
 import '../view_models/emoji_list_bloc.dart';
 import 'emoji_tile.dart';
@@ -72,7 +73,7 @@ class _EmojiDialogState extends State<EmojiDialog> {
                 child: BlocBuilder<EmojiListBloc, List<String>?>(
                   builder: (context, glyphs) => switch (glyphs) {
                     null => const Center(child: CircularProgressIndicator()),
-                    [] => const Center(child: Text('No emoji found')),
+                    [] => const EmptyState(title: 'No emoji found'),
                     _ => GridView.builder(
                       gridDelegate:
                           const SliverGridDelegateWithMaxCrossAxisExtent(

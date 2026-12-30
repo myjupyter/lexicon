@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/ui/core/search_field.dart';
 import 'package:lexicon/ui/settings/view_models/ai_model_bloc.dart';
 import 'package:lexicon/ui/settings/widgets/ai_model_screen.dart';
@@ -296,7 +297,10 @@ void main() {
 
       await tester.enterText(find.byType(TextField), 'absent');
       await tester.pump();
-      expect(find.text('No matching models'), findsOneWidget);
+      expect(
+        find.widgetWithText(EmptyState, 'No matching models'),
+        findsOneWidget,
+      );
     }, variant: TargetPlatformVariant.desktop());
 
     testWidgets('marks a chosen model that is not listed', (tester) async {

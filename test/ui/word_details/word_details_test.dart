@@ -1,5 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/domain/models/gender.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
@@ -7,6 +9,7 @@ import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/word_details/view_models/word_details_bloc.dart';
 import 'package:lexicon/ui/word_details/widgets/details_block.dart';
@@ -443,6 +446,21 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.textContaining('run  /'), findsOneWidget);
+  });
+
+  testWidgets('shows the empty state once the word is gone', (tester) async {
+    await openWord(tester, 'run');
+    final words = tester
+        .element(find.byType(Scaffold).last)
+        .read<WordRepository>();
+
+    await words.delete(detailedRun().word.id);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.widgetWithText(EmptyState, 'This word is no longer saved.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('asks to delete with a destructive button', (tester) async {

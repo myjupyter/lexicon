@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../core/bottom_safe_padding.dart';
+import '../../core/empty_state.dart';
 import '../../core/page_app_bar.dart';
 import '../../core/page_column.dart';
 import '../../core/theme.dart';
@@ -36,8 +37,8 @@ class ConjugationScreen extends StatelessWidget {
           ConjugationLoading() || ConjugationPending(run: null) => const Center(
             child: CircularProgressIndicator(),
           ),
-          ConjugationUnavailable() => const Center(
-            child: Text('This conjugation is no longer available.'),
+          ConjugationUnavailable() => const EmptyState(
+            title: 'This conjugation is no longer available.',
           ),
           ConjugationPending(:final lemma, :final language, :final run?) =>
             _Page(

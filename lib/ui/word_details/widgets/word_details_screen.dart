@@ -13,6 +13,7 @@ import '../../../domain/use_cases/word_queue.dart';
 import '../../conjugation/widgets/conjugation_screen.dart';
 import '../../core/bottom_safe_padding.dart';
 import '../../core/confirmation_dialog.dart';
+import '../../core/empty_state.dart';
 import '../../core/page_column.dart';
 import '../../core/run_state_text.dart';
 import '../../core/theme.dart';
@@ -206,8 +207,8 @@ class _WordPageState extends State<_WordPage> {
         WordDetailsLoading() => const Center(
           child: CircularProgressIndicator(),
         ),
-        WordDetailsMissing() => const Center(
-          child: Text('This word is no longer saved.'),
+        WordDetailsMissing() => const EmptyState(
+          title: 'This word is no longer saved.',
         ),
         WordDetailsDeleted() ||
         WordDetailsReplaced() => const SizedBox.shrink(),
