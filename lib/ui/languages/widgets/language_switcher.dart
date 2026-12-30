@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/language_profile.dart';
+import '../../core/adaptive_modal.dart';
 import '../../core/language_flag.dart';
 import '../../core/theme.dart';
 import '../../core/window_width.dart';
@@ -44,10 +45,9 @@ class _Switcher extends StatelessWidget {
 
   Future<void> _openSheet(BuildContext context) async {
     final counts = context.read<WordCountsBloc>();
-    final picked = await showModalBottomSheet<Language>(
-      context: context,
+    final picked = await showAdaptiveModal<Language>(
+      context,
       showDragHandle: true,
-      isScrollControlled: true,
       builder: (_) => BlocProvider.value(
         value: counts,
         child: _LanguageSheet(studied: studied, active: active),

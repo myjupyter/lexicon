@@ -26,7 +26,7 @@ Every task ends with `flutter analyze` and `flutter test` passing, then a commit
 ## 4. One modal helper
 
 - [x] 4.1 Merge the window helpers into `showAdaptiveModal` with width deciding the form, and move the window button style into it; verify add-word, category and window frame tests in narrow and wide windows
-- [ ] 4.2 Move the settings, practice, sign-in, language level and language switcher sheets to it; verify with a test that each is a sheet at 500 px and a dialog at 1000 px
+- [x] 4.2 Move the settings, practice, sign-in, language level and language switcher sheets to it; verify with a test that each is a sheet at 500 px and a dialog at 1000 px
 - [ ] 4.3 Add the sheet or dialog rule and window buttons to `docs/design_guide.md`; verify every name in the guide exists in `lib/`
 
 - [ ] 4.4 Add `test/ui/design_system_test.dart` that fails on local font weights and radii outside `ui/core`, add named styles for what is still written by hand, and mention the test in `docs/design_guide.md`; verify it passes, and fails when a `FontWeight` is added to a feature widget
