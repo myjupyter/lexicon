@@ -23,7 +23,6 @@ Named styles are `ThemeData` extensions in `theme.dart`: `Theme.of(context).item
 | `barTitleStyle`      | screen title in an app bar                       |
 | `switcherTitleStyle` | the language name in the word list app bar       |
 | `panelTitleStyle`    | title of a sheet or window                       |
-| `dialogTitleStyle`   | title of a dialog                                |
 | `sectionStyle`       | section heading and empty state title            |
 | `itemTitleStyle`     | title of a list item: word, sense, form, variant |
 | `strongStyle`        | extra bold body text                             |
@@ -56,7 +55,7 @@ All are in `lib/ui/core`.
 | `PullToClose`                         | closes a sheet when its content is pulled down  |
 | `DragToScroll`                        | scrolling by dragging with any pointer          |
 | `bottomSafePadding`                   | bottom padding of a scrollable page or sheet    |
-| `windowFieldStyle`, `windowFieldBorder` | the large text field of a window              |
+| `windowFieldStyle`                    | the large text of a window field                |
 | `MissingKeyDialog`                    | asks for a Gemini API key                       |
 | `ChevronBackButton`                   | back button of a screen                         |
 | `LanguageFlag`                        | flag of a language                              |

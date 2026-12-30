@@ -36,11 +36,6 @@ extension AccentText on ColorScheme {
       brightness == Brightness.dark ? DarkBrandColors.accentText : primary;
 }
 
-extension WindowSurface on ColorScheme {
-  Color get windowSurface =>
-      brightness == Brightness.dark ? surfaceContainerLow : surface;
-}
-
 extension MarkedWord on ColorScheme {
   Color get markedWord => brightness == Brightness.dark
       ? DarkBrandColors.markedWord
@@ -91,9 +86,6 @@ extension HeadwordStyle on ThemeData {
   TextStyle? get panelTitleStyle =>
       textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w800);
 
-  TextStyle? get dialogTitleStyle =>
-      textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800);
-
   TextStyle? get switcherTitleStyle =>
       textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800);
 
@@ -134,7 +126,13 @@ ThemeData appTheme(Brightness brightness) {
       labelStyle: _tabLabelStyle,
       unselectedLabelStyle: _tabLabelStyle,
     ),
+    dialogTheme: _dialogTheme(colors),
     inputDecorationTheme: InputDecorationThemeData(
+      border: const OutlineInputBorder(borderRadius: fieldRadius),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: fieldRadius,
+        borderSide: BorderSide(color: colors.accentText, width: 2),
+      ),
       floatingLabelStyle: WidgetStateTextStyle.resolveWith(
         (states) => TextStyle(
           color: states.contains(WidgetState.error)
@@ -147,6 +145,17 @@ ThemeData appTheme(Brightness brightness) {
     ),
   );
 }
+
+DialogThemeData _dialogTheme(ColorScheme colors) => DialogThemeData(
+  backgroundColor: colors.surfaceContainerLow,
+  titleTextStyle: TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 24,
+    fontWeight: FontWeight.w800,
+    height: 1.33,
+    color: colors.onSurface,
+  ),
+);
 
 ChipThemeData _chipTheme(ColorScheme colors) {
   Color whenSelected(Set<WidgetState> states, Color selected, Color other) =>

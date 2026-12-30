@@ -68,7 +68,6 @@ class _ApiKeyDialogState extends State<ApiKeyDialog> {
               onSubmitted: (_) => _save(),
               decoration: InputDecoration(
                 labelText: 'API key',
-                border: const OutlineInputBorder(),
                 errorText: _errorText(state.apiKeyError),
                 errorMaxLines: 3,
                 suffixIcon: IconButton(

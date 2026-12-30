@@ -48,7 +48,6 @@ class _Switcher extends StatelessWidget {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.windowSurface,
       builder: (_) => BlocProvider.value(
         value: counts,
         child: _LanguageSheet(studied: studied, active: active),
@@ -65,7 +64,7 @@ class _Switcher extends StatelessWidget {
     return MenuAnchor(
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(
-          Theme.of(context).colorScheme.windowSurface,
+          Theme.of(context).colorScheme.surfaceContainerLow,
         ),
         padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
       ),

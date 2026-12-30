@@ -431,12 +431,9 @@ class _ConfirmationDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return AlertDialog(
       insetPadding: const EdgeInsets.all(24),
-      backgroundColor: theme.colorScheme.surfaceContainerLow,
       title: Text(title),
-      titleTextStyle: theme.dialogTitleStyle,
       content: Text(message),
       actions: [
         TextButton(

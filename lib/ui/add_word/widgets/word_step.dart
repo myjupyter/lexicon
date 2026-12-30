@@ -43,7 +43,6 @@ class WordStep extends StatelessWidget {
           onSubmitted: (_) => submit(),
           decoration: InputDecoration(
             labelText: 'Word or expression',
-            border: windowFieldBorder,
             contentPadding: windowFieldPadding.copyWith(bottom: 36),
             errorText: _errorText(state),
             errorMaxLines: 2,

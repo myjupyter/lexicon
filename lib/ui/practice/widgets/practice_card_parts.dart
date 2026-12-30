@@ -77,11 +77,7 @@ class AnswerField extends StatelessWidget {
       enableSuggestions: false,
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => onSubmitted(),
-      decoration: InputDecoration(
-        border: const OutlineInputBorder(),
-        labelText: 'Word',
-        errorText: errorText,
-      ),
+      decoration: InputDecoration(labelText: 'Word', errorText: errorText),
     );
   }
 }

@@ -47,7 +47,6 @@ class TextStep extends StatelessWidget {
                         decoration: InputDecoration(
                           labelText: 'Text',
                           alignLabelWithHint: true,
-                          border: windowFieldBorder,
                           contentPadding: windowFieldPadding.copyWith(
                             right: _clearButtonSpace,
                           ),

@@ -27,11 +27,9 @@ Future<void> showCategoryWindow(
           ..add(const CategoriesRequested()),
     child: window,
   );
-  final colors = Theme.of(context).colorScheme;
   if (!isWideWindow(context)) {
     return showModalBottomSheet<void>(
       context: context,
-      backgroundColor: colors.windowSurface,
       showDragHandle: true,
       isScrollControlled: true,
       useSafeArea: true,
@@ -51,7 +49,6 @@ Future<void> showCategoryWindow(
   return showDialog<void>(
     context: context,
     builder: (context) => Dialog(
-      backgroundColor: colors.windowSurface,
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: _dialogHeight),
@@ -403,12 +400,8 @@ class _DeleteDialog extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return AlertDialog(
-      backgroundColor: colors.windowSurface,
-      title: Text('Delete “$name”?', style: theme.dialogTitleStyle),
-      content: Text(
-        'Words in this category will stay in All words.',
-        style: TextStyle(color: colors.onSurfaceVariant),
-      ),
+      title: Text('Delete “$name”?'),
+      content: const Text('Words in this category will stay in All words.'),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),

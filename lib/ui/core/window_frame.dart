@@ -18,7 +18,6 @@ Future<T?> showWindow<T>(
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  final background = Theme.of(context).colorScheme.surfaceContainerLow;
   final barrierLabel = MaterialLocalizations.of(context)
       .modalBarrierDismissLabel;
   return navigator.push<T>(
@@ -27,7 +26,6 @@ Future<T?> showWindow<T>(
             context: context,
             themes: themes,
             builder: (context) => Dialog(
-              backgroundColor: background,
               insetPadding: const EdgeInsets.all(40),
               clipBehavior: Clip.antiAlias,
               child: SizedBox(width: _dialogWidth, child: builder(context)),
@@ -36,7 +34,6 @@ Future<T?> showWindow<T>(
         : _SheetWindowRoute<T>(
             capturedThemes: themes,
             barrierLabel: barrierLabel,
-            backgroundColor: background,
             builder: (context) => Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.viewInsetsOf(context).bottom,
@@ -52,7 +49,6 @@ class _SheetWindowRoute<T> extends ModalBottomSheetRoute<T> {
     required super.builder,
     super.capturedThemes,
     super.barrierLabel,
-    super.backgroundColor,
   }) : super(isScrollControlled: true, useSafeArea: true);
 
   @override

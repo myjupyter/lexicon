@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/emoji_catalog.dart';
 import '../../core/search_field.dart';
-import '../../core/theme.dart';
 import '../view_models/emoji_list_bloc.dart';
 import 'emoji_tile.dart';
 
@@ -50,7 +49,6 @@ class _EmojiDialogState extends State<EmojiDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Dialog(
-      backgroundColor: theme.colorScheme.windowSurface,
       insetPadding: const EdgeInsets.all(24),
       child: SizedBox(
         width: _width,
@@ -61,7 +59,7 @@ class _EmojiDialogState extends State<EmojiDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
             children: [
-              Text('Choose emoji', style: theme.panelTitleStyle),
+              Text('Choose emoji', style: theme.dialogTheme.titleTextStyle),
               SearchField(
                 controller: _query,
                 hint: 'Search emoji',

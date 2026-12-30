@@ -12,7 +12,7 @@ Every task ends with `flutter analyze` and `flutter test` passing, then a commit
 ## 2. Component themes
 
 - [x] 2.1 Add the chip theme and remove per-widget chip styling (8 px radius for input chips too); verify with widget tests that filter, aspect, batch size and weekday chips share shape, fill and weight
-- [ ] 2.2 Add dialog and input themes, switch dialogs and windows to `surfaceContainerLow`, remove `windowSurface` and local borders, use `SearchField` for model search; verify with tests for dialog background and field radius
+- [x] 2.2 Add dialog and input themes, switch dialogs and windows to `surfaceContainerLow`, remove `windowSurface` and local borders, use `SearchField` for model search; verify with tests for dialog background and field radius
 - [ ] 2.3 Add the app bar and back icon themes and `PageAppBar`, use it on every titled screen, remove `ChevronBackButton`; verify with tests for title centering and the chevron on settings and search
 - [ ] 2.4 Use `FlatCard` for word tiles, practice exercises, language selection and text translation; verify with tests that a chosen language stays marked
 - [ ] 2.5 Describe the component themes, cards and page app bar in `docs/design_guide.md`; verify every name in the guide exists in `lib/`
