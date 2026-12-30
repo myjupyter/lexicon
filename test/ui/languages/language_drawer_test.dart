@@ -80,31 +80,21 @@ void main() {
   }
 
   Future<void> switchTo(WidgetTester tester, String language) async {
-    await choose(tester, 'Languages');
-    await tapInDrawer(tester, language);
+    await tester.tap(find.byTooltip('Change language'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(language).last);
+    await tester.pumpAndSettle();
   }
 
   Finder title(String text) =>
       find.descendant(of: find.byType(AppBar), matching: find.text(text));
 
-  testWidgets('lists the studied languages under Languages', (tester) async {
+  testWidgets('leaves languages to the switcher', (tester) async {
     await openApp(tester);
     await openDrawer(tester);
-    expect(find.text('Français'), findsNothing);
+
+    expect(find.text('Languages'), findsNothing);
     expect(find.text('Manage languages'), findsNothing);
-
-    await tapInDrawer(tester, 'Languages');
-
-    expect(find.text('Français'), findsOneWidget);
-    expect(find.text('Manage languages'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.widgetWithText(ListTile, 'English'),
-        matching: find.byIcon(Icons.check),
-      ),
-      findsOneWidget,
-    );
-    expect(find.byIcon(Icons.check), findsOneWidget);
   });
 
   testWidgets('switches the list and the add flow to a language', (
@@ -117,7 +107,6 @@ void main() {
 
     await switchTo(tester, 'Français');
 
-    expect(find.byType(Drawer), findsNothing);
     expect(title('Français'), findsOneWidget);
     expect(find.text('pain'), findsOneWidget);
     expect(find.textContaining('run  /rʌn/'), findsNothing);
@@ -198,8 +187,10 @@ void main() {
     await openApp(tester);
     await switchTo(tester, 'Français');
 
-    await choose(tester, 'Languages');
-    await tapInDrawer(tester, 'Manage languages');
+    await tester.tap(find.byTooltip('Change language'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Manage languages'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Français'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hide language'));
@@ -208,7 +199,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(title('English'), findsOneWidget);
-    await choose(tester, 'Languages');
+    await tester.tap(find.byTooltip('Change language'));
+    await tester.pumpAndSettle();
     expect(find.text('Français'), findsNothing);
   });
 

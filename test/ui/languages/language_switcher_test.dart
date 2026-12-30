@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
+import 'package:lexicon/ui/languages/widgets/my_languages_screen.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +41,24 @@ void main() {
   Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
     await tester.tap(finder);
     await tester.pumpAndSettle();
+  }
+
+  for (final (name, size) in [
+    ('a narrow window', narrowWindow),
+    ('a wide window', desktopWindow),
+  ]) {
+    testWidgets('opens Manage languages on $name', (tester) async {
+      await openApp(tester, size);
+
+      await tapAndSettle(tester, find.byTooltip('Change language'));
+      await tapAndSettle(tester, find.text('Manage languages'));
+
+      expect(find.byType(MyLanguagesScreen), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.text('Manage languages'), findsNothing);
+    });
   }
 
   for (final (name, size, isSheet) in [

@@ -44,8 +44,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tap(tester, find.byTooltip('Open navigation menu'));
-    await tap(tester, find.text('Languages'));
+    await tap(tester, find.byTooltip('Change language'));
     await tap(tester, find.text('Manage languages'));
   }
 

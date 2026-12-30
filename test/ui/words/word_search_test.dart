@@ -274,23 +274,18 @@ void main() {
     expect(receive, findsOneWidget);
   });
 
-  testWidgets('switching the language closes the search', (tester) async {
-    await openNarrow(tester);
-    await search(tester, 'бег');
-
-    Future<void> tapInDrawer(String item) async {
-      await tester.tap(
-        find.descendant(of: find.byType(Drawer), matching: find.text(item)),
-      );
-      await tester.pumpAndSettle();
-    }
-
-    tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
+  testWidgets('switching the language clears the search', (tester) async {
+    setWindowSize(tester, desktopWindow);
+    await openApp(tester);
+    await tester.enterText(field, 'бег');
     await tester.pumpAndSettle();
-    await tapInDrawer('Languages');
-    await tapInDrawer('Français');
 
-    expect(field, findsNothing);
+    await tester.tap(find.byTooltip('Change language'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Français'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
     expect(find.text('No words found'), findsNothing);
   });
 }
