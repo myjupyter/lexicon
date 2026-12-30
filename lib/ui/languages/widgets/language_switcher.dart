@@ -10,6 +10,9 @@ import '../../core/theme.dart';
 import '../../core/window_width.dart';
 import '../view_models/languages_bloc.dart';
 import '../view_models/word_counts_bloc.dart';
+import 'my_languages_screen.dart';
+
+const _manageLabel = 'Manage languages';
 
 class LanguageSwitcher extends StatelessWidget {
   const LanguageSwitcher({super.key});
@@ -43,14 +46,30 @@ class _Switcher extends StatelessWidget {
     context.read<LanguagesBloc>().add(LanguageActivated(language));
   }
 
+  void _manage(BuildContext context) =>
+      Navigator.push(context, MyLanguagesScreen.route());
+
   Future<void> _openSheet(BuildContext context) async {
     final counts = context.read<WordCountsBloc>();
     final picked = await showAdaptiveModal<Language>(
       context,
       showDragHandle: true,
+<<<<<<< HEAD
       builder: (_) => BlocProvider.value(
+=======
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.windowSurface,
+      builder: (sheetContext) => BlocProvider.value(
+>>>>>>> 573258f (Move language switching out of the drawer)
         value: counts,
-        child: _LanguageSheet(studied: studied, active: active),
+        child: _LanguageSheet(
+          studied: studied,
+          active: active,
+          onManage: () {
+            Navigator.pop(sheetContext);
+            _manage(context);
+          },
+        ),
       ),
     );
     if (picked != null && context.mounted) _activate(context, picked);
@@ -79,6 +98,31 @@ class _Switcher extends StatelessWidget {
               closesMenu: true,
             ),
           ),
+        SizedBox(
+          width: _menuWidth,
+          child: Align(
+            alignment: Alignment.centerRight,
+            // Not a menu item, so it closes the menu itself.
+            child: Builder(
+              builder: (menuContext) => TextButton(
+                style: TextButton.styleFrom(
+                  textStyle: Theme.of(context).textTheme.labelMedium,
+                  minimumSize: Size.zero,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: () {
+                  MenuController.maybeOf(menuContext)?.close();
+                  _manage(context);
+                },
+                child: const Text(_manageLabel),
+              ),
+            ),
+          ),
+        ),
       ],
       builder: (context, controller, _) => _Title(
         active: active,
@@ -126,10 +170,15 @@ class _Title extends StatelessWidget {
 }
 
 class _LanguageSheet extends StatelessWidget {
-  const _LanguageSheet({required this.studied, required this.active});
+  const _LanguageSheet({
+    required this.studied,
+    required this.active,
+    required this.onManage,
+  });
 
   final List<Language> studied;
   final Language active;
+  final VoidCallback onManage;
 
   @override
   Widget build(BuildContext context) {
@@ -142,8 +191,27 @@ class _LanguageSheet extends StatelessWidget {
           spacing: 4,
           children: [
             Padding(
+<<<<<<< HEAD
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text('Language', style: Theme.of(context).panelTitleStyle),
+=======
+              padding: const EdgeInsets.fromLTRB(16, 0, 0, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Language',
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: onManage,
+                    child: const Text(_manageLabel),
+                  ),
+                ],
+              ),
+>>>>>>> 573258f (Move language switching out of the drawer)
             ),
             for (final language in studied)
               _LanguageTile(
