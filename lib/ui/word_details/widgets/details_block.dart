@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/details_spec.dart';
 import '../../../domain/models/word_group.dart';
+import '../../core/flat_card.dart';
+import '../../core/theme.dart';
 import 'example_text.dart';
 
 class DetailsBlock extends StatelessWidget {
@@ -26,13 +28,18 @@ class DetailsBlock extends StatelessWidget {
     final forms = details?.forms ?? const <String, WordForm>{};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: 12,
       children: [
         if (attributes.isNotEmpty || forms.isNotEmpty)
           Card.outlined(
             margin: EdgeInsets.zero,
+            color: theme.colorScheme.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: flatCardRadius,
+              side: BorderSide(color: theme.colorScheme.outline),
+            ),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
@@ -81,7 +88,13 @@ class _FormsTable extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(value.text, style: theme.textTheme.bodyLarge),
+              Text(
+                value.text,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ],
           ),
       ],
@@ -98,19 +111,30 @@ class _FormCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
+    return FlatCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: theme.textTheme.labelMedium),
-                Text(form.text, style: theme.textTheme.titleMedium),
+                Text(
+                  label,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.accentText,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  form.text,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 if (form.transcription case final transcription?)
                   Text(
                     transcription,

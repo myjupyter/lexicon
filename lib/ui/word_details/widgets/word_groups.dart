@@ -87,6 +87,7 @@ class _WordGroupsState extends State<WordGroups> {
           TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 20),
             tabs: [for (final group in groups) Tab(text: _tabLabelFor(group))],
           ),
           Builder(

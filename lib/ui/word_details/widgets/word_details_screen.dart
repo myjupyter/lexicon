@@ -11,7 +11,11 @@ import '../../../domain/models/word_group.dart';
 import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../conjugation/widgets/conjugation_screen.dart';
+import '../../core/chevron_back_button.dart';
+import '../../core/flat_card.dart';
+import '../../core/page_column.dart';
 import '../../core/run_state_text.dart';
+import '../../core/theme.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../view_models/word_categories_bloc.dart';
 import '../view_models/word_details_bloc.dart';
@@ -136,33 +140,87 @@ class WordDetailsScreen extends StatelessWidget {
             Navigator.pop(context);
         }
       },
-      builder: (context, state) => Scaffold(
-        appBar: AppBar(
-          actions: [
-            if (state case WordDetailsLoaded(:final saved))
-              _WordMenu(
-                isPractised: context
-                    .watch<WordPracticeBloc>()
-                    .state
-                    .isPractised,
-                onForget: () =>
-                    _confirmForgetting(context, saved.word.headword),
-                onDelete: () => _confirmDeletion(context, saved.word.headword),
-              ),
-          ],
-        ),
-        body: switch (state) {
-          WordDetailsLoading() => const Center(
-            child: CircularProgressIndicator(),
+      builder: (context, state) => _WordPage(
+        state: state,
+        menu: switch (state) {
+          WordDetailsLoaded(:final saved) => _WordMenu(
+            isPractised: context.watch<WordPracticeBloc>().state.isPractised,
+            onForget: () => _confirmForgetting(context, saved.word.headword),
+            onDelete: () => _confirmDeletion(context, saved.word.headword),
           ),
-          WordDetailsMissing() => const Center(
-            child: Text('This word is no longer saved.'),
-          ),
-          WordDetailsDeleted() ||
-          WordDetailsReplaced() => const SizedBox.shrink(),
-          WordDetailsLoaded(:final saved) => _WordCard(saved: saved),
+          _ => null,
         },
       ),
+    );
+  }
+}
+
+class _WordPage extends StatefulWidget {
+  const _WordPage({required this.state, required this.menu});
+
+  final WordDetailsState state;
+  final Widget? menu;
+
+  @override
+  State<_WordPage> createState() => _WordPageState();
+}
+
+class _WordPageState extends State<_WordPage> {
+  final _headwordKey = GlobalKey();
+  bool _isHeadwordHidden = false;
+
+  bool _track(ScrollMetrics metrics, int depth) {
+    final headword = _headwordKey.currentContext?.size;
+    if (depth != 0 || headword == null) return false;
+    final isHidden = metrics.pixels >= headword.height;
+    if (isHidden != _isHeadwordHidden) {
+      setState(() => _isHeadwordHidden = isHidden);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final state = widget.state;
+    return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: pageToolbarHeight,
+        leading: const ChevronBackButton(),
+        centerTitle: true,
+        scrolledUnderElevation: 0,
+        backgroundColor: _isHeadwordHidden
+            ? theme.colorScheme.secondaryContainer
+            : theme.colorScheme.surface,
+        title: switch (state) {
+          WordDetailsLoaded(:final saved) when _isHeadwordHidden => Text(
+            saved.word.headword,
+            style: theme.barTitleStyle,
+          ),
+          _ => null,
+        },
+        actions: [?widget.menu],
+      ),
+      body: switch (state) {
+        WordDetailsLoading() => const Center(
+          child: CircularProgressIndicator(),
+        ),
+        WordDetailsMissing() => const Center(
+          child: Text('This word is no longer saved.'),
+        ),
+        WordDetailsDeleted() ||
+        WordDetailsReplaced() => const SizedBox.shrink(),
+        WordDetailsLoaded(:final saved) =>
+          NotificationListener<ScrollMetricsNotification>(
+            onNotification: (notification) =>
+                _track(notification.metrics, notification.depth),
+            child: NotificationListener<ScrollUpdateNotification>(
+              onNotification: (notification) =>
+                  _track(notification.metrics, notification.depth),
+              child: _WordCard(saved: saved, headwordKey: _headwordKey),
+            ),
+          ),
+      },
     );
   }
 }
@@ -182,8 +240,14 @@ class _WordMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return PopupMenuButton<_WordAction>(
       tooltip: 'More',
+      icon: const Icon(Icons.more_horiz),
+      position: PopupMenuPosition.under,
+      constraints: const BoxConstraints(minWidth: 200),
+      color: colors.surfaceContainerLow,
+      shape: const RoundedRectangleBorder(borderRadius: flatCardRadius),
       onSelected: (action) => switch (action) {
         _WordAction.forget => onForget(),
         _WordAction.delete => onDelete(),
@@ -197,11 +261,13 @@ class _WordMenu extends StatelessWidget {
               title: Text('I forgot this word'),
             ),
           ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _WordAction.delete,
           child: ListTile(
-            leading: Icon(Icons.delete_outline),
-            title: Text('Delete word'),
+            iconColor: colors.error,
+            textColor: colors.error,
+            leading: const Icon(Icons.delete_outline),
+            title: const Text('Delete word'),
           ),
         ),
       ],
@@ -210,9 +276,10 @@ class _WordMenu extends StatelessWidget {
 }
 
 class _WordCard extends StatelessWidget {
-  const _WordCard({required this.saved});
+  const _WordCard({required this.saved, required this.headwordKey});
 
   final SavedWord saved;
+  final Key headwordKey;
 
   String? _stateTextFor(int index) {
     final groups = saved.word.groups;
@@ -250,68 +317,67 @@ class _WordCard extends StatelessWidget {
     final word = saved.word;
     final texts = context.watch<WordTextsBloc>().state;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        16 + MediaQuery.paddingOf(context).bottom,
+      padding: EdgeInsets.only(
+        bottom: 16 + MediaQuery.paddingOf(context).bottom,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Text(word.headword, style: theme.textTheme.headlineMedium),
-          if (word.wasEnteredDifferently)
-            Text('Entered as “${word.enteredWord}”', style: secondaryText),
-          const WordCategoriesRow(),
-          if (!saved.isFinished)
-            RunStateCard(
-              run: saved.run!,
-              language: word.studiedLanguage,
-              onRetry: () => context.read<WordDetailsBloc>().add(
-                const WordRetryRequested(),
+      child: PageColumn(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Text(word.headword, key: headwordKey, style: theme.headwordStyle),
+            if (word.wasEnteredDifferently)
+              Text('Entered as “${word.enteredWord}”', style: secondaryText),
+            const WordCategoriesRow(),
+            if (!saved.isFinished)
+              RunStateCard(
+                run: saved.run!,
+                language: word.studiedLanguage,
+                onRetry: () => context.read<WordDetailsBloc>().add(
+                  const WordRetryRequested(),
+                ),
+                onAcceptSuggestion: () => context.read<WordDetailsBloc>().add(
+                  const WordSuggestionAccepted(),
+                ),
+                onOpenSettings: () =>
+                    Navigator.push(context, AiModelScreen.route()),
               ),
-              onAcceptSuggestion: () => context.read<WordDetailsBloc>().add(
-                const WordSuggestionAccepted(),
+            if (saved.run?.error == StepError.ambiguous)
+              VariantChoice(
+                variants: word.variants,
+                onConfirmed: (variants) => context.read<WordDetailsBloc>().add(
+                  WordVariantsChosen(variants),
+                ),
               ),
-              onOpenSettings: () =>
-                  Navigator.push(context, AiModelScreen.route()),
-            ),
-          if (saved.run?.error == StepError.ambiguous)
-            VariantChoice(
-              variants: word.variants,
-              onConfirmed: (variants) => context.read<WordDetailsBloc>().add(
-                WordVariantsChosen(variants),
+            if (word.groups.isNotEmpty)
+              WordGroups(
+                language: word.studiedLanguage,
+                hasTranslations: word.studiedLanguage != word.nativeLanguage,
+                groups: word.groups,
+                metSenses: texts.metSenses,
+                stateTexts: [
+                  for (var index = 0; index < word.groups.length; index++)
+                    _stateTextFor(index),
+                ],
+                detailsStateTexts: [
+                  for (var index = 0; index < word.groups.length; index++)
+                    _detailsStateTextFor(index),
+                ],
+                onConjugate: (groupIndex) => Navigator.push(
+                  context,
+                  ConjugationScreen.route(word.id, groupIndex),
+                ),
               ),
-            ),
-          if (word.groups.isNotEmpty)
-            WordGroups(
-              language: word.studiedLanguage,
-              hasTranslations: word.studiedLanguage != word.nativeLanguage,
-              groups: word.groups,
-              metSenses: texts.metSenses,
-              stateTexts: [
-                for (var index = 0; index < word.groups.length; index++)
-                  _stateTextFor(index),
-              ],
-              detailsStateTexts: [
-                for (var index = 0; index < word.groups.length; index++)
-                  _detailsStateTextFor(index),
-              ],
-              onConjugate: (groupIndex) => Navigator.push(
-                context,
-                ConjugationScreen.route(word.id, groupIndex),
+            if (texts.texts.isNotEmpty) WordTexts(texts: texts.texts),
+            if (word.lemma != null && word.variants.isNotEmpty)
+              OtherVariants(
+                variants: word.variants,
+                onAdded: (variant) => context.read<WordDetailsBloc>().add(
+                  WordVariantAdded(variant),
+                ),
               ),
-            ),
-          if (texts.texts.isNotEmpty) WordTexts(texts: texts.texts),
-          if (word.lemma != null && word.variants.isNotEmpty)
-            OtherVariants(
-              variants: word.variants,
-              onAdded: (variant) => context.read<WordDetailsBloc>().add(
-                WordVariantAdded(variant),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -324,19 +390,10 @@ class _ForgetDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('Forgot “$lemma”?'),
-      content: const Text('Practice of this word will start again from zero.'),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Start again'),
-        ),
-      ],
+    return _ConfirmationDialog(
+      title: 'Forgot “$lemma”?',
+      message: 'Practice of this word will start again from zero.',
+      confirmLabel: 'Start again',
     );
   }
 }
@@ -348,17 +405,52 @@ class _DeleteDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return _ConfirmationDialog(
+      title: 'Delete “$lemma”?',
+      message: 'The word will be removed with all its meanings.',
+      confirmLabel: 'Delete',
+      confirmStyle: FilledButton.styleFrom(
+        backgroundColor: colors.error,
+        foregroundColor: colors.onError,
+      ),
+    );
+  }
+}
+
+class _ConfirmationDialog extends StatelessWidget {
+  const _ConfirmationDialog({
+    required this.title,
+    required this.message,
+    required this.confirmLabel,
+    this.confirmStyle,
+  });
+
+  final String title;
+  final String message;
+  final String confirmLabel;
+  final ButtonStyle? confirmStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return AlertDialog(
-      title: Text('Delete “$lemma”?'),
-      content: const Text('The word will be removed from your dictionary.'),
+      insetPadding: const EdgeInsets.all(24),
+      backgroundColor: theme.colorScheme.surfaceContainerLow,
+      title: Text(title),
+      titleTextStyle: theme.textTheme.headlineSmall?.copyWith(
+        fontWeight: FontWeight.w800,
+      ),
+      content: Text(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
           child: const Text('Cancel'),
         ),
         FilledButton(
+          style: confirmStyle,
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Delete'),
+          child: Text(confirmLabel),
         ),
       ],
     );

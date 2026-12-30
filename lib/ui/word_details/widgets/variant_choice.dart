@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/word_variant.dart';
+import '../../core/flat_card.dart';
+import '../../core/theme.dart';
 import 'variant_summary.dart';
 
 class VariantChoice extends StatefulWidget {
@@ -36,13 +38,21 @@ class _VariantChoiceState extends State<VariantChoice> {
       spacing: 8,
       children: [
         for (final (index, variant) in widget.variants.indexed)
-          CheckboxListTile(
-            value: _selected.contains(index),
-            onChanged: (value) => _select(index, value ?? false),
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: EdgeInsets.zero,
-            title: Text(variant.lemma),
-            subtitle: Text(variantSummary(variant)),
+          FlatCard(
+            child: CheckboxListTile(
+              value: _selected.contains(index),
+              onChanged: (value) => _select(index, value ?? false),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              title: Text(
+                variant.lemma,
+                style: Theme.of(context).variantTitleStyle,
+              ),
+              subtitle: Text(
+                variantSummary(variant),
+                style: Theme.of(context).translationStyle,
+              ),
+            ),
           ),
         FilledButton(
           onPressed: _selected.isEmpty ? null : _confirm,

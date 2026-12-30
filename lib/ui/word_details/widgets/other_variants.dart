@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/word_variant.dart';
+import '../../core/flat_card.dart';
+import '../../core/theme.dart';
 import 'variant_summary.dart';
 
 class OtherVariants extends StatelessWidget {
@@ -15,21 +17,28 @@ class OtherVariants extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
       children: [
-        Text(
-          'Also spelled this way',
-          style: Theme.of(context).textTheme.titleMedium,
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text('Also spelled this way', style: theme.sectionStyle),
         ),
         for (final variant in variants)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(variant.lemma),
-            subtitle: Text(variantSummary(variant)),
-            trailing: FilledButton.tonal(
-              onPressed: () => onAdded(variant),
-              child: const Text('Add'),
+          FlatCard(
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              title: Text(variant.lemma, style: theme.variantTitleStyle),
+              subtitle: Text(
+                variantSummary(variant),
+                style: theme.translationStyle,
+              ),
+              trailing: FilledButton.tonal(
+                onPressed: () => onAdded(variant),
+                child: const Text('Add'),
+              ),
             ),
           ),
       ],

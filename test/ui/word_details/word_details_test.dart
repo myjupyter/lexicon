@@ -10,6 +10,7 @@ import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/word_details/view_models/word_details_bloc.dart';
 import 'package:lexicon/ui/word_details/widgets/details_block.dart';
+import 'package:lexicon/ui/word_details/widgets/view_switch.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
@@ -115,7 +116,10 @@ void main() {
     }
     final translation = find.text('Я бегаю каждое утро.');
     final colors = Theme.of(tester.element(translation)).colorScheme;
-    expect(tester.widget<Text>(translation).style?.color, colors.secondary);
+    expect(
+      tester.widget<Text>(translation).style?.color,
+      colors.onSurfaceVariant,
+    );
   });
 
   Future<void> openFrench(WidgetTester tester, SavedWord saved) async {
@@ -203,6 +207,19 @@ void main() {
     ]) {
       expect(find.text(hidden), findsNothing, reason: hidden);
     }
+  });
+
+  testWidgets('mutes the example of a collapsed sense', (tester) async {
+    await openUnfinished(tester, twoSenseRun());
+    final example = find.text('I run every morning.');
+    final colors = Theme.of(tester.element(example)).colorScheme;
+    Color? color() => tester.widget<Text>(example).style?.color;
+    expect(color(), colors.onSurfaceVariant);
+
+    await tester.tap(find.text('бежать, бегать'));
+    await tester.pumpAndSettle();
+
+    expect(color(), isNot(colors.onSurfaceVariant));
   });
 
   testWidgets('expands and collapses one sense', (tester) async {
@@ -297,6 +314,64 @@ void main() {
     }
   });
 
+  void useWindow(WidgetTester tester, double width, {double height = 700}) {
+    tester.view.physicalSize = Size(width, height);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  testWidgets('centres the card in a wide window', (tester) async {
+    useWindow(tester, 1280, height: 300);
+    await openWord(tester, 'run');
+
+    final card = tester.getRect(find.byType(Card).first);
+    expect(card.width, 728);
+    expect(card.center.dx, 640);
+    expect(tester.getRect(find.byTooltip('More')).right, greaterThan(1200));
+
+    final entered = find.text('Entered as “ran”');
+    final before = tester.getTopLeft(entered);
+    await tester.dragFrom(const Offset(100, 250), const Offset(0, -100));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(entered).dy, lessThan(before.dy));
+  });
+
+  testWidgets('fills a phone window with the card', (tester) async {
+    useWindow(tester, 390);
+    await openWord(tester, 'run');
+
+    final card = tester.getRect(find.byType(Card).first);
+    expect(card.left, 16);
+    expect(card.right, 374);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows the headword in the app bar while scrolled past it', (
+    tester,
+  ) async {
+    useWindow(tester, 390, height: 300);
+    await openWord(tester, 'run');
+    final inBar = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.text('run'),
+    );
+    Color? barColor() =>
+        tester.widget<AppBar>(find.byType(AppBar)).backgroundColor;
+    final colors = Theme.of(tester.element(find.byType(AppBar))).colorScheme;
+    expect(inBar, findsNothing);
+    expect(barColor(), colors.surface);
+
+    await tester.drag(find.text('US'), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(inBar, findsOneWidget);
+    expect(barColor(), colors.secondaryContainer);
+
+    await tester.dragFrom(const Offset(8, 100), const Offset(0, 500));
+    await tester.pumpAndSettle();
+    expect(inBar, findsNothing);
+    expect(barColor(), colors.surface);
+  });
+
   testWidgets('names a single part of speech without tabs', (tester) async {
     await openWord(tester, 'run');
 
@@ -368,6 +443,25 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.textContaining('run  /'), findsOneWidget);
+  });
+
+  testWidgets('asks to delete with a destructive button', (tester) async {
+    await openWord(tester, 'run');
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete word'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('The word will be removed with all its meanings.'),
+      findsOneWidget,
+    );
+    final delete = find.widgetWithText(FilledButton, 'Delete');
+    final colors = Theme.of(tester.element(delete)).colorScheme;
+    expect(
+      tester.widget<FilledButton>(delete).style?.backgroundColor?.resolve({}),
+      colors.error,
+    );
   });
 
   testWidgets('shows filled groups and the state of the others', (
@@ -636,6 +730,8 @@ void main() {
     expect(find.text('Also spelled this way'), findsOneWidget);
     expect(find.text('башня\nNoun (feminine)'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Add'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add'));
     await tester.pump();
 
@@ -688,7 +784,7 @@ void main() {
   ) async {
     await openUnfinished(tester, verbAndNounRun());
 
-    expect(find.byType(SegmentedButton<bool>), findsNothing);
+    expect(find.byType(ViewSwitch), findsNothing);
   });
 
   testWidgets('shows that details are waiting', (tester) async {

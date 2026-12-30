@@ -4,9 +4,11 @@ import '../../../domain/models/details_spec.dart';
 import '../../../domain/models/language.dart';
 import '../../../domain/models/language_profile.dart';
 import '../../../domain/models/word_group.dart';
+import '../../core/theme.dart';
 import '../../core/word_labels.dart';
 import 'details_block.dart';
 import 'sense_card.dart';
+import 'view_switch.dart';
 
 class WordGroupSection extends StatelessWidget {
   const WordGroupSection({
@@ -51,7 +53,7 @@ class WordGroupSection extends StatelessWidget {
         !isConjugable && (group.details != null || detailsStateText != null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: 12,
       children: [
         Row(
           spacing: 12,
@@ -80,6 +82,15 @@ class WordGroupSection extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: theme.colorScheme.secondaryContainer,
+                  foregroundColor: theme.colorScheme.accentText,
+                  textStyle: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  minimumSize: const Size(64, 40),
+                ),
                 onPressed: onConjugate,
                 icon: const Icon(Icons.table_chart_outlined),
                 label: const Text('Conjugation'),
@@ -93,17 +104,10 @@ class WordGroupSection extends StatelessWidget {
             ],
           ),
         if (hasDetails)
-          SegmentedButton<bool>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: false,
-                label: Text(hasTranslations ? 'Translations' : 'Meanings'),
-              ),
-              const ButtonSegment(value: true, label: Text('Details')),
-            ],
-            selected: {showsDetails},
-            onSelectionChanged: (selection) => onViewChanged(selection.single),
+          ViewSwitch(
+            meaningsLabel: hasTranslations ? 'Translations' : 'Meanings',
+            showsDetails: showsDetails,
+            onChanged: onViewChanged,
           ),
         if (hasDetails && showsDetails)
           DetailsBlock(
@@ -143,14 +147,33 @@ class _Transcription extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: 8,
+      spacing: 12,
       children: [
-        Badge(
-          label: Text(accentLabel),
-          backgroundColor: theme.colorScheme.secondaryContainer,
-          textColor: theme.colorScheme.onSecondaryContainer,
+        DecoratedBox(
+          decoration: ShapeDecoration(
+            color: theme.colorScheme.secondaryContainer,
+            shape: const StadiumBorder(),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            child: Text(
+              accentLabel,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
         ),
-        Flexible(child: Text(text, style: theme.textTheme.titleMedium)),
+        Flexible(
+          child: Text(
+            text,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
       ],
     );
   }

@@ -57,6 +57,39 @@ extension SearchHighlight on ColorScheme {
       : BrandColors.searchHighlight;
 }
 
+const pageToolbarHeight = 64.0;
+
+const _tabLabelStyle = TextStyle(
+  fontFamily: fontFamily,
+  fontSize: 14,
+  fontWeight: FontWeight.w800,
+);
+
+extension HeadwordStyle on ThemeData {
+  TextStyle? get headwordStyle => textTheme.headlineMedium?.copyWith(
+    fontSize: 32,
+    fontWeight: FontWeight.w800,
+  );
+
+  TextStyle? get sectionStyle => textTheme.titleMedium?.copyWith(
+    fontSize: 18,
+    fontWeight: FontWeight.w800,
+  );
+
+  TextStyle? get variantTitleStyle => textTheme.titleMedium?.copyWith(
+    fontSize: 17,
+    fontWeight: FontWeight.w800,
+  );
+
+  TextStyle? get barTitleStyle =>
+      textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w800);
+}
+
+extension TranslationStyle on ThemeData {
+  TextStyle? get translationStyle =>
+      textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant);
+}
+
 ThemeData appTheme(Brightness brightness) {
   final colors = _colorScheme(brightness);
   return ThemeData(
@@ -75,7 +108,14 @@ ThemeData appTheme(Brightness brightness) {
     ),
     tabBarTheme: TabBarThemeData(
       labelColor: colors.accentText,
-      indicatorColor: colors.accentText,
+      unselectedLabelColor: colors.onSurfaceVariant,
+      indicator: UnderlineTabIndicator(
+        borderSide: BorderSide(color: colors.primary, width: 3),
+      ),
+      indicatorSize: TabBarIndicatorSize.tab,
+      dividerColor: colors.outline,
+      labelStyle: _tabLabelStyle,
+      unselectedLabelStyle: _tabLabelStyle,
     ),
     inputDecorationTheme: InputDecorationThemeData(
       floatingLabelStyle: WidgetStateTextStyle.resolveWith(
