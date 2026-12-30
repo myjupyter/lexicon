@@ -204,6 +204,26 @@ void main() {
     expect(find.text('Français'), findsNothing);
   });
 
+  testWidgets('returns to the word list', (tester) async {
+    await openApp(tester);
+
+    await choose(tester, 'Dictionary');
+
+    expect(find.byType(Drawer), findsNothing);
+    expect(title('English'), findsOneWidget);
+  });
+
+  testWidgets('leads from practice back to the word list', (tester) async {
+    await openApp(tester);
+    await choose(tester, 'Practice');
+    expect(find.byType(BackButton), findsNothing);
+
+    await choose(tester, 'Dictionary');
+
+    expect(title('English'), findsOneWidget);
+    expect(title('Practice'), findsNothing);
+  });
+
   testWidgets('opens settings', (tester) async {
     await openApp(tester);
 

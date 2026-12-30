@@ -8,6 +8,7 @@ import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/use_cases/practice/practice.dart';
 import 'package:lexicon/domain/use_cases/practice/reminders.dart';
 import 'package:lexicon/ui/core/adaptive_grid.dart';
+import 'package:lexicon/ui/core/app_drawer.dart';
 import 'package:lexicon/ui/core/bottom_safe_padding.dart';
 import 'package:lexicon/ui/core/flat_card.dart';
 import 'package:lexicon/ui/core/page_app_bar.dart';
@@ -55,6 +56,7 @@ class PracticeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: const AppDrawer(current: AppSection.practice),
       appBar: PageAppBar(
         title: 'Practice',
         actions: [
