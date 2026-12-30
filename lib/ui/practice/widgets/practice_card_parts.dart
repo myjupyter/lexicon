@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/part_of_speech.dart';
 import '../../../domain/models/practice.dart';
 import '../../core/bottom_safe_padding.dart';
+import '../../core/page_app_bar.dart';
 import '../../core/theme.dart';
 import '../../core/word_labels.dart';
 
@@ -13,12 +14,12 @@ class SessionAppBar extends StatelessWidget implements PreferredSizeWidget {
   final (int number, int total)? position;
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(pageToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
-    return AppBar(
-      title: Text(title),
+    return PageAppBar(
+      title: title,
       actions: [
         if (position case (final number, final total))
           Padding(

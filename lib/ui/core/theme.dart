@@ -80,9 +80,6 @@ extension HeadwordStyle on ThemeData {
     fontWeight: FontWeight.w800,
   );
 
-  TextStyle? get barTitleStyle =>
-      textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w800);
-
   TextStyle? get panelTitleStyle =>
       textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w800);
 
@@ -126,6 +123,11 @@ ThemeData appTheme(Brightness brightness) {
       labelStyle: _tabLabelStyle,
       unselectedLabelStyle: _tabLabelStyle,
     ),
+    appBarTheme: _appBarTheme(colors),
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) =>
+          const Icon(Icons.arrow_back_ios_new, size: 20),
+    ),
     dialogTheme: _dialogTheme(colors),
     inputDecorationTheme: InputDecorationThemeData(
       border: const OutlineInputBorder(borderRadius: fieldRadius),
@@ -145,6 +147,18 @@ ThemeData appTheme(Brightness brightness) {
     ),
   );
 }
+
+AppBarThemeData _appBarTheme(ColorScheme colors) => AppBarThemeData(
+  toolbarHeight: pageToolbarHeight,
+  centerTitle: true,
+  titleTextStyle: TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w800,
+    height: 1.27,
+    color: colors.onSurface,
+  ),
+);
 
 DialogThemeData _dialogTheme(ColorScheme colors) => DialogThemeData(
   backgroundColor: colors.surfaceContainerLow,

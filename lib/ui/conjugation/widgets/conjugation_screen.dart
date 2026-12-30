@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../core/bottom_safe_padding.dart';
-import '../../core/chevron_back_button.dart';
+import '../../core/page_app_bar.dart';
 import '../../core/page_column.dart';
 import '../../core/theme.dart';
 import '../../settings/widgets/ai_model_screen.dart';
@@ -30,12 +30,7 @@ class ConjugationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: pageToolbarHeight,
-        leading: const ChevronBackButton(),
-        centerTitle: true,
-        title: Text('Conjugation', style: Theme.of(context).barTitleStyle),
-      ),
+      appBar: const PageAppBar(title: 'Conjugation'),
       body: BlocBuilder<ConjugationBloc, ConjugationState>(
         builder: (context, state) => switch (state) {
           ConjugationLoading() || ConjugationPending(run: null) => const Center(

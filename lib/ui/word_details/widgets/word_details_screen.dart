@@ -12,7 +12,6 @@ import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/word_queue.dart';
 import '../../conjugation/widgets/conjugation_screen.dart';
 import '../../core/bottom_safe_padding.dart';
-import '../../core/chevron_back_button.dart';
 import '../../core/page_column.dart';
 import '../../core/run_state_text.dart';
 import '../../core/theme.dart';
@@ -185,9 +184,6 @@ class _WordPageState extends State<_WordPage> {
     final state = widget.state;
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: pageToolbarHeight,
-        leading: const ChevronBackButton(),
-        centerTitle: true,
         scrolledUnderElevation: 0,
         backgroundColor: _isHeadwordHidden
             ? theme.colorScheme.secondaryContainer
@@ -195,7 +191,6 @@ class _WordPageState extends State<_WordPage> {
         title: switch (state) {
           WordDetailsLoaded(:final saved) when _isHeadwordHidden => Text(
             saved.word.headword,
-            style: theme.barTitleStyle,
           ),
           _ => null,
         },

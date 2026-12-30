@@ -9,6 +9,7 @@ import '../../../domain/use_cases/practice/practice.dart';
 import '../../../domain/use_cases/practice/reminders.dart';
 import '../../core/adaptive_grid.dart';
 import '../../core/bottom_safe_padding.dart';
+import '../../core/page_app_bar.dart';
 import '../view_models/check_learned_bloc.dart';
 import '../view_models/practice_bloc.dart';
 import '../view_models/reminder_bloc.dart';
@@ -53,8 +54,8 @@ class PracticeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Practice'),
+      appBar: PageAppBar(
+        title: 'Practice',
         actions: [
           const CheckLearnedButton(),
           if (context.read<Reminders>().isSupported) const ReminderButton(),

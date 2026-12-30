@@ -321,10 +321,7 @@ class _WindowHeader extends StatelessWidget {
                         ? null
                         : IconButton(
                             tooltip: 'Back',
-                            icon: const Icon(
-                              Icons.arrow_back_ios_new,
-                              size: 20,
-                            ),
+                            icon: const BackButtonIcon(),
                             onPressed: onBack,
                           ),
                   ),

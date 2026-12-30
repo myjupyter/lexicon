@@ -20,7 +20,6 @@ Named styles are `ThemeData` extensions in `theme.dart`: `Theme.of(context).item
 | Style                | Use                                              |
 | -------------------- | ------------------------------------------------ |
 | `headwordStyle`      | the word at the top of its page                  |
-| `barTitleStyle`      | screen title in an app bar                       |
 | `switcherTitleStyle` | the language name in the word list app bar       |
 | `panelTitleStyle`    | title of a sheet or window                       |
 | `sectionStyle`       | section heading and empty state title            |
@@ -57,7 +56,7 @@ All are in `lib/ui/core`.
 | `bottomSafePadding`                   | bottom padding of a scrollable page or sheet    |
 | `windowFieldStyle`                    | the large text of a window field                |
 | `MissingKeyDialog`                    | asks for a Gemini API key                       |
-| `ChevronBackButton`                   | back button of a screen                         |
+| `PageAppBar`                          | app bar of a titled screen                      |
 | `LanguageFlag`                        | flag of a language                              |
 | `LexiconLogo`, `LexiconSymbol`        | the app logo                                    |
 

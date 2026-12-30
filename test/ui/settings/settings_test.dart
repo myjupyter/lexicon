@@ -6,6 +6,7 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/theme_preference.dart';
 import 'package:lexicon/ui/app/view_models/theme_bloc.dart';
 import 'package:lexicon/ui/auth/view_models/account_bloc.dart';
+import 'package:lexicon/ui/core/theme.dart';
 import 'package:lexicon/ui/settings/view_models/settings_bloc.dart';
 import 'package:lexicon/ui/settings/widgets/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,7 +83,10 @@ void main() {
               ),
               BlocProvider(create: (_) => ThemeBloc(service)),
             ],
-            child: MaterialApp(onGenerateRoute: (_) => SettingsScreen.route()),
+            child: MaterialApp(
+              theme: appTheme(Brightness.light),
+              onGenerateRoute: (_) => SettingsScreen.route(),
+            ),
           ),
         ),
       );
@@ -102,6 +106,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Google Gemini'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_back_ios_new), findsOneWidget);
     });
 
     testWidgets('switches the theme', (tester) async {

@@ -77,6 +77,7 @@ void main() {
     expect(field, findsOneWidget);
     expect(title, findsNothing);
     expect(back, findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_ios_new), findsOneWidget);
     expect(clear, findsNothing);
     expect(hasKeyboard(tester), isTrue);
   });

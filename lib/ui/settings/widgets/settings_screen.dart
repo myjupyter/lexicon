@@ -6,6 +6,7 @@ import '../../../domain/models/language.dart';
 import '../../../domain/models/theme_preference.dart';
 import '../../app/view_models/theme_bloc.dart';
 import '../../auth/widgets/account_section.dart';
+import '../../core/page_app_bar.dart';
 import '../../core/section_title.dart';
 import '../view_models/settings_bloc.dart';
 import 'ai_model_screen.dart';
@@ -25,7 +26,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: const PageAppBar(title: 'Settings'),
       body: BlocBuilder<SettingsBloc, SettingsState>(
         builder: (context, state) => state.isLoading
             ? const Center(child: CircularProgressIndicator())
