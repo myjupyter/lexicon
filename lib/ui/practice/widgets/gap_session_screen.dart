@@ -278,13 +278,7 @@ class _CardViewState extends State<_CardView> {
         TextSpan(
           children: [
             TextSpan(text: before),
-            TextSpan(
-              text: card.task.answer,
-              style: TextStyle(
-                color: theme.colorScheme.accentText,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            TextSpan(text: card.task.answer, style: theme.answerSpanStyle),
             TextSpan(text: after),
           ],
         ),

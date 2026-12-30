@@ -115,13 +115,7 @@ class _FormCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.accentText,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+                Text(label, style: theme.captionStyle),
                 Text(form.text, style: theme.itemTitleStyle),
                 if (form.transcription case final transcription?)
                   Text(

@@ -85,9 +85,7 @@ class WordGroupSection extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   backgroundColor: theme.colorScheme.secondaryContainer,
                   foregroundColor: theme.colorScheme.accentText,
-                  textStyle: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  textStyle: theme.buttonLabelStyle,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   minimumSize: const Size(64, 40),
                 ),
@@ -156,13 +154,7 @@ class _Transcription extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            child: Text(
-              accentLabel,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+            child: Text(accentLabel, style: theme.badgeStyle),
           ),
         ),
         Flexible(child: Text(text, style: theme.sectionStyle)),

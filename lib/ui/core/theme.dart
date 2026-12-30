@@ -88,6 +88,36 @@ extension HeadwordStyle on ThemeData {
 
   TextStyle? get strongStyle =>
       textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w800);
+
+  TextStyle? get compactStrongStyle =>
+      textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800);
+
+  TextStyle? get tappableWordStyle =>
+      textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700);
+
+  TextStyle? get buttonLabelStyle =>
+      textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800);
+
+  TextStyle? get captionStyle => textTheme.labelMedium?.copyWith(
+    color: colorScheme.accentText,
+    fontWeight: FontWeight.w800,
+  );
+
+  TextStyle? get badgeStyle => textTheme.labelSmall?.copyWith(
+    color: colorScheme.onSurfaceVariant,
+    fontWeight: FontWeight.w800,
+  );
+
+  TextStyle? get tableHeaderStyle => textTheme.titleSmall?.copyWith(
+    color: colorScheme.onSecondaryContainer,
+    fontWeight: FontWeight.w800,
+  );
+
+  TextStyle get highlightSpanStyle =>
+      TextStyle(color: colorScheme.onPrimary, fontWeight: FontWeight.w800);
+
+  TextStyle get answerSpanStyle =>
+      TextStyle(color: colorScheme.accentText, fontWeight: FontWeight.bold);
 }
 
 extension TranslationStyle on ThemeData {

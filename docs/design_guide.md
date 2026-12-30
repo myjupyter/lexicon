@@ -38,6 +38,14 @@ Named styles are `ThemeData` extensions in `theme.dart`: `Theme.of(context).item
 | `itemTitleStyle`     | title of a list item: word, sense, form, variant |
 | `strongStyle`        | extra bold body text                             |
 | `translationStyle`   | muted text under an item title                   |
+| `compactStrongStyle` | extra bold text in a dense table                 |
+| `tappableWordStyle`  | a word of a text that can be tapped              |
+| `buttonLabelStyle`   | extra bold label of a button outside a window    |
+| `captionStyle`       | small accent heading inside a card               |
+| `badgeStyle`         | text of a small label badge                      |
+| `tableHeaderStyle`   | header row of a table                            |
+| `highlightSpanStyle` | a highlighted word inside a text                 |
+| `answerSpanStyle`    | the answer inside a sentence                     |
 
 ## Corner radii
 
@@ -48,6 +56,8 @@ Named styles are `ThemeData` extensions in `theme.dart`: `Theme.of(context).item
 | `cardRadius`    | cards                         |
 
 Radii computed from a size, painter details, the drag handle and word marks stay local.
+
+`test/ui/design_system_test.dart` fails on a font weight or a circular radius outside `lib/ui/core`. A new exception is listed there with its reason. The test does not catch every kind of local styling, so the rules above still apply.
 
 ## Sheet or dialog
 

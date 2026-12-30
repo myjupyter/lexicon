@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme.dart';
+
 class ViewSwitch extends StatelessWidget {
   const ViewSwitch({
     super.key,
@@ -66,9 +68,7 @@ class _Segment extends StatelessWidget {
         style: TextButton.styleFrom(
           backgroundColor: isSelected ? colors.primary : Colors.transparent,
           foregroundColor: isSelected ? colors.onPrimary : colors.onSurface,
-          textStyle: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
+          textStyle: theme.buttonLabelStyle,
           minimumSize: const Size.fromHeight(40),
         ),
         onPressed: onPressed,

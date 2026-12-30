@@ -87,15 +87,7 @@ class _MetInText extends StatelessWidget {
       spacing: 4,
       children: [
         Icon(Icons.bookmark, size: 16, color: color),
-        Flexible(
-          child: Text(
-            'Met in your text',
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
+        Flexible(child: Text('Met in your text', style: theme.captionStyle)),
       ],
     );
   }
@@ -121,13 +113,7 @@ class _GrammarNotes extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Grammar',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.accentText,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              Text('Grammar', style: theme.captionStyle),
               Text(text, style: theme.textTheme.bodyMedium),
             ],
           ),

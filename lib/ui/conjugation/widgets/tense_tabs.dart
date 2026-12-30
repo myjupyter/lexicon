@@ -147,13 +147,7 @@ class _TenseTable extends StatelessWidget {
             children: [
               const SizedBox.shrink(),
               for (final tense in tenses)
-                _cell(
-                  tense.name,
-                  theme.textTheme.titleSmall?.copyWith(
-                    color: theme.colorScheme.onSecondaryContainer,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+                _cell(tense.name, theme.tableHeaderStyle),
             ],
           ),
           for (final person in rows)
@@ -191,11 +185,7 @@ class _TenseTable extends StatelessWidget {
       children: [
         Text(
           form.text,
-          style:
-              (_isCompact
-                      ? theme.textTheme.bodyMedium
-                      : theme.textTheme.bodyLarge)
-                  ?.copyWith(fontWeight: FontWeight.w800),
+          style: _isCompact ? theme.compactStrongStyle : theme.strongStyle,
         ),
         if (form.transcription case final transcription?)
           Text(

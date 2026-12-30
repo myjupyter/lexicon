@@ -31,11 +31,8 @@ class SelectableWords extends StatelessWidget {
     final size = text.length <= _shortTextLength
         ? _WordSize.large
         : _WordSize.regular;
-    final style = Theme.of(context).textTheme.bodyLarge!.copyWith(
-      fontSize: size.fontSize,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0,
-    );
+    final style = Theme.of(context).tappableWordStyle!
+        .copyWith(fontSize: size.fontSize, letterSpacing: 0);
     final spans = <InlineSpan>[];
     var end = 0;
     for (final (index, chunk) in _chunks().indexed) {
