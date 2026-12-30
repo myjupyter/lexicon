@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/adaptive_modal.dart';
 import '../view_models/ai_model_bloc.dart';
+import 'provider_logo.dart';
 
 class ProviderPickerSheet extends StatelessWidget {
   const ProviderPickerSheet({super.key});
@@ -26,6 +27,7 @@ class ProviderPickerSheet extends StatelessWidget {
       children: [
         for (final provider in bloc.providers)
           ListTile(
+            leading: ProviderLogo(provider),
             title: Text(provider.name),
             selected: provider == chosen,
             trailing: provider == chosen ? const Icon(Icons.check) : null,

@@ -81,6 +81,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/providers/
     # Public IDs only: checked before an Apple sign-in.
     - config/app.env
     - assets/fonts/OFL.txt

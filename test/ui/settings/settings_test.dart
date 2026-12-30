@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/ai_provider.dart';
+import 'package:lexicon/ui/settings/widgets/provider_logo.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/theme_preference.dart';
@@ -32,7 +34,10 @@ void main() {
   });
 
   group('SettingsBloc', () {
-    const loaded = SettingsState(nativeLanguage: Language.ru);
+    const loaded = SettingsState(
+      nativeLanguage: Language.ru,
+      provider: geminiProvider,
+    );
 
     blocTest(
       'loads the stored settings',
@@ -46,7 +51,12 @@ void main() {
       build: () => SettingsBloc(service),
       seed: () => loaded,
       act: (bloc) => bloc.add(const NativeLanguageSelected(Language.en)),
-      expect: () => [const SettingsState(nativeLanguage: Language.en)],
+      expect: () => [
+        const SettingsState(
+          nativeLanguage: Language.en,
+          provider: geminiProvider,
+        ),
+      ],
       verify: (_) => expect(preferences.values, {'native_lang': 'en'}),
     );
   });
@@ -93,6 +103,17 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('shows the logo of the chosen provider', (tester) async {
+      await openSettings(tester);
+
+      await service.setProvider(openAiProvider);
+      await tester.pumpAndSettle();
+
+      expect(find.text('OpenAI'), findsOneWidget);
+      final logo = tester.widget<Image>(find.byType(Image));
+      expect(logo.image, AssetImage(ProviderLogo.assetOf(openAiProvider)));
+    });
+
     testWidgets('shows languages and leads to the AI model screen', (
       tester,
     ) async {
@@ -101,6 +122,8 @@ void main() {
       expect(find.text('Native language'), findsOneWidget);
       expect(find.text('Studied language'), findsNothing);
       expect(find.text('Not set'), findsNothing);
+
+      expect(find.text('Google Gemini'), findsOneWidget);
 
       await tester.tap(find.text('AI model'));
       await tester.pumpAndSettle();

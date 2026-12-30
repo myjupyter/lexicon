@@ -14,6 +14,7 @@ import '../view_models/ai_model_bloc.dart';
 import 'api_key_dialog.dart';
 import 'model_id_dialog.dart';
 import 'model_picker_sheet.dart';
+import 'provider_logo.dart';
 import 'provider_picker_sheet.dart';
 import 'server_address_dialog.dart';
 
@@ -41,7 +42,7 @@ class AiModelScreen extends StatelessWidget {
                 children: [
                   const SectionTitle('Provider'),
                   ListTile(
-                    leading: const Icon(Icons.auto_awesome_outlined),
+                    leading: ProviderLogo(state.provider!),
                     title: Text(state.provider!.name),
                     trailing: const Icon(Icons.arrow_drop_down),
                     onTap: () => ProviderPickerSheet.show(context),
