@@ -14,7 +14,6 @@ import '../../../domain/use_cases/practice/review/reviews.dart';
 import '../../core/adaptive_modal.dart';
 import '../../core/run_state_text.dart';
 import '../../core/theme.dart';
-import '../../core/word_labels.dart';
 import '../../settings/widgets/ai_model_screen.dart';
 import '../view_models/gap_session_bloc.dart';
 import 'practice_card_parts.dart';
@@ -48,15 +47,12 @@ class GapSessionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<GapSessionBloc, GapSessionState>(
       builder: (context, state) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Fill the gaps'),
-          actions: [
-            if (state case GapSessionCard(:final number, :final total))
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 16),
-                child: Text('$number of $total'),
-              ),
-          ],
+        appBar: SessionAppBar(
+          title: 'Fill the gaps',
+          position: switch (state) {
+            GapSessionCard(:final number, :final total) => (number, total),
+            _ => null,
+          },
         ),
         body: switch (state) {
           GapSessionLoading() => const Center(
@@ -213,18 +209,9 @@ class _CardViewState extends State<_CardView> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final card = widget.card;
-    final muted = theme.textTheme.labelLarge?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
     return PracticeCardLayout(
       children: [
-        Text(
-          card.isSecondLook
-              ? '${card.partOfSpeech.label} · Once more'
-              : card.partOfSpeech.label,
-          textAlign: TextAlign.center,
-          style: muted,
-        ),
+        PartOfSpeechLabel(card.partOfSpeech, isSecondLook: card.isSecondLook),
         if (card.result case final result?)
           ..._answer(theme, result)
         else ...[
@@ -242,12 +229,7 @@ class _CardViewState extends State<_CardView> {
           if (card.options == null) _field(),
         ],
         const Spacer(),
-        if (card.isFailed)
-          Text(
-            'Could not save the answer, try again',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: theme.colorScheme.error),
-          ),
+        if (card.isFailed) const SaveError(),
         if (card.result != null)
           FilledButton(
             autofocus: true,
@@ -268,23 +250,15 @@ class _CardViewState extends State<_CardView> {
     );
   }
 
-  Widget _field() => TextField(
+  Widget _field() => AnswerField(
     controller: _input,
     focusNode: _focus,
-    autofocus: true,
-    autocorrect: false,
-    enableSuggestions: false,
-    textInputAction: TextInputAction.done,
-    onSubmitted: (_) => _check(),
-    decoration: InputDecoration(
-      border: const OutlineInputBorder(),
-      labelText: 'Word',
-      errorText: widget.card.isWrongForm
-          ? 'Right word, change its form'
-          : widget.card.isWrong
-          ? 'Not quite, try again'
-          : null,
-    ),
+    onSubmitted: _check,
+    errorText: widget.card.isWrongForm
+        ? 'Right word, change its form'
+        : widget.card.isWrong
+        ? 'Not quite, try again'
+        : null,
   );
 
   Widget _helpActions({required bool canChoose}) => Wrap(
