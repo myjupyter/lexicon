@@ -40,12 +40,12 @@ class AddedWord {
   const AddedWord(
     this.wordId, {
     this.wasAlreadySaved = false,
-    this.needsApiKey = false,
+    this.needsAiSetup = false,
   });
 
   final String wordId;
   final bool wasAlreadySaved;
-  final bool needsApiKey;
+  final bool needsAiSetup;
 }
 
 class SeparateVariant {
@@ -111,12 +111,12 @@ class WordQueue {
       entered,
       language: language,
       nativeLanguage: await _settings.nativeLanguage(),
-      modelId: await _settings.modelId(),
+      modelId: await _settings.modelId() ?? '',
       createdAt: _now(),
     );
     await _pipeline.transaction(() => _insert(word, _enrichment.firstSteps));
     unawaited(wake());
-    return AddedWord(word.id, needsApiKey: !await _settings.hasApiKey());
+    return AddedWord(word.id, needsAiSetup: !await _settings.isAiSetUp());
   }
 
   Future<bool> addFromText({
@@ -131,7 +131,7 @@ class WordQueue {
     }
 
     final nativeLanguage = await _settings.nativeLanguage();
-    final modelId = await _settings.modelId();
+    final modelId = await _settings.modelId() ?? '';
     final context = SourceContext(
       id: const Uuid().v4(),
       studiedLanguage: language,
@@ -163,7 +163,7 @@ class WordQueue {
       }
     });
     unawaited(wake());
-    return !await _settings.hasApiKey();
+    return !await _settings.isAiSetUp();
   }
 
   Future<void> retry(String wordId) async {

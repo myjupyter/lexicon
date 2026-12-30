@@ -37,8 +37,7 @@ void main() {
     Language native = Language.ru,
   }) => TextTranslator(
     ModelRequests(
-      model: model,
-      settings: fakeSettings(apiKey: apiKey),
+      settings: fakeSettings(apiKey: apiKey, model: model),
     ),
   ).translate('He gave up.', studied: Language.en, native: native);
 

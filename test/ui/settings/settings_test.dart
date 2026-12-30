@@ -23,11 +23,11 @@ void main() {
     preferences = FakePreferences();
     keyStore = FakeKeyStore();
     verifier = FakeKeyVerifier();
-    service = SettingsRepository(
+    service = fakeSettings(
       preferences: preferences,
       keyStore: keyStore,
-      keyVerifier: verifier,
-      modelCatalog: FakeModelCatalog(),
+      verifier: verifier,
+      catalog: FakeModelCatalog(),
     );
   });
 

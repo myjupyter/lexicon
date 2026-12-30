@@ -7,11 +7,12 @@ abstract interface class KeyStore {
 }
 
 class SecureKeyStore implements KeyStore {
-  const SecureKeyStore(this._storage);
-
-  static const _entryName = 'gemini_api_key';
+  const SecureKeyStore(this._storage, {required this._providerId});
 
   final FlutterSecureStorage _storage;
+  final String _providerId;
+
+  String get _entryName => '${_providerId}_api_key';
 
   @override
   Future<String?> read() => _storage.read(key: _entryName);

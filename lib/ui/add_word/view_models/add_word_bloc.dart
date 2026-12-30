@@ -68,15 +68,15 @@ final class AddWordCompleted extends AddWordState {
   const AddWordCompleted({
     required this.wordId,
     this.wasAlreadySaved = false,
-    this.needsApiKey = false,
+    this.needsAiSetup = false,
   });
 
   final String wordId;
   final bool wasAlreadySaved;
-  final bool needsApiKey;
+  final bool needsAiSetup;
 
   @override
-  Object get _fields => (runtimeType, wordId, wasAlreadySaved, needsApiKey);
+  Object get _fields => (runtimeType, wordId, wasAlreadySaved, needsAiSetup);
 }
 
 class AddWordBloc extends Bloc<AddWordEvent, AddWordState> {
@@ -139,7 +139,7 @@ class AddWordBloc extends Bloc<AddWordEvent, AddWordState> {
         AddWordCompleted(
           wordId: added.wordId,
           wasAlreadySaved: added.wasAlreadySaved,
-          needsApiKey: added.needsApiKey,
+          needsAiSetup: added.needsAiSetup,
         ),
       );
     } on AddWordException catch (error) {

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/repositories/settings_repository.dart';
+import '../../../domain/models/ai_provider.dart';
 import '../../../domain/models/language_model.dart';
 
 sealed class AiModelEvent {
@@ -114,6 +115,7 @@ final class CheckFailed extends ConnectionCheck {
 @immutable
 class AiModelState {
   const AiModelState({
+    this.provider,
     this.modelId,
     this.maskedApiKey,
     this.apiKeyStatus = ApiKeyStatus.idle,
@@ -122,6 +124,7 @@ class AiModelState {
     this.check = const CheckNotRun(),
   });
 
+  final AiProvider? provider;
   final String? modelId;
   final String? maskedApiKey;
   final ApiKeyStatus apiKeyStatus;
@@ -129,12 +132,17 @@ class AiModelState {
   final ModelList models;
   final ConnectionCheck check;
 
-  bool get isLoading => modelId == null;
+  bool get isLoading => provider == null;
 
   bool get hasApiKey => maskedApiKey != null;
 
+  bool get canListModels => hasApiKey || provider?.requiresKey == false;
+
+  bool get canCheck => canListModels && modelId != null;
+
   bool get isModelUnlisted => switch (models) {
-    ModelListLoaded(:final modelIds) => !modelIds.contains(modelId),
+    ModelListLoaded(:final modelIds) =>
+      modelId != null && !modelIds.contains(modelId),
     _ => false,
   };
 
@@ -143,6 +151,7 @@ class AiModelState {
     ModelList? models,
     ConnectionCheck? check,
   }) => AiModelState(
+    provider: provider,
     modelId: modelId ?? this.modelId,
     maskedApiKey: maskedApiKey,
     apiKeyStatus: apiKeyStatus,
@@ -156,6 +165,7 @@ class AiModelState {
     ApiKeyStatus status = ApiKeyStatus.idle,
     LanguageModelException? error,
   }) => AiModelState(
+    provider: provider,
     modelId: modelId,
     maskedApiKey: maskedApiKey,
     apiKeyStatus: status,
@@ -164,8 +174,15 @@ class AiModelState {
     check: check,
   );
 
-  Object get _fields =>
-      (modelId, maskedApiKey, apiKeyStatus, apiKeyError, models, check);
+  Object get _fields => (
+    provider,
+    modelId,
+    maskedApiKey,
+    apiKeyStatus,
+    apiKeyError,
+    models,
+    check,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -198,6 +215,7 @@ class AiModelBloc extends Bloc<AiModelEvent, AiModelState> {
   ) async {
     emit(
       AiModelState(
+        provider: await _settings.provider(),
         modelId: await _settings.modelId(),
         maskedApiKey: await _settings.maskedApiKey(),
       ),
@@ -252,7 +270,7 @@ class AiModelBloc extends Bloc<AiModelEvent, AiModelState> {
     ModelListRequested event,
     Emitter<AiModelState> emit,
   ) async {
-    if (!state.hasApiKey) return;
+    if (!state.canListModels) return;
     final revision = ++_listRevision;
     emit(state.copyWith(models: const ModelListLoading()));
     ModelList models;
@@ -281,7 +299,7 @@ class AiModelBloc extends Bloc<AiModelEvent, AiModelState> {
     ConnectionCheckRequested event,
     Emitter<AiModelState> emit,
   ) async {
-    if (!state.hasApiKey || state.check is CheckRunning) return;
+    if (!state.canCheck || state.check is CheckRunning) return;
     final revision = ++_checkRevision;
     emit(state.copyWith(check: const CheckRunning()));
     ConnectionCheck check;

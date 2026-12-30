@@ -14,6 +14,7 @@ import 'package:lexicon/domain/models/connectivity_source.dart';
 import 'package:lexicon/data/services/local_storage/key_store.dart';
 import 'package:lexicon/domain/models/notification_gateway.dart';
 import 'package:lexicon/domain/use_cases/practice/reminders.dart';
+import 'package:lexicon/domain/models/ai_provider.dart';
 import 'package:lexicon/domain/models/auth.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/emoji_catalog.dart';
@@ -109,7 +110,7 @@ class FakeKeyVerifier implements ApiKeyVerifier {
 }
 
 class FakeModelCatalog implements ModelCatalog {
-  List<String> modelIds = [SettingsRepository.defaultModelId, 'gemini-next'];
+  List<String> modelIds = [geminiProvider.defaultModelId!, 'gemini-next'];
   LanguageModelException? listFailure;
   LanguageModelException? checkFailure;
   Completer<void>? checkGate;
@@ -158,13 +159,63 @@ class FakePreferences extends Fake implements SharedPreferencesAsync {
 
 DraftRepository fakeDrafts() => DraftRepository(FakePreferences());
 
-SettingsRepository fakeSettings({String? apiKey = 'secret-1234'}) =>
-    SettingsRepository(
-      preferences: FakePreferences(),
-      keyStore: FakeKeyStore(apiKey),
-      keyVerifier: FakeKeyVerifier(),
-      modelCatalog: FakeModelCatalog(),
-    );
+SettingsRepository fakeSettings({
+  String? apiKey = 'secret-1234',
+  SharedPreferencesAsync? preferences,
+  KeyStore? keyStore,
+  ApiKeyVerifier? verifier,
+  ModelCatalog? catalog,
+  LanguageModel? model,
+}) {
+  final keyStores = <String, KeyStore>{
+    geminiProvider.id: keyStore ?? FakeKeyStore(apiKey),
+  };
+  final client = FakeAiClient(
+    model: model ?? FakeLanguageModel(),
+    verifier: verifier ?? FakeKeyVerifier(),
+    catalog: catalog ?? FakeModelCatalog(),
+  );
+  return SettingsRepository(
+    preferences: preferences ?? FakePreferences(),
+    keyStores: (provider) =>
+        keyStores.putIfAbsent(provider.id, FakeKeyStore.new),
+    connect: (_, _) => client,
+  );
+}
+
+class FakeAiClient implements AiClient {
+  FakeAiClient({
+    required this.model,
+    required this.verifier,
+    required this.catalog,
+  });
+
+  final LanguageModel model;
+  final ApiKeyVerifier verifier;
+  final ModelCatalog catalog;
+
+  @override
+  Future<String> generateJson({
+    required String modelId,
+    required String systemInstruction,
+    required String userMessage,
+    required JsonSchema responseSchema,
+  }) => model.generateJson(
+    modelId: modelId,
+    systemInstruction: systemInstruction,
+    userMessage: userMessage,
+    responseSchema: responseSchema,
+  );
+
+  @override
+  Future<void> verifyKey(String apiKey) => verifier.verifyKey(apiKey);
+
+  @override
+  Future<List<String>> listTextModels() => catalog.listTextModels();
+
+  @override
+  Future<void> checkModel(String modelId) => catalog.checkModel(modelId);
+}
 
 LanguageRepository fakeLanguages([
   List<Language> studied = const [Language.en],
@@ -504,7 +555,7 @@ class FakeWordQueue extends Fake implements WordQueue {
 
   final textSaves =
       <({String text, List<String> words, String? translation})>[];
-  bool needsApiKey = false;
+  bool needsAiSetup = false;
   Object? textSaveFailure;
   Future<bool>? textSaveResult;
 
@@ -521,7 +572,7 @@ class FakeWordQueue extends Fake implements WordQueue {
       translation: translation,
     ));
     if (textSaveFailure case final failure?) throw failure;
-    return textSaveResult ?? needsApiKey;
+    return textSaveResult ?? needsAiSetup;
   }
 
   @override
@@ -770,8 +821,7 @@ GapPreparation fakePreparation({
       pipelines: [
         gapPipeline(
           requests: ModelRequests(
-            model: model ?? FakeLanguageModel(),
-            settings: fakeSettings(apiKey: apiKey),
+            settings: fakeSettings(apiKey: apiKey, model: model),
           ),
           words: words ?? FakeWordRepository(),
           contexts: contexts ?? FakeContextRepository(),

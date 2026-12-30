@@ -9,6 +9,7 @@ import 'package:lexicon/data/repositories/pipeline_repository.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/data/services/local_storage/app_database.dart';
+import 'package:lexicon/domain/models/ai_provider.dart';
 import 'package:lexicon/domain/models/json_schema.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
@@ -95,7 +96,7 @@ void main() {
     words = WordRepository(database);
     contexts = ContextRepository(database);
     pipeline = PipelineRepository(database);
-    settings = fakeSettings(apiKey: apiKey);
+    settings = fakeSettings(apiKey: apiKey, model: model);
     languages = LanguageRepository(FakePreferences());
     duplicates = [];
     final links = TextLinks(
@@ -104,7 +105,6 @@ void main() {
       pipeline: pipeline,
     );
     final enrichment = enrichmentPipeline(
-      model: model,
       settings: settings,
       words: words,
       contexts: contexts,
@@ -115,11 +115,9 @@ void main() {
       store: pipeline,
       pipelines: [
         enrichment,
-        conjugationPipeline(model: model, settings: settings, words: words),
+        conjugationPipeline(settings: settings, words: words),
         translationPipeline(
-          translator: TextTranslator(
-            ModelRequests(model: model, settings: settings),
-          ),
+          translator: TextTranslator(ModelRequests(settings: settings)),
           contexts: contexts,
         ),
       ],
@@ -200,9 +198,9 @@ void main() {
     );
 
     test('saves every word with the text and queues them', () async {
-      final needsApiKey = await saveFrom(text, ['run', 'jump']);
+      final needsAiSetup = await saveFrom(text, ['run', 'jump']);
 
-      expect(needsApiKey, isFalse);
+      expect(needsAiSetup, isFalse);
       expect((await saved()).map((each) => each.word.enteredWord), [
         'jump',
         'run',
@@ -655,7 +653,7 @@ void main() {
     final added = await queue.add('run');
     await queue.wake();
 
-    expect(added.needsApiKey, isTrue);
+    expect(added.needsAiSetup, isTrue);
     expect(model.requests, isEmpty);
     expect((await runOf(added.wordId))!.status, PipelineStatus.pending);
     expect(queue.pause, StepError.missingKey);
@@ -798,11 +796,11 @@ void main() {
     final id = await addAndFinish('run');
 
     expect(model.modelIds, [
-      SettingsRepository.defaultModelId,
+      geminiProvider.defaultModelId,
       'gemini-next',
       'gemini-next',
     ]);
-    expect(recordedBefore, SettingsRepository.defaultModelId);
+    expect(recordedBefore, geminiProvider.defaultModelId);
     expect((await wordOf(id)).modelId, 'gemini-next');
   });
 

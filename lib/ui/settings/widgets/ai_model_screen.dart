@@ -37,13 +37,14 @@ class AiModelScreen extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: bottomSafePadding(context, 0)),
                 children: [
                   const SectionTitle('Provider'),
-                  const ListTile(
-                    leading: Icon(Icons.auto_awesome_outlined),
-                    title: Text('Google Gemini'),
+                  ListTile(
+                    leading: const Icon(Icons.auto_awesome_outlined),
+                    title: Text(state.provider!.name),
                   ),
                   _ApiKeyTile(maskedApiKey: state.maskedApiKey),
-                  const _KeyGuideLink(),
-                  const _FreeTierNotice(),
+                  if (state.provider!.keyGuideUrl case final url?)
+                    _KeyGuideLink(url: url),
+                  _DataNotice(text: state.provider!.dataNotice),
                   const Divider(),
                   const SectionTitle('Model'),
                   _ModelTile(state: state),
@@ -89,12 +90,9 @@ class _ApiKeyTile extends StatelessWidget {
 }
 
 class _KeyGuideLink extends StatelessWidget {
-  const _KeyGuideLink();
+  const _KeyGuideLink({required this.url});
 
-  static final _guideUri = Uri.https(
-    'ai.google.dev',
-    '/gemini-api/docs/api-key',
-  );
+  final String url;
 
   @override
   Widget build(BuildContext context) {
@@ -102,21 +100,22 @@ class _KeyGuideLink extends StatelessWidget {
       leading: const Icon(Icons.help_outline),
       title: const Text('How to get a key'),
       trailing: const Icon(Icons.open_in_new),
-      onTap: () => launchUrl(_guideUri, mode: LaunchMode.externalApplication),
+      onTap: () =>
+          launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
     );
   }
 }
 
-class _FreeTierNotice extends StatelessWidget {
-  const _FreeTierNotice();
+class _DataNotice extends StatelessWidget {
+  const _DataNotice({required this.text});
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return const ListTile(
-      leading: Icon(Icons.info_outline),
-      subtitle: Text(
-        'On the free tier, Google may use your requests to improve its models.',
-      ),
+    return ListTile(
+      leading: const Icon(Icons.info_outline),
+      subtitle: Text(text),
     );
   }
 }
@@ -131,10 +130,10 @@ class _ModelTile extends StatelessWidget {
     final models = state.models;
     return ListTile(
       leading: const Icon(Icons.memory),
-      title: Text(state.modelId!),
+      title: Text(state.modelId ?? 'Choose a model'),
       subtitle: state.isModelUnlisted
           ? Text(
-              'Not available for this key',
+              'Not available from this provider',
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             )
           : null,
@@ -201,7 +200,7 @@ class _ConnectionCheckSection extends StatelessWidget {
         spacing: 12,
         children: [
           FilledButton.tonal(
-            onPressed: !state.hasApiKey || isRunning
+            onPressed: !state.canCheck || isRunning
                 ? null
                 : () => context.read<AiModelBloc>().add(
                     const ConnectionCheckRequested(),

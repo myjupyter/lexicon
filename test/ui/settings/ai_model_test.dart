@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/domain/models/ai_provider.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/ui/core/search_field.dart';
@@ -13,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
 
-const defaultModel = SettingsRepository.defaultModelId;
+final defaultModel = geminiProvider.defaultModelId!;
 
 void main() {
   late FakePreferences preferences;
@@ -27,21 +28,25 @@ void main() {
     keyStore = FakeKeyStore('secret-1234');
     verifier = FakeKeyVerifier();
     catalog = FakeModelCatalog();
-    service = SettingsRepository(
+    service = fakeSettings(
       preferences: preferences,
       keyStore: keyStore,
-      keyVerifier: verifier,
-      modelCatalog: catalog,
+      verifier: verifier,
+      catalog: catalog,
     );
   });
 
   group('AiModelBloc', () {
-    const withoutKey = AiModelState(modelId: defaultModel);
-    const withKey = AiModelState(
+    final withoutKey = AiModelState(
+      provider: geminiProvider,
+      modelId: defaultModel,
+    );
+    final withKey = AiModelState(
+      provider: geminiProvider,
       modelId: defaultModel,
       maskedApiKey: '••••1234',
     );
-    const listed = ModelListLoaded([defaultModel, 'gemini-next']);
+    final listed = ModelListLoaded([defaultModel, 'gemini-next']);
 
     blocTest(
       'loads the key, the model and the model list',
@@ -307,7 +312,7 @@ void main() {
       catalog.modelIds = ['gemini-next'];
       await openScreen(tester);
 
-      expect(find.text('Not available for this key'), findsOneWidget);
+      expect(find.text('Not available from this provider'), findsOneWidget);
     });
 
     testWidgets('a failed model list can be loaded again', (tester) async {

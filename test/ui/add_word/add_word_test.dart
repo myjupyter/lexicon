@@ -53,8 +53,8 @@ void main() {
       const AddWordCompleted(wordId: 'run-id', wasAlreadySaved: true),
     );
     emitsAfterSubmit(
-      const AddedWord('run-id', needsApiKey: true),
-      const AddWordCompleted(wordId: 'run-id', needsApiKey: true),
+      const AddedWord('run-id', needsAiSetup: true),
+      const AddWordCompleted(wordId: 'run-id', needsAiSetup: true),
     );
     emitsAfterSubmit(
       const InputTooLong(),

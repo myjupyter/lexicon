@@ -103,12 +103,7 @@ void main() {
 
   test('a failed check is not announced', () async {
     final catalog = FakeModelCatalog()..checkFailure = const InvalidKey();
-    final settings = SettingsRepository(
-      preferences: FakePreferences(),
-      keyStore: FakeKeyStore('secret-1234'),
-      keyVerifier: FakeKeyVerifier(),
-      modelCatalog: catalog,
-    );
+    final settings = fakeSettings(catalog: catalog);
     var announced = 0;
     final subscription = settings.providerChanges.listen((_) => announced++);
     addTearDown(subscription.cancel);

@@ -52,14 +52,13 @@ List<NewStep> detailsSteps(List<WordGroup> groups, {int from = 0}) => [
 ];
 
 PipelineDefinition enrichmentPipeline({
-  required LanguageModel model,
   required SettingsRepository settings,
   required WordRepository words,
   required ContextRepository contexts,
   required TextLinks links,
   required void Function(String lemma) onDuplicate,
 }) {
-  final requests = ModelRequests(model: model, settings: settings);
+  final requests = ModelRequests(settings: settings);
   return PipelineDefinition(
     type: enrichPipeline,
     subjectType: wordSubjectType,
@@ -85,9 +84,8 @@ PipelineDefinition enrichmentPipeline({
 }
 
 class ModelRequests {
-  const ModelRequests({required this._model, required this._settings});
+  const ModelRequests({required this._settings});
 
-  final LanguageModel _model;
   final SettingsRepository _settings;
 
   Future<StepResult> send({
@@ -97,13 +95,12 @@ class ModelRequests {
     required FutureOr<StepResult> Function(String response, String modelId)
     onResponse,
   }) async {
-    if (!await _settings.hasApiKey()) {
-      return const QueueFailure(StepError.missingKey);
-    }
-    final modelId = await _settings.modelId();
+    final session = await _settings.session();
+    if (session == null) return const QueueFailure(StepError.missingKey);
+    final ModelSession(:model, :modelId) = session;
     try {
       return await onResponse(
-        await _model.generateJson(
+        await model.generateJson(
           modelId: modelId,
           systemInstruction: systemInstruction,
           userMessage: userMessage,

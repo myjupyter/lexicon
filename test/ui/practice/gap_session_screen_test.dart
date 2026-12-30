@@ -99,7 +99,7 @@ void main() {
     await open(tester, apiKey: null);
     await tester.pumpAndSettle();
 
-    expect(find.text('Add a Gemini API key to get sentences'), findsOneWidget);
+    expect(find.text('Set up AI to get sentences'), findsOneWidget);
     expect(find.byType(EmptyState), findsOneWidget);
     await tap(tester, 'Open settings');
 

@@ -247,7 +247,7 @@ void main() {
         FromTextSaveRequested(),
       ]);
 
-      expect(bloc.state, const FromTextSaved(needsApiKey: false));
+      expect(bloc.state, const FromTextSaved(needsAiSetup: false));
       expect(queue.textSaves.single.words, ['gave']);
     });
 
@@ -274,11 +274,11 @@ void main() {
         FromTextSaveRequested(),
       ]);
 
-      expect(bloc.state, const FromTextSaved(needsApiKey: false));
+      expect(bloc.state, const FromTextSaved(needsAiSetup: false));
       expect(queue.textSaves.single.translation, isNull);
       translation.complete(const Translated('Поздно.'));
       await pumpEventQueue();
-      expect(bloc.state, const FromTextSaved(needsApiKey: false));
+      expect(bloc.state, const FromTextSaved(needsAiSetup: false));
     });
   });
 
@@ -690,7 +690,7 @@ void main() {
     });
 
     testWidgets('reports that a key is missing', (tester) async {
-      queue.needsApiKey = true;
+      queue.needsAiSetup = true;
       await open(tester);
       await confirm(tester);
       await addItem(tester, ['gave']);
@@ -698,7 +698,7 @@ void main() {
       await tester.tap(find.text('Save words · 1'));
       await tester.pumpAndSettle();
 
-      expect(result, const FromTextSaved(needsApiKey: true));
+      expect(result, const FromTextSaved(needsAiSetup: true));
     });
   });
 }

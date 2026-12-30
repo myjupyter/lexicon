@@ -49,17 +49,16 @@ import '../domain/use_cases/word_queue.dart';
 import '../ui/lexicon_app.dart';
 
 LexiconApp buildApp() {
-  const keyStore = SecureKeyStore(
-    FlutterSecureStorage(
-      mOptions: MacOsOptions(usesDataProtectionKeychain: false),
-    ),
+  const secureStorage = FlutterSecureStorage(
+    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
   );
-  final gemini = GeminiModel(client: http.Client(), keyStore: keyStore);
+  final httpClient = http.Client();
   final settingsRepository = SettingsRepository(
     preferences: SharedPreferencesAsync(),
-    keyStore: keyStore,
-    keyVerifier: gemini,
-    modelCatalog: gemini,
+    keyStores: (provider) =>
+        SecureKeyStore(secureStorage, providerId: provider.id),
+    connect: (provider, keyStore) =>
+        GeminiModel(client: httpClient, keyStore: keyStore),
   );
   final languageRepository = LanguageRepository(SharedPreferencesAsync());
   final database = AppDatabase.onDevice();
@@ -67,7 +66,7 @@ LexiconApp buildApp() {
   final pipelineRepository = PipelineRepository(database);
   final contextRepository = ContextRepository(database);
   final translator = TextTranslator(
-    ModelRequests(model: gemini, settings: settingsRepository),
+    ModelRequests(settings: settingsRepository),
   );
   final duplicates = StreamController<String>.broadcast();
   final textLinks = TextLinks(
@@ -76,7 +75,6 @@ LexiconApp buildApp() {
     pipeline: pipelineRepository,
   );
   final enrichment = enrichmentPipeline(
-    model: gemini,
     settings: settingsRepository,
     words: wordRepository,
     contexts: contextRepository,
@@ -84,7 +82,6 @@ LexiconApp buildApp() {
     onDuplicate: duplicates.add,
   );
   final conjugation = conjugationPipeline(
-    model: gemini,
     settings: settingsRepository,
     words: wordRepository,
   );
@@ -135,7 +132,7 @@ LexiconApp buildApp() {
       store: pipelineRepository,
       pipelines: [
         gapPipeline(
-          requests: ModelRequests(model: gemini, settings: settingsRepository),
+          requests: ModelRequests(settings: settingsRepository),
           words: wordRepository,
           contexts: contextRepository,
         ),

@@ -19,14 +19,15 @@ String runStateText(PipelineRun run, Language language) => switch (run.status) {
 
 String stepErrorText(StepError error, {Language? language}) => switch (error) {
   StepError.invalidOutput => 'The model returned an invalid response',
-  StepError.serverError => 'Gemini is having problems',
-  StepError.rateLimited => 'The free limit is reached',
+  StepError.serverError => 'The AI provider is having problems',
+  StepError.rateLimited => 'The request limit is reached',
   StepError.network => 'Needs an internet connection',
   StepError.invalidKey =>
-    'Your Gemini API key is invalid or the balance has no money',
+    'Your AI provider key is invalid or the balance has no money',
   StepError.modelUnavailable => 'The chosen model is unavailable',
-  StepError.missingKey => 'Needs a Gemini API key',
-  StepError.regionUnsupported => 'Gemini is unavailable in your region',
+  StepError.missingKey => 'AI is not set up',
+  StepError.regionUnsupported =>
+    'The AI provider is unavailable in your region',
   StepError.blocked => 'Blocked by safety filters',
   StepError.misspelled => 'This looks misspelled',
   StepError.wrongLanguage => switch (language) {

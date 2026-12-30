@@ -10,11 +10,11 @@ void main() {
   late FakeKeyStore keyStore;
   late FakeKeyVerifier verifier;
 
-  SettingsRepository createService() => SettingsRepository(
+  SettingsRepository createService() => fakeSettings(
     preferences: preferences,
     keyStore: keyStore,
-    keyVerifier: verifier,
-    modelCatalog: FakeModelCatalog(),
+    verifier: verifier,
+    catalog: FakeModelCatalog(),
   );
 
   setUp(() {
@@ -70,7 +70,24 @@ void main() {
 
     await service.removeApiKey();
 
-    expect(await service.hasApiKey(), isFalse);
+    expect(await service.isAiSetUp(), isFalse);
     expect(await service.maskedApiKey(), isNull);
+  });
+
+  test(
+    'a key and model saved by a Gemini-only version are still used',
+    () async {
+      keyStore.apiKey = 'old-key';
+      preferences.values['model_id'] = 'gemini-next';
+
+      final session = await createService().session();
+
+      expect(session?.modelId, 'gemini-next');
+      expect(await createService().maskedApiKey(), '••••-key');
+    },
+  );
+
+  test('has no session without a key', () async {
+    expect(await createService().session(), isNull);
   });
 }

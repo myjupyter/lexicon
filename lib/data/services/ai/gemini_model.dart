@@ -8,7 +8,7 @@ import '../../../domain/models/json_schema.dart';
 import '../../../domain/models/language_model.dart';
 import '../local_storage/key_store.dart';
 
-class GeminiModel implements LanguageModel, ApiKeyVerifier, ModelCatalog {
+class GeminiModel implements AiClient {
   GeminiModel({
     required this._client,
     required this._keyStore,

@@ -86,7 +86,7 @@ All are in `lib/ui/core`.
 | `DragToScroll`                        | scrolling by dragging with any pointer          |
 | `bottomSafePadding`                   | bottom padding of a scrollable page or sheet    |
 | `windowFieldStyle`                    | the large text of a window field                |
-| `showMissingKeyDialog`                | asks for a Gemini API key                       |
+| `showAiSetupDialog`                   | offers to set up AI                             |
 | `PageAppBar`                          | app bar of a titled screen                      |
 | `LanguageFlag`                        | flag of a language                              |
 | `LexiconLogo`, `LexiconSymbol`        | the app logo                                    |
