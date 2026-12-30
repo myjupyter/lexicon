@@ -63,7 +63,7 @@ The system SHALL mark a word as failed and continue with the next one when the f
 - **THEN** the first word is marked failed and the second is processed
 
 ### Requirement: Failure of every word
-The system SHALL pause the queue and leave words waiting when the failure would affect every word: no network, rate or quota limit, missing or invalid key, missing credit, unavailable model, unsupported region, or provider server error.
+The system SHALL pause the queue and leave words waiting when the failure would affect every word: no network, rate or quota limit, AI not set up, invalid key, missing credit, unavailable model, unsupported region, or provider server error.
 
 #### Scenario: Offline
 - **WHEN** several words are waiting and the device has no network
@@ -105,7 +105,7 @@ The system SHALL retry a failed step according to a policy set for that step and
 - **THEN** the step is attempted at once with a fresh count
 
 ### Requirement: Resumption
-The system SHALL resume waiting work when a word is added, the app starts or returns to the foreground, the network is restored, a key is saved, a model is chosen, a connection check succeeds, or a language is added back.
+The system SHALL resume waiting work when a word is added, the app starts or returns to the foreground, the network is restored, a provider or model is chosen, a key or server address is saved, a connection check succeeds, or a language is added back.
 
 #### Scenario: Network restored
 - **WHEN** words are waiting because the device was offline and the network returns while the app is open
@@ -113,6 +113,10 @@ The system SHALL resume waiting work when a word is added, the app starts or ret
 
 #### Scenario: Balance topped up
 - **WHEN** words are waiting for lack of credit and a connection check succeeds
+- **THEN** they are filled without any other action
+
+#### Scenario: Provider switched
+- **WHEN** words are waiting and the user chooses a provider that is set up
 - **THEN** they are filled without any other action
 
 #### Scenario: Language added back
@@ -134,8 +138,8 @@ The system SHALL show an in-app notice with the reason when the queue pauses and
 - **THEN** a notice says that words could not be completed and why
 
 #### Scenario: Missing key
-- **WHEN** words are waiting and no key is stored
-- **THEN** the notice asks for a key and offers to open settings
+- **WHEN** words are waiting and AI is not set up
+- **THEN** the notice asks to set up AI and offers to open settings
 
 ### Requirement: Removed words
 The system SHALL discard the results of work on a word that has been deleted.
