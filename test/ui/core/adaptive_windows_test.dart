@@ -57,7 +57,7 @@ void main() {
       await tap(tester, find.text('Sign in'));
     },
     'language level': (tester) async {
-      await fromDrawer(tester, 'Languages');
+      await tap(tester, find.byTooltip('Change language'));
       await tap(tester, find.text('Manage languages'));
       await tap(tester, find.widgetWithText(ListTile, 'English'));
     },
