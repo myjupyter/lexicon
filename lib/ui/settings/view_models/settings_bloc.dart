@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/settings_repository.dart';
-import '../../../domain/models/ai_provider.dart';
-import '../../../domain/models/language.dart';
+import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/domain/models/ai_provider.dart';
+import 'package:lexicon/domain/models/language.dart';
 
 sealed class SettingsEvent {
   const SettingsEvent();

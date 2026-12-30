@@ -1,4 +1,4 @@
-import '../../utils/search_key.dart';
+import 'package:lexicon/utils/search_key.dart';
 
 const featuredEmoji = [
   '✈️',

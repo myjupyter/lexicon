@@ -1,6 +1,6 @@
-import '../../models/json_schema.dart';
-import '../../models/language.dart';
-import 'examples.dart';
+import 'package:lexicon/domain/models/json_schema.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/use_cases/enrichment/examples.dart';
 
 class GroupPrompt {
   const GroupPrompt({required this.studied, required this.native});

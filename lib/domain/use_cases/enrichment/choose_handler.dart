@@ -1,7 +1,7 @@
-import '../../models/pipeline.dart';
-import '../../models/retry_policy.dart';
-import '../pipeline/step_handler.dart';
-import 'enrichment.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
+import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
 
 class ChooseHandler implements StepHandler {
   const ChooseHandler();

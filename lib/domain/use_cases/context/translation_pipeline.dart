@@ -1,9 +1,9 @@
-import '../../../data/repositories/context_repository.dart';
-import '../../models/pipeline.dart';
-import '../../models/source_context.dart';
-import '../pipeline/pipeline_definition.dart';
-import 'text_translator.dart';
-import 'translate_handler.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/source_context.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_definition.dart';
+import 'package:lexicon/domain/use_cases/context/text_translator.dart';
+import 'package:lexicon/domain/use_cases/context/translate_handler.dart';
 
 const translateStep = 'translate';
 

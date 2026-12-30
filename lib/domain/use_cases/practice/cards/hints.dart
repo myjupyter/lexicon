@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import '../../../models/language.dart';
-import '../answer_check.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/use_cases/practice/answer_check.dart';
 
 const _maxHints = 3;
 final _letter = RegExp(r'\p{L}', unicode: true);

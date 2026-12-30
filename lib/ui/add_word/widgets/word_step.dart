@@ -1,13 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language.dart';
-import '../../../domain/models/language_profile.dart';
-import '../../../domain/use_cases/word_queue.dart';
-import '../../core/language_flag.dart';
-import '../../core/window_field.dart';
-import '../../core/window_frame.dart';
-import '../view_models/add_word_bloc.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
+import 'package:lexicon/ui/core/language_flag.dart';
+import 'package:lexicon/ui/core/window_field.dart';
+import 'package:lexicon/ui/core/window_frame.dart';
+import 'package:lexicon/ui/add_word/view_models/add_word_bloc.dart';
 
 class WordStep extends StatelessWidget {
   const WordStep({

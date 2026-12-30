@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../models/language.dart';
-import '../../../models/part_of_speech.dart';
-import '../../../models/source_context.dart';
-import '../../../models/word.dart';
-import '../sense_selection.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
+import 'package:lexicon/domain/models/source_context.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/use_cases/practice/sense_selection.dart';
 
 @immutable
 class CardQuestion {

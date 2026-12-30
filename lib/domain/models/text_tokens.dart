@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'source_context.dart';
+import 'package:lexicon/domain/models/source_context.dart';
 
 final _word = RegExp(
   r"[\p{L}\p{M}\p{N}]+(?:['’\-‐‑][\p{L}\p{M}\p{N}]+)*",

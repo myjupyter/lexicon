@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import '../../../data/repositories/reminder_repository.dart';
-import '../../models/notification_gateway.dart';
-import '../../models/practice.dart';
+import 'package:lexicon/data/repositories/reminder_repository.dart';
+import 'package:lexicon/domain/models/notification_gateway.dart';
+import 'package:lexicon/domain/models/practice.dart';
 
 class Reminders {
   Reminders({required this._gateway, required this._repository});

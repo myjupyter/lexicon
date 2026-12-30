@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'language.dart';
+import 'package:lexicon/domain/models/language.dart';
 
 /// What was left on the way from a text to its words.
 @immutable

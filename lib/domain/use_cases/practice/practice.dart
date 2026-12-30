@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../data/repositories/practice_repository.dart';
-import '../../models/language.dart';
-import '../../models/practice.dart';
-import 'portion.dart';
-import 'scoring.dart';
+import 'package:lexicon/data/repositories/practice_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/portion.dart';
+import 'package:lexicon/domain/use_cases/practice/scoring.dart';
 
 enum SessionKind { today, extra, repeat }
 

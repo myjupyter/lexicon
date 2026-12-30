@@ -1,16 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/repositories/settings_repository.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/models/theme_preference.dart';
-import '../../app/view_models/theme_bloc.dart';
-import '../../auth/widgets/account_section.dart';
-import '../../core/page_app_bar.dart';
-import '../../core/section_title.dart';
-import '../view_models/settings_bloc.dart';
-import 'ai_model_screen.dart';
-import 'provider_logo.dart';
+import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/theme_preference.dart';
+import 'package:lexicon/ui/app/view_models/theme_bloc.dart';
+import 'package:lexicon/ui/auth/widgets/account_section.dart';
+import 'package:lexicon/ui/core/page_app_bar.dart';
+import 'package:lexicon/ui/core/section_title.dart';
+import 'package:lexicon/ui/settings/view_models/settings_bloc.dart';
+import 'package:lexicon/ui/settings/widgets/ai_model_screen.dart';
+import 'package:lexicon/ui/settings/widgets/provider_logo.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});

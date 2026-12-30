@@ -3,13 +3,13 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-import '../../../domain/models/ai_provider.dart';
-import '../../../domain/models/json_schema.dart';
-import '../../../domain/models/language_model.dart';
-import '../local_storage/key_store.dart';
-import 'ai_transport.dart';
-import 'response_nulls.dart';
-import 'strict_schema.dart';
+import 'package:lexicon/domain/models/ai_provider.dart';
+import 'package:lexicon/domain/models/json_schema.dart';
+import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/data/services/local_storage/key_store.dart';
+import 'package:lexicon/data/services/ai/ai_transport.dart';
+import 'package:lexicon/data/services/ai/response_nulls.dart';
+import 'package:lexicon/data/services/ai/strict_schema.dart';
 
 class OpenAiCompatibleModel implements AiClient {
   OpenAiCompatibleModel({

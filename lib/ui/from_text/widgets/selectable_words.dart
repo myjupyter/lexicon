@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/text_tokens.dart';
-import '../../core/theme.dart';
+import 'package:lexicon/domain/models/text_tokens.dart';
+import 'package:lexicon/ui/core/theme.dart';
 
 const _shortTextLength = 120;
 const _whitespace = r'\s';

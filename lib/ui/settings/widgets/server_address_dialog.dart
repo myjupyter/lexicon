@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language_model.dart';
-import '../../../domain/models/server_address.dart';
-import '../view_models/ai_model_bloc.dart';
+import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/domain/models/server_address.dart';
+import 'package:lexicon/ui/settings/view_models/ai_model_bloc.dart';
 
 class ServerAddressDialog extends StatefulWidget {
   const ServerAddressDialog({super.key});

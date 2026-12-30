@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../models/pipeline.dart';
-import '../../models/pipeline_store.dart';
-import '../../models/retry_policy.dart';
-import '../../models/run_scope.dart';
-import 'pipeline_definition.dart';
-import 'step_handler.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/pipeline_store.dart';
+import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/models/run_scope.dart';
+import 'package:lexicon/domain/use_cases/pipeline/pipeline_definition.dart';
+import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
 
 class PipelineWorker {
   PipelineWorker({

@@ -1,8 +1,8 @@
-import '../../details_spec.dart';
-import '../../gender.dart';
-import '../../language_profile.dart';
-import '../../part_of_speech.dart';
-import 'conjugation.dart';
+import 'package:lexicon/domain/models/details_spec.dart';
+import 'package:lexicon/domain/models/gender.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
+import 'package:lexicon/domain/models/languages/fr/conjugation.dart';
 
 const frenchProfile = LanguageProfile(
   name: 'French',

@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/settings_repository.dart';
-import '../../../domain/models/theme_preference.dart';
+import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/domain/models/theme_preference.dart';
 
 sealed class ThemeEvent {
   const ThemeEvent();

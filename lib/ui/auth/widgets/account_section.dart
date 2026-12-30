@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/auth.dart';
-import '../../core/section_title.dart';
-import '../view_models/account_bloc.dart';
-import 'account_avatar.dart';
-import 'sign_in_sheet.dart';
+import 'package:lexicon/domain/models/auth.dart';
+import 'package:lexicon/ui/core/section_title.dart';
+import 'package:lexicon/ui/auth/view_models/account_bloc.dart';
+import 'package:lexicon/ui/auth/widgets/account_avatar.dart';
+import 'package:lexicon/ui/auth/widgets/sign_in_sheet.dart';
 
 class AccountSection extends StatelessWidget {
   const AccountSection({super.key});

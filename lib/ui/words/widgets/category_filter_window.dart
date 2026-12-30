@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../categories/widgets/category_window.dart';
-import '../view_models/category_draft_bloc.dart';
-import '../view_models/words_bloc.dart';
+import 'package:lexicon/ui/categories/widgets/category_window.dart';
+import 'package:lexicon/ui/words/view_models/category_draft_bloc.dart';
+import 'package:lexicon/ui/words/view_models/words_bloc.dart';
 
 class CategoryFilterWindow extends StatelessWidget {
   const CategoryFilterWindow({super.key});

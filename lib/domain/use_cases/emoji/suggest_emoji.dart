@@ -1,6 +1,6 @@
-import '../../../utils/search_key.dart';
-import '../../models/emoji_catalog.dart';
-import 'emoji_topics.dart';
+import 'package:lexicon/utils/search_key.dart';
+import 'package:lexicon/domain/models/emoji_catalog.dart';
+import 'package:lexicon/domain/use_cases/emoji/emoji_topics.dart';
 
 const _suggestionCount = 3;
 const _shortestPrefixStem = 4;

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language_level.dart';
-import '../../core/drag_to_scroll.dart';
+import 'package:lexicon/domain/models/language_level.dart';
+import 'package:lexicon/ui/core/drag_to_scroll.dart';
 
 class LevelPicker extends StatefulWidget {
   const LevelPicker({super.key, required this.level, required this.onChanged});

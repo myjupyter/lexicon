@@ -3,11 +3,11 @@ import 'dart:math';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/emoji_catalog.dart';
-import '../../core/empty_state.dart';
-import '../../core/search_field.dart';
-import '../view_models/emoji_list_bloc.dart';
-import 'emoji_tile.dart';
+import 'package:lexicon/domain/models/emoji_catalog.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
+import 'package:lexicon/ui/core/search_field.dart';
+import 'package:lexicon/ui/categories/view_models/emoji_list_bloc.dart';
+import 'package:lexicon/ui/categories/widgets/emoji_tile.dart';
 
 typedef EmojiPick = ({String? emoji});
 

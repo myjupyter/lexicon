@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-import 'words_table.dart';
+import 'package:lexicon/data/models/words_table.dart';
 
 @DataClassName('CategoryRow')
 class Categories extends Table {

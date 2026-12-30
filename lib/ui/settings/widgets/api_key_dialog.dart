@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language_model.dart';
-import '../view_models/ai_model_bloc.dart';
+import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/ui/settings/view_models/ai_model_bloc.dart';
 
 class ApiKeyDialog extends StatefulWidget {
   const ApiKeyDialog({super.key});

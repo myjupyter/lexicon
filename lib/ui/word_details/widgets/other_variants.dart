@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/word_variant.dart';
-import '../../core/flat_card.dart';
-import '../../core/theme.dart';
-import 'variant_summary.dart';
+import 'package:lexicon/domain/models/word_variant.dart';
+import 'package:lexicon/ui/core/flat_card.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/word_details/widgets/variant_summary.dart';
 
 class OtherVariants extends StatelessWidget {
   const OtherVariants({

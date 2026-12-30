@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language.dart';
-import '../../../domain/models/language_profile.dart';
-import '../view_models/languages_bloc.dart';
-import 'level_picker.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/ui/languages/view_models/languages_bloc.dart';
+import 'package:lexicon/ui/languages/widgets/level_picker.dart';
 
 class LanguageLevelSheet extends StatelessWidget {
   const LanguageLevelSheet({super.key, required this.language});

@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/practice.dart';
-import '../../core/adaptive_modal.dart';
-import '../../core/bottom_safe_padding.dart';
-import '../../core/section_title.dart';
-import '../view_models/reminder_bloc.dart';
-import 'practice_choices.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/ui/core/adaptive_modal.dart';
+import 'package:lexicon/ui/core/bottom_safe_padding.dart';
+import 'package:lexicon/ui/core/section_title.dart';
+import 'package:lexicon/ui/practice/view_models/reminder_bloc.dart';
+import 'package:lexicon/ui/practice/widgets/practice_choices.dart';
 
 const _weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 

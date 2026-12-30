@@ -5,12 +5,12 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../models/category_tables.dart';
-import '../../models/context_tables.dart';
-import '../../models/pipeline_tables.dart';
-import '../../models/practice_tables.dart';
-import '../../models/words_table.dart';
-import '../../../utils/search_key.dart';
+import 'package:lexicon/data/models/category_tables.dart';
+import 'package:lexicon/data/models/context_tables.dart';
+import 'package:lexicon/data/models/pipeline_tables.dart';
+import 'package:lexicon/data/models/practice_tables.dart';
+import 'package:lexicon/data/models/words_table.dart';
+import 'package:lexicon/utils/search_key.dart';
 
 part 'app_database.g.dart';
 

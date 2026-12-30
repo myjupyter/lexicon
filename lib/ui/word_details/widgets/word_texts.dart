@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/source_context.dart';
-import '../../core/flat_card.dart';
-import '../../core/theme.dart';
-import 'highlighted_text.dart';
+import 'package:lexicon/domain/models/source_context.dart';
+import 'package:lexicon/ui/core/flat_card.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/word_details/widgets/highlighted_text.dart';
 
 class WordTexts extends StatelessWidget {
   const WordTexts({super.key, required this.texts});

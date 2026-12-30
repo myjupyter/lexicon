@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/empty_state.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
 
 class EmptyWords extends StatelessWidget {
   const EmptyWords.library({super.key})

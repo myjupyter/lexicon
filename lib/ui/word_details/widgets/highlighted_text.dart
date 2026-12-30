@@ -1,8 +1,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/source_context.dart';
-import '../../core/theme.dart';
+import 'package:lexicon/domain/models/source_context.dart';
+import 'package:lexicon/ui/core/theme.dart';
 
 class HighlightedText extends StatefulWidget {
   const HighlightedText(

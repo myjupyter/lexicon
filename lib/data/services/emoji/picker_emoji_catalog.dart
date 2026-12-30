@@ -1,6 +1,6 @@
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 
-import '../../../domain/models/emoji_catalog.dart';
+import 'package:lexicon/domain/models/emoji_catalog.dart';
 
 typedef EmojiSupportFilter = Future<List<CategoryEmoji>> Function(
   List<CategoryEmoji> set,

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme.dart';
+import 'package:lexicon/ui/core/theme.dart';
 
 class EmojiTile extends StatelessWidget {
   const EmojiTile({

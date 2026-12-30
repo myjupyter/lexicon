@@ -1,8 +1,8 @@
-import '../../models/language.dart';
-import '../../models/pipeline.dart';
-import '../enrichment/enrichment.dart';
-import 'translation_parser.dart';
-import 'translation_prompt.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/use_cases/enrichment/enrichment.dart';
+import 'package:lexicon/domain/use_cases/context/translation_parser.dart';
+import 'package:lexicon/domain/use_cases/context/translation_prompt.dart';
 
 sealed class TextTranslation {
   const TextTranslation();

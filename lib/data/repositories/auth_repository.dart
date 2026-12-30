@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../domain/models/auth.dart';
+import 'package:lexicon/domain/models/auth.dart';
 
 class AuthRepository {
   AuthRepository({required this._gateway, required this._preferences});

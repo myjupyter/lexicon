@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/word_repository.dart';
-import '../../../domain/models/word.dart';
-import '../../../domain/models/word_variant.dart';
-import '../../../domain/use_cases/word_queue.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_variant.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
 
 sealed class WordDetailsEvent {
   const WordDetailsEvent();

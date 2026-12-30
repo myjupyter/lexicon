@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../domain/models/language.dart';
-import '../../../domain/models/practice.dart';
-import '../../../domain/use_cases/practice/practice.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/practice.dart';
 
 sealed class ExerciseSettingsEvent {
   const ExerciseSettingsEvent();

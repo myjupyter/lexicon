@@ -1,6 +1,6 @@
-import '../../models/source_context.dart';
-import '../../models/word.dart';
-import '../../models/word_group.dart';
+import 'package:lexicon/domain/models/source_context.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_group.dart';
 
 const hiddenWord = '…';
 

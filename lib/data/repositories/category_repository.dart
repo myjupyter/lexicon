@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../domain/models/category.dart';
-import '../../domain/models/language.dart';
-import '../../utils/lookup_key.dart';
-import '../services/local_storage/app_database.dart';
+import 'package:lexicon/domain/models/category.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/utils/lookup_key.dart';
+import 'package:lexicon/data/services/local_storage/app_database.dart';
 
 class CategoryNameTaken implements Exception {
   const CategoryNameTaken();

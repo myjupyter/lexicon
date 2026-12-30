@@ -1,17 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/repositories/word_repository.dart';
-import '../../../domain/use_cases/word_queue.dart';
-import '../../core/bottom_safe_padding.dart';
-import '../../core/empty_state.dart';
-import '../../core/page_app_bar.dart';
-import '../../core/page_column.dart';
-import '../../core/theme.dart';
-import '../../settings/widgets/ai_model_screen.dart';
-import '../../word_details/widgets/run_state_card.dart';
-import '../view_models/conjugation_bloc.dart';
-import 'tense_tabs.dart';
+import 'package:lexicon/data/repositories/word_repository.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
+import 'package:lexicon/ui/core/bottom_safe_padding.dart';
+import 'package:lexicon/ui/core/empty_state.dart';
+import 'package:lexicon/ui/core/page_app_bar.dart';
+import 'package:lexicon/ui/core/page_column.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/settings/widgets/ai_model_screen.dart';
+import 'package:lexicon/ui/word_details/widgets/run_state_card.dart';
+import 'package:lexicon/ui/conjugation/view_models/conjugation_bloc.dart';
+import 'package:lexicon/ui/conjugation/widgets/tense_tabs.dart';
 
 class ConjugationScreen extends StatelessWidget {
   const ConjugationScreen({super.key});

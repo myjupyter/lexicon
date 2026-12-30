@@ -1,5 +1,5 @@
-import '../../models/json_schema.dart';
-import '../../models/language.dart';
+import 'package:lexicon/domain/models/json_schema.dart';
+import 'package:lexicon/domain/models/language.dart';
 
 class TranslationPrompt {
   const TranslationPrompt({required this.studied, required this.native});

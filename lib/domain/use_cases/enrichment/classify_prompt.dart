@@ -1,7 +1,7 @@
-import '../../models/json_schema.dart';
-import '../../models/language.dart';
-import '../../models/language_profile.dart';
-import '../../models/part_of_speech.dart';
+import 'package:lexicon/domain/models/json_schema.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
 
 class ClassifyPrompt {
   const ClassifyPrompt({

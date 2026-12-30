@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/models/language.dart';
+import 'package:lexicon/domain/models/language.dart';
 
 class LanguageFlag extends StatelessWidget {
   const LanguageFlag(this.language, {super.key, this.width = 24});

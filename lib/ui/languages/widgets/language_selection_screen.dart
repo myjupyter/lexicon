@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language_profile.dart';
-import '../../../domain/models/language.dart';
-import '../../core/flat_card.dart';
-import '../../core/language_flag.dart';
-import '../../core/lexicon_logo.dart';
-import '../../core/page_app_bar.dart';
-import '../../core/theme.dart';
-import '../view_models/languages_bloc.dart';
+import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/ui/core/flat_card.dart';
+import 'package:lexicon/ui/core/language_flag.dart';
+import 'package:lexicon/ui/core/lexicon_logo.dart';
+import 'package:lexicon/ui/core/page_app_bar.dart';
+import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/languages/view_models/languages_bloc.dart';
 
 class LanguageSelectionScreen extends StatefulWidget {
   const LanguageSelectionScreen({super.key, this.studied = const []});

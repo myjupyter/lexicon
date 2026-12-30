@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-import '../../../domain/models/language_model.dart';
+import 'package:lexicon/domain/models/language_model.dart';
 
 typedef ErrorReader = LanguageModelException Function(int status, String body);
 

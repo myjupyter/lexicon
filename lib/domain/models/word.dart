@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import 'language.dart';
-import 'pipeline.dart';
-import 'word_group.dart';
-import 'word_variant.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/pipeline.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/models/word_variant.dart';
 
 const wordSubjectType = 'word';
 const enrichPipeline = 'enrich';

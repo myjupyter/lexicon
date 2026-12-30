@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../domain/models/language.dart';
-import '../../domain/models/practice.dart';
-import '../services/local_storage/app_database.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/data/services/local_storage/app_database.dart';
 
 class ReminderRepository {
   ReminderRepository({

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language.dart';
-import '../../../domain/models/word_group.dart';
-import '../../core/word_labels.dart';
-import 'word_group_section.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/ui/core/word_labels.dart';
+import 'package:lexicon/ui/word_details/widgets/word_group_section.dart';
 
 class WordGroups extends StatefulWidget {
   const WordGroups({

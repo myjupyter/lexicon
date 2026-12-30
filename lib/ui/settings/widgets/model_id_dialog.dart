@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../view_models/ai_model_bloc.dart';
+import 'package:lexicon/ui/settings/view_models/ai_model_bloc.dart';
 
 class ModelIdDialog extends StatefulWidget {
   const ModelIdDialog({super.key});

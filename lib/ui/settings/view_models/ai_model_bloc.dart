@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/settings_repository.dart';
-import '../../../domain/models/ai_provider.dart';
-import '../../../domain/models/language_model.dart';
-import '../../../domain/models/server_address.dart';
+import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/domain/models/ai_provider.dart';
+import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/domain/models/server_address.dart';
 
 sealed class AiModelEvent {
   const AiModelEvent();

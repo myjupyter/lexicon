@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/conjugation.dart';
-import '../../../domain/models/word_group.dart';
-import '../../core/bottom_safe_padding.dart';
-import '../../core/flat_card.dart';
-import '../../core/page_column.dart';
-import '../../core/theme.dart';
+import 'package:lexicon/domain/models/conjugation.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/ui/core/bottom_safe_padding.dart';
+import 'package:lexicon/ui/core/flat_card.dart';
+import 'package:lexicon/ui/core/page_column.dart';
+import 'package:lexicon/ui/core/theme.dart';
 
 class TenseTabs extends StatefulWidget {
   const TenseTabs({super.key, required this.lemma, required this.tenses});

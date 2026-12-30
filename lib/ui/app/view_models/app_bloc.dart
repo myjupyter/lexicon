@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/language_repository.dart';
-import '../../../domain/models/language.dart';
-import '../../../domain/use_cases/practice/reminders.dart';
-import '../../../domain/use_cases/word_queue.dart';
+import 'package:lexicon/data/repositories/language_repository.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/use_cases/practice/reminders.dart';
+import 'package:lexicon/domain/use_cases/word_queue.dart';
 
 sealed class AppEvent {
   const AppEvent();

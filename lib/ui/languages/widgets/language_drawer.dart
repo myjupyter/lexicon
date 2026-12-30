@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/lexicon_logo.dart';
-import '../../practice/widgets/practice_screen.dart';
-import '../../settings/widgets/settings_screen.dart';
-import '../view_models/languages_bloc.dart';
+import 'package:lexicon/ui/core/lexicon_logo.dart';
+import 'package:lexicon/ui/practice/widgets/practice_screen.dart';
+import 'package:lexicon/ui/settings/widgets/settings_screen.dart';
+import 'package:lexicon/ui/languages/view_models/languages_bloc.dart';
 
 class LanguageDrawer extends StatelessWidget {
   const LanguageDrawer({super.key});

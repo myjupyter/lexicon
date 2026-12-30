@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../domain/models/ai_provider.dart';
-import '../../domain/models/language.dart';
-import '../../domain/models/language_model.dart';
-import '../../domain/models/server_address.dart';
-import '../../domain/models/theme_preference.dart';
-import '../services/local_storage/key_store.dart';
+import 'package:lexicon/domain/models/ai_provider.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/domain/models/server_address.dart';
+import 'package:lexicon/domain/models/theme_preference.dart';
+import 'package:lexicon/data/services/local_storage/key_store.dart';
 
 typedef AiClientFactory = AiClient Function(
   AiProvider provider,

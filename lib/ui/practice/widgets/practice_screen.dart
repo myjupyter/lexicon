@@ -3,22 +3,22 @@ import 'dart:math';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/language.dart';
-import '../../../domain/models/practice.dart';
-import '../../../domain/use_cases/practice/practice.dart';
-import '../../../domain/use_cases/practice/reminders.dart';
-import '../../core/adaptive_grid.dart';
-import '../../core/bottom_safe_padding.dart';
-import '../../core/flat_card.dart';
-import '../../core/page_app_bar.dart';
-import '../view_models/check_learned_bloc.dart';
-import '../view_models/practice_bloc.dart';
-import '../view_models/reminder_bloc.dart';
-import 'card_session_screen.dart';
-import 'check_learned_sheet.dart';
-import 'exercise_settings_sheet.dart';
-import 'gap_session_screen.dart';
-import 'reminder_sheet.dart';
+import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/practice.dart';
+import 'package:lexicon/domain/use_cases/practice/reminders.dart';
+import 'package:lexicon/ui/core/adaptive_grid.dart';
+import 'package:lexicon/ui/core/bottom_safe_padding.dart';
+import 'package:lexicon/ui/core/flat_card.dart';
+import 'package:lexicon/ui/core/page_app_bar.dart';
+import 'package:lexicon/ui/practice/view_models/check_learned_bloc.dart';
+import 'package:lexicon/ui/practice/view_models/practice_bloc.dart';
+import 'package:lexicon/ui/practice/view_models/reminder_bloc.dart';
+import 'package:lexicon/ui/practice/widgets/card_session_screen.dart';
+import 'package:lexicon/ui/practice/widgets/check_learned_sheet.dart';
+import 'package:lexicon/ui/practice/widgets/exercise_settings_sheet.dart';
+import 'package:lexicon/ui/practice/widgets/gap_session_screen.dart';
+import 'package:lexicon/ui/practice/widgets/reminder_sheet.dart';
 
 String exerciseName(ExerciseType exercise) => switch (exercise) {
   ExerciseType.cards => 'Cards',

@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/repositories/context_repository.dart';
-import '../../../domain/models/source_context.dart';
+import 'package:lexicon/data/repositories/context_repository.dart';
+import 'package:lexicon/domain/models/source_context.dart';
 
 sealed class WordTextsEvent {
   const WordTextsEvent();

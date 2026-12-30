@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'theme.dart';
+import 'package:lexicon/ui/core/theme.dart';
 
 class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
   const PageAppBar({super.key, required this.title, this.actions});

@@ -6,7 +6,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-import '../../../domain/models/notification_gateway.dart';
+import 'package:lexicon/domain/models/notification_gateway.dart';
 
 class LocalNotificationGateway implements NotificationGateway {
   LocalNotificationGateway([FlutterLocalNotificationsPlugin? plugin])

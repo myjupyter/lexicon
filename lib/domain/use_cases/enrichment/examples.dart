@@ -1,6 +1,6 @@
-import '../../models/json_schema.dart';
-import '../../models/word_group.dart';
-import 'response_json.dart';
+import 'package:lexicon/domain/models/json_schema.dart';
+import 'package:lexicon/domain/models/word_group.dart';
+import 'package:lexicon/domain/use_cases/enrichment/response_json.dart';
 
 JsonSchema examplesSchema({required bool withTranslations}) => JsonSchema.array(
   minItems: 2,

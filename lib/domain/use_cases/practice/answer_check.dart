@@ -1,4 +1,4 @@
-import '../../models/language.dart';
+import 'package:lexicon/domain/models/language.dart';
 
 enum AnswerCheck { correct, accentOnly, wrong }
 
