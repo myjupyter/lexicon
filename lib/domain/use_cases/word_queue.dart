@@ -176,6 +176,11 @@ class WordQueue {
     unawaited(resume());
   }
 
+  Future<void> refill(String wordId) async {
+    await _pipeline.transaction(() => _queueRefill(wordId));
+    unawaited(resume());
+  }
+
   Future<String> acceptSuggestion(String wordId) async {
     final run = await _enrichmentRunOf(wordId);
     final suggestion = run?.suggestion;
@@ -273,6 +278,28 @@ class WordQueue {
     ),
     const [NewStep(translateStep)],
   );
+
+  Future<void> _queueRefill(String wordId) async {
+    final word = await _words.findWord(wordId);
+    final run = await _enrichmentRunOf(wordId);
+    if (word == null || !SavedWord(word: word, run: run).canBeRefilled) return;
+    final conjugation = await _pipeline.findRunForSubject(
+      _subjectOf(wordId),
+      conjugatePipeline,
+    );
+    if (conjugation != null) await _pipeline.deleteRun(conjugation.id);
+    await _pipeline.insertRun(
+      PipelineRun(
+        id: const Uuid().v4(),
+        subject: _subjectOf(wordId),
+        type: _enrichment.type,
+        createdAt: _now(),
+        lane: word.studiedLanguage.code,
+        priority: _requestedByUser,
+      ),
+      const [NewStep(refillStep)],
+    );
+  }
 
   Future<void> _queueConjugation(String wordId, int groupIndex) async {
     final word = await _words.findWord(wordId);

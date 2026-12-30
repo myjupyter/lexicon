@@ -187,6 +187,73 @@ void main() {
   Future<String> idOf(String input) async =>
       (await words.findIdByInput(input, language: Language.en))!;
 
+  group('refill', () {
+    Map<String, dynamic> meaning(String text) {
+      final response = groupResponse();
+      (response['senses'] as List).first['meaning'] = text;
+      return response;
+    }
+
+    Future<String> addFilled() async {
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('old meaning')
+          : classifyResponse();
+      return addAndFinish('run');
+    }
+
+    Future<void> refill(String wordId) async {
+      await queue.refill(wordId);
+      await queue.wake();
+    }
+
+    test('writes the content again with the current model', () async {
+      final wordId = await addFilled();
+      final before = await wordOf(wordId);
+      await settings.setModelId('better-model');
+      model.requests.clear();
+      model.modelIds.clear();
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('new meaning')
+          : classifyResponse();
+
+      await refill(wordId);
+
+      final after = await wordOf(wordId);
+      expect((await runOf(wordId))!.status, PipelineStatus.done);
+      expect(after.lemma, before.lemma);
+      expect(after.createdAt, before.createdAt);
+      expect(after.modelId, 'better-model');
+      expect(after.groups.first.senses!.first.meaning, 'new meaning');
+      expect(model.requests.first, before.headword);
+      expect(model.modelIds, everyElement('better-model'));
+    });
+
+    test('keeps the card when the model reads another word', () async {
+      final wordId = await addFilled();
+      final before = await wordOf(wordId);
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('new meaning')
+          : classifyResponse(lemma: 'something else');
+
+      await refill(wordId);
+
+      final after = await wordOf(wordId);
+      expect(after.lemma, before.lemma);
+      expect(after.groups.length, before.groups.length);
+      expect(after.groups.first.senses!.first.meaning, 'new meaning');
+    });
+
+    test('keeps the old content when the request fails', () async {
+      final wordId = await addFilled();
+      final before = await wordOf(wordId);
+      model.respond = (_) => throw const InvalidKey();
+
+      await refill(wordId);
+
+      expect((await wordOf(wordId)).groups, before.groups);
+    });
+  });
+
   group('saving from a text', () {
     const text = 'They run and jump.';
 

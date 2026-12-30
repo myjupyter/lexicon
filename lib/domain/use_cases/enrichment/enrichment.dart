@@ -19,12 +19,14 @@ import 'choose_handler.dart';
 import 'classify_handler.dart';
 import 'details_handler.dart';
 import 'group_handler.dart';
+import 'refill_handler.dart';
 
 const classifyStep = 'classify';
 const chooseStep = 'choose';
 const groupStep = 'group';
 const detailsStep = 'details';
 const matchStep = 'match';
+const refillStep = 'refill';
 
 List<WordGroup> expectingDetails(Language language, List<WordGroup> groups) {
   final profile = profileFor(language);
@@ -72,6 +74,12 @@ PipelineDefinition enrichmentPipeline({
         onDuplicate: onDuplicate,
       ),
       chooseStep: const ChooseHandler(),
+      refillStep: RefillHandler(
+        requests: requests,
+        words: words,
+        contexts: contexts,
+        links: links,
+      ),
       groupStep: GroupHandler(requests: requests, words: words),
       detailsStep: DetailsHandler(requests: requests, words: words),
       matchStep: MatchHandler(

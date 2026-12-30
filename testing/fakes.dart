@@ -515,6 +515,11 @@ class FakeWordQueue extends Fake implements WordQueue {
   @override
   Future<void> resume() async => resumeCount++;
 
+  final refilled = <String>[];
+
+  @override
+  Future<void> refill(String wordId) async => refilled.add(wordId);
+
   @override
   Future<void> retry(String wordId) async => retriedIds.add(wordId);
 
