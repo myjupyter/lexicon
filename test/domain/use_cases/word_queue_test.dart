@@ -9,6 +9,7 @@ import 'package:lexicon/data/repositories/pipeline_repository.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/data/services/local_storage/app_database.dart';
+import 'package:lexicon/domain/models/ai_provider.dart';
 import 'package:lexicon/domain/models/json_schema.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
@@ -95,7 +96,7 @@ void main() {
     words = WordRepository(database);
     contexts = ContextRepository(database);
     pipeline = PipelineRepository(database);
-    settings = fakeSettings(apiKey: apiKey);
+    settings = fakeSettings(apiKey: apiKey, model: model);
     languages = LanguageRepository(FakePreferences());
     duplicates = [];
     final links = TextLinks(
@@ -104,7 +105,6 @@ void main() {
       pipeline: pipeline,
     );
     final enrichment = enrichmentPipeline(
-      model: model,
       settings: settings,
       words: words,
       contexts: contexts,
@@ -115,11 +115,9 @@ void main() {
       store: pipeline,
       pipelines: [
         enrichment,
-        conjugationPipeline(model: model, settings: settings, words: words),
+        conjugationPipeline(settings: settings, words: words),
         translationPipeline(
-          translator: TextTranslator(
-            ModelRequests(model: model, settings: settings),
-          ),
+          translator: TextTranslator(ModelRequests(settings: settings)),
           contexts: contexts,
         ),
       ],
@@ -189,6 +187,107 @@ void main() {
   Future<String> idOf(String input) async =>
       (await words.findIdByInput(input, language: Language.en))!;
 
+  group('refill', () {
+    Map<String, dynamic> meaning(String text) {
+      final response = groupResponse();
+      (response['senses'] as List).first['meaning'] = text;
+      return response;
+    }
+
+    Future<String> addFilled() async {
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('old meaning')
+          : classifyResponse();
+      return addAndFinish('run');
+    }
+
+    Future<void> refill(String wordId) async {
+      await queue.refill(wordId);
+      await queue.wake();
+    }
+
+    test('writes the content again with the current model', () async {
+      final wordId = await addFilled();
+      final before = await wordOf(wordId);
+      await settings.setModelId('better-model');
+      model.requests.clear();
+      model.modelIds.clear();
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('new meaning')
+          : classifyResponse();
+
+      await refill(wordId);
+
+      final after = await wordOf(wordId);
+      expect((await runOf(wordId))!.status, PipelineStatus.done);
+      expect(after.lemma, before.lemma);
+      expect(after.createdAt, before.createdAt);
+      expect(after.modelId, 'better-model');
+      expect(after.groups.first.senses!.first.meaning, 'new meaning');
+      expect(model.requests.first, before.headword);
+      expect(model.modelIds, everyElement('better-model'));
+    });
+
+    test('keeps the card when the model reads another word', () async {
+      final wordId = await addFilled();
+      final before = await wordOf(wordId);
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('new meaning')
+          : classifyResponse(lemma: 'something else');
+
+      await refill(wordId);
+
+      final after = await wordOf(wordId);
+      expect(after.lemma, before.lemma);
+      expect(after.groups.length, before.groups.length);
+      expect(after.groups.first.senses!.first.meaning, 'new meaning');
+    });
+
+    test('corrects the transcription of a card with one meaning', () async {
+      final wordId = await addFilled();
+      final word = await wordOf(wordId);
+      await words.updateWord(
+        word.copyWith(
+          groups: [for (final group in word.groups) group.withHint('move')],
+        ),
+      );
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('new meaning')
+          : classifyResponse(groups: const [('verb', '/fixed/')]);
+
+      await refill(wordId);
+
+      final group = (await wordOf(wordId)).groups.single;
+      expect(group.transcription, '/fixed/');
+      expect(group.hint, 'move');
+    });
+
+    test('keeps the old content until new content arrives', () async {
+      final wordId = await addFilled();
+      final before = await wordOf(wordId);
+      model.respond = (message) => message.startsWith('Word:')
+          ? throw const InvalidKey()
+          : classifyResponse();
+
+      await refill(wordId);
+
+      final after = await wordOf(wordId);
+      expect((await runOf(wordId))!.status, isNot(PipelineStatus.done));
+      expect(after.groups.first.senses, before.groups.first.senses);
+      expect(after.groups.first.details, before.groups.first.details);
+    });
+
+    test('keeps the old content when the request fails', () async {
+      final wordId = await addFilled();
+      final before = await wordOf(wordId);
+      model.respond = (_) => throw const InvalidKey();
+
+      await refill(wordId);
+
+      expect((await wordOf(wordId)).groups, before.groups);
+    });
+  });
+
   group('saving from a text', () {
     const text = 'They run and jump.';
 
@@ -200,9 +299,9 @@ void main() {
     );
 
     test('saves every word with the text and queues them', () async {
-      final needsApiKey = await saveFrom(text, ['run', 'jump']);
+      final needsAiSetup = await saveFrom(text, ['run', 'jump']);
 
-      expect(needsApiKey, isFalse);
+      expect(needsAiSetup, isFalse);
       expect((await saved()).map((each) => each.word.enteredWord), [
         'jump',
         'run',
@@ -655,7 +754,7 @@ void main() {
     final added = await queue.add('run');
     await queue.wake();
 
-    expect(added.needsApiKey, isTrue);
+    expect(added.needsAiSetup, isTrue);
     expect(model.requests, isEmpty);
     expect((await runOf(added.wordId))!.status, PipelineStatus.pending);
     expect(queue.pause, StepError.missingKey);
@@ -798,11 +897,11 @@ void main() {
     final id = await addAndFinish('run');
 
     expect(model.modelIds, [
-      SettingsRepository.defaultModelId,
+      geminiProvider.defaultModelId,
       'gemini-next',
       'gemini-next',
     ]);
-    expect(recordedBefore, SettingsRepository.defaultModelId);
+    expect(recordedBefore, geminiProvider.defaultModelId);
     expect((await wordOf(id)).modelId, 'gemini-next');
   });
 

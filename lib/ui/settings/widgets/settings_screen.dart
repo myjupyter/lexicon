@@ -10,6 +10,7 @@ import '../../core/page_app_bar.dart';
 import '../../core/section_title.dart';
 import '../view_models/settings_bloc.dart';
 import 'ai_model_screen.dart';
+import 'provider_logo.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -39,8 +40,9 @@ class SettingsScreen extends StatelessWidget {
                   const _ThemePicker(),
                   const Divider(),
                   ListTile(
-                    leading: const Icon(Icons.auto_awesome_outlined),
+                    leading: ProviderLogo(state.provider!),
                     title: const Text('AI model'),
+                    subtitle: Text(state.provider!.name),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.push(context, AiModelScreen.route()),
                   ),

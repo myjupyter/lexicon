@@ -16,7 +16,7 @@ class PauseBanner extends StatelessWidget {
   final VoidCallback onOpenSettings;
 
   String get _text => reason == StepError.missingKey
-      ? 'Add a Gemini API key to finish your words.'
+      ? 'Set up AI to finish your words.'
       : 'Words could not be completed. ${stepErrorText(reason)}.';
 
   @override

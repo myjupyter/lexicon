@@ -136,17 +136,21 @@ The system SHALL NOT immediately repeat a request that failed because of an inva
 
 #### Scenario: Region not supported
 - **WHEN** the provider reports that the user's location is not supported
-- **THEN** the user is told Gemini is unavailable in their region
+- **THEN** the user is told the AI provider is unavailable in their region
 
 #### Scenario: No network
 - **WHEN** the device has no connection
 - **THEN** the word stays waiting and is marked as needing an internet connection
 
 ### Requirement: Missing API key
-The system SHALL NOT send an analysis request when no API key is configured, SHALL keep the word waiting, and SHALL direct the user to settings.
+The system SHALL NOT send an analysis request while AI is not set up, SHALL keep the word waiting, and SHALL direct the user to settings.
 
 #### Scenario: Add word without key
-- **WHEN** no API key is stored and the user submits a word
+- **WHEN** a required key is not stored and the user submits a word
+- **THEN** the word is saved and the user is offered to open settings
+
+#### Scenario: Add word without a model
+- **WHEN** no model is chosen and the user submits a word
 - **THEN** the word is saved and the user is offered to open settings
 
 ### Requirement: Direct, private requests

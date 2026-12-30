@@ -203,6 +203,16 @@ class WordGroup {
   final bool expectsDetails;
   final Map<String, List<WordForm>>? conjugation;
 
+  WordGroup withoutContent() => WordGroup(
+    partOfSpeech: partOfSpeech,
+    transcription: transcription,
+    gender: gender,
+    hint: hint,
+  );
+
+  WordGroup withContentOf(WordGroup other) =>
+      _copyWith(senses: other.senses, details: other.details);
+
   WordGroup withSenses(List<WordSense> senses) => _copyWith(senses: senses);
 
   WordGroup withHint(String hint) => _copyWith(hint: hint);

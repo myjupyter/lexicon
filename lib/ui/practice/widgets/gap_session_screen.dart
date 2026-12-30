@@ -147,7 +147,7 @@ class _FailureView extends StatelessWidget {
         color: Theme.of(context).colorScheme.error,
       ),
       title: error == StepError.missingKey
-          ? 'Add a Gemini API key to get sentences'
+          ? 'Set up AI to get sentences'
           : stepErrorText(error),
       actions: [
         FilledButton(

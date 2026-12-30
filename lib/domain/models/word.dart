@@ -98,6 +98,12 @@ class SavedWord {
 
   bool get isFinished => run == null || run!.status == PipelineStatus.done;
 
+  bool get canBeRefilled =>
+      word.lemma != null &&
+      word.groups.isNotEmpty &&
+      run?.status != PipelineStatus.pending &&
+      run?.status != PipelineStatus.running;
+
   @override
   bool operator ==(Object other) =>
       other is SavedWord && other.word == word && other.run == run;

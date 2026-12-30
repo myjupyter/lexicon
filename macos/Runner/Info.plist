@@ -28,6 +28,8 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Lexicon connects to the AI server on your local network.</string>
 	<key>GIDClientID</key>
 	<string>$(GOOGLE_MACOS_CLIENT_ID)</string>
 	<key>CFBundleURLTypes</key>

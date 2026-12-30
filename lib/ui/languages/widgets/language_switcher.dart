@@ -54,13 +54,7 @@ class _Switcher extends StatelessWidget {
     final picked = await showAdaptiveModal<Language>(
       context,
       showDragHandle: true,
-<<<<<<< HEAD
-      builder: (_) => BlocProvider.value(
-=======
-      isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.windowSurface,
       builder: (sheetContext) => BlocProvider.value(
->>>>>>> 573258f (Move language switching out of the drawer)
         value: counts,
         child: _LanguageSheet(
           studied: studied,
@@ -191,18 +185,13 @@ class _LanguageSheet extends StatelessWidget {
           spacing: 4,
           children: [
             Padding(
-<<<<<<< HEAD
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text('Language', style: Theme.of(context).panelTitleStyle),
-=======
               padding: const EdgeInsets.fromLTRB(16, 0, 0, 8),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
                       'Language',
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
+                      style: Theme.of(context).panelTitleStyle,
                     ),
                   ),
                   TextButton(
@@ -211,7 +200,6 @@ class _LanguageSheet extends StatelessWidget {
                   ),
                 ],
               ),
->>>>>>> 573258f (Move language switching out of the drawer)
             ),
             for (final language in studied)
               _LanguageTile(

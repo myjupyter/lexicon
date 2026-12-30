@@ -51,7 +51,7 @@ void main() {
       pipelines: [
         translationPipeline(
           translator: TextTranslator(
-            ModelRequests(model: model, settings: fakeSettings()),
+            ModelRequests(settings: fakeSettings(model: model)),
           ),
           contexts: contexts,
         ),

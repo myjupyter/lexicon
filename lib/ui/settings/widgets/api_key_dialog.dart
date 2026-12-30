@@ -58,7 +58,7 @@ class _ApiKeyDialogState extends State<ApiKeyDialog> {
         return PopScope(
           canPop: !isVerifying,
           child: AlertDialog(
-            title: const Text('Gemini API key'),
+            title: Text('${state.provider!.name} API key'),
             content: TextField(
               controller: _controller,
               autofocus: true,
@@ -68,7 +68,7 @@ class _ApiKeyDialogState extends State<ApiKeyDialog> {
               onSubmitted: (_) => _save(),
               decoration: InputDecoration(
                 labelText: 'API key',
-                errorText: _errorText(state.apiKeyError),
+                errorText: _errorText(state.apiKeyError, state.provider!.name),
                 errorMaxLines: 3,
                 suffixIcon: IconButton(
                   tooltip: 'Paste',
@@ -103,16 +103,17 @@ class _ApiKeyDialogState extends State<ApiKeyDialog> {
     );
   }
 
-  String? _errorText(LanguageModelException? error) => switch (error) {
-    null => null,
-    InvalidKey() => 'This API key is invalid or the balance has no money.',
-    RegionUnsupported() => 'Gemini is unavailable in your region.',
-    Network() => 'An internet connection is needed to verify the key.',
-    RateLimited() => 'Too many requests. Try again later.',
-    Blocked() ||
-    Truncated() ||
-    EmptyResponse() ||
-    ModelUnavailable() ||
-    ServerError() => 'The key could not be verified. Try again later.',
-  };
+  String? _errorText(LanguageModelException? error, String providerName) =>
+      switch (error) {
+        null => null,
+        InvalidKey() => 'This API key is invalid or the balance has no money.',
+        RegionUnsupported() => '$providerName is unavailable in your region.',
+        Network() => 'An internet connection is needed to verify the key.',
+        RateLimited() => 'Too many requests. Try again later.',
+        Blocked() ||
+        Truncated() ||
+        EmptyResponse() ||
+        ModelUnavailable() ||
+        ServerError() => 'The key could not be verified. Try again later.',
+      };
 }

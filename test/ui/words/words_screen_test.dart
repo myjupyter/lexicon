@@ -391,7 +391,7 @@ void main() {
     queue.pauses.add(StepError.rateLimited);
     await tester.pumpAndSettle();
     expect(
-      find.text('Words could not be completed. The free limit is reached.'),
+      find.text('Words could not be completed. The request limit is reached.'),
       findsOneWidget,
     );
     await tester.tap(find.text('Retry'));
@@ -407,10 +407,7 @@ void main() {
 
     queue.pauses.add(StepError.missingKey);
     await tester.pumpAndSettle();
-    expect(
-      find.text('Add a Gemini API key to finish your words.'),
-      findsOneWidget,
-    );
+    expect(find.text('Set up AI to finish your words.'), findsOneWidget);
 
     await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();

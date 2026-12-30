@@ -78,11 +78,11 @@ void main() {
     final queue = FakeWordQueue();
     queue.onAdd = (_) async {
       queue.repository.add(russianRun());
-      return const AddedWord('run-id', needsApiKey: true);
+      return const AddedWord('run-id', needsAiSetup: true);
     };
 
     await addWord(tester, queue, 'ran');
-    expect(find.text('Add a Gemini API key'), findsOneWidget);
+    expect(find.text('Set up AI'), findsOneWidget);
 
     await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();

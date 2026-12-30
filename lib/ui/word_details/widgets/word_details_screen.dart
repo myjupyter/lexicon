@@ -98,6 +98,22 @@ class WordDetailsScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmRefill(BuildContext context, String lemma) async {
+    final bloc = context.read<WordDetailsBloc>();
+    final isConfirmed = await ConfirmationDialog.show(
+      context,
+      title: 'Refill “$lemma”?',
+      message:
+          'AI will write the meanings, examples and forms again. Categories, '
+          'texts and practice progress stay. The word itself does not change: '
+          'if it is the wrong word, delete it and add it again.',
+      confirmLabel: 'Refill',
+    );
+    if (isConfirmed && !bloc.isClosed) {
+      bloc.add(const WordRefillConfirmed());
+    }
+  }
+
   void _announceSaved(BuildContext context, List<String> lemmas) {
     final quoted = [for (final lemma in lemmas) '“$lemma”'].join(', ');
     ScaffoldMessenger.of(context).showSnackBar(
@@ -152,6 +168,9 @@ class WordDetailsScreen extends StatelessWidget {
           WordDetailsLoaded(:final saved) => _WordMenu(
             isPractised: context.watch<WordPracticeBloc>().state.isPractised,
             onForget: () => _confirmForgetting(context, saved.word.headword),
+            onRefill: saved.canBeRefilled
+                ? () => _confirmRefill(context, saved.word.headword)
+                : null,
             onDelete: () => _confirmDeletion(context, saved.word.headword),
           ),
           _ => null,
@@ -227,17 +246,19 @@ class _WordPageState extends State<_WordPage> {
   }
 }
 
-enum _WordAction { forget, delete }
+enum _WordAction { refill, forget, delete }
 
 class _WordMenu extends StatelessWidget {
   const _WordMenu({
     required this.isPractised,
     required this.onForget,
+    required this.onRefill,
     required this.onDelete,
   });
 
   final bool isPractised;
   final VoidCallback onForget;
+  final VoidCallback? onRefill;
   final VoidCallback onDelete;
 
   @override
@@ -251,10 +272,19 @@ class _WordMenu extends StatelessWidget {
       color: colors.surfaceContainerLow,
       shape: const RoundedRectangleBorder(borderRadius: cardRadius),
       onSelected: (action) => switch (action) {
+        _WordAction.refill => onRefill?.call(),
         _WordAction.forget => onForget(),
         _WordAction.delete => onDelete(),
       },
       itemBuilder: (_) => [
+        if (onRefill != null)
+          const PopupMenuItem(
+            value: _WordAction.refill,
+            child: ListTile(
+              leading: Icon(Icons.auto_awesome_outlined),
+              title: Text('Refill with AI'),
+            ),
+          ),
         if (isPractised)
           const PopupMenuItem(
             value: _WordAction.forget,

@@ -22,6 +22,10 @@ final class WordRetryRequested extends WordDetailsEvent {
   const WordRetryRequested();
 }
 
+final class WordRefillConfirmed extends WordDetailsEvent {
+  const WordRefillConfirmed();
+}
+
 final class WordSuggestionAccepted extends WordDetailsEvent {
   const WordSuggestionAccepted();
 }
@@ -109,6 +113,7 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
     on<WordDetailsRequested>(_onRequested);
     on<WordDeletionConfirmed>(_onDeletionConfirmed);
     on<WordRetryRequested>((event, emit) => _queue.retry(_wordId));
+    on<WordRefillConfirmed>((event, emit) => _queue.refill(_wordId));
     on<WordSuggestionAccepted>(_onSuggestionAccepted);
     on<WordVariantsChosen>(_onVariantsChosen);
     on<WordVariantAdded>(_onVariantAdded);

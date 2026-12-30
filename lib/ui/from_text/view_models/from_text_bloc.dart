@@ -145,16 +145,16 @@ final class FromTextSelecting extends FromTextState {
 }
 
 final class FromTextSaved extends FromTextState {
-  const FromTextSaved({required this.needsApiKey});
+  const FromTextSaved({required this.needsAiSetup});
 
-  final bool needsApiKey;
+  final bool needsAiSetup;
 
   @override
   bool operator ==(Object other) =>
-      other is FromTextSaved && other.needsApiKey == needsApiKey;
+      other is FromTextSaved && other.needsAiSetup == needsAiSetup;
 
   @override
-  int get hashCode => needsApiKey.hashCode;
+  int get hashCode => needsAiSetup.hashCode;
 }
 
 class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
@@ -425,7 +425,7 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
     }
     emit(current.withSelection(isSaving: true));
     try {
-      final needsApiKey = await _queue.addFromText(
+      final needsAiSetup = await _queue.addFromText(
         language: _language,
         text: current.text,
         expressions: current.expressions,
@@ -435,7 +435,7 @@ class FromTextBloc extends Bloc<FromTextEvent, FromTextState> {
         },
       );
       await _discardDraftOf(current);
-      emit(FromTextSaved(needsApiKey: needsApiKey));
+      emit(FromTextSaved(needsAiSetup: needsAiSetup));
     } catch (error, stackTrace) {
       addError(error, stackTrace);
       if (state case final FromTextSelecting latest) {

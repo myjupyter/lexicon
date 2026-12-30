@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -7,13 +6,14 @@ import 'package:http/http.dart' as http;
 import '../../../domain/models/json_schema.dart';
 import '../../../domain/models/language_model.dart';
 import '../local_storage/key_store.dart';
+import 'ai_transport.dart';
 
-class GeminiModel implements LanguageModel, ApiKeyVerifier, ModelCatalog {
+class GeminiModel implements AiClient {
   GeminiModel({
     required this._client,
     required this._keyStore,
-    this._timeout = const Duration(seconds: 45),
-  });
+    Duration timeout = const Duration(seconds: 45),
+  }) : _transport = AiTransport(timeout: timeout);
 
   static final _modelsUri = Uri.https(
     'generativelanguage.googleapis.com',
@@ -31,7 +31,6 @@ class GeminiModel implements LanguageModel, ApiKeyVerifier, ModelCatalog {
     'computer-use',
     'omni',
   ];
-  static final _headerSafeKey = RegExp(r'^[\x21-\x7E]+$');
   static const _safetyFinishReasons = {
     'SAFETY',
     'BLOCKLIST',
@@ -41,7 +40,7 @@ class GeminiModel implements LanguageModel, ApiKeyVerifier, ModelCatalog {
 
   final http.Client _client;
   final KeyStore _keyStore;
-  final Duration _timeout;
+  final AiTransport _transport;
 
   @override
   Future<String> generateJson({
@@ -64,7 +63,7 @@ class GeminiModel implements LanguageModel, ApiKeyVerifier, ModelCatalog {
         'responseSchema': _toGeminiSchema(responseSchema),
       },
     });
-    return _extractText(_decodeBody(response));
+    return _extractText(_transport.decodeBody(response));
   }
 
   @override
@@ -76,7 +75,7 @@ class GeminiModel implements LanguageModel, ApiKeyVerifier, ModelCatalog {
       final page = _modelsUri.replace(
         queryParameters: {'pageSize': _modelsPerPage, 'pageToken': ?pageToken},
       );
-      final body = _decodeBody(
+      final body = _transport.decodeBody(
         await _send(apiKey, (headers) => _client.get(page, headers: headers)),
       );
       if (body is! Map<String, dynamic>) throw const EmptyResponse();
@@ -154,32 +153,22 @@ class GeminiModel implements LanguageModel, ApiKeyVerifier, ModelCatalog {
     Future<http.Response> Function(Map<String, String> headers) request, {
     LanguageModelException onBadRequest = const ServerError(),
   }) async {
-    if (!_headerSafeKey.hasMatch(apiKey)) throw const InvalidKey();
-    final http.Response response;
-    try {
-      response = await request({'x-goog-api-key': apiKey}).timeout(_timeout);
-    } on TimeoutException {
-      throw const Network();
-    } on IOException {
-      throw const Network();
-    } on http.ClientException {
-      throw const Network();
-    }
-    if (response.statusCode != HttpStatus.ok) {
-      throw _errorFor(response, onBadRequest);
-    }
-    return response;
+    final headers = {'x-goog-api-key': _transport.checkedKey(apiKey)};
+    return _transport.send(
+      () => request(headers),
+      errorFor: (status, body) => _errorFor(status, body, onBadRequest),
+    );
   }
 
   LanguageModelException _errorFor(
-    http.Response response,
+    int status,
+    String body,
     LanguageModelException onBadRequest,
   ) {
-    final body = utf8.decode(response.bodyBytes, allowMalformed: true);
     final isRegionError =
         body.contains('User location is not supported') ||
         body.contains('FAILED_PRECONDITION');
-    return switch (response.statusCode) {
+    return switch (status) {
       400 when body.contains('API_KEY_INVALID') => const InvalidKey(),
       400 when isRegionError => const RegionUnsupported(),
       400 => onBadRequest,
@@ -188,14 +177,6 @@ class GeminiModel implements LanguageModel, ApiKeyVerifier, ModelCatalog {
       429 => const RateLimited(),
       _ => const ServerError(),
     };
-  }
-
-  Object? _decodeBody(http.Response response) {
-    try {
-      return jsonDecode(utf8.decode(response.bodyBytes));
-    } on FormatException {
-      throw const EmptyResponse();
-    }
   }
 
   String _extractText(Object? body) {

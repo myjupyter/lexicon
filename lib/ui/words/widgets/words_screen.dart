@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../add_word/view_models/add_word_bloc.dart';
 import '../../add_word/widgets/add_word_window.dart';
 import '../../core/empty_state.dart';
-import '../../core/missing_key_dialog.dart';
+import '../../core/ai_setup_dialog.dart';
 import '../../from_text/view_models/from_text_bloc.dart';
 import '../../languages/widgets/language_drawer.dart';
 import '../../languages/widgets/language_switcher.dart';
@@ -50,21 +50,21 @@ class WordsScreen extends StatelessWidget {
           ),
         );
         await _openWord(context, wordId);
-      case AddWordCompleted(needsApiKey: true):
-        await _offerApiKey(
+      case AddWordCompleted(needsAiSetup: true):
+        await _offerAiSetup(
           context,
-          'Your word is saved and will be filled once you add a key.',
+          'Your word is saved and will be filled once you set up AI.',
         );
-      case FromTextSaved(needsApiKey: true):
-        await _offerApiKey(
+      case FromTextSaved(needsAiSetup: true):
+        await _offerAiSetup(
           context,
-          'Your words are saved and will be filled once you add a key.',
+          'Your words are saved and will be filled once you set up AI.',
         );
     }
   }
 
-  Future<void> _offerApiKey(BuildContext context, String savedMessage) async {
-    final shouldOpenSettings = await showMissingKeyDialog(
+  Future<void> _offerAiSetup(BuildContext context, String savedMessage) async {
+    final shouldOpenSettings = await showAiSetupDialog(
       context,
       savedMessage: savedMessage,
     );

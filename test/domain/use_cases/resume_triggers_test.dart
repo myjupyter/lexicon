@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/domain/models/ai_provider.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/use_cases/pipeline/pipeline_worker.dart';
 import 'package:lexicon/domain/use_cases/resume_triggers.dart';
@@ -101,14 +102,22 @@ void main() {
     });
   });
 
+  test('choosing a provider is announced each way', () async {
+    final settings = fakeSettings();
+    var announced = 0;
+    final subscription = settings.providerChanges.listen((_) => announced++);
+    addTearDown(subscription.cancel);
+
+    await settings.setProvider(openAiProvider);
+    await settings.setProvider(geminiProvider);
+    await pumpEventQueue();
+
+    expect(announced, 2);
+  });
+
   test('a failed check is not announced', () async {
     final catalog = FakeModelCatalog()..checkFailure = const InvalidKey();
-    final settings = SettingsRepository(
-      preferences: FakePreferences(),
-      keyStore: FakeKeyStore('secret-1234'),
-      keyVerifier: FakeKeyVerifier(),
-      modelCatalog: catalog,
-    );
+    final settings = fakeSettings(catalog: catalog);
     var announced = 0;
     final subscription = settings.providerChanges.listen((_) => announced++);
     addTearDown(subscription.cancel);

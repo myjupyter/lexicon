@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/data/repositories/settings_repository.dart';
+import 'package:lexicon/domain/models/ai_provider.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/ui/core/search_field.dart';
@@ -13,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../testing/fakes.dart';
 
-const defaultModel = SettingsRepository.defaultModelId;
+final defaultModel = geminiProvider.defaultModelId!;
 
 void main() {
   late FakePreferences preferences;
@@ -27,21 +28,25 @@ void main() {
     keyStore = FakeKeyStore('secret-1234');
     verifier = FakeKeyVerifier();
     catalog = FakeModelCatalog();
-    service = SettingsRepository(
+    service = fakeSettings(
       preferences: preferences,
       keyStore: keyStore,
-      keyVerifier: verifier,
-      modelCatalog: catalog,
+      verifier: verifier,
+      catalog: catalog,
     );
   });
 
   group('AiModelBloc', () {
-    const withoutKey = AiModelState(modelId: defaultModel);
-    const withKey = AiModelState(
+    final withoutKey = AiModelState(
+      provider: geminiProvider,
+      modelId: defaultModel,
+    );
+    final withKey = AiModelState(
+      provider: geminiProvider,
       modelId: defaultModel,
       maskedApiKey: '••••1234',
     );
-    const listed = ModelListLoaded([defaultModel, 'gemini-next']);
+    final listed = ModelListLoaded([defaultModel, 'gemini-next']);
 
     blocTest(
       'loads the key, the model and the model list',
@@ -133,6 +138,33 @@ void main() {
       act: (bloc) => bloc.add(const ModelSelected('gemini-next')),
       expect: () => [withKey.copyWith(modelId: 'gemini-next')],
       verify: (_) async => expect(await service.modelId(), 'gemini-next'),
+    );
+
+    blocTest(
+      'switching the provider loads its settings without old results',
+      build: () => AiModelBloc(service),
+      seed: () =>
+          withKey.copyWith(models: listed, check: const CheckSucceeded()),
+      act: (bloc) => bloc.add(const ProviderSelected(openAiProvider)),
+      expect: () => [const AiModelState(provider: openAiProvider)],
+    );
+
+    blocTest(
+      'discards a check result that arrives after switching',
+      setUp: () => catalog.checkGate = Completer<void>(),
+      build: () => AiModelBloc(service),
+      seed: () => withKey,
+      act: (bloc) async {
+        bloc.add(const ConnectionCheckRequested());
+        await pumpEventQueue();
+        bloc.add(const ProviderSelected(openAiProvider));
+        await pumpEventQueue();
+        catalog.checkGate!.complete();
+      },
+      expect: () => [
+        withKey.copyWith(check: const CheckRunning()),
+        const AiModelState(provider: openAiProvider),
+      ],
     );
 
     test('marks a chosen model that is no longer listed', () {
@@ -235,6 +267,7 @@ void main() {
 
       await tapText(tester, defaultModel);
       expect(find.text('gemini-next'), findsNothing);
+      await tapText(tester, 'Cancel');
       await tester.ensureVisible(find.text('Check'));
       expect(canCheck(tester), isFalse);
     });
@@ -307,7 +340,7 @@ void main() {
       catalog.modelIds = ['gemini-next'];
       await openScreen(tester);
 
-      expect(find.text('Not available for this key'), findsOneWidget);
+      expect(find.text('Not available from this provider'), findsOneWidget);
     });
 
     testWidgets('a failed model list can be loaded again', (tester) async {
@@ -320,6 +353,137 @@ void main() {
 
       expect(find.text('Needs an internet connection'), findsNothing);
     });
+
+    testWidgets('another provider asks for its key and then a model', (
+      tester,
+    ) async {
+      catalog.modelIds = ['gpt-next'];
+      await openScreen(tester);
+
+      await tapText(tester, 'Google Gemini');
+      await tapText(tester, 'OpenAI');
+      expect(find.text('Not set'), findsOneWidget);
+      expect(find.text('Choose a model'), findsOneWidget);
+      expect(find.textContaining('sent to OpenAI'), findsOneWidget);
+
+      await submitKey(tester, 'openai-key2');
+      expect(find.text('A model is needed to use AI'), findsOneWidget);
+      await tester.ensureVisible(find.text('Check'));
+      expect(canCheck(tester), isFalse);
+
+      await tapText(tester, 'Choose a model');
+      await tapText(tester, 'gpt-next');
+      expect(canCheck(tester), isTrue);
+    });
+
+    testWidgets('without a model list the model is typed', (tester) async {
+      await service.setProvider(glmProvider);
+      await openScreen(tester);
+
+      await tapText(tester, 'Choose a model');
+      await tester.enterText(find.byType(TextField), 'glm-next');
+      await tester.pump();
+      await tapText(tester, 'Use');
+
+      expect(find.text('glm-next'), findsOneWidget);
+    });
+
+    testWidgets('a model ID can be typed when the list fails', (tester) async {
+      catalog.listFailure = const Network();
+      await openScreen(tester);
+
+      await tapText(tester, defaultModel);
+      await tester.enterText(find.byType(TextField), ' my-model ');
+      await tester.pump();
+      await tapText(tester, 'Use');
+
+      expect(find.text('my-model'), findsOneWidget);
+      expect(await service.modelId(), 'my-model');
+    });
+
+    testWidgets('a model ID can be typed from the model list', (tester) async {
+      await openScreen(tester);
+      expect(find.text('Type a model ID'), findsNothing);
+
+      await tapText(tester, defaultModel);
+      await tapText(tester, 'Type a model ID');
+      await tester.enterText(find.byType(TextField), 'my-model');
+      await tester.pump();
+      await tapText(tester, 'Use');
+
+      expect(await service.modelId(), 'my-model');
+    });
+
+    testWidgets('a custom server needs its address first', (tester) async {
+      await service.setProvider(customProvider);
+      catalog.modelIds = ['llama3'];
+      await openScreen(tester);
+      expect(find.text('No server address'), findsOneWidget);
+      expect(find.text('How to get a key'), findsNothing);
+      expect(find.textContaining('your server'), findsOneWidget);
+      await tester.ensureVisible(find.text('Check'));
+      expect(canCheck(tester), isFalse);
+      expect(find.text('Add the server address first'), findsOneWidget);
+      await tapText(tester, 'Choose a model');
+      expect(find.byType(TextField), findsNothing);
+
+      await tapText(tester, 'No server address');
+      await tester.enterText(
+        find.byType(TextField),
+        'http://192.168.1.20:11434/v1',
+      );
+      await tester.pump();
+      await tapText(tester, 'Save');
+
+      expect(find.text('http://192.168.1.20:11434/v1'), findsOneWidget);
+      expect(find.text('The key is optional'), findsOneWidget);
+      await submitKey(tester, 'server-key1');
+      expect(find.text('Saved'), findsOneWidget);
+      await tapText(tester, 'Choose a model');
+      await tapText(tester, 'llama3');
+      expect(canCheck(tester), isTrue);
+    });
+
+    for (final (name, address, failure, message) in [
+      (
+        'a public http address',
+        'http://ai.example.com',
+        null,
+        'Use https. Plain http works only on this device or your local network.',
+      ),
+      (
+        'text that is not an address',
+        'server',
+        null,
+        'Enter an address that starts with http:// or https://.',
+      ),
+      (
+        'a server with another API',
+        'http://localhost:1234/api/v1',
+        const EmptyResponse(),
+        'This is not an OpenAI-compatible API. The address usually ends in /v1.',
+      ),
+      (
+        'a server that does not answer',
+        'http://localhost:1/v1',
+        const Network(),
+        'The server cannot be reached.',
+      ),
+    ]) {
+      testWidgets('tells why $name is not saved', (tester) async {
+        await service.setProvider(customProvider);
+        catalog.listFailure = failure;
+        await openScreen(tester);
+
+        await tapText(tester, 'No server address');
+        await tester.enterText(find.byType(TextField), address);
+        await tester.pump();
+        await tapText(tester, 'Save');
+
+        expect(find.text(message), findsOneWidget);
+        expect(await service.serverAddress(), isNull);
+      });
+    }
 
     testWidgets('the check shows its result', (tester) async {
       await openScreen(tester);

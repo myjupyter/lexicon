@@ -2,29 +2,38 @@ import 'dart:async';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../domain/models/ai_provider.dart';
 import '../../domain/models/language.dart';
 import '../../domain/models/language_model.dart';
+import '../../domain/models/server_address.dart';
 import '../../domain/models/theme_preference.dart';
 import '../services/local_storage/key_store.dart';
+
+typedef AiClientFactory = AiClient Function(
+  AiProvider provider,
+  KeyStore keyStore,
+);
 
 class SettingsRepository {
   SettingsRepository({
     required this._preferences,
-    required this._keyStore,
-    required this._keyVerifier,
-    required this._modelCatalog,
+    required this._keyStores,
+    required this._connect,
+    this.providers = aiProviders,
   });
 
-  static const defaultModelId = 'gemini-3.5-flash-lite';
   static const _modelEntry = 'model_id';
+  static const _providerEntry = 'ai_provider';
+  static const _addressEntry = 'ai_server_address';
+  static const _reachTimeout = Duration(seconds: 15);
   static const _nativeLanguageEntry = 'native_lang';
   static const _themeEntry = 'theme';
   static const _visibleKeyCharacters = 4;
 
   final SharedPreferencesAsync _preferences;
-  final KeyStore _keyStore;
-  final ApiKeyVerifier _keyVerifier;
-  final ModelCatalog _modelCatalog;
+  final KeyStore Function(AiProvider provider) _keyStores;
+  final AiClientFactory _connect;
+  final List<AiProvider> providers;
   final _providerChanges = StreamController<void>.broadcast();
 
   Stream<void> get providerChanges => _providerChanges.stream;
@@ -45,25 +54,70 @@ class SettingsRepository {
   Future<void> setThemePreference(ThemePreference preference) =>
       _preferences.setString(_themeEntry, preference.name);
 
-  Future<String> modelId() async =>
-      await _preferences.getString(_modelEntry) ?? defaultModelId;
+  Future<AiProvider> provider() async {
+    final id = await _preferences.getString(_providerEntry);
+    return providers.firstWhere(
+      (each) => each.id == id,
+      orElse: () => geminiProvider,
+    );
+  }
+
+  Future<void> setProvider(AiProvider selected) async {
+    await _preferences.setString(_providerEntry, selected.id);
+    _providerChanges.add(null);
+  }
+
+  Future<String?> modelId() async => _modelIdOf(await provider());
 
   Future<void> setModelId(String modelId) async {
-    await _preferences.setString(_modelEntry, modelId);
+    await _preferences.setString(_modelEntryOf(await provider()), modelId);
     _providerChanges.add(null);
   }
 
-  Future<List<String>> listTextModels() => _modelCatalog.listTextModels();
+  Future<bool> isAiSetUp() async => await session() != null;
+
+  Future<String?> serverAddress() => _preferences.getString(_addressEntry);
+
+  Future<void> saveServerAddress(String input) async {
+    final selected = await provider();
+    if (!selected.hasCustomAddress) return;
+    final address = parseServerAddress(input);
+    await _reach(selected.at(address, timeout: _reachTimeout));
+    if (address != await serverAddress()) {
+      await _keyStores(selected).delete();
+      await _preferences.remove(_modelEntryOf(selected));
+      await _preferences.setString(_addressEntry, address);
+    }
+    _providerChanges.add(null);
+  }
+
+  Future<ModelSession?> session() async {
+    final selected = await _resolved(await provider());
+    if (selected == null) return null;
+    final apiKey = await _keyStores(selected).read();
+    final modelId = await _modelIdOf(selected);
+    if (modelId == null || (selected.requiresKey && apiKey == null)) {
+      return null;
+    }
+    return ModelSession(
+      model: _connect(selected, _HeldKey(apiKey)),
+      modelId: modelId,
+    );
+  }
+
+  Future<List<String>> listTextModels() async =>
+      (await _client(await _required())).listTextModels();
 
   Future<void> checkConnection() async {
-    await _modelCatalog.checkModel(await modelId());
+    final selected = await _required();
+    final modelId = await _modelIdOf(selected);
+    if (modelId == null) throw const ModelUnavailable();
+    await (await _client(selected)).checkModel(modelId);
     _providerChanges.add(null);
   }
 
-  Future<bool> hasApiKey() async => await _keyStore.read() != null;
-
   Future<String?> maskedApiKey() async {
-    final apiKey = await _keyStore.read();
+    final apiKey = await _keyStores(await provider()).read();
     if (apiKey == null) return null;
     final isLongEnough = apiKey.length > _visibleKeyCharacters;
     final visiblePart = isLongEnough
@@ -73,11 +127,67 @@ class SettingsRepository {
   }
 
   Future<void> saveApiKey(String apiKey) async {
+    final selected = await _required();
     final trimmedKey = apiKey.trim();
-    await _keyVerifier.verifyKey(trimmedKey);
-    await _keyStore.write(trimmedKey);
+    try {
+      await (await _client(selected)).verifyKey(trimmedKey);
+    } on ModelUnavailable {
+      if (!selected.hasCustomAddress) rethrow;
+    }
+    if (selected.hasCustomAddress &&
+        selected.baseUrl != await serverAddress()) {
+      return;
+    }
+    await _keyStores(selected).write(trimmedKey);
     _providerChanges.add(null);
   }
 
-  Future<void> removeApiKey() => _keyStore.delete();
+  Future<void> removeApiKey() async => _keyStores(await provider()).delete();
+
+  Future<AiProvider?> _resolved(AiProvider selected) async {
+    if (!selected.hasCustomAddress) return selected;
+    final address = await serverAddress();
+    return address == null ? null : selected.at(address);
+  }
+
+  Future<AiProvider> _required() async =>
+      await _resolved(await provider()) ?? (throw const Network());
+
+  Future<void> _reach(AiProvider server) async {
+    try {
+      await _connect(server, _HeldKey(null)).listTextModels();
+    } on Network {
+      rethrow;
+    } on EmptyResponse {
+      throw const IncompatibleAddress();
+    } on LanguageModelException {
+      return;
+    }
+  }
+
+  Future<AiClient> _client(AiProvider selected) async =>
+      _connect(selected, _HeldKey(await _keyStores(selected).read()));
+
+  Future<String?> _modelIdOf(AiProvider selected) async =>
+      await _preferences.getString(_modelEntryOf(selected)) ??
+      selected.defaultModelId;
+
+  String _modelEntryOf(AiProvider selected) => selected.id == geminiProvider.id
+      ? _modelEntry
+      : '${_modelEntry}_${selected.id}';
+}
+
+class _HeldKey implements KeyStore {
+  _HeldKey(this._apiKey);
+
+  String? _apiKey;
+
+  @override
+  Future<String?> read() async => _apiKey;
+
+  @override
+  Future<void> write(String apiKey) async => _apiKey = apiKey;
+
+  @override
+  Future<void> delete() async => _apiKey = null;
 }

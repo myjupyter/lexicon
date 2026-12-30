@@ -24,10 +24,13 @@ import '../data/services/auth/unsupported_auth.dart';
 import '../data/services/local_storage/app_database.dart';
 import '../data/services/connectivity/device_connectivity.dart';
 import '../data/services/emoji/picker_emoji_catalog.dart';
+import '../data/services/ai/anthropic_model.dart';
 import '../data/services/ai/gemini_model.dart';
+import '../data/services/ai/openai_compatible_model.dart';
 import '../data/services/notifications/local_notification_gateway.dart';
 import '../domain/use_cases/practice/reminders.dart';
 import '../data/services/local_storage/key_store.dart';
+import '../domain/models/ai_provider.dart';
 import '../domain/models/auth.dart';
 import '../domain/models/practice.dart';
 import '../domain/models/run_scope.dart';
@@ -49,17 +52,27 @@ import '../domain/use_cases/word_queue.dart';
 import '../ui/lexicon_app.dart';
 
 LexiconApp buildApp() {
-  const keyStore = SecureKeyStore(
-    FlutterSecureStorage(
-      mOptions: MacOsOptions(usesDataProtectionKeychain: false),
-    ),
+  const secureStorage = FlutterSecureStorage(
+    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
   );
-  final gemini = GeminiModel(client: http.Client(), keyStore: keyStore);
+  final httpClient = http.Client();
   final settingsRepository = SettingsRepository(
     preferences: SharedPreferencesAsync(),
-    keyStore: keyStore,
-    keyVerifier: gemini,
-    modelCatalog: gemini,
+    keyStores: (provider) =>
+        SecureKeyStore(secureStorage, providerId: provider.id),
+    connect: (provider, keyStore) => switch (provider.api) {
+      AiApi.gemini => GeminiModel(client: httpClient, keyStore: keyStore),
+      AiApi.anthropic => AnthropicModel(
+        provider: provider,
+        client: httpClient,
+        keyStore: keyStore,
+      ),
+      AiApi.openAiCompatible => OpenAiCompatibleModel(
+        provider: provider,
+        client: httpClient,
+        keyStore: keyStore,
+      ),
+    },
   );
   final languageRepository = LanguageRepository(SharedPreferencesAsync());
   final database = AppDatabase.onDevice();
@@ -67,7 +80,7 @@ LexiconApp buildApp() {
   final pipelineRepository = PipelineRepository(database);
   final contextRepository = ContextRepository(database);
   final translator = TextTranslator(
-    ModelRequests(model: gemini, settings: settingsRepository),
+    ModelRequests(settings: settingsRepository),
   );
   final duplicates = StreamController<String>.broadcast();
   final textLinks = TextLinks(
@@ -76,7 +89,6 @@ LexiconApp buildApp() {
     pipeline: pipelineRepository,
   );
   final enrichment = enrichmentPipeline(
-    model: gemini,
     settings: settingsRepository,
     words: wordRepository,
     contexts: contextRepository,
@@ -84,7 +96,6 @@ LexiconApp buildApp() {
     onDuplicate: duplicates.add,
   );
   final conjugation = conjugationPipeline(
-    model: gemini,
     settings: settingsRepository,
     words: wordRepository,
   );
@@ -135,7 +146,7 @@ LexiconApp buildApp() {
       store: pipelineRepository,
       pipelines: [
         gapPipeline(
-          requests: ModelRequests(model: gemini, settings: settingsRepository),
+          requests: ModelRequests(settings: settingsRepository),
           words: wordRepository,
           contexts: contextRepository,
         ),

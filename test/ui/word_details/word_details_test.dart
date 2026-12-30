@@ -463,6 +463,20 @@ void main() {
     );
   });
 
+  testWidgets('refills a word after confirmation', (tester) async {
+    final queue = await openUnfinished(tester, russianRun());
+
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Refill with AI'));
+    await tester.pumpAndSettle();
+    expect(queue.refilled, isEmpty);
+    await tester.tap(find.text('Refill'));
+    await tester.pumpAndSettle();
+
+    expect(queue.refilled, [russianRun().word.id]);
+  });
+
   testWidgets('asks to delete with a destructive button', (tester) async {
     await openWord(tester, 'run');
     await tester.tap(find.byTooltip('More'));

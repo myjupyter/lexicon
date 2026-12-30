@@ -19,12 +19,14 @@ import 'choose_handler.dart';
 import 'classify_handler.dart';
 import 'details_handler.dart';
 import 'group_handler.dart';
+import 'refill_handler.dart';
 
 const classifyStep = 'classify';
 const chooseStep = 'choose';
 const groupStep = 'group';
 const detailsStep = 'details';
 const matchStep = 'match';
+const refillStep = 'refill';
 
 List<WordGroup> expectingDetails(Language language, List<WordGroup> groups) {
   final profile = profileFor(language);
@@ -52,14 +54,13 @@ List<NewStep> detailsSteps(List<WordGroup> groups, {int from = 0}) => [
 ];
 
 PipelineDefinition enrichmentPipeline({
-  required LanguageModel model,
   required SettingsRepository settings,
   required WordRepository words,
   required ContextRepository contexts,
   required TextLinks links,
   required void Function(String lemma) onDuplicate,
 }) {
-  final requests = ModelRequests(model: model, settings: settings);
+  final requests = ModelRequests(settings: settings);
   return PipelineDefinition(
     type: enrichPipeline,
     subjectType: wordSubjectType,
@@ -73,6 +74,12 @@ PipelineDefinition enrichmentPipeline({
         onDuplicate: onDuplicate,
       ),
       chooseStep: const ChooseHandler(),
+      refillStep: RefillHandler(
+        requests: requests,
+        words: words,
+        contexts: contexts,
+        links: links,
+      ),
       groupStep: GroupHandler(requests: requests, words: words),
       detailsStep: DetailsHandler(requests: requests, words: words),
       matchStep: MatchHandler(
@@ -85,9 +92,8 @@ PipelineDefinition enrichmentPipeline({
 }
 
 class ModelRequests {
-  const ModelRequests({required this._model, required this._settings});
+  const ModelRequests({required this._settings});
 
-  final LanguageModel _model;
   final SettingsRepository _settings;
 
   Future<StepResult> send({
@@ -97,13 +103,12 @@ class ModelRequests {
     required FutureOr<StepResult> Function(String response, String modelId)
     onResponse,
   }) async {
-    if (!await _settings.hasApiKey()) {
-      return const QueueFailure(StepError.missingKey);
-    }
-    final modelId = await _settings.modelId();
+    final session = await _settings.session();
+    if (session == null) return const QueueFailure(StepError.missingKey);
+    final ModelSession(:model, :modelId) = session;
     try {
       return await onResponse(
-        await _model.generateJson(
+        await model.generateJson(
           modelId: modelId,
           systemInstruction: systemInstruction,
           userMessage: userMessage,

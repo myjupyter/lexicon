@@ -40,12 +40,12 @@ class AddedWord {
   const AddedWord(
     this.wordId, {
     this.wasAlreadySaved = false,
-    this.needsApiKey = false,
+    this.needsAiSetup = false,
   });
 
   final String wordId;
   final bool wasAlreadySaved;
-  final bool needsApiKey;
+  final bool needsAiSetup;
 }
 
 class SeparateVariant {
@@ -111,12 +111,12 @@ class WordQueue {
       entered,
       language: language,
       nativeLanguage: await _settings.nativeLanguage(),
-      modelId: await _settings.modelId(),
+      modelId: await _settings.modelId() ?? '',
       createdAt: _now(),
     );
     await _pipeline.transaction(() => _insert(word, _enrichment.firstSteps));
     unawaited(wake());
-    return AddedWord(word.id, needsApiKey: !await _settings.hasApiKey());
+    return AddedWord(word.id, needsAiSetup: !await _settings.isAiSetUp());
   }
 
   Future<bool> addFromText({
@@ -131,7 +131,7 @@ class WordQueue {
     }
 
     final nativeLanguage = await _settings.nativeLanguage();
-    final modelId = await _settings.modelId();
+    final modelId = await _settings.modelId() ?? '';
     final context = SourceContext(
       id: const Uuid().v4(),
       studiedLanguage: language,
@@ -163,7 +163,7 @@ class WordQueue {
       }
     });
     unawaited(wake());
-    return !await _settings.hasApiKey();
+    return !await _settings.isAiSetUp();
   }
 
   Future<void> retry(String wordId) async {
@@ -173,6 +173,11 @@ class WordQueue {
         await requeueRun(_pipeline, run!);
       }
     });
+    unawaited(resume());
+  }
+
+  Future<void> refill(String wordId) async {
+    await _pipeline.transaction(() => _queueRefill(wordId));
     unawaited(resume());
   }
 
@@ -273,6 +278,28 @@ class WordQueue {
     ),
     const [NewStep(translateStep)],
   );
+
+  Future<void> _queueRefill(String wordId) async {
+    final word = await _words.findWord(wordId);
+    final run = await _enrichmentRunOf(wordId);
+    if (word == null || !SavedWord(word: word, run: run).canBeRefilled) return;
+    final conjugation = await _pipeline.findRunForSubject(
+      _subjectOf(wordId),
+      conjugatePipeline,
+    );
+    if (conjugation != null) await _pipeline.deleteRun(conjugation.id);
+    await _pipeline.insertRun(
+      PipelineRun(
+        id: const Uuid().v4(),
+        subject: _subjectOf(wordId),
+        type: _enrichment.type,
+        createdAt: _now(),
+        lane: word.studiedLanguage.code,
+        priority: _requestedByUser,
+      ),
+      const [NewStep(refillStep)],
+    );
+  }
 
   Future<void> _queueConjugation(String wordId, int groupIndex) async {
     final word = await _words.findWord(wordId);

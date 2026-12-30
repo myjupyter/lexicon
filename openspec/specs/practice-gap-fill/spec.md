@@ -36,8 +36,8 @@ When the tasks cannot be generated, the system SHALL show the reason and offer t
 - **THEN** the screen says so and offers "Retry"
 
 #### Scenario: No key
-- **WHEN** no API key is saved
-- **THEN** the screen asks for a key and offers to open settings
+- **WHEN** AI is not set up
+- **THEN** the screen asks to set up AI and offers to open settings
 
 ### Requirement: Unusable tasks
 A task SHALL be used only if its sentence has exactly one gap, its answer does not appear elsewhere in the sentence, and it has three options that differ from the answer and from each other. Words without a usable task SHALL be left out of the session, and the user SHALL be told how many.

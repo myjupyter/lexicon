@@ -18,6 +18,16 @@ abstract interface class ModelCatalog {
   Future<void> checkModel(String modelId);
 }
 
+abstract interface class AiClient
+    implements LanguageModel, ApiKeyVerifier, ModelCatalog {}
+
+class ModelSession {
+  const ModelSession({required this.model, required this.modelId});
+
+  final LanguageModel model;
+  final String modelId;
+}
+
 sealed class LanguageModelException implements Exception {
   const LanguageModelException();
 }
