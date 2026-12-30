@@ -27,9 +27,9 @@ Every group ends with `flutter analyze` and `flutter test` passing and a short c
 
 ## 4. Anthropic
 
-- [ ] 4.1 Add `AnthropicModel` using Anthropic's current docs for headers, model list, structured output and stop reasons. Verify with adapter tests for requests, errors, refusal, truncation and schema conversion
+- [x] 4.1 Add `AnthropicModel` using Anthropic's current docs for headers, model list, structured output and stop reasons. Verify with adapter tests for requests, errors, refusal, truncation and schema conversion
 - [ ] 4.2 Add the description and check with a real key, as in 2.5
-- [ ] 4.3 Commit group 4
+- [x] 4.3 Commit group 4
 
 ## 5. Custom server
 

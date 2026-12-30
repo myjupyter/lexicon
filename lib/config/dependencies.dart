@@ -24,6 +24,7 @@ import '../data/services/auth/unsupported_auth.dart';
 import '../data/services/local_storage/app_database.dart';
 import '../data/services/connectivity/device_connectivity.dart';
 import '../data/services/emoji/picker_emoji_catalog.dart';
+import '../data/services/ai/anthropic_model.dart';
 import '../data/services/ai/gemini_model.dart';
 import '../data/services/ai/openai_compatible_model.dart';
 import '../data/services/notifications/local_notification_gateway.dart';
@@ -61,6 +62,11 @@ LexiconApp buildApp() {
         SecureKeyStore(secureStorage, providerId: provider.id),
     connect: (provider, keyStore) => switch (provider.api) {
       AiApi.gemini => GeminiModel(client: httpClient, keyStore: keyStore),
+      AiApi.anthropic => AnthropicModel(
+        provider: provider,
+        client: httpClient,
+        keyStore: keyStore,
+      ),
       AiApi.openAiCompatible => OpenAiCompatibleModel(
         provider: provider,
         client: httpClient,

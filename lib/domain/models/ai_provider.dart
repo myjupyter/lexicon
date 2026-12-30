@@ -1,4 +1,4 @@
-enum AiApi { gemini, openAiCompatible }
+enum AiApi { gemini, openAiCompatible, anthropic }
 
 enum ResponseMode { schema, jsonOnly }
 
@@ -90,6 +90,18 @@ const openAiProvider = AiProvider(
   ],
 );
 
+const anthropicProvider = AiProvider(
+  id: 'anthropic',
+  name: 'Anthropic',
+  api: AiApi.anthropic,
+  dataNotice:
+      'Your requests are sent to Anthropic. It does not use API data to train '
+      'its models without your permission.',
+  keyGuideUrl: 'https://platform.claude.com/docs/en/get-api-key',
+  baseUrl: 'https://api.anthropic.com/v1',
+  textModelPrefixes: ['claude-'],
+);
+
 const mistralProvider = AiProvider(
   id: 'mistral',
   name: 'Mistral',
@@ -146,6 +158,7 @@ const glmProvider = AiProvider(
 const aiProviders = [
   geminiProvider,
   openAiProvider,
+  anthropicProvider,
   mistralProvider,
   deepSeekProvider,
   glmProvider,
