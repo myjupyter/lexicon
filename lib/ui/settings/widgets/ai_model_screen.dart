@@ -15,6 +15,7 @@ import 'api_key_dialog.dart';
 import 'model_id_dialog.dart';
 import 'model_picker_sheet.dart';
 import 'provider_picker_sheet.dart';
+import 'server_address_dialog.dart';
 
 class AiModelScreen extends StatelessWidget {
   const AiModelScreen({super.key});
@@ -45,7 +46,9 @@ class AiModelScreen extends StatelessWidget {
                     trailing: const Icon(Icons.arrow_drop_down),
                     onTap: () => ProviderPickerSheet.show(context),
                   ),
-                  _ApiKeyTile(maskedApiKey: state.maskedApiKey),
+                  if (state.provider!.hasCustomAddress)
+                    _AddressTile(address: state.address),
+                  _ApiKeyTile(state: state),
                   if (state.provider!.keyGuideUrl case final url?)
                     _KeyGuideLink(url: url),
                   _DataNotice(text: state.provider!.dataNotice),
@@ -58,7 +61,10 @@ class AiModelScreen extends StatelessWidget {
                     onTap: () => ModelIdDialog.show(context),
                   ),
                   if (state.models case ModelListFailed(:final error))
-                    _ModelListFailure(error: error),
+                    _ModelListFailure(
+                      error: error,
+                      isOwnServer: state.provider!.hasCustomAddress,
+                    ),
                   const Divider(),
                   const SectionTitle('Connection'),
                   _ConnectionCheckSection(state: state),
@@ -69,30 +75,58 @@ class AiModelScreen extends StatelessWidget {
   }
 }
 
-String _providerErrorText(LanguageModelException error) =>
-    stepErrorText(switch (error) {
-      InvalidKey() => StepError.invalidKey,
-      ModelUnavailable() => StepError.modelUnavailable,
-      RateLimited() => StepError.rateLimited,
-      RegionUnsupported() => StepError.regionUnsupported,
-      Network() => StepError.network,
-      Blocked() => StepError.blocked,
-      Truncated() || EmptyResponse() || ServerError() => StepError.serverError,
-    });
+String _providerErrorText(
+  LanguageModelException error, {
+  required bool isOwnServer,
+}) => error is Network && isOwnServer
+    ? 'The server cannot be reached'
+    : stepErrorText(switch (error) {
+        InvalidKey() => StepError.invalidKey,
+        ModelUnavailable() => StepError.modelUnavailable,
+        RateLimited() => StepError.rateLimited,
+        RegionUnsupported() => StepError.regionUnsupported,
+        Network() => StepError.network,
+        Blocked() => StepError.blocked,
+        Truncated() ||
+        EmptyResponse() ||
+        ServerError() => StepError.serverError,
+      });
 
-class _ApiKeyTile extends StatelessWidget {
-  const _ApiKeyTile({required this.maskedApiKey});
+class _AddressTile extends StatelessWidget {
+  const _AddressTile({required this.address});
 
-  final String? maskedApiKey;
+  final String? address;
 
   @override
   Widget build(BuildContext context) {
-    final maskedApiKey = this.maskedApiKey;
+    return ListTile(
+      leading: const Icon(Icons.dns_outlined),
+      title: Text(address ?? 'No server address'),
+      subtitle: Text(address == null ? 'Tap to add it' : 'Server address'),
+      trailing: Icon(address == null ? Icons.add : Icons.edit_outlined),
+      onTap: () => ServerAddressDialog.show(context),
+    );
+  }
+}
+
+class _ApiKeyTile extends StatelessWidget {
+  const _ApiKeyTile({required this.state});
+
+  final AiModelState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final maskedApiKey = state.maskedApiKey;
     return ListTile(
       leading: const Icon(Icons.key),
       title: Text(maskedApiKey ?? 'Not set'),
-      subtitle: Text(maskedApiKey == null ? 'Tap to add a key' : 'Verified'),
+      subtitle: Text(switch (maskedApiKey) {
+        null when state.provider!.requiresKey => 'Tap to add a key',
+        null => 'The key is optional',
+        _ => 'Verified',
+      }),
       trailing: Icon(maskedApiKey == null ? Icons.add : Icons.edit_outlined),
+      enabled: !state.isAddressMissing,
       onTap: () => ApiKeyDialog.show(context),
     );
   }
@@ -170,16 +204,20 @@ class _ModelTile extends StatelessWidget {
 }
 
 class _ModelListFailure extends StatelessWidget {
-  const _ModelListFailure({required this.error});
+  const _ModelListFailure({required this.error, required this.isOwnServer});
 
   final LanguageModelException error;
+  final bool isOwnServer;
 
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.error;
     return ListTile(
       leading: Icon(Icons.error_outline, color: color),
-      title: Text(_providerErrorText(error), style: TextStyle(color: color)),
+      title: Text(
+        _providerErrorText(error, isOwnServer: isOwnServer),
+        style: TextStyle(color: color),
+      ),
       trailing: TextButton(
         onPressed: () =>
             context.read<AiModelBloc>().add(const ModelListRequested()),
@@ -208,7 +246,10 @@ class _ConnectionCheckSection extends StatelessWidget {
       CheckFailed(:final error) => (
         Icons.error_outline,
         colors.error,
-        _providerErrorText(error),
+        _providerErrorText(
+          error,
+          isOwnServer: state.provider!.hasCustomAddress,
+        ),
       ),
     };
     return Padding(

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/models/ai_provider.dart';
 import '../../../domain/models/language_model.dart';
+import '../../../domain/models/server_address.dart';
 
 sealed class AiModelEvent {
   const AiModelEvent();
@@ -17,6 +18,16 @@ final class ProviderSelected extends AiModelEvent {
   const ProviderSelected(this.provider);
 
   final AiProvider provider;
+}
+
+final class AddressDialogOpened extends AiModelEvent {
+  const AddressDialogOpened();
+}
+
+final class AddressSubmitted extends AiModelEvent {
+  const AddressSubmitted(this.address);
+
+  final String address;
 }
 
 final class ApiKeyDialogOpened extends AiModelEvent {
@@ -48,6 +59,8 @@ final class ConnectionCheckRequested extends AiModelEvent {
 }
 
 enum ApiKeyStatus { idle, verifying, saved }
+
+enum AddressStatus { idle, checking, saved }
 
 @immutable
 sealed class ModelList {
@@ -123,6 +136,9 @@ class AiModelState {
   const AiModelState({
     this.provider,
     this.modelId,
+    this.address,
+    this.addressStatus = AddressStatus.idle,
+    this.addressError,
     this.maskedApiKey,
     this.apiKeyStatus = ApiKeyStatus.idle,
     this.apiKeyError,
@@ -132,6 +148,9 @@ class AiModelState {
 
   final AiProvider? provider;
   final String? modelId;
+  final String? address;
+  final AddressStatus addressStatus;
+  final Exception? addressError;
   final String? maskedApiKey;
   final ApiKeyStatus apiKeyStatus;
   final LanguageModelException? apiKeyError;
@@ -142,7 +161,11 @@ class AiModelState {
 
   bool get hasApiKey => maskedApiKey != null;
 
-  bool get canListModels => hasApiKey || provider?.requiresKey == false;
+  bool get isAddressMissing =>
+      provider?.hasCustomAddress == true && address == null;
+
+  bool get canListModels =>
+      !isAddressMissing && (hasApiKey || provider?.requiresKey == false);
 
   bool get canCheck => canListModels && modelId != null;
 
@@ -161,6 +184,9 @@ class AiModelState {
   }) => AiModelState(
     provider: provider,
     modelId: modelId ?? this.modelId,
+    address: address,
+    addressStatus: addressStatus,
+    addressError: addressError,
     maskedApiKey: maskedApiKey,
     apiKeyStatus: apiKeyStatus,
     apiKeyError: apiKeyError,
@@ -175,6 +201,9 @@ class AiModelState {
   }) => AiModelState(
     provider: provider,
     modelId: modelId,
+    address: address,
+    addressStatus: addressStatus,
+    addressError: addressError,
     maskedApiKey: maskedApiKey,
     apiKeyStatus: status,
     apiKeyError: error,
@@ -182,9 +211,26 @@ class AiModelState {
     check: check,
   );
 
+  AiModelState withAddressStatus(AddressStatus status, {Exception? error}) =>
+      AiModelState(
+        provider: provider,
+        modelId: modelId,
+        address: address,
+        addressStatus: status,
+        addressError: error,
+        maskedApiKey: maskedApiKey,
+        apiKeyStatus: apiKeyStatus,
+        apiKeyError: apiKeyError,
+        models: models,
+        check: check,
+      );
+
   Object get _fields => (
     provider,
     modelId,
+    address,
+    addressStatus,
+    addressError,
     maskedApiKey,
     apiKeyStatus,
     apiKeyError,
@@ -204,6 +250,10 @@ class AiModelBloc extends Bloc<AiModelEvent, AiModelState> {
   AiModelBloc(this._settings) : super(const AiModelState()) {
     on<AiModelOpened>((event, emit) => _load(emit));
     on<ProviderSelected>(_onProviderSelected);
+    on<AddressDialogOpened>(
+      (event, emit) => emit(state.withAddressStatus(AddressStatus.idle)),
+    );
+    on<AddressSubmitted>(_onAddressSubmitted);
     on<ApiKeyDialogOpened>(
       (event, emit) => emit(state.withApiKey(state.maskedApiKey)),
     );
@@ -232,11 +282,35 @@ class AiModelBloc extends Bloc<AiModelEvent, AiModelState> {
     await _load(emit);
   }
 
+  Future<void> _onAddressSubmitted(
+    AddressSubmitted event,
+    Emitter<AiModelState> emit,
+  ) async {
+    if (state.addressStatus == AddressStatus.checking) return;
+    emit(state.withAddressStatus(AddressStatus.checking));
+    final providerRevision = _providerRevision;
+    try {
+      await _settings.saveServerAddress(event.address);
+    } on Exception catch (error, stackTrace) {
+      if (error is! AddressException && error is! LanguageModelException) {
+        addError(error, stackTrace);
+      }
+      if (providerRevision != _providerRevision) return;
+      emit(state.withAddressStatus(AddressStatus.idle, error: error));
+      return;
+    }
+    if (providerRevision != _providerRevision) return;
+    _discardPendingResults();
+    emit(state.withAddressStatus(AddressStatus.saved));
+    await _load(emit);
+  }
+
   Future<void> _load(Emitter<AiModelState> emit) async {
     emit(
       AiModelState(
         provider: await _settings.provider(),
         modelId: await _settings.modelId(),
+        address: await _settings.serverAddress(),
         maskedApiKey: await _settings.maskedApiKey(),
       ),
     );

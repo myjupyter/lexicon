@@ -405,4 +405,74 @@ void main() {
       expect(listed, ids);
     });
   });
+
+  group('custom server', () {
+    final server = customProvider.at('http://localhost:11434/v1');
+
+    OpenAiCompatibleModel serverRejecting(int status) => OpenAiCompatibleModel(
+      provider: server,
+      keyStore: FakeKeyStore(),
+      client: MockClient((request) async {
+        requests.add(request);
+        return request.body.contains('json_schema')
+            ? http.Response('{"error":"unsupported"}', status)
+            : http.Response(jsonEncode(answer('{"word":"run"}')), 200);
+      }),
+    );
+
+    test('sends no key when there is none and waits 180 seconds', () async {
+      await generate(
+        model(provider: server, apiKey: null, body: answer('{"word":"run"}')),
+      );
+
+      expect(server.timeout, const Duration(seconds: 180));
+      expect(requests.single.headers.containsKey('Authorization'), isFalse);
+      expect(
+        requests.single.url.toString(),
+        'http://localhost:11434/v1/chat/completions',
+      );
+    });
+
+    for (final status in [400, 422]) {
+      test('falls back to JSON only after a $status', () async {
+        final result = await generate(serverRejecting(status));
+
+        expect(result, '{"word":"run"}');
+        expect(requests, hasLength(2));
+        expect(requests.last.body, contains('json_object'));
+      });
+    }
+
+    test('does not fall back after a server failure', () async {
+      await expectLater(
+        generate(serverRejecting(500)),
+        throwsA(isA<ServerError>()),
+      );
+
+      expect(requests, hasLength(1));
+    });
+
+    test('a hosted provider does not fall back', () async {
+      await expectLater(
+        generate(model(status: 400, body: error('invalid_request'))),
+        throwsA(isA<ServerError>()),
+      );
+
+      expect(requests, hasLength(1));
+    });
+
+    test('lists every model of the server', () async {
+      final listed = await model(
+        provider: server,
+        body: {
+          'data': [
+            {'id': 'nomic-embed-text'},
+            {'id': 'llama3'},
+          ],
+        },
+      ).listTextModels();
+
+      expect(listed, ['llama3', 'nomic-embed-text']);
+    });
+  });
 }

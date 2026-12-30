@@ -33,10 +33,10 @@ Every group ends with `flutter analyze` and `flutter test` passing and a short c
 
 ## 5. Custom server
 
-- [ ] 5.1 Store the address, enforce the `http` rule and clear key and model when it changes. Verify with repository tests for local, public and changed addresses
-- [ ] 5.2 Add optional key, 180 s timeout, unfiltered model list and fallback to JSON-only mode. Verify with adapter tests
-- [ ] 5.3 Add the address field and its errors to the AI model screen. Verify with widget tests
+- [x] 5.1 Store the address, enforce the `http` rule and clear key and model when it changes. Verify with repository tests for local, public and changed addresses
+- [x] 5.2 Add optional key, 180 s timeout, unfiltered model list and fallback to JSON-only mode. Verify with adapter tests
+- [x] 5.3 Add the address field and its errors to the AI model screen. Verify with widget tests
 - [ ] 5.4 Add local network permissions for iOS, macOS and Android as current platform docs require. Verify on a real phone against a server on the same network
-- [ ] 5.5 Check with Ollama: save the address, choose a model, add a word
-- [ ] 5.6 Update `README.md` and `AGENTS.md` to describe the providers. Verify no text still says only Gemini is supported
-- [ ] 5.7 Commit group 5
+- [x] 5.5 Check with Ollama: save the address, choose a model, add a word
+- [x] 5.6 Update `README.md` and `AGENTS.md` to describe the providers. Verify no text still says only Gemini is supported
+- [x] 5.7 Commit group 5

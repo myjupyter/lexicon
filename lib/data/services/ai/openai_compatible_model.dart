@@ -113,6 +113,7 @@ class OpenAiCompatibleModel implements AiClient {
   };
 
   bool _isTextModel(Object? model, String id) {
+    if (_provider.hasCustomAddress) return true;
     if (model case {'capabilities': {'completion_chat': false}}) return false;
     if (model case {'output_modalities': final List<dynamic> outputs}
         when !outputs.contains('text')) {
@@ -137,30 +138,44 @@ class OpenAiCompatibleModel implements AiClient {
     required JsonSchema responseSchema,
     required int outputLimit,
     LanguageModelException onBadRequest = const ServerError(),
-  }) async => _send(
-    'POST',
-    'chat/completions',
-    await _savedKey(),
-    onBadRequest: onBadRequest,
-    body: {
-      'model': modelId,
-      'messages': [
-        {
-          'role': 'system',
-          'content': _instruction(systemInstruction, responseSchema),
-        },
-        {'role': 'user', 'content': userMessage},
-      ],
-      'response_format': _responseFormat(responseSchema),
-      _provider.outputLimitParameter: outputLimit,
-      ..._provider.extraParameters,
-    },
-  );
+  }) async {
+    final apiKey = await _savedKey();
+    var isRejected = false;
+    Future<http.Response> post(ResponseMode mode) => _send(
+      'POST',
+      'chat/completions',
+      apiKey,
+      onBadRequest: onBadRequest,
+      onStatus: (status) => isRejected =
+          status == HttpStatus.badRequest ||
+          status == HttpStatus.unprocessableEntity,
+      body: {
+        'model': modelId,
+        'messages': [
+          {
+            'role': 'system',
+            'content': _instruction(mode, systemInstruction, responseSchema),
+          },
+          {'role': 'user', 'content': userMessage},
+        ],
+        'response_format': _responseFormat(mode, responseSchema),
+        _provider.outputLimitParameter: outputLimit,
+        ..._provider.extraParameters,
+      },
+    );
+    try {
+      return await post(_provider.responseMode);
+    } on LanguageModelException {
+      if (!isRejected || !_provider.fallsBackToJsonOnly) rethrow;
+      return post(ResponseMode.jsonOnly);
+    }
+  }
 
   String _instruction(
+    ResponseMode mode,
     String systemInstruction,
     JsonSchema schema,
-  ) => switch (_provider.responseMode) {
+  ) => switch (mode) {
     ResponseMode.schema => systemInstruction,
     ResponseMode.jsonOnly =>
       '$systemInstruction\n\n'
@@ -168,8 +183,8 @@ class OpenAiCompatibleModel implements AiClient {
           '${jsonEncode(schema.toMap())}',
   };
 
-  Map<String, dynamic> _responseFormat(JsonSchema schema) =>
-      switch (_provider.responseMode) {
+  Map<String, dynamic> _responseFormat(ResponseMode mode, JsonSchema schema) =>
+      switch (mode) {
         ResponseMode.schema => {
           'type': 'json_schema',
           'json_schema': {
@@ -187,6 +202,7 @@ class OpenAiCompatibleModel implements AiClient {
     String? apiKey, {
     Map<String, dynamic>? body,
     LanguageModelException onBadRequest = const ServerError(),
+    void Function(int status)? onStatus,
   }) async {
     final request = http.Request(
       method,
@@ -202,7 +218,10 @@ class OpenAiCompatibleModel implements AiClient {
     }
     return _transport.send(
       () async => http.Response.fromStream(await _client.send(request)),
-      errorFor: (status, body) => _errorFor(status, body, onBadRequest),
+      errorFor: (status, body) {
+        onStatus?.call(status);
+        return _errorFor(status, body, onBadRequest);
+      },
     );
   }
 

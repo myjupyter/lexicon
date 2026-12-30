@@ -12,6 +12,8 @@ class AiProvider {
     this.requiresKey = true,
     this.defaultModelId,
     this.baseUrl,
+    this.hasCustomAddress = false,
+    this.fallsBackToJsonOnly = false,
     this.outputLimitParameter = 'max_tokens',
     this.responseMode = ResponseMode.schema,
     this.extraParameters = const {},
@@ -33,6 +35,8 @@ class AiProvider {
   final bool requiresKey;
   final String? defaultModelId;
   final String? baseUrl;
+  final bool hasCustomAddress;
+  final bool fallsBackToJsonOnly;
   final String outputLimitParameter;
   final ResponseMode responseMode;
   final Map<String, Object> extraParameters;
@@ -44,6 +48,30 @@ class AiProvider {
   final List<String> textModelPrefixes;
   final List<String> excludedModelMarkers;
   final Duration timeout;
+
+  AiProvider at(String address, {Duration? timeout}) => AiProvider(
+    id: id,
+    name: name,
+    api: api,
+    dataNotice: dataNotice,
+    keyGuideUrl: keyGuideUrl,
+    requiresKey: requiresKey,
+    defaultModelId: defaultModelId,
+    baseUrl: address,
+    hasCustomAddress: hasCustomAddress,
+    fallsBackToJsonOnly: fallsBackToJsonOnly,
+    outputLimitParameter: outputLimitParameter,
+    responseMode: responseMode,
+    extraParameters: extraParameters,
+    listsModels: listsModels,
+    keyCheckModelId: keyCheckModelId,
+    balanceErrorCodes: balanceErrorCodes,
+    unknownModelErrorCodes: unknownModelErrorCodes,
+    blockedErrorCodes: blockedErrorCodes,
+    textModelPrefixes: textModelPrefixes,
+    excludedModelMarkers: excludedModelMarkers,
+    timeout: timeout ?? this.timeout,
+  );
 
   bool isTextModel(String modelId) =>
       (textModelPrefixes.isEmpty ||
@@ -155,6 +183,19 @@ const glmProvider = AiProvider(
   blockedErrorCodes: {'1301'},
 );
 
+const customProvider = AiProvider(
+  id: 'custom',
+  name: 'Custom server',
+  api: AiApi.openAiCompatible,
+  dataNotice:
+      'Your requests are sent to your server. How they are used depends on who '
+      'runs it.',
+  requiresKey: false,
+  hasCustomAddress: true,
+  fallsBackToJsonOnly: true,
+  timeout: Duration(seconds: 180),
+);
+
 const aiProviders = [
   geminiProvider,
   openAiProvider,
@@ -162,4 +203,5 @@ const aiProviders = [
   mistralProvider,
   deepSeekProvider,
   glmProvider,
+  customProvider,
 ];

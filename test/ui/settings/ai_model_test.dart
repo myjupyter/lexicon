@@ -400,6 +400,66 @@ void main() {
       expect(await service.modelId(), 'my-model');
     });
 
+    testWidgets('a custom server needs its address first', (tester) async {
+      await service.setProvider(customProvider);
+      catalog.modelIds = ['llama3'];
+      await openScreen(tester);
+      expect(find.text('No server address'), findsOneWidget);
+      expect(find.text('How to get a key'), findsNothing);
+      expect(find.textContaining('your server'), findsOneWidget);
+      await tester.ensureVisible(find.text('Check'));
+      expect(canCheck(tester), isFalse);
+
+      await tapText(tester, 'No server address');
+      await tester.enterText(
+        find.byType(TextField),
+        'http://192.168.1.20:11434/v1',
+      );
+      await tester.pump();
+      await tapText(tester, 'Save');
+
+      expect(find.text('http://192.168.1.20:11434/v1'), findsOneWidget);
+      expect(find.text('The key is optional'), findsOneWidget);
+      await tapText(tester, 'Choose a model');
+      await tapText(tester, 'llama3');
+      expect(canCheck(tester), isTrue);
+    });
+
+    for (final (name, address, failure, message) in [
+      (
+        'a public http address',
+        'http://ai.example.com',
+        null,
+        'Use https. Plain http works only on this device or your local network.',
+      ),
+      (
+        'text that is not an address',
+        'server',
+        null,
+        'Enter an address that starts with http:// or https://.',
+      ),
+      (
+        'a server that does not answer',
+        'http://localhost:1/v1',
+        const Network(),
+        'The server cannot be reached.',
+      ),
+    ]) {
+      testWidgets('tells why $name is not saved', (tester) async {
+        await service.setProvider(customProvider);
+        catalog.listFailure = failure;
+        await openScreen(tester);
+
+        await tapText(tester, 'No server address');
+        await tester.enterText(find.byType(TextField), address);
+        await tester.pump();
+        await tapText(tester, 'Save');
+
+        expect(find.text(message), findsOneWidget);
+        expect(await service.serverAddress(), isNull);
+      });
+    }
+
     testWidgets('the check shows its result', (tester) async {
       await openScreen(tester);
 

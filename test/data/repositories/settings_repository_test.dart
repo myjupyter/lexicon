@@ -3,6 +3,7 @@ import 'package:lexicon/data/repositories/settings_repository.dart';
 import 'package:lexicon/domain/models/ai_provider.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/domain/models/server_address.dart';
 
 import '../../../testing/fakes.dart';
 
@@ -164,5 +165,127 @@ void main() {
     await pumpEventQueue();
 
     expect(connected, {'openai': 'openai-key2'});
+  });
+
+  group('custom server', () {
+    late FakeKeyStore customKey;
+    late FakeModelCatalog catalog;
+    late List<String?> reached;
+
+    SettingsRepository service() => SettingsRepository(
+      preferences: preferences,
+      keyStores: (provider) =>
+          provider.id == customProvider.id ? customKey : keyStore,
+      connect: (provider, keys) {
+        reached.add(provider.baseUrl);
+        return FakeAiClient(
+          model: FakeLanguageModel(),
+          verifier: verifier,
+          catalog: catalog,
+        );
+      },
+    );
+
+    setUp(() async {
+      customKey = FakeKeyStore();
+      catalog = FakeModelCatalog();
+      reached = [];
+      await service().setProvider(customProvider);
+    });
+
+    for (final address in [
+      'http://localhost:11434/v1',
+      'http://127.0.0.1:11434/v1',
+      'http://10.0.0.5/v1',
+      'http://172.20.1.1/v1',
+      'http://192.168.1.20:11434/v1',
+      'http://studio.local:1234/v1',
+      'http://[::1]:8080/v1',
+      'http://[fd00::1]/v1',
+      'https://ai.example.com/v1',
+    ]) {
+      test('accepts $address', () async {
+        await service().saveServerAddress(address);
+
+        expect(await service().serverAddress(), address);
+      });
+    }
+
+    for (final address in [
+      'http://ai.example.com/v1',
+      'http://8.8.8.8/v1',
+      'http://172.32.0.1/v1',
+      'http://192.168.1.20.example.com/v1',
+      'http://[2001:db8::1]/v1',
+    ]) {
+      test('rejects $address without sending anything', () async {
+        await expectLater(
+          service().saveServerAddress(address),
+          throwsA(isA<InsecureAddress>()),
+        );
+
+        expect(reached, isEmpty);
+        expect(await service().serverAddress(), isNull);
+      });
+    }
+
+    for (final address in [
+      '192.168.1.20',
+      'ftp://localhost',
+      'https://',
+      'https://user:secret@ai.example.com',
+      'https://ai.example.com/v1?key=1',
+    ]) {
+      test('rejects the malformed address $address', () {
+        expect(
+          service().saveServerAddress(address),
+          throwsA(isA<InvalidAddress>()),
+        );
+      });
+    }
+
+    test('does not save an address that does not answer', () async {
+      catalog.listFailure = const Network();
+
+      await expectLater(
+        service().saveServerAddress('http://localhost:1/v1'),
+        throwsA(isA<Network>()),
+      );
+
+      expect(await service().serverAddress(), isNull);
+    });
+
+    test('saves an address that answers with an error', () async {
+      catalog.listFailure = const InvalidKey();
+
+      await service().saveServerAddress('http://localhost:1/v1/');
+
+      expect(await service().serverAddress(), 'http://localhost:1/v1');
+    });
+
+    test('a new address removes the key and model of the old one', () async {
+      await service().saveServerAddress('http://localhost:1/v1');
+      await service().saveApiKey('server-key1');
+      await service().setModelId('llama');
+
+      await service().saveServerAddress('http://localhost:1/v1');
+      expect(customKey.apiKey, 'server-key1');
+      expect(await service().modelId(), 'llama');
+
+      await service().saveServerAddress('http://localhost:2/v1');
+      expect(customKey.apiKey, isNull);
+      expect(await service().modelId(), isNull);
+    });
+
+    test('needs an address and a model but no key', () async {
+      await service().setModelId('llama');
+      expect(await service().session(), isNull);
+
+      await service().saveServerAddress('http://localhost:1/v1');
+      await service().setModelId('llama');
+
+      expect((await service().session())?.modelId, 'llama');
+      expect(reached.last, 'http://localhost:1/v1');
+    });
   });
 }

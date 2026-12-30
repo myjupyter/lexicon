@@ -2,13 +2,17 @@
 
 ## Project
 
-Lexicon is a Flutter app for capturing words in a language the user is learning. Gemini (with the user's own API key) explains each word, and data is stored locally and synced to the user's own Google Drive. There is no backend.
+Lexicon is a Flutter app for capturing words in a language the user is learning. An AI provider chosen by the user (Google Gemini, OpenAI, Anthropic, Mistral, DeepSeek, GLM or a custom OpenAI-compatible server, with the user's own API key) explains each word, and data is stored locally and synced to the user's own Google Drive. There is no backend.
 
 ## Architecture
 
 Before adding or changing code in `lib/`, read `docs/arch_guide.md` and follow it.
 
 Before adding or changing UI, read `docs/design_guide.md` and follow it.
+
+## AI providers
+
+`lib/domain/models/ai_provider.dart` describes each provider. Adding one means adding a description and, only if its API differs, an adapter in `lib/data/services/ai/`. Use cases, blocs and widgets never branch on a provider id.
 
 ## OpenSpec
 

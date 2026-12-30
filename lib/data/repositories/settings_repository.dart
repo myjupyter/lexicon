@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/models/ai_provider.dart';
 import '../../domain/models/language.dart';
 import '../../domain/models/language_model.dart';
+import '../../domain/models/server_address.dart';
 import '../../domain/models/theme_preference.dart';
 import '../services/local_storage/key_store.dart';
 
@@ -23,6 +24,8 @@ class SettingsRepository {
 
   static const _modelEntry = 'model_id';
   static const _providerEntry = 'ai_provider';
+  static const _addressEntry = 'ai_server_address';
+  static const _reachTimeout = Duration(seconds: 15);
   static const _nativeLanguageEntry = 'native_lang';
   static const _themeEntry = 'theme';
   static const _visibleKeyCharacters = 4;
@@ -73,8 +76,24 @@ class SettingsRepository {
 
   Future<bool> isAiSetUp() async => await session() != null;
 
-  Future<ModelSession?> session() async {
+  Future<String?> serverAddress() => _preferences.getString(_addressEntry);
+
+  Future<void> saveServerAddress(String input) async {
     final selected = await provider();
+    if (!selected.hasCustomAddress) return;
+    final address = parseServerAddress(input);
+    await _reach(selected.at(address, timeout: _reachTimeout));
+    if (address != await serverAddress()) {
+      await _keyStores(selected).delete();
+      await _preferences.remove(_modelEntryOf(selected));
+      await _preferences.setString(_addressEntry, address);
+    }
+    _providerChanges.add(null);
+  }
+
+  Future<ModelSession?> session() async {
+    final selected = await _resolved(await provider());
+    if (selected == null) return null;
     final apiKey = await _keyStores(selected).read();
     final modelId = await _modelIdOf(selected);
     if (modelId == null || (selected.requiresKey && apiKey == null)) {
@@ -87,10 +106,10 @@ class SettingsRepository {
   }
 
   Future<List<String>> listTextModels() async =>
-      (await _client(await provider())).listTextModels();
+      (await _client(await _required())).listTextModels();
 
   Future<void> checkConnection() async {
-    final selected = await provider();
+    final selected = await _required();
     final modelId = await _modelIdOf(selected);
     if (modelId == null) throw const ModelUnavailable();
     await (await _client(selected)).checkModel(modelId);
@@ -108,14 +127,37 @@ class SettingsRepository {
   }
 
   Future<void> saveApiKey(String apiKey) async {
-    final selected = await provider();
+    final selected = await _required();
     final trimmedKey = apiKey.trim();
     await (await _client(selected)).verifyKey(trimmedKey);
+    if (selected.hasCustomAddress &&
+        selected.baseUrl != await serverAddress()) {
+      return;
+    }
     await _keyStores(selected).write(trimmedKey);
     _providerChanges.add(null);
   }
 
   Future<void> removeApiKey() async => _keyStores(await provider()).delete();
+
+  Future<AiProvider?> _resolved(AiProvider selected) async {
+    if (!selected.hasCustomAddress) return selected;
+    final address = await serverAddress();
+    return address == null ? null : selected.at(address);
+  }
+
+  Future<AiProvider> _required() async =>
+      await _resolved(await provider()) ?? (throw const Network());
+
+  Future<void> _reach(AiProvider server) async {
+    try {
+      await _connect(server, _HeldKey(null)).listTextModels();
+    } on Network {
+      rethrow;
+    } on LanguageModelException {
+      return;
+    }
+  }
 
   Future<AiClient> _client(AiProvider selected) async =>
       _connect(selected, _HeldKey(await _keyStores(selected).read()));
