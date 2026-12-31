@@ -29,8 +29,12 @@ String exerciseName(ExerciseType exercise) => switch (exercise) {
 class PracticeScreen extends StatelessWidget {
   const PracticeScreen({super.key});
 
-  static Route<void> route(Language language) => MaterialPageRoute(
-    builder: (context) => MultiBlocProvider(
+  /// A section of the drawer, not a sub-page: it appears at once and has no
+  /// swipe back, which on iOS would take the edge swipe away from the drawer.
+  static Route<void> route(Language language) => PageRouteBuilder(
+    transitionDuration: Duration.zero,
+    reverseTransitionDuration: Duration.zero,
+    pageBuilder: (context, _, _) => MultiBlocProvider(
       providers: [
         BlocProvider(
           create: (context) => PracticeBloc(
