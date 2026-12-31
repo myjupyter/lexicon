@@ -105,7 +105,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<void> _recreate(Migrator migrator) async {
-    final dependentsFirst = <TableInfo>[
+    final dependentsFirst = <TableInfo<Table, dynamic>>[
       practiceSchedules,
       reviewEvents,
       wordProgressEntries,
