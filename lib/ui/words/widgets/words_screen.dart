@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:lexicon/ui/add_word/view_models/add_word_bloc.dart';
 import 'package:lexicon/ui/add_word/widgets/add_word_window.dart';
+import 'package:lexicon/ui/core/app_drawer.dart';
 import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/ui/core/ai_setup_dialog.dart';
 import 'package:lexicon/ui/from_text/view_models/from_text_bloc.dart';
-import 'package:lexicon/ui/languages/widgets/language_drawer.dart';
 import 'package:lexicon/ui/languages/widgets/language_switcher.dart';
 import 'package:lexicon/ui/settings/widgets/ai_model_screen.dart';
 import 'package:lexicon/ui/word_details/widgets/word_details_screen.dart';
@@ -89,7 +89,7 @@ class WordsScreen extends StatelessWidget {
         isEnabled: state is WordsLoaded,
         builder: (context, appBar) => Scaffold(
           appBar: appBar,
-          drawer: const LanguageDrawer(),
+          drawer: const AppDrawer(current: AppSection.dictionary),
           body: switch (state) {
             WordsLoading() => const Center(child: CircularProgressIndicator()),
             WordsLoaded(

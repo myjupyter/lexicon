@@ -8,6 +8,7 @@ import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/use_cases/practice/practice.dart';
 import 'package:lexicon/domain/use_cases/practice/reminders.dart';
 import 'package:lexicon/ui/core/adaptive_grid.dart';
+import 'package:lexicon/ui/core/app_drawer.dart';
 import 'package:lexicon/ui/core/bottom_safe_padding.dart';
 import 'package:lexicon/ui/core/flat_card.dart';
 import 'package:lexicon/ui/core/page_app_bar.dart';
@@ -28,8 +29,12 @@ String exerciseName(ExerciseType exercise) => switch (exercise) {
 class PracticeScreen extends StatelessWidget {
   const PracticeScreen({super.key});
 
-  static Route<void> route(Language language) => MaterialPageRoute(
-    builder: (context) => MultiBlocProvider(
+  /// A section of the drawer, not a sub-page: it appears at once and has no
+  /// swipe back, which on iOS would take the edge swipe away from the drawer.
+  static Route<void> route(Language language) => PageRouteBuilder(
+    transitionDuration: Duration.zero,
+    reverseTransitionDuration: Duration.zero,
+    pageBuilder: (context, _, _) => MultiBlocProvider(
       providers: [
         BlocProvider(
           create: (context) => PracticeBloc(
@@ -55,6 +60,7 @@ class PracticeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: const AppDrawer(current: AppSection.practice),
       appBar: PageAppBar(
         title: 'Practice',
         actions: [

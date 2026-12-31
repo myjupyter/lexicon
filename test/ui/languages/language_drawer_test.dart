@@ -204,6 +204,37 @@ void main() {
     expect(find.text('Français'), findsNothing);
   });
 
+  testWidgets('returns to the word list', (tester) async {
+    await openApp(tester);
+
+    await choose(tester, 'Dictionary');
+
+    expect(find.byType(Drawer), findsNothing);
+    expect(title('English'), findsOneWidget);
+  });
+
+  testWidgets('leads from practice back to the word list', (tester) async {
+    await openApp(tester);
+    await choose(tester, 'Practice');
+    expect(find.byType(BackButton), findsNothing);
+
+    await choose(tester, 'Dictionary');
+
+    expect(title('English'), findsOneWidget);
+    expect(title('Practice'), findsNothing);
+  });
+
+  testWidgets('opens the drawer by an edge swipe on practice', (tester) async {
+    await openApp(tester);
+    await choose(tester, 'Practice');
+
+    await tester.dragFrom(const Offset(5, 300), const Offset(300, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Drawer), findsOneWidget);
+    expect(title('Practice'), findsOneWidget);
+  }, variant: TargetPlatformVariant.mobile());
+
   testWidgets('opens settings', (tester) async {
     await openApp(tester);
 

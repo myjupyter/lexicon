@@ -73,6 +73,7 @@ All are in `lib/ui/core`.
 
 | Name                                  | Use                                             |
 | ------------------------------------- | ----------------------------------------------- |
+| `AppDrawer`                           | the side menu of a top-level section; its app bar then shows a menu button instead of back |
 | `ConfirmationDialog`                  | a question with Cancel and a confirm action; `isDestructive` when it deletes |
 | `EmptyState`                          | an empty list or failed screen; `fitsContent` inside a window |
 | `FlatCard`                            | a card; pass `color` on a window background or for a chosen card |
