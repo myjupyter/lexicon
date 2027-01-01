@@ -46,7 +46,7 @@ The filter applies before a sense is chosen for a word. A sense answered today i
 
 Score at the goal or above, two full answers in a row, and enough confirmations when the score equals the goal.
 
-Changing the goal recomputes `learnedAt` for the language, for unmarked senses too: senses below a raised goal by score or full streak return to learning, after the app says how many, and senses that reach a lowered goal are learned only with their confirmations done. Changing only the extra repetitions leaves learned senses learned.
+Changing the goal recomputes `learnedAt` for the language, for unmarked senses too: senses below a raised goal by score or full streak return to learning, after the app says how many marked ones do, and senses that reach a lowered goal are learned only with their confirmations done. Changing only the extra repetitions leaves learned senses learned.
 
 ### Rings
 

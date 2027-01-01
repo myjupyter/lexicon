@@ -158,6 +158,8 @@ typedef PracticeUpdate = ({SenseProgress? progress, ReviewEvent event});
 
 typedef MarkedSense = ({String id, SenseProgress? progress});
 
+typedef PractisedSense = ({SenseProgress progress, bool isMarked});
+
 @immutable
 class PracticeWord {
   const PracticeWord({

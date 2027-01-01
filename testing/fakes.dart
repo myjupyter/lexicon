@@ -796,10 +796,15 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
   }
 
   @override
-  Future<List<SenseProgress>> practised(Language language) async => [
+  Future<List<PractisedSense>> practised(Language language) async => [
     for (final each in saved.words)
       if (each.word.studiedLanguage == language)
-        for (final senseId in _senseIdsOf(each.word)) ?progress[senseId],
+        for (final senseId in _senseIdsOf(each.word))
+          if (progress[senseId] case final found?)
+            (
+              progress: found,
+              isMarked: _marked(each.word).any((sense) => sense.id == senseId),
+            ),
   ];
 
   @override

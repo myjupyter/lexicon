@@ -204,6 +204,37 @@ void main() {
     expect(repository.savedGoals[Language.en], const LearningGoal());
   });
 
+  test('an unmarked sense is relearned but not counted', () async {
+    final word = twoSenseRun().word;
+    final group = word.groups.single;
+    final unmarked = group.senses!.first;
+    final practised = FakePracticeRepository(
+      FakeWordRepository([
+        SavedWord(
+          word: word.copyWith(
+            groups: [
+              group.withSenses([unmarked, marked(group.senses!.last)]),
+            ],
+          ),
+        ),
+      ]),
+    );
+    practised.savedGoals[Language.en] = cardsOnly;
+    practised.progress[unmarked.id] = SenseProgress(
+      senseId: unmarked.id,
+      score: 6,
+      fullStreak: 2,
+      dueDay: today,
+      learnedAt: DateTime(2026),
+    );
+    final raising = fakePractice(practised, () => now);
+
+    expect(await raising.returningSenses(Language.en, const LearningGoal()), 0);
+    await raising.saveGoal(Language.en, const LearningGoal());
+
+    expect(practised.progress[unmarked.id]!.isLearned, isFalse);
+  });
+
   test('a lowered goal learns senses that reach it', () async {
     have(6, fullStreak: 2);
 

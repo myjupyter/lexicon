@@ -147,22 +147,25 @@ void main() {
     await answer(senseId);
     final before = (await practice.practised(Language.en)).single;
 
-    await practice.saveLearned([before.learnedSince(now)], now: now);
+    await practice.saveLearned([before.progress.learnedSince(now)], now: now);
 
     final after = (await practice.practised(Language.en)).single;
-    expect(after.learnedAt, now);
+    expect(after.progress.learnedAt, now);
     expect(await practice.languageOf(senseId), Language.en);
     expect(await practice.practised(Language.fr), isEmpty);
   });
 
-  test('keeps an unmarked sense among the practised', () async {
-    final word = englishReceive().word;
-    final senseId = await insertMarked(words, word);
-    await answer(senseId);
+  test('keeps an unmarked sense among the practised as unmarked', () async {
+    await words.insertWord(twoSenseRun().word);
+    final senses = (await words.findWord('run-id'))!.groups.single.senses!;
+    final ids = [for (final sense in senses) sense.id];
+    await words.setLearning('run-id', ids, isLearning: true);
+    await answer(ids.first);
 
-    await words.setLearning(word.id, [senseId], isLearning: false);
+    await words.setLearning('run-id', [ids.first], isLearning: false);
 
-    expect(await practice.practised(Language.en), hasLength(1));
+    final sense = (await practice.practised(Language.en)).single;
+    expect(sense.isMarked, isFalse);
   });
 
   test('names the senses answered in an exercise that day', () async {

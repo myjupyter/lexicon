@@ -177,8 +177,9 @@ class Practice {
   Future<LearningGoal> goal(Language language) => _repository.goal(language);
 
   Future<int> returningSenses(Language language, LearningGoal next) async => [
-    for (final progress in await _repository.practised(language))
-      if (progress.isLearned && !reachesGoal(progress, next)) progress,
+    for (final (:progress, :isMarked) in await _repository.practised(language))
+      if (isMarked && progress.isLearned && !reachesGoal(progress, next))
+        progress,
   ].length;
 
   Future<void> saveGoal(Language language, LearningGoal next) async {
@@ -190,7 +191,9 @@ class Practice {
   Future<void> _relearn(Language language, LearningGoal goal) async {
     final now = _now();
     await _repository.saveLearned([
-      for (final progress in await _repository.practised(language))
+      for (final (:progress, isMarked: _) in await _repository.practised(
+        language,
+      ))
         if (progress.isLearned
             ? !reachesGoal(progress, goal)
             : meetsGoal(progress, goal))

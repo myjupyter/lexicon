@@ -232,7 +232,7 @@ class PracticeRepository {
     );
   }
 
-  Future<List<SenseProgress>> practised(Language language) async {
+  Future<List<PractisedSense>> practised(Language language) async {
     final senses = _database.senses;
     final words = _database.words;
     final query =
@@ -244,7 +244,11 @@ class PracticeRepository {
               senses.dueDay.isNotNull(),
         );
     return [
-      for (final row in await query.get()) toProgress(row.readTable(senses))!,
+      for (final row in await query.get())
+        (
+          progress: toProgress(row.readTable(senses))!,
+          isMarked: row.readTable(senses).isLearning,
+        ),
     ];
   }
 
