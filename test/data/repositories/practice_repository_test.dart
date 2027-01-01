@@ -137,6 +137,21 @@ void main() {
     expect(await practice.watchIsPractised(word.id).first, isTrue);
   });
 
+  test('saves which senses are learned', () async {
+    final word = englishReceive().word;
+    final senseId = await insertMarked(words, word);
+    await answer(senseId);
+    final before = (await practice.practised(Language.en)).single;
+
+    await practice.saveLearned([before.progress.learnedSince(now)], now: now);
+
+    final after = (await practice.practised(Language.en)).single;
+    expect(after.isMarked, isTrue);
+    expect(after.progress.learnedAt, now);
+    expect(await practice.languageOf(senseId), Language.en);
+    expect(await practice.practised(Language.fr), isEmpty);
+  });
+
   test('offers no word without a marked sense', () async {
     await words.insertWord(englishReceive().word);
 

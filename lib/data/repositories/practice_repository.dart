@@ -209,6 +209,36 @@ class PracticeRepository {
     );
   }
 
+  Future<List<PractisedSense>> practised(Language language) async {
+    final senses = _database.senses;
+    final words = _database.words;
+    final query =
+        _database.select(senses).join([
+          innerJoin(words, words.id.equalsExp(senses.wordId)),
+        ])..where(
+          words.studiedLang.equals(language.code) &
+              words.deletedAt.isNull() &
+              senses.dueDay.isNotNull(),
+        );
+    return [
+      for (final row in await query.get())
+        (
+          progress: toProgress(row.readTable(senses))!,
+          isMarked: row.readTable(senses).isLearning,
+        ),
+    ];
+  }
+
+  Future<void> saveLearned(
+    List<SenseProgress> changed, {
+    required DateTime now,
+  }) => _database.transaction(() async {
+    for (final progress in changed) {
+      final sense = await _sense(progress.senseId);
+      if (sense != null) await _saveProgress(progress, sense.wordId, now);
+    }
+  });
+
   Future<Language?> languageOf(String senseId) async {
     final senses = _database.senses;
     final words = _database.words;
@@ -265,7 +295,9 @@ class PracticeRepository {
             .getSingleOrNull();
     if (word == null) return;
     final (:progress, :event) = change(toProgress(sense));
-    if (progress != null) await _saveProgress(progress, word.id, event);
+    if (progress != null) {
+      await _saveProgress(progress, word.id, event.createdAt);
+    }
     await _database.into(_database.reviewEvents).insert(_toEventRow(event));
   });
 
@@ -276,9 +308,9 @@ class PracticeRepository {
   Future<void> _saveProgress(
     SenseProgress progress,
     String wordId,
-    ReviewEvent event,
+    DateTime savedAt,
   ) async {
-    final now = event.createdAt.millisecondsSinceEpoch;
+    final now = savedAt.millisecondsSinceEpoch;
     await (_database.update(
       _database.senses,
     )..where((senses) => senses.id.equals(progress.senseId))).write(

@@ -14,9 +14,9 @@
 
 ## 3. Portions and goal
 
-- [ ] 3.1 Filter marked senses by exercise before `askedSense` in `Practice`, for composing and for `senseOf`, keeping senses answered today
-- [ ] 3.2 Recompute `learnedAt` when the goal changes and count the senses that would return
-- [ ] 3.3 Test new, passed, fallen back, checked and goal change cases, run `flutter analyze` and `flutter test`, commit
+- [x] 3.1 Filter marked senses by exercise before `askedSense` in `Practice`, for composing and for `senseOf`, keeping senses answered today
+- [x] 3.2 Recompute `learnedAt` when the goal changes and count the senses that would return
+- [x] 3.3 Test new, passed, fallen back, checked and goal change cases, run `flutter analyze` and `flutter test`, commit
 
 ## 4. Attempts
 

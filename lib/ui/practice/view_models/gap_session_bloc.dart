@@ -269,7 +269,7 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
     for (final wordId in wordIds) {
       final word = await _words.findWord(wordId);
       if (word == null) continue;
-      final used = await _practice.senseOf(word, _kind);
+      final used = await _practice.senseOf(word, _exercise, _kind);
       if (used == null) continue;
       headwords[wordId] = word.headword;
       asked.add((wordId: wordId, senseId: used.sense.id));

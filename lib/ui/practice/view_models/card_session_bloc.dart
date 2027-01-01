@@ -305,7 +305,7 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
     for (var turn = _session.next(); turn != null; turn = _session.next()) {
       final word = await _words.findWord(turn.wordId);
       if (word == null) continue;
-      final used = await _practice.senseOf(word, _kind);
+      final used = await _practice.senseOf(word, _exercise, _kind);
       if (used == null) continue;
       final question = cardQuestion(word, used);
       _turn = turn;

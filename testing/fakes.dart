@@ -390,14 +390,18 @@ class FakeWordRepository extends Fake implements WordRepository {
   Stream<T> _watch<T>(T Function() read) => _watchValue(_changes.stream, read);
 }
 
-WordSense marked(WordSense sense, {bool isLearning = true}) => WordSense(
+WordSense marked(
+  WordSense sense, {
+  bool isLearning = true,
+  SenseProgress? progress,
+}) => WordSense(
   id: sense.id,
   translations: sense.translations,
   meaning: sense.meaning,
   grammar: sense.grammar,
   examples: sense.examples,
   isLearning: isLearning,
-  progress: sense.progress,
+  progress: progress ?? sense.progress,
 );
 
 Stream<T> _watchValue<T>(Stream<void> changes, T Function() read) =>
@@ -766,6 +770,26 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
           if (event.isCheck) wordIds[event.senseId],
       }.length,
     );
+  }
+
+  @override
+  Future<List<PractisedSense>> practised(Language language) async => [
+    for (final each in saved.words)
+      if (each.word.studiedLanguage == language)
+        for (final sense in _marked(each.word))
+          if (sense.progress case final progress?)
+            (progress: progress, isMarked: true),
+  ];
+
+  @override
+  Future<void> saveLearned(
+    List<SenseProgress> changed, {
+    required DateTime now,
+  }) async {
+    for (final each in changed) {
+      progress[each.senseId] = each;
+    }
+    _changes.add(null);
   }
 
   @override

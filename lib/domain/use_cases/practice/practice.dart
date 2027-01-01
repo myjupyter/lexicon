@@ -4,6 +4,7 @@ import 'package:lexicon/data/repositories/practice_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/use_cases/practice/ladder.dart';
 import 'package:lexicon/domain/use_cases/practice/sense_choice.dart';
 import 'package:lexicon/domain/use_cases/practice/sense_selection.dart';
 import 'package:lexicon/domain/use_cases/practice/portion.dart';
@@ -82,14 +83,25 @@ class Practice {
     SessionKind kind,
   ) => _compose(exercise, language, kind);
 
-  Future<UsedSense?> senseOf(Word word, SessionKind kind) async {
+  Future<UsedSense?> senseOf(
+    Word word,
+    ExerciseType exercise,
+    SessionKind kind,
+  ) async {
     final senses = sensesOf(word);
+    final today = practiceDay(_now());
     final chosen = askedSense(
-      [
-        for (final (group: _, :sense) in senses)
-          if (sense.isLearning) (id: sense.id, progress: sense.progress),
-      ],
-      today: practiceDay(_now()),
+      _asked(
+        [
+          for (final (group: _, :sense) in senses)
+            if (sense.isLearning) (id: sense.id, progress: sense.progress),
+        ],
+        exercise: exercise,
+        goal: await _repository.goal(word.studiedLanguage),
+        kind: kind,
+        today: today,
+      ),
+      today: today,
       checkLearnedDays: await _repository.checkLearnedDays(),
       practisedOnly: kind == SessionKind.repeat,
     );
@@ -138,6 +150,31 @@ class Practice {
   Future<void> saveSettings(PracticeSettings settings) =>
       _repository.saveSettings(settings);
 
+  Future<LearningGoal> goal(Language language) => _repository.goal(language);
+
+  Future<int> returningSenses(Language language, LearningGoal next) async => [
+    for (final (:progress, :isMarked) in await _repository.practised(language))
+      if (isMarked && progress.isLearned && !reachesGoal(progress, next))
+        progress,
+  ].length;
+
+  Future<void> saveGoal(Language language, LearningGoal next) async {
+    final current = await _repository.goal(language);
+    if (next.score != current.score) await _relearn(language, next);
+    await _repository.saveGoal(language, next);
+  }
+
+  Future<void> _relearn(Language language, LearningGoal goal) async {
+    final now = _now();
+    await _repository.saveLearned([
+      for (final (:progress, isMarked: _) in await _repository.practised(
+        language,
+      ))
+        if (reachesGoal(progress, goal) != progress.isLearned)
+          progress.learnedSince(progress.isLearned ? null : now),
+    ], now: now);
+  }
+
   Future<int?> checkLearnedDays() => _repository.checkLearnedDays();
 
   Future<void> saveCheckLearnedDays(int? days) =>
@@ -151,20 +188,31 @@ class Practice {
     final settings = await _repository.settings(exercise, language);
     final today = practiceDay(_now());
     final checkLearnedDays = await _repository.checkLearnedDays();
+    final goal = await _repository.goal(language);
     final isRepeat = kind == SessionKind.repeat;
-    final candidates = [
-      for (final word in await _repository.words(language))
+    final candidates = <PracticeCandidate>[];
+    for (final word in await _repository.words(language)) {
+      final asked = _asked(
+        word.marked,
+        exercise: exercise,
+        goal: goal,
+        kind: kind,
+        today: today,
+      );
+      if (asked.isEmpty) continue;
+      candidates.add(
         PracticeCandidate(
           wordId: word.wordId,
           createdAt: word.createdAt,
           progress: askedSense(
-            word.marked,
+            asked,
             today: today,
             checkLearnedDays: checkLearnedDays,
             practisedOnly: isRepeat,
           )?.progress,
         ),
-    ];
+      );
+    }
     if (isRepeat) {
       return composeRepeat(candidates, size: settings.batchSize);
     }
@@ -178,6 +226,16 @@ class Practice {
           : const AnsweredCounts(),
     );
   }
+
+  List<MarkedSense> _asked(
+    List<MarkedSense> marked, {
+    required ExerciseType exercise,
+    required LearningGoal goal,
+    required SessionKind kind,
+    required int today,
+  }) => kind == SessionKind.repeat
+      ? marked
+      : takenSenses(marked, exercise: exercise, goal: goal, today: today);
 
   Future<AnsweredCounts> _answeredToday(
     ExerciseType exercise,
