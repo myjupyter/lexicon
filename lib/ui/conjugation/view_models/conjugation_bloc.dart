@@ -43,6 +43,16 @@ final class ConjugationUnavailable extends ConjugationState {
   const ConjugationUnavailable();
 }
 
+/// The word got its stable id while the screen was open.
+final class ConjugationRekeyed extends ConjugationState {
+  const ConjugationRekeyed(this.wordId);
+
+  final String wordId;
+
+  @override
+  Object? get _fields => (runtimeType, wordId);
+}
+
 final class ConjugationPending extends ConjugationState {
   const ConjugationPending(this.lemma, this.language, {this.run});
 
@@ -69,7 +79,7 @@ class ConjugationBloc extends Bloc<ConjugationEvent, ConjugationState> {
     required this._words,
     required this._queue,
     required this._wordId,
-    required this._groupIndex,
+    required this.groupIndex,
   }) : super(const ConjugationLoading()) {
     on<ConjugationRequested>(_onRequested);
     on<ConjugationRetryRequested>(
@@ -80,13 +90,13 @@ class ConjugationBloc extends Bloc<ConjugationEvent, ConjugationState> {
   final WordRepository _words;
   final WordQueue _queue;
   final String _wordId;
-  final int _groupIndex;
+  final int groupIndex;
 
   Future<void> _onRequested(
     ConjugationRequested event,
     Emitter<ConjugationState> emit,
   ) async {
-    await _queue.requestConjugation(_wordId, _groupIndex);
+    await _queue.requestConjugation(_wordId, groupIndex);
     await emit.forEach(
       _words.watchWord(_wordId, pipeline: conjugatePipeline),
       onData: _stateFor,
@@ -94,9 +104,14 @@ class ConjugationBloc extends Bloc<ConjugationEvent, ConjugationState> {
   }
 
   ConjugationState _stateFor(SavedWord? saved) {
-    if (saved == null) return const ConjugationUnavailable();
+    if (saved == null) {
+      final currentId = _words.currentId(_wordId);
+      return currentId == _wordId
+          ? const ConjugationUnavailable()
+          : ConjugationRekeyed(currentId);
+    }
     final word = saved.word;
-    final group = word.groups[_groupIndex];
+    final group = word.groups[groupIndex];
     final builder = conjugationFor(word.studiedLanguage, group);
     if (builder == null) return const ConjugationUnavailable();
     final fetched = group.conjugation;

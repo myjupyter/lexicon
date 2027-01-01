@@ -32,11 +32,25 @@ class ConjugationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const PageAppBar(title: 'Conjugation'),
-      body: BlocBuilder<ConjugationBloc, ConjugationState>(
+      body: BlocConsumer<ConjugationBloc, ConjugationState>(
+        listener: (context, state) {
+          if (state case ConjugationRekeyed(:final wordId)) {
+            Navigator.replace(
+              context,
+              oldRoute: ModalRoute.of(context)!,
+              newRoute: ConjugationScreen.route(
+                wordId,
+                context.read<ConjugationBloc>().groupIndex,
+              ),
+            );
+          }
+        },
         builder: (context, state) => switch (state) {
-          ConjugationLoading() || ConjugationPending(run: null) => const Center(
-            child: CircularProgressIndicator(),
-          ),
+          ConjugationLoading() ||
+          ConjugationRekeyed() ||
+          ConjugationPending(
+            run: null,
+          ) => const Center(child: CircularProgressIndicator()),
           ConjugationUnavailable() => const EmptyState(
             title: 'This conjugation is no longer available.',
           ),

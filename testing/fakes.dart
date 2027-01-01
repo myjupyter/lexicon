@@ -238,6 +238,10 @@ class FakeWordRepository extends Fake implements WordRepository {
   final FakeCategoryRepository? categories;
   final _changes = StreamController<void>.broadcast();
   final _rowIds = <String, int>{};
+  final newIds = <String, String>{};
+
+  @override
+  String currentId(String id) => newIds[id] ?? id;
 
   void add(SavedWord saved) {
     _rowIds[saved.word.id] = _rowIds.length;
@@ -369,6 +373,9 @@ class FakeCategoryRepository extends Fake implements CategoryRepository {
   final Map<String, Language> languages;
   final _changes = StreamController<void>.broadcast();
   int _createdCount = 0;
+
+  @override
+  String currentId(String id) => id;
 
   @override
   Stream<List<Category>> watchCategories(Language language) => _watchValue(

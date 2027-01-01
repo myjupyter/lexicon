@@ -175,6 +175,8 @@ const row = WordRow(
   nativeLang: 'ru',
   modelId: 'test-model',
   createdAt: 1,
+  updatedAt: 1,
+  isReady: false,
   searchKey: 'ran',
 );
 
@@ -329,123 +331,17 @@ void main() {
     await expectRecreated(database);
   });
 
-  test('upgrading from version 7 keeps words and categories', () async {
-    final database = open(
-      NativeDatabase.memory(
-        setup: (raw) {
-          raw
-            ..execute(versionSevenWords)
-            ..execute(versionSevenPipelineRuns)
-            ..execute(versionTwoSchema[2])
-            ..execute(versionSevenCategories)
-            ..execute(versionFourCategorySchema[1])
-            ..execute(
-              "INSERT INTO words VALUES ('id', 'ran', NULL, NULL, 'ran', "
-              "'en', 'ru', NULL, NULL, 'test-model', 1)",
-            )
-            ..execute(
-              "INSERT INTO categories VALUES "
-              "('food', 'Food', 'en', 'food', NULL, 1)",
-            )
-            ..execute("INSERT INTO word_categories VALUES ('id', 'food')")
-            ..execute('PRAGMA user_version = 7');
-        },
-      ),
-    );
-
-    expect(await database.select(database.words).get(), [row]);
-    expect(await database.select(database.categories).get(), hasLength(1));
-    expect(await database.select(database.wordCategories).get(), hasLength(1));
-    expect(await database.select(database.contexts).get(), isEmpty);
-    expect(await database.select(database.wordContexts).get(), isEmpty);
-    await expectEmptyPracticeTables(database);
-  });
-
-  test('upgrading from version 8 keeps words and texts', () async {
-    final database = open(
-      NativeDatabase.memory(
-        setup: (raw) {
-          raw
-            ..execute(versionSevenWords)
-            ..execute(versionSevenPipelineRuns)
-            ..execute(versionTwoSchema[2])
-            ..execute(versionSevenCategories)
-            ..execute(versionFourCategorySchema[1]);
-          versionEightContexts.forEach(raw.execute);
-          raw
-            ..execute(
-              "INSERT INTO words VALUES ('id', 'ran', NULL, NULL, 'ran', "
-              "'en', 'ru', NULL, NULL, 'test-model', 1)",
-            )
-            ..execute(
-              "INSERT INTO contexts VALUES "
-              "('text', 'en', 'ru', 'I ran.', NULL, 1)",
-            )
-            ..execute(
-              "INSERT INTO word_contexts VALUES "
-              "('link', 'id', 'text', '[[2,5]]', NULL, NULL, 0)",
-            )
-            ..execute('PRAGMA user_version = 8');
-        },
-      ),
-    );
-
-    expect(await database.select(database.words).get(), [row]);
-    expect(await database.select(database.contexts).get(), hasLength(1));
-    expect(await database.select(database.wordContexts).get(), hasLength(1));
-    await expectEmptyPracticeTables(database);
-  });
-
-  test('upgrading from version 9 keeps a reminder once a day', () async {
+  test('upgrading from version 11 recreates the tables', () async {
     final database = open(
       NativeDatabase.memory(
         setup: (raw) => raw
-          ..execute(versionSevenWords)
-          ..execute(
-            'CREATE TABLE practice_schedules ('
-            'exercise_type TEXT NOT NULL, studied_lang TEXT NOT NULL, '
-            'weekdays INTEGER NOT NULL, batch_size INTEGER NOT NULL, '
-            'reminder_enabled INTEGER NOT NULL, '
-            'reminder_minutes INTEGER NOT NULL, '
-            'check_learned_days INTEGER NULL, '
-            'PRIMARY KEY (exercise_type, studied_lang))',
-          )
-          ..execute(
-            "INSERT INTO practice_schedules VALUES "
-            "('cards', 'en', 127, 10, 1, 480, NULL)",
-          )
-          ..execute('PRAGMA user_version = 9'),
+          ..execute('CREATE TABLE words (id TEXT NOT NULL PRIMARY KEY)')
+          ..execute("INSERT INTO words VALUES ('old')")
+          ..execute('PRAGMA user_version = 11'),
       ),
     );
 
-    final schedule = await database
-        .select(database.practiceSchedules)
-        .getSingle();
-
-    expect(schedule.reminderFromMinutes, 480);
-    expect(schedule.reminderCount, 1);
-  });
-
-  test('upgrading from version 10 makes words searchable', () async {
-    final database = open(
-      NativeDatabase.memory(
-        setup: (raw) => raw
-          ..execute(versionSevenWords)
-          ..execute(
-            "INSERT INTO words VALUES ('id', 'ran', 'run', 'run', 'ran', "
-            "'en', 'ru', "
-            """'[{"senses":[{"translations":["Бежать"],"meaning":"быстро"}]},{}]', """
-            "NULL, 'test-model', 1)",
-          )
-          ..execute('PRAGMA user_version = 10'),
-      ),
-    );
-
-    final found = await (database.select(
-      database.words,
-    )..where((words) => words.searchKey.contains('бежать'))).getSingle();
-
-    expect(found.searchKey, 'run\nran\nбежать');
+    await expectRecreated(database);
   });
 
   test('stores the variants of a word', () async {

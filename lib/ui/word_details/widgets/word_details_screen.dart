@@ -131,7 +131,9 @@ class WordDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<WordDetailsBloc, WordDetailsState>(
       listenWhen: (previous, state) => switch (state) {
-        WordDetailsDeleted() || WordDetailsReplaced() => true,
+        WordDetailsDeleted() ||
+        WordDetailsReplaced() ||
+        WordDetailsRekeyed() => true,
         WordDetailsLoaded(:final notice?) =>
           previous is! WordDetailsLoaded || previous.notice != notice,
         _ => false,
@@ -143,6 +145,16 @@ class WordDetailsScreen extends StatelessWidget {
             Navigator.pushReplacement(
               context,
               WordDetailsScreen.route(
+                wordId,
+                context.read<WordCategoriesBloc>().language,
+              ),
+            );
+          case WordDetailsRekeyed(:final wordId):
+            // Without a transition: for the user it is the same screen.
+            Navigator.replace(
+              context,
+              oldRoute: ModalRoute.of(context)!,
+              newRoute: WordDetailsScreen.route(
                 wordId,
                 context.read<WordCategoriesBloc>().language,
               ),
@@ -230,7 +242,8 @@ class _WordPageState extends State<_WordPage> {
           title: 'This word is no longer saved.',
         ),
         WordDetailsDeleted() ||
-        WordDetailsReplaced() => const SizedBox.shrink(),
+        WordDetailsReplaced() ||
+        WordDetailsRekeyed() => const SizedBox.shrink(),
         WordDetailsLoaded(:final saved) =>
           NotificationListener<ScrollMetricsNotification>(
             onNotification: (notification) =>

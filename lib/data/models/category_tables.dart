@@ -10,6 +10,8 @@ class Categories extends Table {
   TextColumn get nameKey => text()();
   TextColumn get icon => text().nullable()();
   IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

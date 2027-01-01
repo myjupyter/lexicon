@@ -13,6 +13,11 @@ class Words extends Table {
   TextColumn get variantsJson => text().nullable()();
   TextColumn get modelId => text()();
   IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  /// The lemma is known, so the id is stable across devices.
+  BoolColumn get isReady => boolean().withDefault(const Constant(false))();
   TextColumn get searchKey => text().withDefault(const Constant(''))();
 
   @override

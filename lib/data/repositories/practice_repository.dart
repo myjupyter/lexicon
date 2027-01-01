@@ -115,7 +115,9 @@ class PracticeRepository {
                   progress.exerciseType.equals(exercise.name),
             ),
           ])
-          ..where(words.studiedLang.equals(language.code))
+          ..where(
+            words.studiedLang.equals(language.code) & words.deletedAt.isNull(),
+          )
           ..orderBy([
             OrderingTerm.asc(words.createdAt),
             OrderingTerm.asc(words.rowId),
@@ -198,9 +200,11 @@ class PracticeRepository {
     ExerciseType exercise,
     PracticeUpdate Function(WordProgress? current) change,
   ) => _database.transaction(() async {
-    final word = await (_database.select(
-      _database.words,
-    )..where((words) => words.id.equals(wordId))).getSingleOrNull();
+    final word =
+        await (_database.select(_database.words)..where(
+              (words) => words.id.equals(wordId) & words.deletedAt.isNull(),
+            ))
+            .getSingleOrNull();
     if (word == null) return;
     final (:progress, :event) = change(await progressOf(wordId, exercise));
     if (progress != null) {

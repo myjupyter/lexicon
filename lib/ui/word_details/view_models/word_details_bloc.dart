@@ -104,6 +104,16 @@ final class WordDetailsReplaced extends WordDetailsState {
   Object? get _fields => (runtimeType, wordId, alreadySaved.join('\n'));
 }
 
+/// The same word under its stable id.
+final class WordDetailsRekeyed extends WordDetailsState {
+  const WordDetailsRekeyed(this.wordId);
+
+  final String wordId;
+
+  @override
+  Object? get _fields => (runtimeType, wordId);
+}
+
 class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
   WordDetailsBloc({
     required this._words,
@@ -134,6 +144,8 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
     onData: (saved) {
       if (saved != null) return WordDetailsLoaded(saved, notice: _notice);
       if (_isReplacing) return state;
+      final currentId = _words.currentId(_wordId);
+      if (currentId != _wordId) return WordDetailsRekeyed(currentId);
       return _isDeleting
           ? const WordDetailsDeleted()
           : const WordDetailsMissing();
