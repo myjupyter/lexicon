@@ -7,6 +7,7 @@ import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_level.dart';
 import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/models/word.dart';
@@ -112,20 +113,34 @@ void main() {
 
   GapSessionCard cardOf(GapSessionState state) => state as GapSessionCard;
 
-  test('leaves out a sense answered in Cards today', () async {
+  test('asks a sense already answered in Cards today', () async {
     final bloc = create(saved: numbered(2));
     final today = practiceDay(DateTime.now());
     repository.progress['word-0-sense'] = SenseProgress(
       senseId: 'word-0-sense',
       score: 2,
       fullStreak: 1,
-      dueDay: today + 2,
+      dueDay: today,
+      dueDays: {ExerciseType.cards: today + 2},
       lastScoredDay: today,
     );
 
-    final state = await send(bloc, const GapSessionRequested());
+    await send(bloc, const GapSessionRequested());
+    final state = await send(bloc, const GapSessionStarted());
 
-    expect((state as GapSessionPreparing).words, ['word1']);
+    expect(cardOf(state).total, 2);
+  });
+
+  test('names the asked meaning of each listed word', () async {
+    final bloc = await prepared(saved: numbered(1));
+
+    final listed = (bloc.state as GapSessionPreparing).words.single;
+
+    expect(listed, (
+      headword: 'word0',
+      partOfSpeech: PartOfSpeech.verb,
+      meaning: 'бежать, бегать',
+    ));
   });
 
   test('lists the words and cannot start while waiting', () async {
@@ -138,7 +153,10 @@ void main() {
     expect(
       state,
       isA<GapSessionPreparing>()
-          .having((s) => s.words.toSet(), 'words', {'word0', 'word1'})
+          .having((s) => s.words.map((w) => w.headword).toSet(), 'words', {
+            'word0',
+            'word1',
+          })
           .having((s) => s.isReady, 'isReady', isFalse),
     );
   });
@@ -280,6 +298,30 @@ void main() {
     await send(bloc, const GapAnswerChecked('walked'));
     expect(cardOf(bloc.state).isWrong, isTrue);
     expect(cardOf(bloc.state).isWrongForm, isFalse);
+  });
+
+  test('spends no attempt on a wrong form', () async {
+    final bloc = await ranCard();
+
+    await send(bloc, const GapAnswerChecked('run'));
+    expect(cardOf(bloc.state).attemptsLeft, 3);
+    await send(bloc, const GapAnswerChecked('ran'));
+
+    expect(repository.events.single.result, ReviewResult.typed);
+  });
+
+  test('fails a sense on the third wrong answer', () async {
+    final bloc = await ranCard();
+
+    await send(bloc, const GapAnswerChecked('walked'));
+    await send(bloc, const GapAnswerChecked('run'));
+    await send(bloc, const GapAnswerChecked('walked'));
+    expect(cardOf(bloc.state).attemptsLeft, 1);
+    expect(repository.events, isEmpty);
+    final card = cardOf(await send(bloc, const GapAnswerChecked('walked')));
+
+    expect(card.result, ReviewResult.missed);
+    expect(repository.events.single.result, ReviewResult.missed);
   });
 
   test('accepts a French word without its accent', () async {

@@ -119,6 +119,8 @@ class _CardViewState extends State<_CardView> {
         else if (card.options == null)
           _field(),
         const Spacer(),
+        if (card.result == null && card.isScoredToday && !card.isSecondLook)
+          const ScoredTodayNote(),
         if (card.isFailed) const SaveError(),
         if (card.result != null)
           _next
@@ -134,7 +136,8 @@ class _CardViewState extends State<_CardView> {
     controller: _input,
     focusNode: _focus,
     onSubmitted: _check,
-    errorText: widget.card.isWrong ? 'Not quite, try again' : null,
+    attemptsLeft: widget.card.attemptsLeft,
+    problem: widget.card.isWrong ? 'Not quite' : null,
   );
 
   List<Widget> _typingActions() {

@@ -33,7 +33,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onDevice() : super(LazyDatabase(_openFile));
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

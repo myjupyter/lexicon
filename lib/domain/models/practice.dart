@@ -2,7 +2,18 @@ import 'package:flutter/foundation.dart';
 
 import 'package:lexicon/domain/models/language.dart';
 
-enum ExerciseType { cards, gaps }
+enum ExerciseType {
+  cards(ceiling: 6, penalty: 4),
+  gaps(ceiling: 8, penalty: 2);
+
+  const ExerciseType({required this.ceiling, required this.penalty});
+
+  final int ceiling;
+  final int penalty;
+}
+
+const maxExtraRepetitions = 3;
+const typedAttempts = 3;
 
 enum PracticeMode { portion, extra, repeat, secondLook }
 
@@ -10,14 +21,16 @@ enum ReviewResult {
   typed(2),
   accent(1),
   hinted(1),
-  chosen(1),
+  chosen(1, ceiling: 3),
   wrongChoice(0),
   revealed(0),
-  forgotten(0);
+  forgotten(0),
+  missed(0);
 
-  const ReviewResult(this.points);
+  const ReviewResult(this.points, {this.ceiling});
 
   final int points;
+  final int? ceiling;
 }
 
 int practiceDay(DateTime time) =>
@@ -31,6 +44,8 @@ class SenseProgress {
     required this.score,
     required this.fullStreak,
     required this.dueDay,
+    this.confirmations = 0,
+    this.dueDays = const {},
     this.lastScoredDay,
     this.learnedAt,
   });
@@ -38,18 +53,55 @@ class SenseProgress {
   final String senseId;
   final int score;
   final int fullStreak;
+  final int confirmations;
   final int dueDay;
+  final Map<ExerciseType, int> dueDays;
   final int? lastScoredDay;
   final DateTime? learnedAt;
 
   bool get isLearned => learnedAt != null;
 
-  Object get _fields =>
-      (senseId, score, fullStreak, dueDay, lastScoredDay, learnedAt);
+  int dueDayIn(ExerciseType exercise) => dueDays[exercise] ?? dueDay;
+
+  SenseProgress forExercise(ExerciseType exercise) =>
+      _copy(dueDay: dueDayIn(exercise), learnedAt: learnedAt);
+
+  SenseProgress scheduled(ExerciseType exercise, int day) =>
+      _copy(dueDays: {...dueDays, exercise: day}, learnedAt: learnedAt);
+
+  SenseProgress learnedSince(DateTime? learnedAt) =>
+      _copy(learnedAt: learnedAt);
+
+  SenseProgress _copy({
+    int? dueDay,
+    Map<ExerciseType, int>? dueDays,
+    required DateTime? learnedAt,
+  }) => SenseProgress(
+    senseId: senseId,
+    score: score,
+    fullStreak: fullStreak,
+    confirmations: confirmations,
+    dueDay: dueDay ?? this.dueDay,
+    dueDays: dueDays ?? this.dueDays,
+    lastScoredDay: lastScoredDay,
+    learnedAt: learnedAt,
+  );
+
+  Object get _fields => (
+    senseId,
+    score,
+    fullStreak,
+    confirmations,
+    dueDay,
+    lastScoredDay,
+    learnedAt,
+  );
 
   @override
   bool operator ==(Object other) =>
-      other is SenseProgress && other._fields == _fields;
+      other is SenseProgress &&
+      other._fields == _fields &&
+      mapEquals(other.dueDays, dueDays);
 
   @override
   int get hashCode => _fields.hashCode;
@@ -106,6 +158,8 @@ typedef PracticeUpdate = ({SenseProgress? progress, ReviewEvent event});
 
 typedef MarkedSense = ({String id, SenseProgress? progress});
 
+typedef PractisedSense = ({SenseProgress progress, bool isMarked});
+
 @immutable
 class PracticeWord {
   const PracticeWord({
@@ -117,6 +171,43 @@ class PracticeWord {
   final String wordId;
   final DateTime createdAt;
   final List<MarkedSense> marked;
+}
+
+@immutable
+class LearningGoal {
+  const LearningGoal({
+    this.exercises = const {ExerciseType.cards, ExerciseType.gaps},
+    this.extraRepetitions = 0,
+  });
+
+  final Set<ExerciseType> exercises;
+  final int extraRepetitions;
+
+  ExerciseType get lastExercise =>
+      exercises.reduce((a, b) => a.ceiling >= b.ceiling ? a : b);
+
+  int get score => lastExercise.ceiling;
+
+  LearningGoal copyWith({
+    Set<ExerciseType>? exercises,
+    int? extraRepetitions,
+  }) => LearningGoal(
+    exercises: exercises ?? this.exercises,
+    extraRepetitions: extraRepetitions ?? this.extraRepetitions,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is LearningGoal &&
+      setEquals(other.exercises, exercises) &&
+      other.extraRepetitions == extraRepetitions;
+
+  @override
+  int get hashCode =>
+      Object.hash(Object.hashAllUnordered(exercises), extraRepetitions);
+
+  @override
+  String toString() => 'LearningGoal($exercises, $extraRepetitions)';
 }
 
 @immutable

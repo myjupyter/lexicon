@@ -137,7 +137,13 @@ SenseProgress? toProgress(SenseRow row) => switch (row.dueDay) {
     senseId: row.id,
     score: row.score,
     fullStreak: row.fullStreak,
+    confirmations: row.confirmations,
     dueDay: dueDay,
+    dueDays: {
+      for (final MapEntry(:key, :value)
+          in (jsonDecode(row.dueDaysJson) as Map<String, dynamic>).entries)
+        ExerciseType.values.byName(key): value as int,
+    },
     lastScoredDay: row.lastScoredDay,
     learnedAt: switch (row.learnedAt) {
       final millis? => DateTime.fromMillisecondsSinceEpoch(millis),

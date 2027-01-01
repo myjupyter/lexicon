@@ -12,7 +12,6 @@ import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/models/word.dart';
-import 'package:lexicon/domain/use_cases/practice/answer_check.dart';
 import 'package:lexicon/domain/use_cases/practice/gaps/gap_check.dart';
 import 'package:lexicon/domain/use_cases/practice/gaps/gap_preparation.dart';
 import 'package:lexicon/domain/use_cases/practice/practice.dart';
@@ -80,6 +79,12 @@ final class GapSessionLoading extends GapSessionState {
   const GapSessionLoading();
 }
 
+typedef PreparedWord = ({
+  String headword,
+  PartOfSpeech partOfSpeech,
+  String meaning,
+});
+
 final class GapSessionPreparing extends GapSessionState {
   const GapSessionPreparing(
     this.words, {
@@ -87,7 +92,7 @@ final class GapSessionPreparing extends GapSessionState {
     this.leftOut = 0,
   });
 
-  final List<String> words;
+  final List<PreparedWord> words;
   final bool isReady;
   final int leftOut;
 
@@ -114,11 +119,13 @@ final class GapSessionCard extends GapSessionState {
     required this.number,
     required this.total,
     this.isSecondLook = false,
+    this.isScoredToday = false,
     this.clue,
     this.options,
     this.isWrong = false,
     this.isWrongForm = false,
     this.isFailed = false,
+    this.attemptsLeft = typedAttempts,
     this.result,
   });
 
@@ -130,11 +137,13 @@ final class GapSessionCard extends GapSessionState {
   final int number;
   final int total;
   final bool isSecondLook;
+  final bool isScoredToday;
   final String? clue;
   final List<String>? options;
   final bool isWrong;
   final bool isWrongForm;
   final bool isFailed;
+  final int attemptsLeft;
   final ReviewResult? result;
 
   GapSessionCard copyWith({
@@ -143,6 +152,7 @@ final class GapSessionCard extends GapSessionState {
     bool? isWrong,
     bool? isWrongForm,
     bool? isFailed,
+    int? attemptsLeft,
     ReviewResult? result,
   }) => GapSessionCard(
     task: task,
@@ -153,11 +163,13 @@ final class GapSessionCard extends GapSessionState {
     number: number,
     total: total,
     isSecondLook: isSecondLook,
+    isScoredToday: isScoredToday,
     clue: clue ?? this.clue,
     options: options ?? this.options,
     isWrong: isWrong ?? this.isWrong,
     isWrongForm: isWrongForm ?? this.isWrongForm,
     isFailed: isFailed ?? this.isFailed,
+    attemptsLeft: attemptsLeft ?? this.attemptsLeft,
     result: result ?? this.result,
   );
 
@@ -168,11 +180,13 @@ final class GapSessionCard extends GapSessionState {
     number,
     total,
     isSecondLook,
+    isScoredToday,
     clue,
     options?.join('\n'),
     isWrong,
     isWrongForm,
     isFailed,
+    attemptsLeft,
     result,
   );
 }
@@ -264,24 +278,30 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
       language,
       _kind,
     );
-    final headwords = <String, String>{};
+    final prepared = <String, PreparedWord>{};
     final asked = <AskedWord>[];
     for (final wordId in wordIds) {
       final word = await _words.findWord(wordId);
       if (word == null) continue;
-      final used = await _practice.senseOf(word, _kind);
+      final used = await _practice.senseOf(word, _exercise, _kind);
       if (used == null) continue;
-      headwords[wordId] = word.headword;
+      prepared[wordId] = (
+        headword: word.headword,
+        partOfSpeech: used.group.partOfSpeech,
+        meaning: used.sense.translations.isEmpty
+            ? used.sense.meaning
+            : used.sense.translations.join(', '),
+      );
       asked.add((wordId: wordId, senseId: used.sense.id));
     }
     final level = (await _languages.selection()).levels[language];
     if (emit.isDone) return;
-    if (headwords.isEmpty) {
+    if (prepared.isEmpty) {
       emit(const GapSessionSummary());
       return;
     }
-    final listed = headwords.keys.toList()..shuffle(_random);
-    emit(GapSessionPreparing([for (final id in listed) headwords[id]!]));
+    final listed = prepared.keys.toList()..shuffle(_random);
+    emit(GapSessionPreparing([for (final id in listed) prepared[id]!]));
     final preparation = _preparation = _gaps.prepare(
       language,
       asked,
@@ -292,19 +312,22 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
     switch (result) {
       case PreparationReady(:final tasks):
         _tasks.addAll({for (final task in tasks) task.wordId: task});
-        _headwords.addAll(headwords);
+        _headwords.addAll({
+          for (final MapEntry(:key, :value) in prepared.entries)
+            key: value.headword,
+        });
         _session = PracticeSession([
-          for (final wordId in headwords.keys)
+          for (final wordId in prepared.keys)
             if (_tasks.containsKey(wordId)) wordId,
         ], kind: _kind);
         emit(
           GapSessionPreparing(
             [
               for (final id in listed)
-                if (_tasks.containsKey(id)) headwords[id]!,
+                if (_tasks.containsKey(id)) prepared[id]!,
             ],
             isReady: true,
-            leftOut: headwords.length - _session.total,
+            leftOut: prepared.length - _session.total,
           ),
         );
       case PreparationFailed(:final error):
@@ -391,6 +414,7 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
         answer: card.task.answer,
         text: text,
         isTranslated: card.clue != null,
+        attempt: typedAttempts - card.attemptsLeft + 1,
       ).encode(),
     );
     final latest = _unanswered!;
@@ -405,13 +429,13 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
             isFailed: false,
           ),
         );
-      case ReviewRejected():
-        final isWrongForm = _isFormOfWord(text);
+      case ReviewRejected(:final isWrongForm):
         emit(
           latest.copyWith(
             isWrong: !isWrongForm,
             isWrongForm: isWrongForm,
             isFailed: false,
+            attemptsLeft: latest.attemptsLeft - (isWrongForm ? 0 : 1),
           ),
         );
       case ReviewLost():
@@ -423,22 +447,6 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
     }
     _isBusy = false;
   }
-
-  bool _isFormOfWord(String input) =>
-      [
-        _word.headword,
-        for (final group in _word.groups) ...[
-          ...?group.details?.forms.values.map((form) => form.text),
-          ...?group.conjugation?.values.expand(
-            (cells) => cells.map((cell) => cell.text),
-          ),
-        ],
-      ].any(
-        (form) =>
-            form.isNotEmpty &&
-            checkAnswer(input, answer: form, language: language) ==
-                AnswerCheck.correct,
-      );
 
   List<SummaryWord> _named(List<String> wordIds) => [
     for (final wordId in wordIds)
@@ -456,6 +464,9 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
       _word = word;
       _used = used;
       _runId = await _reviews.open(turn.wordId, _exercise);
+      final isScoredToday =
+          _kind != SessionKind.repeat &&
+          await _practice.isScoredToday(task.senseId);
       emit(
         GapSessionCard(
           task: task,
@@ -466,6 +477,7 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
           number: _session.show(turn),
           total: _session.total,
           isSecondLook: turn.isSecondLook,
+          isScoredToday: isScoredToday,
         ),
       );
       return;

@@ -5,6 +5,7 @@ MarkedSense? askedSense(
   List<MarkedSense> marked, {
   required int today,
   required int? checkLearnedDays,
+  Set<String> answered = const {},
   bool practisedOnly = false,
 }) {
   final practised = marked.where((sense) => sense.progress != null).toList()
@@ -13,9 +14,7 @@ MarkedSense? askedSense(
     final progress = sense.progress!;
     return !progress.isLearned && progress.dueDay <= today;
   }).toList()..sort((a, b) => a.progress!.dueDay.compareTo(b.progress!.dueDay));
-  return practised
-          .where((sense) => sense.progress!.lastScoredDay == today)
-          .firstOrNull ??
+  return practised.where((sense) => answered.contains(sense.id)).firstOrNull ??
       overdue.firstOrNull ??
       (practisedOnly
           ? null

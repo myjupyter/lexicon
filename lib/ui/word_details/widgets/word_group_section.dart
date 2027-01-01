@@ -125,6 +125,7 @@ class WordGroupSection extends StatelessWidget {
             ),
           for (final (index, sense) in senses.indexed)
             SenseCard(
+              language: language,
               sense: sense,
               isExpanded: (senses.length == 1) != isToggled(index),
               onToggle: () => onToggle(index),

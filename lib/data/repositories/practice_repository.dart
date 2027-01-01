@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +18,8 @@ class PracticeRepository {
   static const _unusedWeekdays = 127;
   static const _checkLearnedEntry = 'practice_check_learned_days';
   static const _checkOff = 0;
+  static const _exercisesEntry = 'practice_exercises_';
+  static const _extraRepetitionsEntry = 'practice_extra_repetitions_';
 
   final AppDatabase _database;
   final SharedPreferencesAsync _preferences;
@@ -74,6 +77,33 @@ class PracticeRepository {
           reminderCount: 1,
         ),
       );
+
+  Future<LearningGoal> goal(Language language) async {
+    final names = await _preferences.getStringList(
+      '$_exercisesEntry${language.code}',
+    );
+    final extraRepetitions = await _preferences.getInt(
+      '$_extraRepetitionsEntry${language.code}',
+    );
+    const fallback = LearningGoal();
+    return fallback.copyWith(
+      exercises: names == null
+          ? null
+          : {for (final name in names) ExerciseType.values.byName(name)},
+      extraRepetitions: extraRepetitions,
+    );
+  }
+
+  Future<void> saveGoal(Language language, LearningGoal goal) async {
+    await _preferences.setStringList('$_exercisesEntry${language.code}', [
+      for (final exercise in goal.exercises) exercise.name,
+    ]);
+    await _preferences.setInt(
+      '$_extraRepetitionsEntry${language.code}',
+      goal.extraRepetitions,
+    );
+    _preferenceChanges.add(null);
+  }
 
   Future<int?> checkLearnedDays() async {
     final saved = await _preferences.getInt(_checkLearnedEntry);
@@ -155,21 +185,9 @@ class PracticeRepository {
     required DateTime to,
   }) async {
     final events = _database.reviewEvents;
-    final senses = _database.senses;
     final words = _database.words;
-    final query =
-        _database.select(events).join([
-          innerJoin(senses, senses.id.equalsExp(events.senseId)),
-          innerJoin(words, words.id.equalsExp(senses.wordId)),
-        ])..where(
-          words.studiedLang.equals(language.code) &
-              events.exerciseType.equals(exercise.name) &
-              events.mode.equals(PracticeMode.portion.name) &
-              events.createdAt.isBiggerOrEqualValue(
-                from.millisecondsSinceEpoch,
-              ) &
-              events.createdAt.isSmallerThanValue(to.millisecondsSinceEpoch),
-        );
+    final query = _answers(exercise, language, from: from, to: to)
+      ..where(events.mode.equals(PracticeMode.portion.name));
     final rows = await query.get();
     return AnsweredCounts(
       words: {for (final row in rows) row.readTable(words).id}.length,
@@ -178,6 +196,82 @@ class PracticeRepository {
           if (row.readTable(events).isCheck) row.readTable(words).id,
       }.length,
     );
+  }
+
+  Future<Set<String>> answeredSenses(
+    ExerciseType exercise,
+    Language language, {
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final events = _database.reviewEvents;
+    final query = _answers(exercise, language, from: from, to: to)
+      ..where(
+        events.mode.isIn([PracticeMode.portion.name, PracticeMode.extra.name]),
+      );
+    return {for (final row in await query.get()) row.readTable(events).senseId};
+  }
+
+  JoinedSelectStatement<HasResultSet, dynamic> _answers(
+    ExerciseType exercise,
+    Language language, {
+    required DateTime from,
+    required DateTime to,
+  }) {
+    final events = _database.reviewEvents;
+    final senses = _database.senses;
+    final words = _database.words;
+    return _database.select(events).join([
+      innerJoin(senses, senses.id.equalsExp(events.senseId)),
+      innerJoin(words, words.id.equalsExp(senses.wordId)),
+    ])..where(
+      words.studiedLang.equals(language.code) &
+          events.exerciseType.equals(exercise.name) &
+          events.createdAt.isBiggerOrEqualValue(from.millisecondsSinceEpoch) &
+          events.createdAt.isSmallerThanValue(to.millisecondsSinceEpoch),
+    );
+  }
+
+  Future<List<PractisedSense>> practised(Language language) async {
+    final senses = _database.senses;
+    final words = _database.words;
+    final query =
+        _database.select(senses).join([
+          innerJoin(words, words.id.equalsExp(senses.wordId)),
+        ])..where(
+          words.studiedLang.equals(language.code) &
+              words.deletedAt.isNull() &
+              senses.dueDay.isNotNull(),
+        );
+    return [
+      for (final row in await query.get())
+        (
+          progress: toProgress(row.readTable(senses))!,
+          isMarked: row.readTable(senses).isLearning,
+        ),
+    ];
+  }
+
+  Future<void> saveLearned(
+    List<SenseProgress> changed, {
+    required DateTime now,
+  }) => _database.transaction(() async {
+    for (final progress in changed) {
+      final sense = await _sense(progress.senseId);
+      if (sense != null) await _saveProgress(progress, sense.wordId, now);
+    }
+  });
+
+  Future<Language?> languageOf(String senseId) async {
+    final senses = _database.senses;
+    final words = _database.words;
+    final query = _database.select(senses).join([
+      innerJoin(words, words.id.equalsExp(senses.wordId)),
+    ])..where(senses.id.equals(senseId));
+    final row = await query.getSingleOrNull();
+    return row == null
+        ? null
+        : Language.fromCode(row.readTable(words).studiedLang);
   }
 
   Future<SenseProgress?> progressOf(String senseId) async {
@@ -224,7 +318,9 @@ class PracticeRepository {
             .getSingleOrNull();
     if (word == null) return;
     final (:progress, :event) = change(toProgress(sense));
-    if (progress != null) await _saveProgress(progress, word.id, event);
+    if (progress != null) {
+      await _saveProgress(progress, word.id, event.createdAt);
+    }
     await _database.into(_database.reviewEvents).insert(_toEventRow(event));
   });
 
@@ -235,16 +331,23 @@ class PracticeRepository {
   Future<void> _saveProgress(
     SenseProgress progress,
     String wordId,
-    ReviewEvent event,
+    DateTime savedAt,
   ) async {
-    final now = event.createdAt.millisecondsSinceEpoch;
+    final now = savedAt.millisecondsSinceEpoch;
     await (_database.update(
       _database.senses,
     )..where((senses) => senses.id.equals(progress.senseId))).write(
       SensesCompanion(
         score: Value(progress.score),
         fullStreak: Value(progress.fullStreak),
+        confirmations: Value(progress.confirmations),
         dueDay: Value(progress.dueDay),
+        dueDaysJson: Value(
+          jsonEncode({
+            for (final MapEntry(:key, :value) in progress.dueDays.entries)
+              key.name: value,
+          }),
+        ),
         lastScoredDay: Value(progress.lastScoredDay),
         learnedAt: Value(progress.learnedAt?.millisecondsSinceEpoch),
         updatedAt: Value(now),

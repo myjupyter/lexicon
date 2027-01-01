@@ -3,16 +3,14 @@ import 'dart:math';
 import 'package:lexicon/domain/models/practice.dart';
 
 const maxScore = 10;
-const _failurePenalty = 4;
 const _fullAnswersToLearn = 2;
 const _intervalDays = [1, 2, 4, 9, 21, 21];
 
 int intervalDays(int score) => _intervalDays[score ~/ 2];
 
-bool changesProgress(PracticeMode mode, ReviewResult result) => switch (mode) {
+bool changesProgress(PracticeMode mode) => switch (mode) {
   PracticeMode.portion || PracticeMode.extra => true,
-  PracticeMode.repeat => result.points == 0,
-  PracticeMode.secondLook => false,
+  PracticeMode.repeat || PracticeMode.secondLook => false,
 };
 
 PracticeUpdate scoreAnswer(
@@ -21,11 +19,12 @@ PracticeUpdate scoreAnswer(
   required ExerciseType exercise,
   required ReviewResult result,
   required PracticeMode mode,
+  required LearningGoal goal,
   required DateTime now,
 }) {
   final before = current?.score ?? 0;
-  final progress = changesProgress(mode, result)
-      ? _scored(current, senseId, result.points, now)
+  final progress = changesProgress(mode)
+      ? _scored(current, senseId, exercise, result, goal, now)
       : null;
   return (
     progress: progress,
@@ -42,26 +41,58 @@ PracticeUpdate scoreAnswer(
   );
 }
 
+bool reachesGoal(SenseProgress progress, LearningGoal goal) =>
+    progress.score >= goal.score && progress.fullStreak >= _fullAnswersToLearn;
+
+bool meetsGoal(SenseProgress progress, LearningGoal goal) =>
+    reachesGoal(progress, goal) &&
+    (progress.score > goal.score ||
+        progress.confirmations >= goal.extraRepetitions);
+
 SenseProgress _scored(
   SenseProgress? current,
   String senseId,
-  int points,
+  ExerciseType exercise,
+  ReviewResult result,
+  LearningGoal goal,
   DateTime now,
 ) {
-  final change = points == 0 ? -_failurePenalty : points;
-  final score = min(maxScore, max(0, (current?.score ?? 0) + change));
-  final isFull = points == ReviewResult.typed.points;
-  final fullStreak = isFull ? (current?.fullStreak ?? 0) + 1 : 0;
-  final isLearned = score == maxScore && fullStreak >= _fullAnswersToLearn;
+  final before = current?.score ?? 0;
+  final isFailed = result.points == 0;
+  final isFull = result == ReviewResult.typed;
+  final ceiling = result.ceiling ?? exercise.ceiling;
+  final score = isFailed
+      ? max(0, before - exercise.penalty)
+      : max(before, min(ceiling, before + result.points));
+  final confirmations = current?.confirmations ?? 0;
   final today = practiceDay(now);
-  return SenseProgress(
+  if (!isFailed && current != null && current.lastScoredDay == today) {
+    return current.scheduled(exercise, today + intervalDays(current.score));
+  }
+  final nextDay = today + (isFailed ? 1 : intervalDays(score));
+  final progress = SenseProgress(
     senseId: senseId,
     score: score,
-    fullStreak: fullStreak,
-    dueDay: today + intervalDays(score),
+    fullStreak: isFull ? (current?.fullStreak ?? 0) + 1 : 0,
+    confirmations: isFailed || score != before
+        ? 0
+        : isFull && before == ceiling
+        ? confirmations + 1
+        : confirmations,
+    dueDay: current?.dueDay ?? today,
+    dueDays: {
+      for (final MapEntry(key: other, value: day)
+          in (current?.dueDays ?? const <ExerciseType, int>{}).entries)
+        other: isFailed ? min(day, nextDay) : day,
+      exercise: nextDay,
+    },
     lastScoredDay: today,
-    learnedAt: isLearned ? current?.learnedAt ?? now : null,
   );
+  final isLearned =
+      isFull && ((current?.isLearned ?? false) || meetsGoal(progress, goal));
+  return isLearned
+      ? progress.learnedSince(current?.learnedAt ?? now)
+      : progress;
 }
 
 PracticeUpdate forgetSense(
@@ -74,7 +105,6 @@ PracticeUpdate forgetSense(
     score: 0,
     fullStreak: 0,
     dueDay: practiceDay(now),
-    lastScoredDay: current?.lastScoredDay,
   ),
   event: ReviewEvent(
     senseId: senseId,

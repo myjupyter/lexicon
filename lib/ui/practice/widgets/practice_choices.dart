@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:lexicon/domain/models/practice.dart';
+
 class NumberChoices extends StatelessWidget {
   const NumberChoices({
     super.key,
@@ -33,3 +35,8 @@ class NumberChoices extends StatelessWidget {
     );
   }
 }
+
+String exerciseName(ExerciseType exercise) => switch (exercise) {
+  ExerciseType.cards => 'Cards',
+  ExerciseType.gaps => 'Fill the gaps',
+};

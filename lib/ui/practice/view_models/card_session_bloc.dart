@@ -80,10 +80,12 @@ final class CardSessionCard extends CardSessionState {
     required this.hintsLeft,
     required this.canChoose,
     this.isSecondLook = false,
+    this.isScoredToday = false,
     this.hint = '',
     this.options,
     this.isWrong = false,
     this.isFailed = false,
+    this.attemptsLeft = typedAttempts,
     this.result,
   });
 
@@ -93,10 +95,12 @@ final class CardSessionCard extends CardSessionState {
   final int hintsLeft;
   final bool canChoose;
   final bool isSecondLook;
+  final bool isScoredToday;
   final String hint;
   final List<String>? options;
   final bool isWrong;
   final bool isFailed;
+  final int attemptsLeft;
   final ReviewResult? result;
 
   CardSessionCard copyWith({
@@ -105,6 +109,7 @@ final class CardSessionCard extends CardSessionState {
     List<String>? options,
     bool? isWrong,
     bool? isFailed,
+    int? attemptsLeft,
     ReviewResult? result,
   }) => CardSessionCard(
     question: question,
@@ -113,10 +118,12 @@ final class CardSessionCard extends CardSessionState {
     hintsLeft: hintsLeft ?? this.hintsLeft,
     canChoose: canChoose,
     isSecondLook: isSecondLook,
+    isScoredToday: isScoredToday,
     hint: hint ?? this.hint,
     options: options ?? this.options,
     isWrong: isWrong ?? this.isWrong,
     isFailed: isFailed ?? this.isFailed,
+    attemptsLeft: attemptsLeft ?? this.attemptsLeft,
     result: result ?? this.result,
   );
 
@@ -128,10 +135,12 @@ final class CardSessionCard extends CardSessionState {
     hintsLeft,
     canChoose,
     isSecondLook,
+    isScoredToday,
     hint,
     options?.join('\n'),
     isWrong,
     isFailed,
+    attemptsLeft,
     result,
   );
 }
@@ -277,6 +286,7 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
         senseId: card.question.senseId,
         text: text,
         isHinted: card.hint.isNotEmpty,
+        attempt: typedAttempts - card.attemptsLeft + 1,
       ).encode(),
     );
     final latest = _unanswered!;
@@ -285,7 +295,13 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
         _session.record(_turn, result);
         emit(latest.copyWith(result: result, isWrong: false, isFailed: false));
       case ReviewRejected():
-        emit(latest.copyWith(isWrong: true, isFailed: false));
+        emit(
+          latest.copyWith(
+            isWrong: true,
+            isFailed: false,
+            attemptsLeft: latest.attemptsLeft - 1,
+          ),
+        );
       case ReviewLost():
         if (await _words.findWord(card.question.wordId) == null) {
           await _advance(emit);
@@ -305,12 +321,15 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
     for (var turn = _session.next(); turn != null; turn = _session.next()) {
       final word = await _words.findWord(turn.wordId);
       if (word == null) continue;
-      final used = await _practice.senseOf(word, _kind);
+      final used = await _practice.senseOf(word, _exercise, _kind);
       if (used == null) continue;
       final question = cardQuestion(word, used);
       _turn = turn;
       _headwords[turn.wordId] = question.answer;
       _runId = await _reviews.open(turn.wordId, _exercise);
+      final isScoredToday =
+          _kind != SessionKind.repeat &&
+          await _practice.isScoredToday(question.senseId);
       emit(
         CardSessionCard(
           question: question,
@@ -319,6 +338,7 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
           hintsLeft: hintLimit(question.answer),
           canChoose: _optionsFor(question, '') != null,
           isSecondLook: turn.isSecondLook,
+          isScoredToday: isScoredToday,
         ),
       );
       return;

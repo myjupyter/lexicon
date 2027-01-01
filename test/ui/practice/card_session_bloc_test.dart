@@ -83,6 +83,31 @@ void main() {
     expect(repository.events, isEmpty);
   });
 
+  test('scores a right second attempt with 0.5', () async {
+    final bloc = await start(portion: 1);
+
+    final card = cardOf(await send(bloc, const AnswerChecked('wrong')));
+    expect(card.attemptsLeft, 2);
+    await send(bloc, const AnswerChecked('word0'));
+
+    expect(repository.events.single.result, ReviewResult.hinted);
+  });
+
+  test('fails a sense on the third wrong answer', () async {
+    final bloc = await start(portion: 1);
+
+    await send(bloc, const AnswerChecked('wrong'));
+    await send(bloc, const AnswerChecked('wrong'));
+    expect(repository.events, isEmpty);
+    final card = cardOf(await send(bloc, const AnswerChecked('wrong')));
+
+    expect(card.result, ReviewResult.missed);
+    expect(repository.events.single.result, ReviewResult.missed);
+    final again = cardOf(await send(bloc, const NextCardRequested()));
+    expect(again.isSecondLook, isTrue);
+    expect(again.attemptsLeft, 3);
+  });
+
   test('shows a failed word once more without changing progress', () async {
     final bloc = await start(portion: 1);
 
