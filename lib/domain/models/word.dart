@@ -43,15 +43,23 @@ class Word {
         ...sense.translations,
   ];
 
+  Iterable<WordSense> get _markedSenses => [
+    for (final group in groups)
+      for (final sense in group.senses ?? const <WordSense>[])
+        if (sense.isLearning) sense,
+  ];
+
   int? get score {
-    final marked = [
-      for (final group in groups)
-        for (final sense in group.senses ?? const <WordSense>[])
-          if (sense.isLearning) sense.progress?.score ?? 0,
+    final scores = [
+      for (final sense in _markedSenses) sense.progress?.score ?? 0,
     ];
-    if (marked.isEmpty) return null;
-    return marked.reduce((total, score) => total + score) ~/ marked.length;
+    if (scores.isEmpty) return null;
+    return scores.reduce((total, score) => total + score) ~/ scores.length;
   }
+
+  bool get isLearned =>
+      _markedSenses.isNotEmpty &&
+      _markedSenses.every((sense) => sense.progress?.isLearned ?? false);
 
   WordGroup? groupById(String id) =>
       groups.where((group) => group.id == id).firstOrNull;

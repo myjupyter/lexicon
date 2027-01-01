@@ -80,7 +80,8 @@ All are in `lib/ui/core`.
 | `EmptyState`                          | an empty list or failed screen; `fitsContent` inside a window |
 | `FlatCard`                            | a card; pass `color` on a window background or for a chosen card, `isOutlined` for a marked one |
 | `LearnButton`                         | marks a meaning to learn                        |
-| `ScoreRing`                           | score from 0 to 10 of a word or a meaning       |
+| `ScoreRing`                           | score from 0 to 10, filled towards the goal, a check mark when learned |
+| `LearningRing`                        | `ScoreRing` of a word or a meaning with the goal of its language |
 | `SearchField`                         | a search input                                  |
 | `SectionTitle`                        | heading of a settings group                     |
 | `PageColumn`                          | page content with a limited width               |

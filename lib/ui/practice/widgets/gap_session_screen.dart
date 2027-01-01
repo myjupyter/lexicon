@@ -240,10 +240,11 @@ class _CardViewState extends State<_CardView> {
     controller: _input,
     focusNode: _focus,
     onSubmitted: _check,
-    errorText: widget.card.isWrongForm
+    attemptsLeft: widget.card.attemptsLeft,
+    problem: widget.card.isWrongForm
         ? 'Right word, change its form'
         : widget.card.isWrong
-        ? 'Not quite, try again'
+        ? 'Not quite'
         : null,
   );
 

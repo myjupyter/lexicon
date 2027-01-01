@@ -16,6 +16,7 @@ import 'package:lexicon/ui/core/confirmation_dialog.dart';
 import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/ui/core/page_column.dart';
 import 'package:lexicon/ui/core/run_state_text.dart';
+import 'package:lexicon/ui/core/learning_ring.dart';
 import 'package:lexicon/ui/core/score_ring.dart';
 import 'package:lexicon/ui/core/theme.dart';
 import 'package:lexicon/ui/settings/widgets/ai_model_screen.dart';
@@ -387,7 +388,12 @@ class _WordCard extends StatelessWidget {
                   ),
                 ),
                 if (word.score case final score?)
-                  ScoreRing(score, size: ScoreRingSize.large),
+                  LearningRing(
+                    score,
+                    language: word.studiedLanguage,
+                    isLearned: word.isLearned,
+                    size: ScoreRingSize.large,
+                  ),
               ],
             ),
             if (word.wasEnteredDifferently)

@@ -14,11 +14,19 @@ enum ScoreRingSize {
 }
 
 class ScoreRing extends StatelessWidget {
-  const ScoreRing(this.score, {super.key, this.size = ScoreRingSize.small});
+  const ScoreRing(
+    this.score, {
+    super.key,
+    required this.goal,
+    this.isLearned = false,
+    this.size = ScoreRingSize.small,
+  });
 
   static const _maxScore = 10;
 
   final int score;
+  final int goal;
+  final bool isLearned;
   final ScoreRingSize size;
 
   @override
@@ -26,18 +34,18 @@ class ScoreRing extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final color = switch (score) {
+      _ when isLearned => colors.scoreFull,
       <= 3 => colors.scoreLow,
       <= 7 => colors.scoreMiddle,
-      < _maxScore => colors.scoreHigh,
-      _ => colors.scoreFull,
+      _ => colors.scoreHigh,
     };
     final isLarge = size == ScoreRingSize.large;
     return Semantics(
-      label: 'Score $score of $_maxScore',
+      label: 'Score $score of $_maxScore${isLearned ? ', learned' : ''}',
       excludeSemantics: true,
       child: SizedBox.square(
         dimension: size.diameter,
-        child: score == _maxScore
+        child: isLearned
             ? DecoratedBox(
                 decoration: BoxDecoration(color: color, shape: BoxShape.circle),
                 child: Icon(
@@ -48,7 +56,7 @@ class ScoreRing extends StatelessWidget {
               )
             : CustomPaint(
                 painter: ScoreRingPainter(
-                  fraction: score / _maxScore,
+                  fraction: min(score / goal, 1),
                   color: color,
                   track: colors.outline,
                 ),

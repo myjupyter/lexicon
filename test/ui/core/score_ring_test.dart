@@ -6,12 +6,16 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   Future<void> show(
     WidgetTester tester,
-    int score, [
+    int score, {
     Brightness brightness = Brightness.light,
-  ]) => tester.pumpWidget(
+    int goal = 8,
+    bool isLearned = false,
+  }) => tester.pumpWidget(
     MaterialApp(
       theme: appTheme(brightness),
-      home: Center(child: ScoreRing(score)),
+      home: Center(
+        child: ScoreRing(score, goal: goal, isLearned: isLearned),
+      ),
     ),
   );
 
@@ -41,21 +45,29 @@ void main() {
       tester,
     ) async {
       for (final MapEntry(key: score, value: color) in bands.entries) {
-        await show(tester, score, brightness);
+        await show(tester, score, brightness: brightness);
         await tester.pumpAndSettle();
 
         expect(find.text('$score'), findsOneWidget);
         expect(painter(tester).color, color);
-        expect(painter(tester).fraction, score / 10);
+        expect(painter(tester).fraction, score < 8 ? score / 8 : 1);
       }
     });
   }
 
-  testWidgets('shows a check mark for the full score', (tester) async {
-    await show(tester, 10);
+  testWidgets('shows a check mark when learned', (tester) async {
+    await show(tester, 6, goal: 6, isLearned: true);
 
     expect(find.byIcon(Icons.check), findsOneWidget);
-    expect(find.text('10'), findsNothing);
-    expect(find.bySemanticsLabel('Score 10 of 10'), findsOneWidget);
+    expect(find.text('6'), findsNothing);
+    expect(find.bySemanticsLabel('Score 6 of 10, learned'), findsOneWidget);
+  });
+
+  testWidgets('keeps the number at the goal until learned', (tester) async {
+    await show(tester, 8);
+
+    expect(find.byIcon(Icons.check), findsNothing);
+    expect(find.text('8'), findsOneWidget);
+    expect(painter(tester).fraction, 1);
   });
 }

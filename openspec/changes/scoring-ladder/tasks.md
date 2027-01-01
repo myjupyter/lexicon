@@ -27,8 +27,8 @@
 
 ## 5. Screens
 
-- [ ] 5.1 Following `docs/design_guide.md`, add the learning goal sheet with the extra repetitions and the returning senses confirmation
-- [ ] 5.2 Offer only chosen exercises on the practice screen
-- [ ] 5.3 Fill rings towards the goal and show the check mark when learned
-- [ ] 5.4 Show the attempts left on both cards and the answer after the third failure
-- [ ] 5.5 Update the screen tests, run `flutter analyze` and `flutter test`, commit
+- [x] 5.1 Following `docs/design_guide.md`, add the learning goal sheet with the extra repetitions and the returning senses confirmation
+- [x] 5.2 Offer only chosen exercises on the practice screen
+- [x] 5.3 Fill rings towards the goal and show the check mark when learned
+- [x] 5.4 Show the attempts left on both cards and the answer after the third failure
+- [x] 5.5 Update the screen tests, run `flutter analyze` and `flutter test`, commit

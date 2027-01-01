@@ -19,6 +19,7 @@ import 'package:lexicon/domain/use_cases/practice/gaps/gap_preparation.dart';
 import 'package:lexicon/domain/use_cases/practice/review/reviews.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/app/view_models/app_bloc.dart';
+import 'package:lexicon/ui/app/view_models/learning_goals_bloc.dart';
 import 'package:lexicon/ui/app/view_models/theme_bloc.dart';
 import 'package:lexicon/ui/auth/view_models/account_bloc.dart';
 import 'package:lexicon/ui/core/theme.dart';
@@ -123,6 +124,11 @@ class _LexiconAppState extends State<LexiconApp> {
             create: (_) =>
                 ThemeBloc(widget.settingsRepository)
                   ..add(const ThemeRequested()),
+          ),
+          BlocProvider(
+            create: (_) =>
+                LearningGoalsBloc(widget.practice)
+                  ..add(const LearningGoalsRequested()),
           ),
           BlocProvider(
             create: (_) =>

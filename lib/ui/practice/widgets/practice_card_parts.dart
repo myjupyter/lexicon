@@ -60,16 +60,21 @@ class AnswerField extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     required this.onSubmitted,
-    this.errorText,
+    required this.attemptsLeft,
+    this.problem,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final VoidCallback onSubmitted;
-  final String? errorText;
+  final int attemptsLeft;
+  final String? problem;
 
   @override
   Widget build(BuildContext context) {
+    final attempts = attemptsLeft == 1
+        ? '1 attempt left'
+        : '$attemptsLeft attempts left';
     return TextField(
       controller: controller,
       focusNode: focusNode,
@@ -78,7 +83,14 @@ class AnswerField extends StatelessWidget {
       enableSuggestions: false,
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => onSubmitted(),
-      decoration: InputDecoration(labelText: 'Word', errorText: errorText),
+      decoration: InputDecoration(
+        labelText: 'Word',
+        helperText: attempts,
+        errorText: switch (problem) {
+          final problem? => '$problem · $attempts',
+          null => null,
+        },
+      ),
     );
   }
 }

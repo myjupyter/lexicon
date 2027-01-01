@@ -19,12 +19,9 @@ import 'package:lexicon/ui/practice/widgets/card_session_screen.dart';
 import 'package:lexicon/ui/practice/widgets/check_learned_sheet.dart';
 import 'package:lexicon/ui/practice/widgets/exercise_settings_sheet.dart';
 import 'package:lexicon/ui/practice/widgets/gap_session_screen.dart';
+import 'package:lexicon/ui/practice/widgets/learning_goal_sheet.dart';
+import 'package:lexicon/ui/practice/widgets/practice_choices.dart';
 import 'package:lexicon/ui/practice/widgets/reminder_sheet.dart';
-
-String exerciseName(ExerciseType exercise) => switch (exercise) {
-  ExerciseType.cards => 'Cards',
-  ExerciseType.gaps => 'Fill the gaps',
-};
 
 class PracticeScreen extends StatelessWidget {
   const PracticeScreen({super.key});
@@ -64,6 +61,7 @@ class PracticeScreen extends StatelessWidget {
       appBar: PageAppBar(
         title: 'Practice',
         actions: [
+          LearningGoalButton(language: context.read<PracticeBloc>().language),
           const CheckLearnedButton(),
           if (context.read<Reminders>().isSupported) const ReminderButton(),
           const SizedBox(width: 8),

@@ -51,11 +51,21 @@ class Practice {
   final DateTime Function() _now;
 
   Stream<List<ExerciseStatus>> watchStatuses(Language language) =>
-      _repository.watchChanges().asyncMap(
-        (_) async => [
+      _repository.watchChanges().asyncMap((_) async {
+        final goal = await _repository.goal(language);
+        return [
           for (final exercise in ExerciseType.values)
-            await status(exercise, language),
-        ],
+            if (goal.exercises.contains(exercise))
+              await status(exercise, language),
+        ];
+      });
+
+  Stream<Map<Language, LearningGoal>> watchGoals() =>
+      _repository.watchChanges().asyncMap(
+        (_) async => {
+          for (final language in Language.studiable)
+            language: await _repository.goal(language),
+        },
       );
 
   Future<ExerciseStatus> status(

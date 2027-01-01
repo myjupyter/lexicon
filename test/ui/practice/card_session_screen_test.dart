@@ -60,13 +60,27 @@ void main() {
     expect(find.text('word0'), findsNothing);
 
     await type(tester, 'wrd0');
-    expect(find.text('Not quite, try again'), findsOneWidget);
+    expect(find.text('Not quite · 2 attempts left'), findsOneWidget);
     expect(find.text('wrd0'), findsOneWidget);
     await type(tester, 'word0');
 
     expect(find.text('Correct'), findsOneWidget);
     expect(find.text('/wɜːd/'), findsOneWidget);
     expect(result(), ReviewResult.hinted);
+  });
+
+  testWidgets('shows the answer after the third wrong word', (tester) async {
+    await startSession(tester);
+    expect(find.text('3 attempts left'), findsOneWidget);
+
+    await type(tester, 'wrong');
+    await type(tester, 'wrong');
+    expect(find.text('Not quite · 1 attempt left'), findsOneWidget);
+    await type(tester, 'wrong');
+
+    expect(find.text('The answer is'), findsOneWidget);
+    expect(find.text('word0'), findsOneWidget);
+    expect(result(), ReviewResult.missed);
   });
 
   testWidgets('fills in a hinted letter', (tester) async {

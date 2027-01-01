@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/language.dart';
+import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,6 +68,70 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.savedCheckLearnedDays, 60);
+  });
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('offers only the chosen exercises', (tester) async {
+    await openPractice(tester);
+
+    await tap(tester, find.byTooltip('Learning goal'));
+    await tap(tester, find.widgetWithText(CheckboxListTile, 'Fill the gaps'));
+
+    expect(repository.savedGoals[Language.en]!.exercises, {ExerciseType.cards});
+    final last = tester.widget<CheckboxListTile>(
+      find.widgetWithText(CheckboxListTile, 'Cards'),
+    );
+    expect(last.onChanged, isNull);
+
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Fill the gaps'), findsNothing);
+    expect(find.text('0 of 10'), findsOneWidget);
+  });
+
+  testWidgets('sets the extra repetitions', (tester) async {
+    await openPractice(tester);
+
+    await tap(tester, find.byTooltip('Learning goal'));
+    expect(find.textContaining('days apart'), findsOneWidget);
+    await tap(tester, find.widgetWithText(ChoiceChip, '2'));
+
+    expect(repository.savedGoals[Language.en]!.extraRepetitions, 2);
+  });
+
+  testWidgets('asks before senses return to learning', (tester) async {
+    await openPractice(tester);
+    repository.savedGoals[Language.en] = const LearningGoal(
+      exercises: {ExerciseType.cards},
+    );
+    repository.progress['word-0-sense'] = SenseProgress(
+      senseId: 'word-0-sense',
+      score: 6,
+      fullStreak: 2,
+      dueDay: 0,
+      learnedAt: DateTime(2026),
+    );
+    final gaps = find.widgetWithText(CheckboxListTile, 'Fill the gaps');
+
+    await tap(tester, find.byTooltip('Learning goal'));
+    await tap(tester, gaps);
+    expect(
+      find.text('1 learned meaning will return to learning.'),
+      findsOneWidget,
+    );
+    await tap(tester, find.text('Cancel'));
+    expect(tester.widget<CheckboxListTile>(gaps).value, isFalse);
+    expect(repository.progress['word-0-sense']!.isLearned, isTrue);
+
+    await tap(tester, gaps);
+    await tap(tester, find.text('Change'));
+
+    expect(tester.widget<CheckboxListTile>(gaps).value, isTrue);
+    expect(repository.progress['word-0-sense']!.isLearned, isFalse);
   });
 
   testWidgets('shows today of the active language', (tester) async {

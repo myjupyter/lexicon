@@ -7,7 +7,7 @@ import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/utils/search_key.dart';
 import 'package:lexicon/ui/core/flat_card.dart';
 import 'package:lexicon/ui/core/run_state_text.dart';
-import 'package:lexicon/ui/core/score_ring.dart';
+import 'package:lexicon/ui/core/learning_ring.dart';
 import 'package:lexicon/ui/core/theme.dart';
 
 class WordTile extends StatelessWidget {
@@ -101,7 +101,12 @@ class WordTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (word.score case final score?) ScoreRing(score),
+              if (word.score case final score?)
+                LearningRing(
+                  score,
+                  language: word.studiedLanguage,
+                  isLearned: word.isLearned,
+                ),
             ],
           ),
         ),
