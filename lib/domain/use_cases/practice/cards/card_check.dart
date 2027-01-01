@@ -18,6 +18,7 @@ class CardInput {
     required this.senseId,
     this.text = '',
     this.isHinted = false,
+    this.attempt = 1,
   });
 
   factory CardInput.decode(String argument) {
@@ -28,6 +29,7 @@ class CardInput {
       senseId: json['senseId'] as String,
       text: json['text'] as String,
       isHinted: json['hinted'] as bool,
+      attempt: json['attempt'] as int,
     );
   }
 
@@ -36,6 +38,7 @@ class CardInput {
   final String senseId;
   final String text;
   final bool isHinted;
+  final int attempt;
 
   String encode() => jsonEncode({
     'action': action.name,
@@ -43,6 +46,7 @@ class CardInput {
     'senseId': senseId,
     'text': text,
     'hinted': isHinted,
+    'attempt': attempt,
   });
 }
 
@@ -87,10 +91,13 @@ class CardCheckHandler implements StepHandler {
           answer: word.headword,
           language: word.studiedLanguage,
         )) {
-          AnswerCheck.wrong => null,
+          AnswerCheck.wrong =>
+            input.attempt < typedAttempts ? null : ReviewResult.missed,
           AnswerCheck.accentOnly => ReviewResult.accent,
           AnswerCheck.correct =>
-            input.isHinted ? ReviewResult.hinted : ReviewResult.typed,
+            input.isHinted || input.attempt > 1
+                ? ReviewResult.hinted
+                : ReviewResult.typed,
         };
     }
   }

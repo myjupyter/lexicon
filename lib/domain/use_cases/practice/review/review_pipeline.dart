@@ -10,6 +10,7 @@ import 'package:lexicon/domain/use_cases/practice/practice.dart';
 
 const answerStep = 'answer';
 const checkStep = 'check';
+const changeFormStep = 'change_form';
 const scoreStep = 'score';
 
 String reviewType(ExerciseType exercise) => 'review_${exercise.name}';
@@ -28,6 +29,7 @@ PipelineDefinition reviewPipeline({
   firstSteps: const [NewStep(answerStep)],
   handlers: {
     answerStep: const AnswerHandler(),
+    changeFormStep: const AnswerHandler(),
     checkStep: check,
     scoreStep: ScoreHandler(exercise: exercise, practice: practice),
   },

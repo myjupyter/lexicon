@@ -84,6 +84,7 @@ final class CardSessionCard extends CardSessionState {
     this.options,
     this.isWrong = false,
     this.isFailed = false,
+    this.attemptsLeft = typedAttempts,
     this.result,
   });
 
@@ -97,6 +98,7 @@ final class CardSessionCard extends CardSessionState {
   final List<String>? options;
   final bool isWrong;
   final bool isFailed;
+  final int attemptsLeft;
   final ReviewResult? result;
 
   CardSessionCard copyWith({
@@ -105,6 +107,7 @@ final class CardSessionCard extends CardSessionState {
     List<String>? options,
     bool? isWrong,
     bool? isFailed,
+    int? attemptsLeft,
     ReviewResult? result,
   }) => CardSessionCard(
     question: question,
@@ -117,6 +120,7 @@ final class CardSessionCard extends CardSessionState {
     options: options ?? this.options,
     isWrong: isWrong ?? this.isWrong,
     isFailed: isFailed ?? this.isFailed,
+    attemptsLeft: attemptsLeft ?? this.attemptsLeft,
     result: result ?? this.result,
   );
 
@@ -132,6 +136,7 @@ final class CardSessionCard extends CardSessionState {
     options?.join('\n'),
     isWrong,
     isFailed,
+    attemptsLeft,
     result,
   );
 }
@@ -277,6 +282,7 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
         senseId: card.question.senseId,
         text: text,
         isHinted: card.hint.isNotEmpty,
+        attempt: typedAttempts - card.attemptsLeft + 1,
       ).encode(),
     );
     final latest = _unanswered!;
@@ -285,7 +291,13 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
         _session.record(_turn, result);
         emit(latest.copyWith(result: result, isWrong: false, isFailed: false));
       case ReviewRejected():
-        emit(latest.copyWith(isWrong: true, isFailed: false));
+        emit(
+          latest.copyWith(
+            isWrong: true,
+            isFailed: false,
+            attemptsLeft: latest.attemptsLeft - 1,
+          ),
+        );
       case ReviewLost():
         if (await _words.findWord(card.question.wordId) == null) {
           await _advance(emit);

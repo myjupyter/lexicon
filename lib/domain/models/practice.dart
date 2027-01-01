@@ -13,6 +13,7 @@ enum ExerciseType {
 }
 
 const maxExtraRepetitions = 3;
+const typedAttempts = 3;
 
 enum PracticeMode { portion, extra, repeat, secondLook }
 
@@ -23,7 +24,8 @@ enum ReviewResult {
   chosen(1, ceiling: 3),
   wrongChoice(0),
   revealed(0),
-  forgotten(0);
+  forgotten(0),
+  missed(0);
 
   const ReviewResult(this.points, {this.ceiling});
 

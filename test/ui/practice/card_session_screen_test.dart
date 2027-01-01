@@ -66,7 +66,7 @@ void main() {
 
     expect(find.text('Correct'), findsOneWidget);
     expect(find.text('/wɜːd/'), findsOneWidget);
-    expect(result(), ReviewResult.typed);
+    expect(result(), ReviewResult.hinted);
   });
 
   testWidgets('fills in a hinted letter', (tester) async {

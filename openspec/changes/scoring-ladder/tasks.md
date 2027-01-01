@@ -20,10 +20,10 @@
 
 ## 4. Attempts
 
-- [ ] 4.1 Add `ReviewResult.missed` and the attempt number to `CardInput` and `GapInput`
-- [ ] 4.2 Decide attempts in both check handlers and move the wrong form check into the gap check
-- [ ] 4.3 Count attempts in both session blocs and test them
-- [ ] 4.4 Run `flutter analyze` and `flutter test`, commit
+- [x] 4.1 Add `ReviewResult.missed` and the attempt number to `CardInput` and `GapInput`
+- [x] 4.2 Decide attempts in both check handlers and move the wrong form check into the gap check
+- [x] 4.3 Count attempts in both session blocs and test them
+- [x] 4.4 Run `flutter analyze` and `flutter test`, commit
 
 ## 5. Screens
 

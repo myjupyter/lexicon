@@ -20,7 +20,9 @@ final class ReviewScored extends ReviewOutcome {
 }
 
 final class ReviewRejected extends ReviewOutcome {
-  const ReviewRejected();
+  const ReviewRejected({this.isWrongForm = false});
+
+  final bool isWrongForm;
 }
 
 final class ReviewLost extends ReviewOutcome {
@@ -50,7 +52,8 @@ class Reviews {
     final run = await _store.findRun(runId);
     switch (run?.status) {
       case PipelineStatus.needsInput:
-        return const ReviewRejected();
+        final waiting = (await _store.stepsOf(runId)).last;
+        return ReviewRejected(isWrongForm: waiting.kind == changeFormStep);
       case PipelineStatus.done:
         final score = (await _store.stepsOf(runId)).last;
         return ReviewScored(readScore(score.argument!).result);

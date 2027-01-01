@@ -282,6 +282,30 @@ void main() {
     expect(cardOf(bloc.state).isWrongForm, isFalse);
   });
 
+  test('spends no attempt on a wrong form', () async {
+    final bloc = await ranCard();
+
+    await send(bloc, const GapAnswerChecked('run'));
+    expect(cardOf(bloc.state).attemptsLeft, 3);
+    await send(bloc, const GapAnswerChecked('ran'));
+
+    expect(repository.events.single.result, ReviewResult.typed);
+  });
+
+  test('fails a sense on the third wrong answer', () async {
+    final bloc = await ranCard();
+
+    await send(bloc, const GapAnswerChecked('walked'));
+    await send(bloc, const GapAnswerChecked('run'));
+    await send(bloc, const GapAnswerChecked('walked'));
+    expect(cardOf(bloc.state).attemptsLeft, 1);
+    expect(repository.events, isEmpty);
+    final card = cardOf(await send(bloc, const GapAnswerChecked('walked')));
+
+    expect(card.result, ReviewResult.missed);
+    expect(repository.events.single.result, ReviewResult.missed);
+  });
+
   test('accepts a French word without its accent', () async {
     respondWith('Une ___.', 'école');
     final bloc = await started(saved: [frenchWord()], language: Language.fr);

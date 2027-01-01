@@ -5,6 +5,7 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/models/retry_policy.dart';
+import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
 import 'package:lexicon/domain/use_cases/practice/answer_check.dart';
 import 'package:lexicon/domain/use_cases/practice/review/review_pipeline.dart';
@@ -19,6 +20,7 @@ class GapInput {
     required this.answer,
     this.text = '',
     this.isTranslated = false,
+    this.attempt = 1,
   });
 
   factory GapInput.decode(String argument) {
@@ -30,6 +32,7 @@ class GapInput {
       answer: json['answer'] as String,
       text: json['text'] as String,
       isTranslated: json['translated'] as bool,
+      attempt: json['attempt'] as int,
     );
   }
 
@@ -39,6 +42,7 @@ class GapInput {
   final String answer;
   final String text;
   final bool isTranslated;
+  final int attempt;
 
   String encode() => jsonEncode({
     'action': action.name,
@@ -47,6 +51,7 @@ class GapInput {
     'answer': answer,
     'text': text,
     'translated': isTranslated,
+    'attempt': attempt,
   });
 }
 
@@ -63,6 +68,9 @@ class GapCheckHandler implements StepHandler {
     final word = await _words.findWord(run.subject.id);
     if (word == null) return const StepDiscarded();
     final input = GapInput.decode(step.argument!);
+    if (_isWrongForm(input, word)) {
+      return const StepSucceeded(newSteps: [NewStep(changeFormStep)]);
+    }
     final result = _resultOf(input, word.studiedLanguage);
     return StepSucceeded(
       newSteps: [
@@ -75,6 +83,31 @@ class GapCheckHandler implements StepHandler {
           ),
       ],
     );
+  }
+
+  bool _isWrongForm(GapInput input, Word word) {
+    bool matches(String form) =>
+        checkAnswer(input.text, answer: form, language: word.studiedLanguage) ==
+        AnswerCheck.correct;
+
+    if (input.action != GapAction.typed) return false;
+    final isAccepted =
+        checkAnswer(
+          input.text,
+          answer: input.answer,
+          language: word.studiedLanguage,
+        ) !=
+        AnswerCheck.wrong;
+    return !isAccepted &&
+        [
+          word.headword,
+          for (final group in word.groups) ...[
+            ...?group.details?.forms.values.map((form) => form.text),
+            ...?group.conjugation?.values.expand(
+              (cells) => cells.map((cell) => cell.text),
+            ),
+          ],
+        ].any((form) => form.isNotEmpty && matches(form));
   }
 
   ReviewResult? _resultOf(GapInput input, Language language) {
@@ -91,10 +124,13 @@ class GapCheckHandler implements StepHandler {
           answer: input.answer,
           language: language,
         )) {
-          AnswerCheck.wrong => null,
+          AnswerCheck.wrong =>
+            input.attempt < typedAttempts ? null : ReviewResult.missed,
           AnswerCheck.accentOnly => ReviewResult.accent,
           AnswerCheck.correct =>
-            input.isTranslated ? ReviewResult.hinted : ReviewResult.typed,
+            input.isTranslated || input.attempt > 1
+                ? ReviewResult.hinted
+                : ReviewResult.typed,
         };
     }
   }

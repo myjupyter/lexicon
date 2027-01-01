@@ -141,7 +141,9 @@ class ResultTitle extends StatelessWidget {
         ReviewResult.chosen => 'Correct',
         ReviewResult.accent => 'Correct, but check the accents',
         ReviewResult.wrongChoice => 'Wrong choice',
-        ReviewResult.revealed || ReviewResult.forgotten => 'The answer is',
+        ReviewResult.revealed ||
+        ReviewResult.forgotten ||
+        ReviewResult.missed => 'The answer is',
       },
       textAlign: TextAlign.center,
       style: theme.textTheme.titleMedium?.copyWith(
