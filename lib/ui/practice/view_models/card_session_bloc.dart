@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:lexicon/data/repositories/context_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/practice.dart';
@@ -163,7 +162,6 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
     required this._practice,
     required this._reviews,
     required this._words,
-    required this._contexts,
     required this.language,
     required this._kind,
     Random? random,
@@ -185,7 +183,6 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
   final Practice _practice;
   final Reviews _reviews;
   final WordRepository _words;
-  final ContextRepository _contexts;
   final Language language;
   final SessionKind _kind;
   final Random _random;
@@ -277,6 +274,7 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
       CardInput(
         action,
         mode: _session.modeOf(_turn),
+        senseId: card.question.senseId,
         text: text,
         isHinted: card.hint.isNotEmpty,
       ).encode(),
@@ -306,12 +304,10 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
   Future<void> _advance(Emitter<CardSessionState> emit) async {
     for (var turn = _session.next(); turn != null; turn = _session.next()) {
       final word = await _words.findWord(turn.wordId);
-      final question = word == null
-          ? null
-          : cardQuestion(word, [
-              for (final met in await _contexts.findByWord(word.id)) met.link,
-            ]);
-      if (question == null) continue;
+      if (word == null) continue;
+      final used = await _practice.senseOf(word, _kind);
+      if (used == null) continue;
+      final question = cardQuestion(word, used);
       _turn = turn;
       _headwords[turn.wordId] = question.answer;
       _runId = await _reviews.open(turn.wordId, _exercise);

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/utils/stable_id.dart';
@@ -15,6 +16,7 @@ import 'package:lexicon/domain/models/json_schema.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/models/text_tokens.dart';
@@ -90,8 +92,10 @@ void main() {
   late WordQueue queue;
   late List<String> duplicates;
 
+  late AppDatabase database;
+
   void build({String? apiKey = 'secret-1234'}) {
-    final database = AppDatabase(NativeDatabase.memory());
+    database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     model = ScriptedModel();
     words = WordRepository(database);
@@ -192,7 +196,7 @@ void main() {
   group('refill', () {
     Map<String, dynamic> meaning(String text) {
       final response = groupResponse();
-      (response['senses'] as List).first['meaning'] = text;
+      ((response['senses'] as List).first as Map)['meaning'] = text;
       return response;
     }
 
@@ -277,6 +281,102 @@ void main() {
       expect((await runOf(wordId))!.status, isNot(PipelineStatus.done));
       expect(after.groups.first.senses, before.groups.first.senses);
       expect(after.groups.first.details, before.groups.first.details);
+    });
+
+    Future<void> mark(String senseId) =>
+        (database.update(database.senses)
+              ..where((senses) => senses.id.equals(senseId)))
+            .write(const SensesCompanion(isLearning: Value(true)));
+
+    Future<List<SenseRow>> markedRows() => (database.select(
+      database.senses,
+    )..where((senses) => senses.isLearning)).get();
+
+    test('names the model of the latest fill', () async {
+      final wordId = await addFilled();
+      expect((await wordOf(wordId)).filledBy, isNotNull);
+      await settings.setModelId('better-model');
+
+      await refill(wordId);
+
+      expect((await wordOf(wordId)).filledBy, 'better-model');
+    });
+
+    test('names no model for a word that was not filled', () async {
+      model.respond = (_) => throw const Network();
+
+      final added = await queue.add('run');
+      await queue.wake();
+
+      expect((await wordOf(added.wordId)).filledBy, isNull);
+    });
+
+    test('keeps the mark of a reworded sense', () async {
+      final wordId = await addFilled();
+      final before = (await wordOf(wordId)).groups.single.senses!.single;
+      await mark(before.id);
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('new meaning')
+          : classifyResponse();
+
+      await refill(wordId);
+
+      final senses = (await wordOf(wordId)).groups.single.senses!;
+      expect(senses.single.meaning, 'new meaning');
+      expect(senses.single.id, before.id);
+      expect(await markedRows(), hasLength(1));
+    });
+
+    test('keeps a marked sense the new content does not repeat', () async {
+      final wordId = await addFilled();
+      final before = (await wordOf(wordId)).groups.single.senses!.single;
+      await mark(before.id);
+      model.respond = (message) {
+        if (!message.startsWith('Word:')) return classifyResponse();
+        final response = meaning('another meaning');
+        ((response['senses'] as List).first as Map)['translations'] = [
+          'управлять',
+        ];
+        return response;
+      };
+
+      await refill(wordId);
+
+      final senses = (await wordOf(wordId)).groups.single.senses!;
+      expect(senses.map((sense) => sense.meaning), [
+        'another meaning',
+        'old meaning',
+      ]);
+      expect(senses.last.id, before.id);
+      expect((await markedRows()).single.id, before.id);
+    });
+
+    test('keeps the part of speech of a practised sense', () async {
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('old meaning')
+          : classifyResponse(groups: [('verb', '/rʌn/'), ('noun', '/rʌn/')]);
+      final wordId = await addAndFinish('run');
+      final noun = (await wordOf(wordId)).groups.last;
+      await (database.update(database.senses)
+            ..where((senses) => senses.groupId.equals(noun.id)))
+          .write(const SensesCompanion(dueDay: Value(1)));
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('new meaning')
+          : classifyResponse();
+
+      await refill(wordId);
+
+      final groups = (await wordOf(wordId)).groups;
+      expect(groups.map((group) => group.partOfSpeech), [
+        PartOfSpeech.verb,
+        noun.partOfSpeech,
+      ]);
+      expect(groups.last.id, noun.id);
+      expect(
+        groups.last.senses!.map((sense) => (sense.id, sense.meaning)),
+        noun.senses!.map((sense) => (sense.id, sense.meaning)),
+      );
+      expect((await runOf(wordId))!.status, PipelineStatus.done);
     });
 
     test('keeps the old content when the request fails', () async {
@@ -559,6 +659,44 @@ void main() {
         .where((request) => request.startsWith('Match of'))
         .length;
 
+    Future<List<bool>> marksOf(String wordId) async => [
+      for (final group in (await wordOf(wordId)).groups)
+        for (final sense in group.senses!) sense.isLearning,
+    ];
+
+    test('marks the sense used in the text', () async {
+      model.match = (_) => '2.2';
+
+      final id = await saveAndFinish();
+
+      expect(await marksOf(id), [false, false, false, true]);
+    });
+
+    test('marks the first sense of a typed word', () async {
+      final id = await addAndFinish('run');
+
+      expect(await marksOf(id), [true, false, false, false]);
+    });
+
+    test('marks the first sense when none fits the text', () async {
+      model.match = (_) => 'none';
+
+      final id = await saveAndFinish();
+
+      expect(await marksOf(id), [true, false, false, false]);
+    });
+
+    test('leaves the marks when a later text is saved', () async {
+      final id = await addAndFinish('run');
+      model.match = (_) => '2.2';
+
+      await saveFrom(text, ['runs'], translation: 'Перевод.');
+      await queue.wake();
+
+      expect((await linkOf(id)).senseId, isNotNull);
+      expect(await marksOf(id), [true, false, false, false]);
+    });
+
     test('sends the text, the picked words and the senses', () async {
       final sent = <String>[];
       model.match = (message) {
@@ -576,7 +714,8 @@ void main() {
         ),
       );
       final link = await linkOf(id);
-      expect((link.groupIndex, link.senseIndex, link.matched), (1, 1, true));
+      final sense = (await wordOf(id)).groups[1].senses![1];
+      expect((link.senseId, link.matched), (sense.id, true));
       expect((await runOf(id))!.status, PipelineStatus.done);
     });
 
@@ -595,10 +734,7 @@ void main() {
       final id = await saveAndFinish();
 
       final link = await linkOf(id);
-      expect(
-        (link.groupIndex, link.senseIndex, link.matched),
-        (null, null, true),
-      );
+      expect((link.senseId, link.matched), (null, true));
     });
 
     test('fails on a sense that was not offered', () async {
@@ -1152,6 +1288,33 @@ void main() {
       details('lie', 'verb'),
     ]);
     expect((await runOf(id))!.status, PipelineStatus.done);
+  });
+
+  test('chooses variants while another request is running', () async {
+    model.respond = answering(lie);
+    final id = await addAndFinish('lie');
+    final gate = Completer<Map<String, dynamic>>();
+    model.respond = (_) => gate.future;
+    final other = await queue.add('run');
+    await pumpEventQueue();
+    model.requests.clear();
+
+    await queue.choose(id, (await wordOf(id)).variants);
+    model.respond = (_) => groupResponse();
+    gate.complete(classifyResponse());
+    await queue.wake();
+
+    for (final wordId in [id, other.wordId]) {
+      final word = await wordOf(wordId);
+      expect(word.groups.map((group) => group.senses), everyElement(isNotNull));
+      expect((await runOf(wordId))!.status, PipelineStatus.done);
+    }
+    final chosen = await wordOf(id);
+    final asked = [
+      for (final step in await pipeline.stepsOf((await runOf(id))!.id))
+        if (step.kind == groupStep) step.argument,
+    ];
+    expect(asked, [for (final group in chosen.groups) group.id]);
   });
 
   test('adds a variant only once', () async {

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_level.dart';
-import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/use_cases/practice/gaps/gap_prompt.dart';
 import 'package:lexicon/domain/use_cases/practice/sense_selection.dart';
 
@@ -24,18 +23,8 @@ void main() {
 
   test('sends the marked sense', () {
     final word = twoSenseRun().word;
-    const link = ContextLink(
-      id: 'link',
-      wordId: 'run-id',
-      contextId: 'context',
-      spans: [],
-      groupIndex: 0,
-      senseIndex: 1,
-    );
-
-    final message = const GapPrompt(studied: Language.en).userMessage([
-      (word: word, used: usedSense(word, [link])!),
-    ]);
+    final message = const GapPrompt(studied: Language.en)
+        .userMessage([(word: word, used: senseById(word, manageSense.id)!)]);
 
     expect(jsonDecode(message), [
       {
@@ -52,7 +41,7 @@ void main() {
     final word = englishReceive().word;
 
     final message = const GapPrompt(studied: Language.en)
-        .userMessage([(word: word, used: usedSense(word, const [])!)]);
+        .userMessage([(word: word, used: sensesOf(word).first)]);
 
     expect(message, isNot(contains('translateInto')));
   });

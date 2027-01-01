@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:lexicon/data/repositories/context_repository.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/domain/models/gap_task.dart';
@@ -36,7 +35,6 @@ class GapSessionScreen extends StatelessWidget {
         reviews: context.read<Reviews>(),
         gaps: context.read<GapPreparation>(),
         words: context.read<WordRepository>(),
-        contexts: context.read<ContextRepository>(),
         languages: context.read<LanguageRepository>(),
         language: language,
         kind: kind,

@@ -18,6 +18,7 @@ class WordGroupSection extends StatelessWidget {
     required this.isToggled,
     required this.onToggle,
     required this.isMet,
+    required this.onToggleLearning,
     required this.hasTranslations,
     required this.showsDetails,
     required this.onViewChanged,
@@ -32,6 +33,7 @@ class WordGroupSection extends StatelessWidget {
   final bool Function(int senseIndex) isToggled;
   final ValueChanged<int> onToggle;
   final bool Function(int senseIndex) isMet;
+  final ValueChanged<WordSense> onToggleLearning;
   final bool hasTranslations;
   final bool showsDetails;
   final ValueChanged<bool> onViewChanged;
@@ -114,12 +116,20 @@ class WordGroupSection extends StatelessWidget {
             stateText: detailsStateText,
           )
         else ...[
+          if (senses.isNotEmpty)
+            Text(
+              'Learning ${senses.where((sense) => sense.isLearning).length} '
+              'of ${senses.length} '
+              '${senses.length == 1 ? 'meaning' : 'meanings'}',
+              style: theme.counterStyle,
+            ),
           for (final (index, sense) in senses.indexed)
             SenseCard(
               sense: sense,
               isExpanded: (senses.length == 1) != isToggled(index),
               onToggle: () => onToggle(index),
               isMet: isMet(index),
+              onToggleLearning: () => onToggleLearning(sense),
             ),
           if (stateText case final stateText?)
             Text(

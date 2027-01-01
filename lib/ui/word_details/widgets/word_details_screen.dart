@@ -16,6 +16,7 @@ import 'package:lexicon/ui/core/confirmation_dialog.dart';
 import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/ui/core/page_column.dart';
 import 'package:lexicon/ui/core/run_state_text.dart';
+import 'package:lexicon/ui/core/score_ring.dart';
 import 'package:lexicon/ui/core/theme.dart';
 import 'package:lexicon/ui/settings/widgets/ai_model_screen.dart';
 import 'package:lexicon/ui/word_details/view_models/word_categories_bloc.dart';
@@ -368,7 +369,27 @@ class _WordCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            Text(word.headword, key: headwordKey, style: theme.headwordStyle),
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 4,
+                    children: [
+                      Text(
+                        word.headword,
+                        key: headwordKey,
+                        style: theme.headwordStyle,
+                      ),
+                      _CardSource(word.filledBy),
+                    ],
+                  ),
+                ),
+                if (word.score case final score?)
+                  ScoreRing(score, size: ScoreRingSize.large),
+              ],
+            ),
             if (word.wasEnteredDifferently)
               Text('Entered as “${word.enteredWord}”', style: secondaryText),
             const WordCategoriesRow(),
@@ -398,6 +419,9 @@ class _WordCard extends StatelessWidget {
                 hasTranslations: word.studiedLanguage != word.nativeLanguage,
                 groups: word.groups,
                 metSenses: texts.metSenses,
+                onToggleLearning: (sense) => context
+                    .read<WordDetailsBloc>()
+                    .add(WordSenseToggled(sense)),
                 stateTexts: [
                   for (var index = 0; index < word.groups.length; index++)
                     _stateTextFor(index),
@@ -422,6 +446,33 @@ class _WordCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CardSource extends StatelessWidget {
+  const _CardSource(this.model);
+
+  final String? model;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      spacing: 6,
+      children: [
+        Icon(
+          model == null ? Icons.edit_outlined : Icons.auto_awesome_outlined,
+          size: 16,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        Flexible(
+          child: Text(
+            model == null ? 'Added manually' : 'AI · $model',
+            style: theme.counterStyle,
+          ),
+        ),
+      ],
     );
   }
 }

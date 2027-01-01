@@ -15,6 +15,7 @@ class GapInput {
   const GapInput(
     this.action, {
     required this.mode,
+    required this.senseId,
     required this.answer,
     this.text = '',
     this.isTranslated = false,
@@ -25,6 +26,7 @@ class GapInput {
     return GapInput(
       GapAction.values.byName(json['action'] as String),
       mode: PracticeMode.values.byName(json['mode'] as String),
+      senseId: json['senseId'] as String,
       answer: json['answer'] as String,
       text: json['text'] as String,
       isTranslated: json['translated'] as bool,
@@ -33,6 +35,7 @@ class GapInput {
 
   final GapAction action;
   final PracticeMode mode;
+  final String senseId;
   final String answer;
   final String text;
   final bool isTranslated;
@@ -40,6 +43,7 @@ class GapInput {
   String encode() => jsonEncode({
     'action': action.name,
     'mode': mode.name,
+    'senseId': senseId,
     'answer': answer,
     'text': text,
     'translated': isTranslated,
@@ -65,7 +69,10 @@ class GapCheckHandler implements StepHandler {
         if (result == null)
           const NewStep(answerStep)
         else
-          NewStep(scoreStep, argument: scoreArgument(result, input.mode)),
+          NewStep(
+            scoreStep,
+            argument: scoreArgument(result, input.mode, senseId: input.senseId),
+          ),
       ],
     );
   }

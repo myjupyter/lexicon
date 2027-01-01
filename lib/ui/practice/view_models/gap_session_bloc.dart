@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:lexicon/data/repositories/context_repository.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/domain/models/gap_task.dart';
@@ -203,7 +202,6 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
     required this._reviews,
     required this._gaps,
     required this._words,
-    required this._contexts,
     required this._languages,
     required this.language,
     required this._kind,
@@ -228,7 +226,6 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
   final Reviews _reviews;
   final GapPreparation _gaps;
   final WordRepository _words;
-  final ContextRepository _contexts;
   final LanguageRepository _languages;
   final Language language;
   final SessionKind _kind;
@@ -267,11 +264,16 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
       language,
       _kind,
     );
-    final headwords = <String, String>{
-      for (final wordId in wordIds)
-        if (await _words.findWord(wordId) case final word?)
-          wordId: word.headword,
-    };
+    final headwords = <String, String>{};
+    final asked = <AskedWord>[];
+    for (final wordId in wordIds) {
+      final word = await _words.findWord(wordId);
+      if (word == null) continue;
+      final used = await _practice.senseOf(word, _kind);
+      if (used == null) continue;
+      headwords[wordId] = word.headword;
+      asked.add((wordId: wordId, senseId: used.sense.id));
+    }
     final level = (await _languages.selection()).levels[language];
     if (emit.isDone) return;
     if (headwords.isEmpty) {
@@ -282,7 +284,7 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
     emit(GapSessionPreparing([for (final id in listed) headwords[id]!]));
     final preparation = _preparation = _gaps.prepare(
       language,
-      headwords.keys.toList(),
+      asked,
       level: level,
     );
     final result = await preparation.result;
@@ -385,6 +387,7 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
       GapInput(
         action,
         mode: _session.modeOf(_turn),
+        senseId: card.task.senseId,
         answer: card.task.answer,
         text: text,
         isTranslated: card.clue != null,
@@ -446,9 +449,8 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
     for (var turn = _session.next(); turn != null; turn = _session.next()) {
       final word = await _words.findWord(turn.wordId);
       if (word == null) continue;
-      final used = usedSense(word, [
-        for (final met in await _contexts.findByWord(word.id)) met.link,
-      ]);
+      final task = _tasks[turn.wordId]!;
+      final used = senseById(word, task.senseId);
       if (used == null) continue;
       _turn = turn;
       _word = word;
@@ -456,7 +458,7 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
       _runId = await _reviews.open(turn.wordId, _exercise);
       emit(
         GapSessionCard(
-          task: _tasks[turn.wordId]!,
+          task: task,
           partOfSpeech: used.group.partOfSpeech,
           headword: word.headword,
           transcription: used.group.transcription,

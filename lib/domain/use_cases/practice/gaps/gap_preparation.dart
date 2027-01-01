@@ -45,7 +45,7 @@ class GapPreparation {
 
   Preparation prepare(
     Language language,
-    List<String> wordIds, {
+    List<AskedWord> asked, {
     LanguageLevel? level,
   }) {
     final run = PipelineRun(
@@ -56,7 +56,7 @@ class GapPreparation {
     );
     final inserted = _store.insertRun(
       run,
-      generateSteps(wordIds, level ?? defaultGapLevel),
+      generateSteps(asked, level ?? defaultGapLevel),
     );
     return _Preparation(
       result: inserted.then((_) => _complete(run.id)),

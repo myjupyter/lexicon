@@ -18,10 +18,8 @@ class WordTextsState {
 
   final List<WordContext> texts;
 
-  Set<(int, int)> get metSenses => {
-    for (final WordContext(:link) in texts)
-      if ((link.groupIndex, link.senseIndex) case (final group?, final sense?))
-        (group, sense),
+  Set<String> get metSenses => {
+    for (final WordContext(:link) in texts) ?link.senseId,
   };
 
   @override

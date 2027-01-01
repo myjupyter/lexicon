@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,6 +8,7 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/data/repositories/sense_rows.dart';
 import 'package:lexicon/data/services/local_storage/app_database.dart';
 
 class PracticeRepository {
@@ -29,7 +29,7 @@ class PracticeRepository {
           TableUpdateQuery.onAllTables([
             _database.words,
             _database.pipelineRuns,
-            _database.wordProgressEntries,
+            _database.senses,
             _database.reviewEvents,
             _database.practiceSchedules,
           ]),
@@ -94,25 +94,21 @@ class PracticeRepository {
     return chosen.firstOrNull;
   }
 
-  Future<List<PracticeCandidate>> candidates(
-    ExerciseType exercise,
-    Language language,
-  ) async {
+  Future<List<PracticeWord>> words(Language language) async {
     final words = _database.words;
     final runs = _database.pipelineRuns;
-    final progress = _database.wordProgressEntries;
+    final senses = _database.senses;
     final query =
         _database.select(words).join([
+            innerJoin(
+              senses,
+              senses.wordId.equalsExp(words.id) & senses.isLearning,
+            ),
             leftOuterJoin(
               runs,
               runs.subjectId.equalsExp(words.id) &
                   runs.subjectType.equals(wordSubjectType) &
                   runs.type.equals(enrichPipeline),
-            ),
-            leftOuterJoin(
-              progress,
-              progress.wordId.equalsExp(words.id) &
-                  progress.exerciseType.equals(exercise.name),
             ),
           ])
           ..where(
@@ -121,20 +117,34 @@ class PracticeRepository {
           ..orderBy([
             OrderingTerm.asc(words.createdAt),
             OrderingTerm.asc(words.rowId),
+            OrderingTerm.asc(senses.position),
           ]);
+    final found = <String, PracticeWord>{};
+    for (final row in await query.get()) {
+      if (!_isDone(row.readTableOrNull(runs))) continue;
+      final word = row.readTable(words);
+      final sense = row.readTable(senses);
+      found
+          .putIfAbsent(
+            word.id,
+            () => PracticeWord(
+              wordId: word.id,
+              createdAt: DateTime.fromMillisecondsSinceEpoch(word.createdAt),
+              marked: [],
+            ),
+          )
+          .marked
+          .add((id: sense.id, progress: toProgress(sense)));
+    }
+    return found.values.toList();
+  }
+
+  Future<List<MarkedSense>> markedSenses(String wordId) async {
+    final query = _database.select(_database.senses)
+      ..where((senses) => senses.wordId.equals(wordId) & senses.isLearning);
     return [
       for (final row in await query.get())
-        if (_hasFinishedCard(row.readTable(words), row.readTableOrNull(runs)))
-          PracticeCandidate(
-            wordId: row.readTable(words).id,
-            createdAt: DateTime.fromMillisecondsSinceEpoch(
-              row.readTable(words).createdAt,
-            ),
-            progress: switch (row.readTableOrNull(progress)) {
-              final saved? => _toProgress(saved),
-              null => null,
-            },
-          ),
+        (id: row.id, progress: toProgress(row)),
     ];
   }
 
@@ -145,10 +155,12 @@ class PracticeRepository {
     required DateTime to,
   }) async {
     final events = _database.reviewEvents;
+    final senses = _database.senses;
     final words = _database.words;
     final query =
         _database.select(events).join([
-          innerJoin(words, words.id.equalsExp(events.wordId)),
+          innerJoin(senses, senses.id.equalsExp(events.senseId)),
+          innerJoin(words, words.id.equalsExp(senses.wordId)),
         ])..where(
           words.studiedLang.equals(language.code) &
               events.exerciseType.equals(exercise.name) &
@@ -158,105 +170,104 @@ class PracticeRepository {
               ) &
               events.createdAt.isSmallerThanValue(to.millisecondsSinceEpoch),
         );
-    final rows = [for (final row in await query.get()) row.readTable(events)];
+    final rows = await query.get();
     return AnsweredCounts(
-      words: {for (final row in rows) row.wordId}.length,
+      words: {for (final row in rows) row.readTable(words).id}.length,
       checks: {
         for (final row in rows)
-          if (row.isCheck) row.wordId,
+          if (row.readTable(events).isCheck) row.readTable(words).id,
       }.length,
     );
   }
 
-  Future<WordProgress?> progressOf(String wordId, ExerciseType exercise) async {
-    final query = _database.select(_database.wordProgressEntries)
-      ..where(
-        (progress) =>
-            progress.wordId.equals(wordId) &
-            progress.exerciseType.equals(exercise.name),
-      );
-    final row = await query.getSingleOrNull();
-    return row == null ? null : _toProgress(row);
+  Future<SenseProgress?> progressOf(String senseId) async {
+    final row = await _sense(senseId);
+    return row == null ? null : toProgress(row);
   }
 
   Stream<bool> watchIsPractised(String wordId) {
-    final query = _database.select(_database.wordProgressEntries)
-      ..where((progress) => progress.wordId.equals(wordId));
+    final query = _database.select(_database.senses)
+      ..where(
+        (senses) => senses.wordId.equals(wordId) & senses.dueDay.isNotNull(),
+      );
     return query.watch().map((rows) => rows.isNotEmpty).distinct();
   }
 
   Future<List<ReviewEvent>> history(String wordId) async {
-    final query = _database.select(_database.reviewEvents)
-      ..where((events) => events.wordId.equals(wordId))
-      ..orderBy([
-        (events) => OrderingTerm.asc(events.createdAt),
-        (events) => OrderingTerm.asc(events.rowId),
-      ]);
-    return [for (final row in await query.get()) _toEvent(row)];
+    final events = _database.reviewEvents;
+    final senses = _database.senses;
+    final query =
+        _database.select(events).join([
+            innerJoin(senses, senses.id.equalsExp(events.senseId)),
+          ])
+          ..where(senses.wordId.equals(wordId))
+          ..orderBy([
+            OrderingTerm.asc(events.createdAt),
+            OrderingTerm.asc(events.rowId),
+          ]);
+    return [
+      for (final row in await query.get()) _toEvent(row.readTable(events)),
+    ];
   }
 
   Future<void> update(
-    String wordId,
-    ExerciseType exercise,
-    PracticeUpdate Function(WordProgress? current) change,
+    String senseId,
+    PracticeUpdate Function(SenseProgress? current) change,
   ) => _database.transaction(() async {
+    final sense = await _sense(senseId);
+    if (sense == null) return;
     final word =
         await (_database.select(_database.words)..where(
-              (words) => words.id.equals(wordId) & words.deletedAt.isNull(),
+              (words) =>
+                  words.id.equals(sense.wordId) & words.deletedAt.isNull(),
             ))
             .getSingleOrNull();
     if (word == null) return;
-    final (:progress, :event) = change(await progressOf(wordId, exercise));
-    if (progress != null) {
-      await _database
-          .into(_database.wordProgressEntries)
-          .insertOnConflictUpdate(_toProgressRow(progress));
-    }
+    final (:progress, :event) = change(toProgress(sense));
+    if (progress != null) await _saveProgress(progress, word.id, event);
     await _database.into(_database.reviewEvents).insert(_toEventRow(event));
   });
 
-  bool _hasFinishedCard(WordRow word, RunRow? run) {
-    final isDone = run == null || run.status == PipelineStatus.done.name;
-    final groups = jsonDecode(word.groupsJson ?? '[]') as List<dynamic>;
-    return isDone &&
-        groups.any(
-          (group) =>
-              ((group as Map<String, dynamic>)['senses'] as List?)
-                  ?.isNotEmpty ??
-              false,
-        );
+  Future<SenseRow?> _sense(String senseId) => (_database.select(
+    _database.senses,
+  )..where((senses) => senses.id.equals(senseId))).getSingleOrNull();
+
+  Future<void> _saveProgress(
+    SenseProgress progress,
+    String wordId,
+    ReviewEvent event,
+  ) async {
+    final now = event.createdAt.millisecondsSinceEpoch;
+    await (_database.update(
+      _database.senses,
+    )..where((senses) => senses.id.equals(progress.senseId))).write(
+      SensesCompanion(
+        score: Value(progress.score),
+        fullStreak: Value(progress.fullStreak),
+        dueDay: Value(progress.dueDay),
+        lastScoredDay: Value(progress.lastScoredDay),
+        learnedAt: Value(progress.learnedAt?.millisecondsSinceEpoch),
+        updatedAt: Value(now),
+      ),
+    );
+    await (_database.update(_database.words)
+          ..where((words) => words.id.equals(wordId)))
+        .write(WordsCompanion(updatedAt: Value(now)));
   }
 
-  WordProgress _toProgress(WordProgressRow row) => WordProgress(
-    wordId: row.wordId,
-    exercise: ExerciseType.values.byName(row.exerciseType),
-    halfPoints: row.halfPoints,
-    fullStreak: row.fullStreak,
-    dueDay: row.dueDay,
-    lastScoredDay: row.lastScoredDay,
-    learnedAt: switch (row.learnedAt) {
-      final millis? => DateTime.fromMillisecondsSinceEpoch(millis),
-      null => null,
-    },
-  );
-
-  WordProgressRow _toProgressRow(WordProgress progress) => WordProgressRow(
-    wordId: progress.wordId,
-    exerciseType: progress.exercise.name,
-    halfPoints: progress.halfPoints,
-    fullStreak: progress.fullStreak,
-    dueDay: progress.dueDay,
-    lastScoredDay: progress.lastScoredDay,
-    learnedAt: progress.learnedAt?.millisecondsSinceEpoch,
-  );
+  bool _isDone(RunRow? run) =>
+      run == null || run.status == PipelineStatus.done.name;
 
   ReviewEvent _toEvent(ReviewEventRow row) => ReviewEvent(
-    wordId: row.wordId,
-    exercise: ExerciseType.values.byName(row.exerciseType),
+    senseId: row.senseId,
+    exercise: switch (row.exerciseType) {
+      final name? => ExerciseType.values.byName(name),
+      null => null,
+    },
     createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
     result: ReviewResult.values.byName(row.result),
-    halfPointsBefore: row.halfPointsBefore,
-    halfPointsAfter: row.halfPointsAfter,
+    scoreBefore: row.scoreBefore,
+    scoreAfter: row.scoreAfter,
     mode: switch (row.mode) {
       final name? => PracticeMode.values.byName(name),
       null => null,
@@ -266,13 +277,13 @@ class PracticeRepository {
 
   ReviewEventRow _toEventRow(ReviewEvent event) => ReviewEventRow(
     id: const Uuid().v4(),
-    wordId: event.wordId,
-    exerciseType: event.exercise.name,
+    senseId: event.senseId,
+    exerciseType: event.exercise?.name,
     createdAt: event.createdAt.millisecondsSinceEpoch,
     result: event.result.name,
-    scoreHalves: event.result.scoreHalves,
-    halfPointsBefore: event.halfPointsBefore,
-    halfPointsAfter: event.halfPointsAfter,
+    points: event.result.points,
+    scoreBefore: event.scoreBefore,
+    scoreAfter: event.scoreAfter,
     mode: event.mode?.name,
     isCheck: event.isCheck,
   );

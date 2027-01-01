@@ -311,7 +311,7 @@ class WordQueue {
         group.conjugation != null) {
       return;
     }
-    final step = NewStep(conjugateStep, argument: '$groupIndex');
+    final step = NewStep(conjugateStep, argument: group.id);
     final subject = Subject(wordSubjectType, wordId);
     final run = await _pipeline.findRunForSubject(subject, conjugatePipeline);
     final isUnderWay =
@@ -387,10 +387,7 @@ class WordQueue {
     await _appendGroups(run!, first.groups);
     for (final chosen in remaining.skip(1)) {
       final other = _cardFor(word, chosen, id: const Uuid().v4());
-      await _insert(other, [
-        ...groupSteps(other.groups),
-        ...detailsSteps(other.groups),
-      ]);
+      await _insert(other, _fillSteps(other.groups));
     }
     return ChoiceOutcome(wordId, alreadySaved: alreadySaved);
   }
@@ -422,11 +419,13 @@ class WordQueue {
       ),
     );
     final postponed = await postponeSteps(_pipeline, run, kind: detailsStep);
+    await postponeSteps(_pipeline, run, kind: markStep);
     await _pipeline.appendSteps(run.id, [
-      ...groupSteps(added, from: word.groups.length),
+      ...groupSteps(added),
       ...await _links.matchStepsFor(wordId),
       ...postponed,
-      ...detailsSteps(added, from: word.groups.length),
+      ...detailsSteps(added),
+      const NewStep(markStep),
     ]);
     if (run.status == PipelineStatus.done ||
         run.status == PipelineStatus.failed) {
@@ -458,12 +457,15 @@ class WordQueue {
       id: const Uuid().v4(),
       createdAt: _now(),
     );
-    await _insert(card, [
-      ...groupSteps(card.groups),
-      ...detailsSteps(card.groups),
-    ]);
+    await _insert(card, _fillSteps(card.groups));
     return SeparateVariant(variant.lemma);
   }
+
+  List<NewStep> _fillSteps(List<WordGroup> groups) => [
+    ...groupSteps(groups),
+    ...detailsSteps(groups),
+    const NewStep(markStep),
+  ];
 
   Word _cardFor(
     Word word,
@@ -502,6 +504,7 @@ class WordQueue {
       ...groupSteps(groups),
       ...await _links.matchStepsFor(run.subject.id),
       ...detailsSteps(groups),
+      const NewStep(markStep),
     ]);
     await _pipeline.updateRun(run.withStatus(PipelineStatus.pending));
   }

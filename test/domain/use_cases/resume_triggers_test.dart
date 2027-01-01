@@ -35,6 +35,8 @@ void main() {
     connectivity = FakeConnectivity();
     providerChanges = StreamController<void>.broadcast();
     languageChanges = StreamController<void>.broadcast();
+    addTearDown(providerChanges.close);
+    addTearDown(languageChanges.close);
     final triggers = ResumeTriggers(
       worker: worker,
       connectivity: connectivity,

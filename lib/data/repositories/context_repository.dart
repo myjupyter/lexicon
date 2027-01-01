@@ -48,8 +48,7 @@ class ContextRepository {
       wordId: wordId,
       contextId: contextId,
       spans: mergeSpans([...?saved?.spans, ...spans]),
-      groupIndex: saved?.groupIndex,
-      senseIndex: saved?.senseIndex,
+      senseId: saved?.senseId,
       matched: saved?.matched ?? false,
     );
     await _database
@@ -70,13 +69,12 @@ class ContextRepository {
   Stream<List<WordContext>> watchByWord(String wordId) =>
       _byWord(wordId).watch().map((rows) => rows.map(_toWordContext).toList());
 
-  Future<void> saveMatch(String linkId, {int? groupIndex, int? senseIndex}) =>
+  Future<void> saveMatch(String linkId, {String? senseId}) =>
       (_database.update(
         _database.wordContexts,
       )..where((links) => links.id.equals(linkId))).write(
         WordContextsCompanion(
-          groupIndex: Value(groupIndex),
-          senseIndex: Value(senseIndex),
+          senseId: Value(senseId),
           matched: const Value(true),
         ),
       );
@@ -149,8 +147,7 @@ class ContextRepository {
       for (final span in jsonDecode(row.rangesJson) as List<dynamic>)
         WordSpan.fromJson(span as List<dynamic>),
     ],
-    groupIndex: row.groupIndex,
-    senseIndex: row.senseIndex,
+    senseId: row.senseId,
     matched: row.matched,
   );
 
@@ -159,8 +156,7 @@ class ContextRepository {
     wordId: link.wordId,
     contextId: link.contextId,
     rangesJson: jsonEncode([for (final span in link.spans) span.toJson()]),
-    groupIndex: link.groupIndex,
-    senseIndex: link.senseIndex,
+    senseId: link.senseId,
     matched: link.matched,
   );
 }

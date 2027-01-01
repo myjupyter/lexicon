@@ -42,6 +42,7 @@ void main() {
   String typed(String text) => CardInput(
     CardAction.typed,
     mode: PracticeMode.portion,
+    senseId: 'word-0-sense',
     text: text,
   ).encode();
 

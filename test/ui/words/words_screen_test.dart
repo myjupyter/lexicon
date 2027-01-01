@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/ui/core/empty_state.dart';
+import 'package:lexicon/ui/core/score_ring.dart';
 import 'package:lexicon/domain/models/category.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
@@ -316,6 +317,33 @@ void main() {
       find.text('To get something that someone gives you.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('shows the score only of words with marked meanings', (
+    tester,
+  ) async {
+    setWindowSize(tester, narrowWindow);
+    final saved = russianRun(id: 'marked-id');
+    final group = saved.word.groups.single;
+    await openApp(
+      tester,
+      FakeWordRepository([
+        englishReceive(),
+        SavedWord(
+          word: saved.word.copyWith(
+            groups: [
+              group.withSenses([marked(group.senses!.single)]),
+            ],
+          ),
+        ),
+      ]),
+    );
+
+    expect(find.byType(ScoreRing), findsOneWidget);
+    final ring = tester.widget<ScoreRing>(
+      find.descendant(of: card('marked-id'), matching: find.byType(ScoreRing)),
+    );
+    expect(ring.score, 0);
   });
 
   testWidgets('marks unfinished words and follows their progress', (

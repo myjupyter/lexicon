@@ -10,7 +10,7 @@ import 'package:lexicon/domain/use_cases/enrichment/response_json.dart';
 import 'package:lexicon/domain/use_cases/pipeline/step_handler.dart';
 import 'package:lexicon/domain/use_cases/context/match_prompt.dart';
 
-typedef _Choice = ({int groupIndex, int senseIndex, String line});
+typedef _Choice = ({String senseId, String line});
 
 class MatchHandler implements StepHandler {
   const MatchHandler({
@@ -51,11 +51,8 @@ class MatchHandler implements StepHandler {
           throw FormatException('Unknown sense', label);
         }
         return StepSucceeded(
-          write: () => _contexts.saveMatch(
-            saved.link.id,
-            groupIndex: choice?.groupIndex,
-            senseIndex: choice?.senseIndex,
-          ),
+          write: () =>
+              _contexts.saveMatch(saved.link.id, senseId: choice?.senseId),
         );
       },
     );
@@ -66,8 +63,7 @@ class MatchHandler implements StepHandler {
       for (final (senseIndex, sense)
           in (group.senses ?? const <WordSense>[]).indexed)
         '${groupIndex + 1}.${senseIndex + 1}': (
-          groupIndex: groupIndex,
-          senseIndex: senseIndex,
+          senseId: sense.id,
           line: [
             '[${group.partOfSpeech.code}] ${sense.meaning}',
             if (sense.translations.isNotEmpty)

@@ -12,6 +12,7 @@ class Words extends Table {
   TextColumn get groupsJson => text().nullable()();
   TextColumn get variantsJson => text().nullable()();
   TextColumn get modelId => text()();
+  TextColumn get filledBy => text().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
   IntColumn get deletedAt => integer().nullable()();

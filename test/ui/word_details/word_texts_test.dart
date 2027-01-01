@@ -13,7 +13,7 @@ WordContext met(
   String id,
   String text, {
   String? translation,
-  int? sense,
+  String? senseId,
   WordSpan span = const WordSpan(4, 8),
 }) => WordContext(
   context: SourceContext(
@@ -29,8 +29,7 @@ WordContext met(
     wordId: 'run-id',
     contextId: id,
     spans: [span],
-    groupIndex: sense == null ? null : 0,
-    senseIndex: sense,
+    senseId: senseId,
     matched: true,
   ),
 );
@@ -70,7 +69,12 @@ void main() {
   testWidgets('shows a whole text with the word highlighted', (tester) async {
     const text = 'She runs a shop. It is small. She likes it.';
     await openRun(tester, [
-      met('one', text, translation: 'Она держит магазин.', sense: 1),
+      met(
+        'one',
+        text,
+        translation: 'Она держит магазин.',
+        senseId: manageSense.id,
+      ),
     ]);
 
     expect(find.text(heading), findsOneWidget);

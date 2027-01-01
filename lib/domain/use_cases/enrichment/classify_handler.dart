@@ -112,7 +112,12 @@ class ClassifyHandler implements StepHandler {
           modelId: modelId,
         ),
       ),
-      newSteps: [...groupSteps(groups), ...matches, ...detailsSteps(groups)],
+      newSteps: [
+        ...groupSteps(groups),
+        ...matches,
+        ...detailsSteps(groups),
+        const NewStep(markStep),
+      ],
     );
   }
 }

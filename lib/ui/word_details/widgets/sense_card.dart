@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/ui/core/flat_card.dart';
+import 'package:lexicon/ui/core/learn_button.dart';
+import 'package:lexicon/ui/core/score_ring.dart';
 import 'package:lexicon/ui/core/theme.dart';
 import 'package:lexicon/ui/word_details/widgets/example_text.dart';
 
@@ -11,6 +13,7 @@ class SenseCard extends StatelessWidget {
     required this.sense,
     required this.isExpanded,
     required this.onToggle,
+    required this.onToggleLearning,
     this.isMet = false,
   });
 
@@ -18,6 +21,7 @@ class SenseCard extends StatelessWidget {
   final bool isExpanded;
   final VoidCallback onToggle;
   final bool isMet;
+  final VoidCallback onToggleLearning;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +29,7 @@ class SenseCard extends StatelessWidget {
     final hasTranslations = sense.translations.isNotEmpty;
     final meaning = Text(sense.meaning, style: theme.textTheme.bodyLarge);
     return FlatCard(
+      isOutlined: sense.isLearning,
       child: Semantics(
         expanded: isExpanded,
         child: InkWell(
@@ -66,6 +71,16 @@ class SenseCard extends StatelessWidget {
                   for (final example in sense.examples.skip(1))
                     ExampleText(example),
                 ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    LearnButton(
+                      isLearning: sense.isLearning,
+                      onPressed: onToggleLearning,
+                    ),
+                    if (sense.isLearning) ScoreRing(sense.progress?.score ?? 0),
+                  ],
+                ),
               ],
             ),
           ),

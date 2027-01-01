@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
-import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/use_cases/practice/sense_selection.dart';
 
@@ -10,6 +9,7 @@ import 'package:lexicon/domain/use_cases/practice/sense_selection.dart';
 class CardQuestion {
   const CardQuestion({
     required this.wordId,
+    required this.senseId,
     required this.language,
     required this.partOfSpeech,
     required this.prompt,
@@ -18,6 +18,7 @@ class CardQuestion {
   });
 
   final String wordId;
+  final String senseId;
   final Language language;
   final PartOfSpeech partOfSpeech;
   final String prompt;
@@ -25,7 +26,7 @@ class CardQuestion {
   final String transcription;
 
   Object get _fields =>
-      (wordId, language, partOfSpeech, prompt, answer, transcription);
+      (wordId, senseId, language, partOfSpeech, prompt, answer, transcription);
 
   @override
   bool operator ==(Object other) =>
@@ -35,15 +36,12 @@ class CardQuestion {
   int get hashCode => _fields.hashCode;
 }
 
-CardQuestion? cardQuestion(Word word, List<ContextLink> links) {
-  final used = usedSense(word, links);
-  if (used == null) return null;
-  return CardQuestion(
-    wordId: word.id,
-    language: word.studiedLanguage,
-    partOfSpeech: used.group.partOfSpeech,
-    prompt: senseClue(word, used),
-    answer: word.headword,
-    transcription: used.group.transcription,
-  );
-}
+CardQuestion cardQuestion(Word word, UsedSense used) => CardQuestion(
+  wordId: word.id,
+  senseId: used.sense.id,
+  language: word.studiedLanguage,
+  partOfSpeech: used.group.partOfSpeech,
+  prompt: senseClue(word, used),
+  answer: word.headword,
+  transcription: used.group.transcription,
+);

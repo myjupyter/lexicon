@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'package:lexicon/data/models/senses_table.dart';
 import 'package:lexicon/data/models/words_table.dart';
 
 @DataClassName('ContextRow')
@@ -23,8 +24,8 @@ class WordContexts extends Table {
   TextColumn get contextId =>
       text().references(Contexts, #id, onDelete: KeyAction.cascade)();
   TextColumn get rangesJson => text()();
-  IntColumn get groupIndex => integer().nullable()();
-  IntColumn get senseIndex => integer().nullable()();
+  TextColumn get senseId =>
+      text().nullable().references(Senses, #id, onDelete: KeyAction.setNull)();
   BoolColumn get matched => boolean()();
 
   @override

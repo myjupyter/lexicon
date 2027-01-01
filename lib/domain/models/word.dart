@@ -18,6 +18,7 @@ class Word {
     required this.nativeLanguage,
     required this.modelId,
     required this.createdAt,
+    this.filledBy,
     this.lemma,
     this.groups = const [],
     this.variants = const [],
@@ -31,6 +32,7 @@ class Word {
   final List<WordGroup> groups;
   final List<WordVariant> variants;
   final String modelId;
+  final String? filledBy;
   final DateTime createdAt;
 
   String get headword => lemma ?? enteredWord;
@@ -41,6 +43,26 @@ class Word {
         ...sense.translations,
   ];
 
+  int? get score {
+    final marked = [
+      for (final group in groups)
+        for (final sense in group.senses ?? const <WordSense>[])
+          if (sense.isLearning) sense.progress?.score ?? 0,
+    ];
+    if (marked.isEmpty) return null;
+    return marked.reduce((total, score) => total + score) ~/ marked.length;
+  }
+
+  WordGroup? groupById(String id) =>
+      groups.where((group) => group.id == id).firstOrNull;
+
+  Word withGroup(String id, WordGroup Function(WordGroup group) change) =>
+      copyWith(
+        groups: [
+          for (final group in groups) group.id == id ? change(group) : group,
+        ],
+      );
+
   bool get wasEnteredDifferently =>
       enteredWord.toLowerCase() != headword.toLowerCase();
 
@@ -50,6 +72,7 @@ class Word {
     List<WordGroup>? groups,
     List<WordVariant>? variants,
     String? modelId,
+    String? filledBy,
   }) => Word(
     id: id,
     enteredWord: enteredWord ?? this.enteredWord,
@@ -59,6 +82,7 @@ class Word {
     groups: groups ?? this.groups,
     variants: variants ?? this.variants,
     modelId: modelId ?? this.modelId,
+    filledBy: filledBy ?? this.filledBy,
     createdAt: createdAt,
   );
 
@@ -73,6 +97,7 @@ class Word {
       listEquals(other.groups, groups) &&
       listEquals(other.variants, variants) &&
       other.modelId == modelId &&
+      other.filledBy == filledBy &&
       other.createdAt == createdAt;
 
   @override
@@ -85,6 +110,7 @@ class Word {
     Object.hashAll(groups),
     Object.hashAll(variants),
     modelId,
+    filledBy,
     createdAt,
   );
 }

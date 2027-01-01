@@ -28,6 +28,7 @@ void main() {
       GapInput(
         action,
         mode: PracticeMode.portion,
+        senseId: 'run-id-sense',
         answer: answer,
         text: text,
         isTranslated: isTranslated,
@@ -44,7 +45,7 @@ void main() {
       scores(ReviewResult.typed),
     );
     expect(repository.events.single.exercise, ExerciseType.gaps);
-    expect(repository.events.single.halfPointsAfter, 2);
+    expect(repository.events.single.scoreAfter, 2);
   });
 
   test('scores an answer after the translation with 0.5', () async {
@@ -112,6 +113,7 @@ void main() {
       const GapInput(
         GapAction.revealed,
         mode: PracticeMode.portion,
+        senseId: 'run-id-sense',
         answer: 'ran',
       ).encode(),
     );

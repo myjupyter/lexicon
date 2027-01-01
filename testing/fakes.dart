@@ -1,3 +1,7 @@
+// The fakes live as long as the test that made them, so nothing closes their
+// controllers.
+// ignore_for_file: close_sinks
+
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +31,7 @@ import 'package:lexicon/domain/models/run_scope.dart';
 import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/models/text_tokens.dart';
 import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/domain/models/word_cursor.dart';
 import 'package:lexicon/domain/models/word_variant.dart';
 import 'package:lexicon/domain/use_cases/context/text_translator.dart';
@@ -346,8 +351,54 @@ class FakeWordRepository extends Fake implements WordRepository {
     _changes.add(null);
   }
 
+  @override
+  Future<void> setLearning(
+    String wordId,
+    Iterable<String> senseIds, {
+    required bool isLearning,
+  }) async {
+    final saved = words.firstWhere((each) => each.word.id == wordId);
+    final senses = [
+      for (final group in saved.word.groups)
+        ...group.senses ?? const <WordSense>[],
+    ];
+    final keepsAMark = senses.any(
+      (sense) => sense.isLearning && !senseIds.contains(sense.id),
+    );
+    if (!isLearning && !keepsAMark) return;
+    replace(
+      SavedWord(
+        word: saved.word.copyWith(
+          groups: [
+            for (final group in saved.word.groups)
+              if (group.senses case final senses?)
+                group.withSenses([
+                  for (final sense in senses)
+                    senseIds.contains(sense.id)
+                        ? marked(sense, isLearning: isLearning)
+                        : sense,
+                ])
+              else
+                group,
+          ],
+        ),
+        run: saved.run,
+      ),
+    );
+  }
+
   Stream<T> _watch<T>(T Function() read) => _watchValue(_changes.stream, read);
 }
+
+WordSense marked(WordSense sense, {bool isLearning = true}) => WordSense(
+  id: sense.id,
+  translations: sense.translations,
+  meaning: sense.meaning,
+  grammar: sense.grammar,
+  examples: sense.examples,
+  isLearning: isLearning,
+  progress: sense.progress,
+);
 
 Stream<T> _watchValue<T>(Stream<void> changes, T Function() read) =>
     Stream.multi((controller) {
@@ -606,11 +657,11 @@ Practice fakePractice([
 ]) => Practice(repository: repository ?? FakePracticeRepository(), now: now);
 
 class FakePracticeRepository extends Fake implements PracticeRepository {
-  FakePracticeRepository([FakeWordRepository? words])
-    : words = words ?? FakeWordRepository();
+  FakePracticeRepository([FakeWordRepository? saved])
+    : saved = saved ?? FakeWordRepository();
 
-  final FakeWordRepository words;
-  final progress = <(String, ExerciseType), WordProgress>{};
+  final FakeWordRepository saved;
+  final progress = <String, SenseProgress>{};
   final events = <ReviewEvent>[];
   final savedSettings = <(ExerciseType, Language), PracticeSettings>{};
   int? savedCheckLearnedDays;
@@ -643,20 +694,39 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
   }
 
   @override
-  Future<List<PracticeCandidate>> candidates(
-    ExerciseType exercise,
-    Language language,
-  ) async => [
-    for (final saved in words.words.reversed)
-      if (saved.word.studiedLanguage == language &&
-          saved.isFinished &&
-          saved.word.groups.any((group) => group.senses != null))
-        PracticeCandidate(
-          wordId: saved.word.id,
-          createdAt: saved.word.createdAt,
-          progress: progress[(saved.word.id, exercise)],
+  Future<List<PracticeWord>> words(Language language) async => [
+    for (final each in saved.words.reversed)
+      if (each.word.studiedLanguage == language &&
+          each.isFinished &&
+          _marked(each.word).isNotEmpty)
+        PracticeWord(
+          wordId: each.word.id,
+          createdAt: each.word.createdAt,
+          marked: _marked(each.word),
         ),
   ];
+
+  @override
+  Future<List<MarkedSense>> markedSenses(String wordId) async => [
+    for (final each in saved.words)
+      if (each.word.id == wordId) ..._marked(each.word),
+  ];
+
+  List<MarkedSense> _marked(Word word) {
+    final senses = [
+      for (final group in word.groups) ...group.senses ?? const <WordSense>[],
+    ];
+    final marked = senses.where((sense) => sense.isLearning);
+    return [
+      for (final sense in marked.isEmpty ? senses.take(1) : marked)
+        (id: sense.id, progress: progress[sense.id]),
+    ];
+  }
+
+  Set<String> _senseIdsOf(Word word) => {
+    for (final group in word.groups)
+      for (final sense in group.senses ?? const <WordSense>[]) sense.id,
+  };
 
   @override
   Future<AnsweredCounts> answeredInPortion(
@@ -665,47 +735,48 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
     required DateTime from,
     required DateTime to,
   }) async {
-    final ofLanguage = {
-      for (final saved in words.words)
-        if (saved.word.studiedLanguage == language) saved.word.id,
+    final wordIds = {
+      for (final each in saved.words)
+        if (each.word.studiedLanguage == language)
+          for (final senseId in _senseIdsOf(each.word)) senseId: each.word.id,
     };
     final answered = events.where(
       (event) =>
           event.exercise == exercise &&
           event.mode == PracticeMode.portion &&
-          ofLanguage.contains(event.wordId) &&
+          wordIds.containsKey(event.senseId) &&
           !event.createdAt.isBefore(from) &&
           event.createdAt.isBefore(to),
     );
     return AnsweredCounts(
-      words: {for (final event in answered) event.wordId}.length,
+      words: {for (final event in answered) wordIds[event.senseId]}.length,
       checks: {
         for (final event in answered)
-          if (event.isCheck) event.wordId,
+          if (event.isCheck) wordIds[event.senseId],
       }.length,
     );
   }
 
   @override
-  Future<WordProgress?> progressOf(
-    String wordId,
-    ExerciseType exercise,
-  ) async => progress[(wordId, exercise)];
+  Future<SenseProgress?> progressOf(String senseId) async => progress[senseId];
 
   @override
   Stream<bool> watchIsPractised(String wordId) => _watchValue(
     _changes.stream,
-    () => progress.keys.any((key) => key.$1 == wordId),
+    () => saved.words.any(
+      (each) =>
+          each.word.id == wordId &&
+          _senseIdsOf(each.word).any(progress.containsKey),
+    ),
   ).distinct();
 
   @override
   Future<void> update(
-    String wordId,
-    ExerciseType exercise,
-    PracticeUpdate Function(WordProgress? current) change,
+    String senseId,
+    PracticeUpdate Function(SenseProgress? current) change,
   ) async {
-    final (progress: next, :event) = change(progress[(wordId, exercise)]);
-    if (next != null) progress[(wordId, exercise)] = next;
+    final (progress: next, :event) = change(progress[senseId]);
+    if (next != null) progress[senseId] = next;
     events.add(event);
     _changes.add(null);
   }
@@ -823,7 +894,6 @@ class FakeLanguageModel extends Fake implements LanguageModel {
 GapPreparation fakePreparation({
   FakeWordRepository? words,
   FakeLanguageModel? model,
-  FakeContextRepository? contexts,
   MemoryPipelineStore? store,
   String? apiKey = 'secret-1234',
 }) {
@@ -838,7 +908,6 @@ GapPreparation fakePreparation({
             settings: fakeSettings(apiKey: apiKey, model: model),
           ),
           words: words ?? FakeWordRepository(),
-          contexts: contexts ?? FakeContextRepository(),
         ),
       ],
       scope: const RunScope.only({prepareGapsPipeline}),
@@ -865,3 +934,11 @@ List<EmojiEntry> sampleEmoji() => [
   EmojiEntry('🍎', ['apple', 'fruit', 'яблоко']),
   EmojiEntry('🦖', ['dinosaur', 'динозавр']),
 ];
+
+Future<String> insertMarked(WordRepository words, Word word) async {
+  await words.insertWord(word);
+  final saved = (await words.findWord(word.id))!;
+  final senseId = saved.groups.first.senses!.first.id;
+  await words.setLearning(word.id, [senseId], isLearning: true);
+  return senseId;
+}

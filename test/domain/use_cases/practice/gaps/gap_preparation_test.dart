@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/domain/models/gap_task.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_level.dart';
 import 'package:lexicon/domain/models/language_model.dart';
@@ -26,6 +27,10 @@ void main() {
 
   List<String> ids(int count) => [for (var i = 0; i < count; i++) 'word-$i'];
 
+  List<AskedWord> asked(int count) => [
+    for (final id in ids(count)) (wordId: id, senseId: '$id-sense'),
+  ];
+
   GapPreparation preparation({int words = 3, String? apiKey = 'key'}) =>
       fakePreparation(
         words: FakeWordRepository([
@@ -40,7 +45,7 @@ void main() {
       preparation(
         words: count,
         apiKey: apiKey,
-      ).prepare(Language.en, ids(count)).result;
+      ).prepare(Language.en, asked(count)).result;
 
   Matcher failsWith(StepError error) =>
       isA<PreparationFailed>().having((f) => f.error, 'error', error);
@@ -63,7 +68,7 @@ void main() {
 
   test('asks for the given level', () async {
     await preparation()
-        .prepare(Language.en, ids(1), level: LanguageLevel.c1)
+        .prepare(Language.en, asked(1), level: LanguageLevel.c1)
         .result;
 
     expect(model.instructions.single, contains('level C1'));
@@ -112,14 +117,14 @@ void main() {
     final gaps = preparation();
 
     expect(
-      await gaps.prepare(Language.en, ids(3)).result,
+      await gaps.prepare(Language.en, asked(3)).result,
       failsWith(StepError.network),
     );
     expect(store.runs, isEmpty);
 
     model.respond = gapResponse;
     expect(
-      await gaps.prepare(Language.en, ids(3)).result,
+      await gaps.prepare(Language.en, asked(3)).result,
       isA<PreparationReady>(),
     );
   });
@@ -132,7 +137,7 @@ void main() {
   test('stops when left midway', () async {
     final response = Completer<String>();
     model.respond = (_) => response.future;
-    final started = preparation(words: 20).prepare(Language.en, ids(20));
+    final started = preparation(words: 20).prepare(Language.en, asked(20));
     await pumpEventQueue();
 
     await started.cancel();
@@ -151,7 +156,7 @@ void main() {
         type: prepareGapsPipeline,
         createdAt: DateTime(2026),
       ),
-      generateSteps(ids(1), LanguageLevel.a1),
+      generateSteps(asked(1), LanguageLevel.a1),
     );
 
     await preparation().discardLeftovers();

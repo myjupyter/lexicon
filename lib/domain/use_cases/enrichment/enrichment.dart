@@ -19,6 +19,7 @@ import 'package:lexicon/domain/use_cases/enrichment/choose_handler.dart';
 import 'package:lexicon/domain/use_cases/enrichment/classify_handler.dart';
 import 'package:lexicon/domain/use_cases/enrichment/details_handler.dart';
 import 'package:lexicon/domain/use_cases/enrichment/group_handler.dart';
+import 'package:lexicon/domain/use_cases/enrichment/mark_handler.dart';
 import 'package:lexicon/domain/use_cases/enrichment/refill_handler.dart';
 
 const classifyStep = 'classify';
@@ -27,30 +28,29 @@ const groupStep = 'group';
 const detailsStep = 'details';
 const matchStep = 'match';
 const refillStep = 'refill';
+const markStep = 'mark';
 
 List<WordGroup> expectingDetails(Language language, List<WordGroup> groups) {
   final profile = profileFor(language);
   return [
-    for (final group in groups)
+    for (final group in withGroupIds(groups))
       profile.detailsFor(group.partOfSpeech) == null
           ? group
           : group.awaitingDetails(),
   ];
 }
 
-List<NewStep> groupSteps(List<WordGroup> groups, {int from = 0}) => [
-  for (var offset = 0; offset < groups.length; offset++)
-    NewStep(groupStep, argument: '${from + offset}'),
+List<NewStep> groupSteps(List<WordGroup> groups) => [
+  for (final group in groups) NewStep(groupStep, argument: group.id),
 ];
 
 List<NewStep> matchSteps(List<ContextLink> links) => [
   for (final link in links) NewStep(matchStep, argument: link.id),
 ];
 
-List<NewStep> detailsSteps(List<WordGroup> groups, {int from = 0}) => [
-  for (final (offset, group) in groups.indexed)
-    if (group.expectsDetails)
-      NewStep(detailsStep, argument: '${from + offset}'),
+List<NewStep> detailsSteps(List<WordGroup> groups) => [
+  for (final group in groups)
+    if (group.expectsDetails) NewStep(detailsStep, argument: group.id),
 ];
 
 PipelineDefinition enrichmentPipeline({
@@ -65,7 +65,10 @@ PipelineDefinition enrichmentPipeline({
     type: enrichPipeline,
     subjectType: wordSubjectType,
     firstSteps: const [NewStep(classifyStep)],
-    onDone: (run) => words.markReady(run.subject.id),
+    onDone: (run) async {
+      await words.markFilled(run.subject.id);
+      await words.markReady(run.subject.id);
+    },
     handlers: {
       classifyStep: ClassifyHandler(
         requests: requests,
@@ -88,6 +91,7 @@ PipelineDefinition enrichmentPipeline({
         words: words,
         contexts: contexts,
       ),
+      markStep: MarkHandler(words: words, contexts: contexts),
     },
   );
 }

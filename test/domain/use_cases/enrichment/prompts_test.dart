@@ -174,7 +174,7 @@ void main() {
     );
     expect(prompt.systemInstruction, contains('"past_participle"'));
     expect(schema['required'], ['attributes', 'forms']);
-    expect(properties['attributes']['required'], [
+    expect((properties['attributes'] as Map)['required'], [
       'group',
       'auxiliary',
       'pronominal',

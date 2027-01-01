@@ -22,16 +22,17 @@ class ConjugateHandler implements StepHandler {
   Future<StepResult> execute(PipelineRun run, PipelineStep step) async {
     final word = await _words.findWord(run.subject.id);
     if (word == null) return const StepDiscarded();
-    final index = int.parse(step.argument!);
+    final group = word.groupById(step.argument!);
+    if (group == null) return const StepSucceeded();
     final prompt = ConjugationPrompt(studied: profileFor(word.studiedLanguage));
     return _requests.send(
       systemInstruction: prompt.systemInstruction,
-      userMessage: groupMessage(word.headword, word.groups[index]),
+      userMessage: groupMessage(word.headword, group),
       responseSchema: prompt.responseSchema,
       onResponse: (response, _) {
         final conjugation = ConjugationParser(prompt.tables).parse(response);
         return StepSucceeded(
-          write: () => _saveConjugation(word.id, index, conjugation),
+          write: () => _saveConjugation(word.id, group.id, conjugation),
         );
       },
     );
@@ -39,12 +40,12 @@ class ConjugateHandler implements StepHandler {
 
   Future<void> _saveConjugation(
     String wordId,
-    int index,
+    String groupId,
     ConjugationTables conjugation,
   ) async {
     final word = (await _words.findWord(wordId))!;
-    final groups = [...word.groups];
-    groups[index] = groups[index].withConjugation(conjugation);
-    await _words.updateWord(word.copyWith(groups: groups));
+    await _words.updateWord(
+      word.withGroup(groupId, (group) => group.withConjugation(conjugation)),
+    );
   }
 }

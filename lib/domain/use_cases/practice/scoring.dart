@@ -2,95 +2,91 @@ import 'dart:math';
 
 import 'package:lexicon/domain/models/practice.dart';
 
-const maxHalfPoints = 10;
+const maxScore = 10;
 const _failurePenalty = 4;
 const _fullAnswersToLearn = 2;
 const _intervalDays = [1, 2, 4, 9, 21, 21];
 
-int intervalDays(int halfPoints) => _intervalDays[halfPoints ~/ 2];
+int intervalDays(int score) => _intervalDays[score ~/ 2];
 
 bool changesProgress(PracticeMode mode, ReviewResult result) => switch (mode) {
   PracticeMode.portion || PracticeMode.extra => true,
-  PracticeMode.repeat => result.scoreHalves == 0,
+  PracticeMode.repeat => result.points == 0,
   PracticeMode.secondLook => false,
 };
 
 PracticeUpdate scoreAnswer(
-  WordProgress? current, {
-  required String wordId,
+  SenseProgress? current, {
+  required String senseId,
   required ExerciseType exercise,
   required ReviewResult result,
   required PracticeMode mode,
   required DateTime now,
 }) {
-  final before = current?.halfPoints ?? 0;
+  final before = current?.score ?? 0;
   final progress = changesProgress(mode, result)
-      ? _scored(current, wordId, exercise, result.scoreHalves, now)
+      ? _scored(current, senseId, result.points, now)
       : null;
   return (
     progress: progress,
     event: ReviewEvent(
-      wordId: wordId,
+      senseId: senseId,
       exercise: exercise,
       createdAt: now,
       result: result,
-      halfPointsBefore: before,
-      halfPointsAfter: progress?.halfPoints ?? before,
+      scoreBefore: before,
+      scoreAfter: progress?.score ?? before,
       mode: mode,
       isCheck: current?.isLearned ?? false,
     ),
   );
 }
 
-WordProgress _scored(
-  WordProgress? current,
-  String wordId,
-  ExerciseType exercise,
-  int scoreHalves,
+SenseProgress _scored(
+  SenseProgress? current,
+  String senseId,
+  int points,
   DateTime now,
 ) {
-  final change = scoreHalves == 0 ? -_failurePenalty : scoreHalves;
-  final halfPoints = min(
-    maxHalfPoints,
-    max(0, (current?.halfPoints ?? 0) + change),
-  );
-  final isFull = scoreHalves == ReviewResult.typed.scoreHalves;
+  final change = points == 0 ? -_failurePenalty : points;
+  final score = min(maxScore, max(0, (current?.score ?? 0) + change));
+  final isFull = points == ReviewResult.typed.points;
   final fullStreak = isFull ? (current?.fullStreak ?? 0) + 1 : 0;
-  final isLearned =
-      halfPoints == maxHalfPoints && fullStreak >= _fullAnswersToLearn;
+  final isLearned = score == maxScore && fullStreak >= _fullAnswersToLearn;
   final today = practiceDay(now);
-  return WordProgress(
-    wordId: wordId,
-    exercise: exercise,
-    halfPoints: halfPoints,
+  return SenseProgress(
+    senseId: senseId,
+    score: score,
     fullStreak: fullStreak,
-    dueDay: today + intervalDays(halfPoints),
+    dueDay: today + intervalDays(score),
     lastScoredDay: today,
     learnedAt: isLearned ? current?.learnedAt ?? now : null,
   );
 }
 
-PracticeUpdate forgetWord(WordProgress current, DateTime now) => (
-  progress: WordProgress(
-    wordId: current.wordId,
-    exercise: current.exercise,
-    halfPoints: 0,
+PracticeUpdate forgetSense(
+  SenseProgress? current, {
+  required String senseId,
+  required DateTime now,
+}) => (
+  progress: SenseProgress(
+    senseId: senseId,
+    score: 0,
     fullStreak: 0,
     dueDay: practiceDay(now),
-    lastScoredDay: current.lastScoredDay,
+    lastScoredDay: current?.lastScoredDay,
   ),
   event: ReviewEvent(
-    wordId: current.wordId,
-    exercise: current.exercise,
+    senseId: senseId,
     createdAt: now,
     result: ReviewResult.forgotten,
-    halfPointsBefore: current.halfPoints,
-    halfPointsAfter: 0,
+    scoreBefore: current?.score ?? 0,
+    scoreAfter: 0,
   ),
 );
 
 bool isCheckDue(
-  WordProgress progress, {
+  SenseProgress progress, {
   required int? checkLearnedDays,
   required int today,
 }) =>

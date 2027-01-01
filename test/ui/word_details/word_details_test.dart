@@ -10,6 +10,7 @@ import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/core/empty_state.dart';
+import 'package:lexicon/ui/core/score_ring.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/word_details/view_models/word_details_bloc.dart';
 import 'package:lexicon/ui/word_details/widgets/details_block.dart';
@@ -389,9 +390,11 @@ void main() {
       tester,
       verbAndNounRun(run: runState(PipelineStatus.pending)),
     );
+    await tester.ensureVisible(find.text('управлять'));
     await tester.tap(find.text('управлять'));
     await tester.pump();
 
+    await tester.ensureVisible(find.text('Noun'));
     await selectTab(tester, 'Noun');
     queue.repository.replace(verbAndNounRun());
     await tester.pumpAndSettle();
@@ -859,5 +862,87 @@ void main() {
       find.text('Forms · Failed · The model returned an invalid response'),
       findsOneWidget,
     );
+  });
+  group('learning marks', () {
+    SavedWord oneOfThreeMarked() {
+      final saved = verbAndNounRun();
+      final [verb, noun] = saved.word.groups;
+      return SavedWord(
+        word: saved.word.copyWith(
+          groups: [
+            verb.withSenses([marked(verb.senses!.first), verb.senses!.last]),
+            noun,
+          ],
+        ),
+      );
+    }
+
+    testWidgets('counts the marked meanings of a part of speech', (
+      tester,
+    ) async {
+      await openUnfinished(tester, oneOfThreeMarked());
+
+      expect(find.text('Learning 1 of 2 meanings'), findsOneWidget);
+      expect(find.text('Learning'), findsOneWidget);
+      expect(find.text('Learn'), findsOneWidget);
+
+      await tester.tap(find.text('Noun'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Learning 0 of 1 meaning'), findsOneWidget);
+    });
+
+    testWidgets('shows a ring on the word and its marked meaning', (
+      tester,
+    ) async {
+      await openUnfinished(tester, oneOfThreeMarked());
+
+      expect(find.byType(ScoreRing), findsNWidgets(2));
+    });
+
+    testWidgets('shows no ring without marked meanings', (tester) async {
+      await openUnfinished(tester, verbAndNounRun());
+
+      expect(find.byType(ScoreRing), findsNothing);
+    });
+
+    testWidgets('marks and unmarks a meaning', (tester) async {
+      await openUnfinished(tester, oneOfThreeMarked());
+
+      await tester.ensureVisible(find.text('Learn'));
+      await tester.tap(find.text('Learn'));
+      await tester.pumpAndSettle();
+      expect(find.text('Learning 2 of 2 meanings'), findsOneWidget);
+
+      await tester.tap(find.text('Learning').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Learning 1 of 2 meanings'), findsOneWidget);
+    });
+
+    testWidgets('keeps the only marked meaning', (tester) async {
+      await openUnfinished(tester, oneOfThreeMarked());
+
+      await tester.tap(find.text('Learning'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Learning 1 of 2 meanings'), findsOneWidget);
+    });
+  });
+  testWidgets('names the model that filled the card', (tester) async {
+    final saved = russianRun();
+
+    await openUnfinished(
+      tester,
+      SavedWord(word: saved.word.copyWith(filledBy: 'gpt-4o-mini')),
+    );
+
+    expect(find.text('AI · gpt-4o-mini'), findsOneWidget);
+    expect(find.text('Added manually'), findsNothing);
+  });
+
+  testWidgets('says a card no model filled was added manually', (tester) async {
+    await openUnfinished(tester, russianRun());
+
+    expect(find.text('Added manually'), findsOneWidget);
   });
 }

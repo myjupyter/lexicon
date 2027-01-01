@@ -7,6 +7,7 @@ import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/utils/search_key.dart';
 import 'package:lexicon/ui/core/flat_card.dart';
 import 'package:lexicon/ui/core/run_state_text.dart';
+import 'package:lexicon/ui/core/score_ring.dart';
 import 'package:lexicon/ui/core/theme.dart';
 
 class WordTile extends StatelessWidget {
@@ -65,28 +66,42 @@ class WordTile extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
+            spacing: 12,
             children: [
-              Text.rich(
-                TextSpan(
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ..._highlighted(word.headword, highlight),
-                    if (word.groups.firstOrNull case final group?)
-                      TextSpan(text: '  ${group.transcription}', style: muted),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          ..._highlighted(word.headword, highlight),
+                          if (word.groups.firstOrNull case final group?)
+                            TextSpan(
+                              text: '  ${group.transcription}',
+                              style: muted,
+                            ),
+                        ],
+                      ),
+                      style: theme.itemTitleStyle,
+                    ),
+                    if (preview != null)
+                      Text.rich(
+                        TextSpan(children: _highlighted(preview, highlight)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: muted,
+                      ),
+                    if (!saved.isFinished)
+                      _StateMark(
+                        run: saved.run!,
+                        language: word.studiedLanguage,
+                      ),
                   ],
                 ),
-                style: theme.itemTitleStyle,
               ),
-              if (preview != null)
-                Text.rich(
-                  TextSpan(children: _highlighted(preview, highlight)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: muted,
-                ),
-              if (!saved.isFinished)
-                _StateMark(run: saved.run!, language: word.studiedLanguage),
+              if (word.score case final score?) ScoreRing(score),
             ],
           ),
         ),

@@ -22,8 +22,8 @@ class DetailsHandler implements StepHandler {
   Future<StepResult> execute(PipelineRun run, PipelineStep step) async {
     final word = await _words.findWord(run.subject.id);
     if (word == null) return const StepDiscarded();
-    final index = int.parse(step.argument!);
-    final group = word.groups[index];
+    final group = word.groupById(step.argument!);
+    if (group == null) return const StepSucceeded();
     final studied = profileFor(word.studiedLanguage);
     final spec = studied.detailsFor(group.partOfSpeech)!;
     final prompt = DetailsPrompt(
@@ -41,7 +41,7 @@ class DetailsHandler implements StepHandler {
           expectsTranslations: prompt.withTranslations,
         ).parse(response);
         return StepSucceeded(
-          write: () => _saveDetails(word.id, index, details, modelId),
+          write: () => _saveDetails(word.id, group.id, details, modelId),
         );
       },
     );
@@ -49,13 +49,15 @@ class DetailsHandler implements StepHandler {
 
   Future<void> _saveDetails(
     String wordId,
-    int index,
+    String groupId,
     GroupDetails details,
     String modelId,
   ) async {
     final word = (await _words.findWord(wordId))!;
-    final groups = [...word.groups];
-    groups[index] = groups[index].withDetails(details);
-    await _words.updateWord(word.copyWith(groups: groups, modelId: modelId));
+    await _words.updateWord(
+      word
+          .withGroup(groupId, (group) => group.withDetails(details))
+          .copyWith(modelId: modelId),
+    );
   }
 }

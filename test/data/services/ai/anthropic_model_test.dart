@@ -85,7 +85,7 @@ void main() {
   test('converts the schema to what Anthropic accepts', () async {
     await generate(model(bodies: [answer('{"word":"run"}')]));
 
-    expect(sent()['output_config']['format'], {
+    expect((sent()['output_config'] as Map)['format'], {
       'type': 'json_schema',
       'schema': {
         'type': 'object',

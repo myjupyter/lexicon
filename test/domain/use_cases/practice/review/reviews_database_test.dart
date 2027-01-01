@@ -36,10 +36,11 @@ void main() {
         scope: RunScope.only(reviewTypes),
       ),
     );
-    await words.insertWord(numberedWord(0));
-    final input = const CardInput(
+    final senseId = await insertMarked(words, numberedWord(0));
+    final input = CardInput(
       CardAction.revealed,
       mode: PracticeMode.portion,
+      senseId: senseId,
     ).encode();
 
     final runId = await reviews.open('word-0', ExerciseType.cards);

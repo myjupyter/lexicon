@@ -114,6 +114,17 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _filledByMeta = const VerificationMeta(
+    'filledBy',
+  );
+  @override
+  late final GeneratedColumn<String> filledBy = GeneratedColumn<String>(
+    'filled_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -186,6 +197,7 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     groupsJson,
     variantsJson,
     modelId,
+    filledBy,
     createdAt,
     updatedAt,
     deletedAt,
@@ -282,6 +294,12 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     } else if (isInserting) {
       context.missing(_modelIdMeta);
     }
+    if (data.containsKey('filled_by')) {
+      context.handle(
+        _filledByMeta,
+        filledBy.isAcceptableOrUnknown(data['filled_by']!, _filledByMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -369,6 +387,10 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
         DriftSqlType.string,
         data['${effectivePrefix}model_id'],
       )!,
+      filledBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}filled_by'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -409,6 +431,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
   final String? groupsJson;
   final String? variantsJson;
   final String modelId;
+  final String? filledBy;
   final int createdAt;
   final int updatedAt;
   final int? deletedAt;
@@ -427,6 +450,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     this.groupsJson,
     this.variantsJson,
     required this.modelId,
+    this.filledBy,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -454,6 +478,9 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       map['variants_json'] = Variable<String>(variantsJson);
     }
     map['model_id'] = Variable<String>(modelId);
+    if (!nullToAbsent || filledBy != null) {
+      map['filled_by'] = Variable<String>(filledBy);
+    }
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -484,6 +511,9 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           ? const Value.absent()
           : Value(variantsJson),
       modelId: Value(modelId),
+      filledBy: filledBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(filledBy),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -510,6 +540,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       groupsJson: serializer.fromJson<String?>(json['groupsJson']),
       variantsJson: serializer.fromJson<String?>(json['variantsJson']),
       modelId: serializer.fromJson<String>(json['modelId']),
+      filledBy: serializer.fromJson<String?>(json['filledBy']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
@@ -531,6 +562,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       'groupsJson': serializer.toJson<String?>(groupsJson),
       'variantsJson': serializer.toJson<String?>(variantsJson),
       'modelId': serializer.toJson<String>(modelId),
+      'filledBy': serializer.toJson<String?>(filledBy),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
       'deletedAt': serializer.toJson<int?>(deletedAt),
@@ -550,6 +582,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     Value<String?> groupsJson = const Value.absent(),
     Value<String?> variantsJson = const Value.absent(),
     String? modelId,
+    Value<String?> filledBy = const Value.absent(),
     int? createdAt,
     int? updatedAt,
     Value<int?> deletedAt = const Value.absent(),
@@ -566,6 +599,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     groupsJson: groupsJson.present ? groupsJson.value : this.groupsJson,
     variantsJson: variantsJson.present ? variantsJson.value : this.variantsJson,
     modelId: modelId ?? this.modelId,
+    filledBy: filledBy.present ? filledBy.value : this.filledBy,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -596,6 +630,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           ? data.variantsJson.value
           : this.variantsJson,
       modelId: data.modelId.present ? data.modelId.value : this.modelId,
+      filledBy: data.filledBy.present ? data.filledBy.value : this.filledBy,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -617,6 +652,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           ..write('groupsJson: $groupsJson, ')
           ..write('variantsJson: $variantsJson, ')
           ..write('modelId: $modelId, ')
+          ..write('filledBy: $filledBy, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -638,6 +674,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     groupsJson,
     variantsJson,
     modelId,
+    filledBy,
     createdAt,
     updatedAt,
     deletedAt,
@@ -658,6 +695,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           other.groupsJson == this.groupsJson &&
           other.variantsJson == this.variantsJson &&
           other.modelId == this.modelId &&
+          other.filledBy == this.filledBy &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
@@ -676,6 +714,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
   final Value<String?> groupsJson;
   final Value<String?> variantsJson;
   final Value<String> modelId;
+  final Value<String?> filledBy;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int?> deletedAt;
@@ -693,6 +732,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     this.groupsJson = const Value.absent(),
     this.variantsJson = const Value.absent(),
     this.modelId = const Value.absent(),
+    this.filledBy = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -711,6 +751,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     this.groupsJson = const Value.absent(),
     this.variantsJson = const Value.absent(),
     required String modelId,
+    this.filledBy = const Value.absent(),
     required int createdAt,
     required int updatedAt,
     this.deletedAt = const Value.absent(),
@@ -736,6 +777,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     Expression<String>? groupsJson,
     Expression<String>? variantsJson,
     Expression<String>? modelId,
+    Expression<String>? filledBy,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? deletedAt,
@@ -754,6 +796,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
       if (groupsJson != null) 'groups_json': groupsJson,
       if (variantsJson != null) 'variants_json': variantsJson,
       if (modelId != null) 'model_id': modelId,
+      if (filledBy != null) 'filled_by': filledBy,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -774,6 +817,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     Value<String?>? groupsJson,
     Value<String?>? variantsJson,
     Value<String>? modelId,
+    Value<String?>? filledBy,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int?>? deletedAt,
@@ -792,6 +836,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
       groupsJson: groupsJson ?? this.groupsJson,
       variantsJson: variantsJson ?? this.variantsJson,
       modelId: modelId ?? this.modelId,
+      filledBy: filledBy ?? this.filledBy,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -834,6 +879,9 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     if (modelId.present) {
       map['model_id'] = Variable<String>(modelId.value);
     }
+    if (filledBy.present) {
+      map['filled_by'] = Variable<String>(filledBy.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -868,11 +916,930 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
           ..write('groupsJson: $groupsJson, ')
           ..write('variantsJson: $variantsJson, ')
           ..write('modelId: $modelId, ')
+          ..write('filledBy: $filledBy, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('isReady: $isReady, ')
           ..write('searchKey: $searchKey, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SensesTable extends Senses with TableInfo<$SensesTable, SenseRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SensesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wordIdMeta = const VerificationMeta('wordId');
+  @override
+  late final GeneratedColumn<String> wordId = GeneratedColumn<String>(
+    'word_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES words (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partOfSpeechMeta = const VerificationMeta(
+    'partOfSpeech',
+  );
+  @override
+  late final GeneratedColumn<String> partOfSpeech = GeneratedColumn<String>(
+    'part_of_speech',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _translationsJsonMeta = const VerificationMeta(
+    'translationsJson',
+  );
+  @override
+  late final GeneratedColumn<String> translationsJson = GeneratedColumn<String>(
+    'translations_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _meaningMeta = const VerificationMeta(
+    'meaning',
+  );
+  @override
+  late final GeneratedColumn<String> meaning = GeneratedColumn<String>(
+    'meaning',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _grammarMeta = const VerificationMeta(
+    'grammar',
+  );
+  @override
+  late final GeneratedColumn<String> grammar = GeneratedColumn<String>(
+    'grammar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _examplesJsonMeta = const VerificationMeta(
+    'examplesJson',
+  );
+  @override
+  late final GeneratedColumn<String> examplesJson = GeneratedColumn<String>(
+    'examples_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isLearningMeta = const VerificationMeta(
+    'isLearning',
+  );
+  @override
+  late final GeneratedColumn<bool> isLearning = GeneratedColumn<bool>(
+    'is_learning',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_learning" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _scoreMeta = const VerificationMeta('score');
+  @override
+  late final GeneratedColumn<int> score = GeneratedColumn<int>(
+    'score',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _fullStreakMeta = const VerificationMeta(
+    'fullStreak',
+  );
+  @override
+  late final GeneratedColumn<int> fullStreak = GeneratedColumn<int>(
+    'full_streak',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _dueDayMeta = const VerificationMeta('dueDay');
+  @override
+  late final GeneratedColumn<int> dueDay = GeneratedColumn<int>(
+    'due_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastScoredDayMeta = const VerificationMeta(
+    'lastScoredDay',
+  );
+  @override
+  late final GeneratedColumn<int> lastScoredDay = GeneratedColumn<int>(
+    'last_scored_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _learnedAtMeta = const VerificationMeta(
+    'learnedAt',
+  );
+  @override
+  late final GeneratedColumn<int> learnedAt = GeneratedColumn<int>(
+    'learned_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    wordId,
+    groupId,
+    partOfSpeech,
+    position,
+    translationsJson,
+    meaning,
+    grammar,
+    examplesJson,
+    isLearning,
+    score,
+    fullStreak,
+    dueDay,
+    lastScoredDay,
+    learnedAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'senses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SenseRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('word_id')) {
+      context.handle(
+        _wordIdMeta,
+        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wordIdMeta);
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('part_of_speech')) {
+      context.handle(
+        _partOfSpeechMeta,
+        partOfSpeech.isAcceptableOrUnknown(
+          data['part_of_speech']!,
+          _partOfSpeechMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_partOfSpeechMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('translations_json')) {
+      context.handle(
+        _translationsJsonMeta,
+        translationsJson.isAcceptableOrUnknown(
+          data['translations_json']!,
+          _translationsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_translationsJsonMeta);
+    }
+    if (data.containsKey('meaning')) {
+      context.handle(
+        _meaningMeta,
+        meaning.isAcceptableOrUnknown(data['meaning']!, _meaningMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_meaningMeta);
+    }
+    if (data.containsKey('grammar')) {
+      context.handle(
+        _grammarMeta,
+        grammar.isAcceptableOrUnknown(data['grammar']!, _grammarMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_grammarMeta);
+    }
+    if (data.containsKey('examples_json')) {
+      context.handle(
+        _examplesJsonMeta,
+        examplesJson.isAcceptableOrUnknown(
+          data['examples_json']!,
+          _examplesJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_examplesJsonMeta);
+    }
+    if (data.containsKey('is_learning')) {
+      context.handle(
+        _isLearningMeta,
+        isLearning.isAcceptableOrUnknown(data['is_learning']!, _isLearningMeta),
+      );
+    }
+    if (data.containsKey('score')) {
+      context.handle(
+        _scoreMeta,
+        score.isAcceptableOrUnknown(data['score']!, _scoreMeta),
+      );
+    }
+    if (data.containsKey('full_streak')) {
+      context.handle(
+        _fullStreakMeta,
+        fullStreak.isAcceptableOrUnknown(data['full_streak']!, _fullStreakMeta),
+      );
+    }
+    if (data.containsKey('due_day')) {
+      context.handle(
+        _dueDayMeta,
+        dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
+      );
+    }
+    if (data.containsKey('last_scored_day')) {
+      context.handle(
+        _lastScoredDayMeta,
+        lastScoredDay.isAcceptableOrUnknown(
+          data['last_scored_day']!,
+          _lastScoredDayMeta,
+        ),
+      );
+    }
+    if (data.containsKey('learned_at')) {
+      context.handle(
+        _learnedAtMeta,
+        learnedAt.isAcceptableOrUnknown(data['learned_at']!, _learnedAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SenseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SenseRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      wordId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}word_id'],
+      )!,
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      )!,
+      partOfSpeech: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}part_of_speech'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      translationsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}translations_json'],
+      )!,
+      meaning: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meaning'],
+      )!,
+      grammar: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}grammar'],
+      )!,
+      examplesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}examples_json'],
+      )!,
+      isLearning: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_learning'],
+      )!,
+      score: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score'],
+      )!,
+      fullStreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}full_streak'],
+      )!,
+      dueDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}due_day'],
+      ),
+      lastScoredDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_scored_day'],
+      ),
+      learnedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}learned_at'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SensesTable createAlias(String alias) {
+    return $SensesTable(attachedDatabase, alias);
+  }
+}
+
+class SenseRow extends DataClass implements Insertable<SenseRow> {
+  final String id;
+  final String wordId;
+  final String groupId;
+  final String partOfSpeech;
+  final int position;
+  final String translationsJson;
+  final String meaning;
+  final String grammar;
+  final String examplesJson;
+  final bool isLearning;
+  final int score;
+  final int fullStreak;
+  final int? dueDay;
+  final int? lastScoredDay;
+  final int? learnedAt;
+  final int updatedAt;
+  const SenseRow({
+    required this.id,
+    required this.wordId,
+    required this.groupId,
+    required this.partOfSpeech,
+    required this.position,
+    required this.translationsJson,
+    required this.meaning,
+    required this.grammar,
+    required this.examplesJson,
+    required this.isLearning,
+    required this.score,
+    required this.fullStreak,
+    this.dueDay,
+    this.lastScoredDay,
+    this.learnedAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['word_id'] = Variable<String>(wordId);
+    map['group_id'] = Variable<String>(groupId);
+    map['part_of_speech'] = Variable<String>(partOfSpeech);
+    map['position'] = Variable<int>(position);
+    map['translations_json'] = Variable<String>(translationsJson);
+    map['meaning'] = Variable<String>(meaning);
+    map['grammar'] = Variable<String>(grammar);
+    map['examples_json'] = Variable<String>(examplesJson);
+    map['is_learning'] = Variable<bool>(isLearning);
+    map['score'] = Variable<int>(score);
+    map['full_streak'] = Variable<int>(fullStreak);
+    if (!nullToAbsent || dueDay != null) {
+      map['due_day'] = Variable<int>(dueDay);
+    }
+    if (!nullToAbsent || lastScoredDay != null) {
+      map['last_scored_day'] = Variable<int>(lastScoredDay);
+    }
+    if (!nullToAbsent || learnedAt != null) {
+      map['learned_at'] = Variable<int>(learnedAt);
+    }
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  SensesCompanion toCompanion(bool nullToAbsent) {
+    return SensesCompanion(
+      id: Value(id),
+      wordId: Value(wordId),
+      groupId: Value(groupId),
+      partOfSpeech: Value(partOfSpeech),
+      position: Value(position),
+      translationsJson: Value(translationsJson),
+      meaning: Value(meaning),
+      grammar: Value(grammar),
+      examplesJson: Value(examplesJson),
+      isLearning: Value(isLearning),
+      score: Value(score),
+      fullStreak: Value(fullStreak),
+      dueDay: dueDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDay),
+      lastScoredDay: lastScoredDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastScoredDay),
+      learnedAt: learnedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(learnedAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SenseRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SenseRow(
+      id: serializer.fromJson<String>(json['id']),
+      wordId: serializer.fromJson<String>(json['wordId']),
+      groupId: serializer.fromJson<String>(json['groupId']),
+      partOfSpeech: serializer.fromJson<String>(json['partOfSpeech']),
+      position: serializer.fromJson<int>(json['position']),
+      translationsJson: serializer.fromJson<String>(json['translationsJson']),
+      meaning: serializer.fromJson<String>(json['meaning']),
+      grammar: serializer.fromJson<String>(json['grammar']),
+      examplesJson: serializer.fromJson<String>(json['examplesJson']),
+      isLearning: serializer.fromJson<bool>(json['isLearning']),
+      score: serializer.fromJson<int>(json['score']),
+      fullStreak: serializer.fromJson<int>(json['fullStreak']),
+      dueDay: serializer.fromJson<int?>(json['dueDay']),
+      lastScoredDay: serializer.fromJson<int?>(json['lastScoredDay']),
+      learnedAt: serializer.fromJson<int?>(json['learnedAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'wordId': serializer.toJson<String>(wordId),
+      'groupId': serializer.toJson<String>(groupId),
+      'partOfSpeech': serializer.toJson<String>(partOfSpeech),
+      'position': serializer.toJson<int>(position),
+      'translationsJson': serializer.toJson<String>(translationsJson),
+      'meaning': serializer.toJson<String>(meaning),
+      'grammar': serializer.toJson<String>(grammar),
+      'examplesJson': serializer.toJson<String>(examplesJson),
+      'isLearning': serializer.toJson<bool>(isLearning),
+      'score': serializer.toJson<int>(score),
+      'fullStreak': serializer.toJson<int>(fullStreak),
+      'dueDay': serializer.toJson<int?>(dueDay),
+      'lastScoredDay': serializer.toJson<int?>(lastScoredDay),
+      'learnedAt': serializer.toJson<int?>(learnedAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  SenseRow copyWith({
+    String? id,
+    String? wordId,
+    String? groupId,
+    String? partOfSpeech,
+    int? position,
+    String? translationsJson,
+    String? meaning,
+    String? grammar,
+    String? examplesJson,
+    bool? isLearning,
+    int? score,
+    int? fullStreak,
+    Value<int?> dueDay = const Value.absent(),
+    Value<int?> lastScoredDay = const Value.absent(),
+    Value<int?> learnedAt = const Value.absent(),
+    int? updatedAt,
+  }) => SenseRow(
+    id: id ?? this.id,
+    wordId: wordId ?? this.wordId,
+    groupId: groupId ?? this.groupId,
+    partOfSpeech: partOfSpeech ?? this.partOfSpeech,
+    position: position ?? this.position,
+    translationsJson: translationsJson ?? this.translationsJson,
+    meaning: meaning ?? this.meaning,
+    grammar: grammar ?? this.grammar,
+    examplesJson: examplesJson ?? this.examplesJson,
+    isLearning: isLearning ?? this.isLearning,
+    score: score ?? this.score,
+    fullStreak: fullStreak ?? this.fullStreak,
+    dueDay: dueDay.present ? dueDay.value : this.dueDay,
+    lastScoredDay: lastScoredDay.present
+        ? lastScoredDay.value
+        : this.lastScoredDay,
+    learnedAt: learnedAt.present ? learnedAt.value : this.learnedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SenseRow copyWithCompanion(SensesCompanion data) {
+    return SenseRow(
+      id: data.id.present ? data.id.value : this.id,
+      wordId: data.wordId.present ? data.wordId.value : this.wordId,
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      partOfSpeech: data.partOfSpeech.present
+          ? data.partOfSpeech.value
+          : this.partOfSpeech,
+      position: data.position.present ? data.position.value : this.position,
+      translationsJson: data.translationsJson.present
+          ? data.translationsJson.value
+          : this.translationsJson,
+      meaning: data.meaning.present ? data.meaning.value : this.meaning,
+      grammar: data.grammar.present ? data.grammar.value : this.grammar,
+      examplesJson: data.examplesJson.present
+          ? data.examplesJson.value
+          : this.examplesJson,
+      isLearning: data.isLearning.present
+          ? data.isLearning.value
+          : this.isLearning,
+      score: data.score.present ? data.score.value : this.score,
+      fullStreak: data.fullStreak.present
+          ? data.fullStreak.value
+          : this.fullStreak,
+      dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
+      lastScoredDay: data.lastScoredDay.present
+          ? data.lastScoredDay.value
+          : this.lastScoredDay,
+      learnedAt: data.learnedAt.present ? data.learnedAt.value : this.learnedAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SenseRow(')
+          ..write('id: $id, ')
+          ..write('wordId: $wordId, ')
+          ..write('groupId: $groupId, ')
+          ..write('partOfSpeech: $partOfSpeech, ')
+          ..write('position: $position, ')
+          ..write('translationsJson: $translationsJson, ')
+          ..write('meaning: $meaning, ')
+          ..write('grammar: $grammar, ')
+          ..write('examplesJson: $examplesJson, ')
+          ..write('isLearning: $isLearning, ')
+          ..write('score: $score, ')
+          ..write('fullStreak: $fullStreak, ')
+          ..write('dueDay: $dueDay, ')
+          ..write('lastScoredDay: $lastScoredDay, ')
+          ..write('learnedAt: $learnedAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    wordId,
+    groupId,
+    partOfSpeech,
+    position,
+    translationsJson,
+    meaning,
+    grammar,
+    examplesJson,
+    isLearning,
+    score,
+    fullStreak,
+    dueDay,
+    lastScoredDay,
+    learnedAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SenseRow &&
+          other.id == this.id &&
+          other.wordId == this.wordId &&
+          other.groupId == this.groupId &&
+          other.partOfSpeech == this.partOfSpeech &&
+          other.position == this.position &&
+          other.translationsJson == this.translationsJson &&
+          other.meaning == this.meaning &&
+          other.grammar == this.grammar &&
+          other.examplesJson == this.examplesJson &&
+          other.isLearning == this.isLearning &&
+          other.score == this.score &&
+          other.fullStreak == this.fullStreak &&
+          other.dueDay == this.dueDay &&
+          other.lastScoredDay == this.lastScoredDay &&
+          other.learnedAt == this.learnedAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SensesCompanion extends UpdateCompanion<SenseRow> {
+  final Value<String> id;
+  final Value<String> wordId;
+  final Value<String> groupId;
+  final Value<String> partOfSpeech;
+  final Value<int> position;
+  final Value<String> translationsJson;
+  final Value<String> meaning;
+  final Value<String> grammar;
+  final Value<String> examplesJson;
+  final Value<bool> isLearning;
+  final Value<int> score;
+  final Value<int> fullStreak;
+  final Value<int?> dueDay;
+  final Value<int?> lastScoredDay;
+  final Value<int?> learnedAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const SensesCompanion({
+    this.id = const Value.absent(),
+    this.wordId = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.partOfSpeech = const Value.absent(),
+    this.position = const Value.absent(),
+    this.translationsJson = const Value.absent(),
+    this.meaning = const Value.absent(),
+    this.grammar = const Value.absent(),
+    this.examplesJson = const Value.absent(),
+    this.isLearning = const Value.absent(),
+    this.score = const Value.absent(),
+    this.fullStreak = const Value.absent(),
+    this.dueDay = const Value.absent(),
+    this.lastScoredDay = const Value.absent(),
+    this.learnedAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SensesCompanion.insert({
+    required String id,
+    required String wordId,
+    required String groupId,
+    required String partOfSpeech,
+    required int position,
+    required String translationsJson,
+    required String meaning,
+    required String grammar,
+    required String examplesJson,
+    this.isLearning = const Value.absent(),
+    this.score = const Value.absent(),
+    this.fullStreak = const Value.absent(),
+    this.dueDay = const Value.absent(),
+    this.lastScoredDay = const Value.absent(),
+    this.learnedAt = const Value.absent(),
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       wordId = Value(wordId),
+       groupId = Value(groupId),
+       partOfSpeech = Value(partOfSpeech),
+       position = Value(position),
+       translationsJson = Value(translationsJson),
+       meaning = Value(meaning),
+       grammar = Value(grammar),
+       examplesJson = Value(examplesJson),
+       updatedAt = Value(updatedAt);
+  static Insertable<SenseRow> custom({
+    Expression<String>? id,
+    Expression<String>? wordId,
+    Expression<String>? groupId,
+    Expression<String>? partOfSpeech,
+    Expression<int>? position,
+    Expression<String>? translationsJson,
+    Expression<String>? meaning,
+    Expression<String>? grammar,
+    Expression<String>? examplesJson,
+    Expression<bool>? isLearning,
+    Expression<int>? score,
+    Expression<int>? fullStreak,
+    Expression<int>? dueDay,
+    Expression<int>? lastScoredDay,
+    Expression<int>? learnedAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (wordId != null) 'word_id': wordId,
+      if (groupId != null) 'group_id': groupId,
+      if (partOfSpeech != null) 'part_of_speech': partOfSpeech,
+      if (position != null) 'position': position,
+      if (translationsJson != null) 'translations_json': translationsJson,
+      if (meaning != null) 'meaning': meaning,
+      if (grammar != null) 'grammar': grammar,
+      if (examplesJson != null) 'examples_json': examplesJson,
+      if (isLearning != null) 'is_learning': isLearning,
+      if (score != null) 'score': score,
+      if (fullStreak != null) 'full_streak': fullStreak,
+      if (dueDay != null) 'due_day': dueDay,
+      if (lastScoredDay != null) 'last_scored_day': lastScoredDay,
+      if (learnedAt != null) 'learned_at': learnedAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SensesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? wordId,
+    Value<String>? groupId,
+    Value<String>? partOfSpeech,
+    Value<int>? position,
+    Value<String>? translationsJson,
+    Value<String>? meaning,
+    Value<String>? grammar,
+    Value<String>? examplesJson,
+    Value<bool>? isLearning,
+    Value<int>? score,
+    Value<int>? fullStreak,
+    Value<int?>? dueDay,
+    Value<int?>? lastScoredDay,
+    Value<int?>? learnedAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return SensesCompanion(
+      id: id ?? this.id,
+      wordId: wordId ?? this.wordId,
+      groupId: groupId ?? this.groupId,
+      partOfSpeech: partOfSpeech ?? this.partOfSpeech,
+      position: position ?? this.position,
+      translationsJson: translationsJson ?? this.translationsJson,
+      meaning: meaning ?? this.meaning,
+      grammar: grammar ?? this.grammar,
+      examplesJson: examplesJson ?? this.examplesJson,
+      isLearning: isLearning ?? this.isLearning,
+      score: score ?? this.score,
+      fullStreak: fullStreak ?? this.fullStreak,
+      dueDay: dueDay ?? this.dueDay,
+      lastScoredDay: lastScoredDay ?? this.lastScoredDay,
+      learnedAt: learnedAt ?? this.learnedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (wordId.present) {
+      map['word_id'] = Variable<String>(wordId.value);
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (partOfSpeech.present) {
+      map['part_of_speech'] = Variable<String>(partOfSpeech.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (translationsJson.present) {
+      map['translations_json'] = Variable<String>(translationsJson.value);
+    }
+    if (meaning.present) {
+      map['meaning'] = Variable<String>(meaning.value);
+    }
+    if (grammar.present) {
+      map['grammar'] = Variable<String>(grammar.value);
+    }
+    if (examplesJson.present) {
+      map['examples_json'] = Variable<String>(examplesJson.value);
+    }
+    if (isLearning.present) {
+      map['is_learning'] = Variable<bool>(isLearning.value);
+    }
+    if (score.present) {
+      map['score'] = Variable<int>(score.value);
+    }
+    if (fullStreak.present) {
+      map['full_streak'] = Variable<int>(fullStreak.value);
+    }
+    if (dueDay.present) {
+      map['due_day'] = Variable<int>(dueDay.value);
+    }
+    if (lastScoredDay.present) {
+      map['last_scored_day'] = Variable<int>(lastScoredDay.value);
+    }
+    if (learnedAt.present) {
+      map['learned_at'] = Variable<int>(learnedAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SensesCompanion(')
+          ..write('id: $id, ')
+          ..write('wordId: $wordId, ')
+          ..write('groupId: $groupId, ')
+          ..write('partOfSpeech: $partOfSpeech, ')
+          ..write('position: $position, ')
+          ..write('translationsJson: $translationsJson, ')
+          ..write('meaning: $meaning, ')
+          ..write('grammar: $grammar, ')
+          ..write('examplesJson: $examplesJson, ')
+          ..write('isLearning: $isLearning, ')
+          ..write('score: $score, ')
+          ..write('fullStreak: $fullStreak, ')
+          ..write('dueDay: $dueDay, ')
+          ..write('lastScoredDay: $lastScoredDay, ')
+          ..write('learnedAt: $learnedAt, ')
+          ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3228,27 +4195,19 @@ class $WordContextsTable extends WordContexts
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _groupIndexMeta = const VerificationMeta(
-    'groupIndex',
+  static const VerificationMeta _senseIdMeta = const VerificationMeta(
+    'senseId',
   );
   @override
-  late final GeneratedColumn<int> groupIndex = GeneratedColumn<int>(
-    'group_index',
+  late final GeneratedColumn<String> senseId = GeneratedColumn<String>(
+    'sense_id',
     aliasedName,
     true,
-    type: DriftSqlType.int,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
-  );
-  static const VerificationMeta _senseIndexMeta = const VerificationMeta(
-    'senseIndex',
-  );
-  @override
-  late final GeneratedColumn<int> senseIndex = GeneratedColumn<int>(
-    'sense_index',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES senses (id) ON DELETE SET NULL',
+    ),
   );
   static const VerificationMeta _matchedMeta = const VerificationMeta(
     'matched',
@@ -3270,8 +4229,7 @@ class $WordContextsTable extends WordContexts
     wordId,
     contextId,
     rangesJson,
-    groupIndex,
-    senseIndex,
+    senseId,
     matched,
   ];
   @override
@@ -3315,16 +4273,10 @@ class $WordContextsTable extends WordContexts
     } else if (isInserting) {
       context.missing(_rangesJsonMeta);
     }
-    if (data.containsKey('group_index')) {
+    if (data.containsKey('sense_id')) {
       context.handle(
-        _groupIndexMeta,
-        groupIndex.isAcceptableOrUnknown(data['group_index']!, _groupIndexMeta),
-      );
-    }
-    if (data.containsKey('sense_index')) {
-      context.handle(
-        _senseIndexMeta,
-        senseIndex.isAcceptableOrUnknown(data['sense_index']!, _senseIndexMeta),
+        _senseIdMeta,
+        senseId.isAcceptableOrUnknown(data['sense_id']!, _senseIdMeta),
       );
     }
     if (data.containsKey('matched')) {
@@ -3364,13 +4316,9 @@ class $WordContextsTable extends WordContexts
         DriftSqlType.string,
         data['${effectivePrefix}ranges_json'],
       )!,
-      groupIndex: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}group_index'],
-      ),
-      senseIndex: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sense_index'],
+      senseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sense_id'],
       ),
       matched: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
@@ -3390,16 +4338,14 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
   final String wordId;
   final String contextId;
   final String rangesJson;
-  final int? groupIndex;
-  final int? senseIndex;
+  final String? senseId;
   final bool matched;
   const WordContextRow({
     required this.id,
     required this.wordId,
     required this.contextId,
     required this.rangesJson,
-    this.groupIndex,
-    this.senseIndex,
+    this.senseId,
     required this.matched,
   });
   @override
@@ -3409,11 +4355,8 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
     map['word_id'] = Variable<String>(wordId);
     map['context_id'] = Variable<String>(contextId);
     map['ranges_json'] = Variable<String>(rangesJson);
-    if (!nullToAbsent || groupIndex != null) {
-      map['group_index'] = Variable<int>(groupIndex);
-    }
-    if (!nullToAbsent || senseIndex != null) {
-      map['sense_index'] = Variable<int>(senseIndex);
+    if (!nullToAbsent || senseId != null) {
+      map['sense_id'] = Variable<String>(senseId);
     }
     map['matched'] = Variable<bool>(matched);
     return map;
@@ -3425,12 +4368,9 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
       wordId: Value(wordId),
       contextId: Value(contextId),
       rangesJson: Value(rangesJson),
-      groupIndex: groupIndex == null && nullToAbsent
+      senseId: senseId == null && nullToAbsent
           ? const Value.absent()
-          : Value(groupIndex),
-      senseIndex: senseIndex == null && nullToAbsent
-          ? const Value.absent()
-          : Value(senseIndex),
+          : Value(senseId),
       matched: Value(matched),
     );
   }
@@ -3445,8 +4385,7 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
       wordId: serializer.fromJson<String>(json['wordId']),
       contextId: serializer.fromJson<String>(json['contextId']),
       rangesJson: serializer.fromJson<String>(json['rangesJson']),
-      groupIndex: serializer.fromJson<int?>(json['groupIndex']),
-      senseIndex: serializer.fromJson<int?>(json['senseIndex']),
+      senseId: serializer.fromJson<String?>(json['senseId']),
       matched: serializer.fromJson<bool>(json['matched']),
     );
   }
@@ -3458,8 +4397,7 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
       'wordId': serializer.toJson<String>(wordId),
       'contextId': serializer.toJson<String>(contextId),
       'rangesJson': serializer.toJson<String>(rangesJson),
-      'groupIndex': serializer.toJson<int?>(groupIndex),
-      'senseIndex': serializer.toJson<int?>(senseIndex),
+      'senseId': serializer.toJson<String?>(senseId),
       'matched': serializer.toJson<bool>(matched),
     };
   }
@@ -3469,16 +4407,14 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
     String? wordId,
     String? contextId,
     String? rangesJson,
-    Value<int?> groupIndex = const Value.absent(),
-    Value<int?> senseIndex = const Value.absent(),
+    Value<String?> senseId = const Value.absent(),
     bool? matched,
   }) => WordContextRow(
     id: id ?? this.id,
     wordId: wordId ?? this.wordId,
     contextId: contextId ?? this.contextId,
     rangesJson: rangesJson ?? this.rangesJson,
-    groupIndex: groupIndex.present ? groupIndex.value : this.groupIndex,
-    senseIndex: senseIndex.present ? senseIndex.value : this.senseIndex,
+    senseId: senseId.present ? senseId.value : this.senseId,
     matched: matched ?? this.matched,
   );
   WordContextRow copyWithCompanion(WordContextsCompanion data) {
@@ -3489,12 +4425,7 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
       rangesJson: data.rangesJson.present
           ? data.rangesJson.value
           : this.rangesJson,
-      groupIndex: data.groupIndex.present
-          ? data.groupIndex.value
-          : this.groupIndex,
-      senseIndex: data.senseIndex.present
-          ? data.senseIndex.value
-          : this.senseIndex,
+      senseId: data.senseId.present ? data.senseId.value : this.senseId,
       matched: data.matched.present ? data.matched.value : this.matched,
     );
   }
@@ -3506,23 +4437,15 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
           ..write('wordId: $wordId, ')
           ..write('contextId: $contextId, ')
           ..write('rangesJson: $rangesJson, ')
-          ..write('groupIndex: $groupIndex, ')
-          ..write('senseIndex: $senseIndex, ')
+          ..write('senseId: $senseId, ')
           ..write('matched: $matched')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    wordId,
-    contextId,
-    rangesJson,
-    groupIndex,
-    senseIndex,
-    matched,
-  );
+  int get hashCode =>
+      Object.hash(id, wordId, contextId, rangesJson, senseId, matched);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3531,8 +4454,7 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
           other.wordId == this.wordId &&
           other.contextId == this.contextId &&
           other.rangesJson == this.rangesJson &&
-          other.groupIndex == this.groupIndex &&
-          other.senseIndex == this.senseIndex &&
+          other.senseId == this.senseId &&
           other.matched == this.matched);
 }
 
@@ -3541,8 +4463,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
   final Value<String> wordId;
   final Value<String> contextId;
   final Value<String> rangesJson;
-  final Value<int?> groupIndex;
-  final Value<int?> senseIndex;
+  final Value<String?> senseId;
   final Value<bool> matched;
   final Value<int> rowid;
   const WordContextsCompanion({
@@ -3550,8 +4471,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
     this.wordId = const Value.absent(),
     this.contextId = const Value.absent(),
     this.rangesJson = const Value.absent(),
-    this.groupIndex = const Value.absent(),
-    this.senseIndex = const Value.absent(),
+    this.senseId = const Value.absent(),
     this.matched = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3560,8 +4480,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
     required String wordId,
     required String contextId,
     required String rangesJson,
-    this.groupIndex = const Value.absent(),
-    this.senseIndex = const Value.absent(),
+    this.senseId = const Value.absent(),
     required bool matched,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3574,8 +4493,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
     Expression<String>? wordId,
     Expression<String>? contextId,
     Expression<String>? rangesJson,
-    Expression<int>? groupIndex,
-    Expression<int>? senseIndex,
+    Expression<String>? senseId,
     Expression<bool>? matched,
     Expression<int>? rowid,
   }) {
@@ -3584,8 +4502,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
       if (wordId != null) 'word_id': wordId,
       if (contextId != null) 'context_id': contextId,
       if (rangesJson != null) 'ranges_json': rangesJson,
-      if (groupIndex != null) 'group_index': groupIndex,
-      if (senseIndex != null) 'sense_index': senseIndex,
+      if (senseId != null) 'sense_id': senseId,
       if (matched != null) 'matched': matched,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3596,8 +4513,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
     Value<String>? wordId,
     Value<String>? contextId,
     Value<String>? rangesJson,
-    Value<int?>? groupIndex,
-    Value<int?>? senseIndex,
+    Value<String?>? senseId,
     Value<bool>? matched,
     Value<int>? rowid,
   }) {
@@ -3606,8 +4522,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
       wordId: wordId ?? this.wordId,
       contextId: contextId ?? this.contextId,
       rangesJson: rangesJson ?? this.rangesJson,
-      groupIndex: groupIndex ?? this.groupIndex,
-      senseIndex: senseIndex ?? this.senseIndex,
+      senseId: senseId ?? this.senseId,
       matched: matched ?? this.matched,
       rowid: rowid ?? this.rowid,
     );
@@ -3628,11 +4543,8 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
     if (rangesJson.present) {
       map['ranges_json'] = Variable<String>(rangesJson.value);
     }
-    if (groupIndex.present) {
-      map['group_index'] = Variable<int>(groupIndex.value);
-    }
-    if (senseIndex.present) {
-      map['sense_index'] = Variable<int>(senseIndex.value);
+    if (senseId.present) {
+      map['sense_id'] = Variable<String>(senseId.value);
     }
     if (matched.present) {
       map['matched'] = Variable<bool>(matched.value);
@@ -3650,495 +4562,8 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
           ..write('wordId: $wordId, ')
           ..write('contextId: $contextId, ')
           ..write('rangesJson: $rangesJson, ')
-          ..write('groupIndex: $groupIndex, ')
-          ..write('senseIndex: $senseIndex, ')
+          ..write('senseId: $senseId, ')
           ..write('matched: $matched, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $WordProgressEntriesTable extends WordProgressEntries
-    with TableInfo<$WordProgressEntriesTable, WordProgressRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $WordProgressEntriesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _wordIdMeta = const VerificationMeta('wordId');
-  @override
-  late final GeneratedColumn<String> wordId = GeneratedColumn<String>(
-    'word_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES words (id) ON DELETE CASCADE',
-    ),
-  );
-  static const VerificationMeta _exerciseTypeMeta = const VerificationMeta(
-    'exerciseType',
-  );
-  @override
-  late final GeneratedColumn<String> exerciseType = GeneratedColumn<String>(
-    'exercise_type',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _halfPointsMeta = const VerificationMeta(
-    'halfPoints',
-  );
-  @override
-  late final GeneratedColumn<int> halfPoints = GeneratedColumn<int>(
-    'half_points',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _fullStreakMeta = const VerificationMeta(
-    'fullStreak',
-  );
-  @override
-  late final GeneratedColumn<int> fullStreak = GeneratedColumn<int>(
-    'full_streak',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _dueDayMeta = const VerificationMeta('dueDay');
-  @override
-  late final GeneratedColumn<int> dueDay = GeneratedColumn<int>(
-    'due_day',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _lastScoredDayMeta = const VerificationMeta(
-    'lastScoredDay',
-  );
-  @override
-  late final GeneratedColumn<int> lastScoredDay = GeneratedColumn<int>(
-    'last_scored_day',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _learnedAtMeta = const VerificationMeta(
-    'learnedAt',
-  );
-  @override
-  late final GeneratedColumn<int> learnedAt = GeneratedColumn<int>(
-    'learned_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    wordId,
-    exerciseType,
-    halfPoints,
-    fullStreak,
-    dueDay,
-    lastScoredDay,
-    learnedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'word_progress';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<WordProgressRow> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('word_id')) {
-      context.handle(
-        _wordIdMeta,
-        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_wordIdMeta);
-    }
-    if (data.containsKey('exercise_type')) {
-      context.handle(
-        _exerciseTypeMeta,
-        exerciseType.isAcceptableOrUnknown(
-          data['exercise_type']!,
-          _exerciseTypeMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_exerciseTypeMeta);
-    }
-    if (data.containsKey('half_points')) {
-      context.handle(
-        _halfPointsMeta,
-        halfPoints.isAcceptableOrUnknown(data['half_points']!, _halfPointsMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_halfPointsMeta);
-    }
-    if (data.containsKey('full_streak')) {
-      context.handle(
-        _fullStreakMeta,
-        fullStreak.isAcceptableOrUnknown(data['full_streak']!, _fullStreakMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_fullStreakMeta);
-    }
-    if (data.containsKey('due_day')) {
-      context.handle(
-        _dueDayMeta,
-        dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_dueDayMeta);
-    }
-    if (data.containsKey('last_scored_day')) {
-      context.handle(
-        _lastScoredDayMeta,
-        lastScoredDay.isAcceptableOrUnknown(
-          data['last_scored_day']!,
-          _lastScoredDayMeta,
-        ),
-      );
-    }
-    if (data.containsKey('learned_at')) {
-      context.handle(
-        _learnedAtMeta,
-        learnedAt.isAcceptableOrUnknown(data['learned_at']!, _learnedAtMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {wordId, exerciseType};
-  @override
-  WordProgressRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return WordProgressRow(
-      wordId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}word_id'],
-      )!,
-      exerciseType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}exercise_type'],
-      )!,
-      halfPoints: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}half_points'],
-      )!,
-      fullStreak: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}full_streak'],
-      )!,
-      dueDay: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}due_day'],
-      )!,
-      lastScoredDay: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}last_scored_day'],
-      ),
-      learnedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}learned_at'],
-      ),
-    );
-  }
-
-  @override
-  $WordProgressEntriesTable createAlias(String alias) {
-    return $WordProgressEntriesTable(attachedDatabase, alias);
-  }
-}
-
-class WordProgressRow extends DataClass implements Insertable<WordProgressRow> {
-  final String wordId;
-  final String exerciseType;
-  final int halfPoints;
-  final int fullStreak;
-  final int dueDay;
-  final int? lastScoredDay;
-  final int? learnedAt;
-  const WordProgressRow({
-    required this.wordId,
-    required this.exerciseType,
-    required this.halfPoints,
-    required this.fullStreak,
-    required this.dueDay,
-    this.lastScoredDay,
-    this.learnedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['word_id'] = Variable<String>(wordId);
-    map['exercise_type'] = Variable<String>(exerciseType);
-    map['half_points'] = Variable<int>(halfPoints);
-    map['full_streak'] = Variable<int>(fullStreak);
-    map['due_day'] = Variable<int>(dueDay);
-    if (!nullToAbsent || lastScoredDay != null) {
-      map['last_scored_day'] = Variable<int>(lastScoredDay);
-    }
-    if (!nullToAbsent || learnedAt != null) {
-      map['learned_at'] = Variable<int>(learnedAt);
-    }
-    return map;
-  }
-
-  WordProgressEntriesCompanion toCompanion(bool nullToAbsent) {
-    return WordProgressEntriesCompanion(
-      wordId: Value(wordId),
-      exerciseType: Value(exerciseType),
-      halfPoints: Value(halfPoints),
-      fullStreak: Value(fullStreak),
-      dueDay: Value(dueDay),
-      lastScoredDay: lastScoredDay == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastScoredDay),
-      learnedAt: learnedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(learnedAt),
-    );
-  }
-
-  factory WordProgressRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return WordProgressRow(
-      wordId: serializer.fromJson<String>(json['wordId']),
-      exerciseType: serializer.fromJson<String>(json['exerciseType']),
-      halfPoints: serializer.fromJson<int>(json['halfPoints']),
-      fullStreak: serializer.fromJson<int>(json['fullStreak']),
-      dueDay: serializer.fromJson<int>(json['dueDay']),
-      lastScoredDay: serializer.fromJson<int?>(json['lastScoredDay']),
-      learnedAt: serializer.fromJson<int?>(json['learnedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'wordId': serializer.toJson<String>(wordId),
-      'exerciseType': serializer.toJson<String>(exerciseType),
-      'halfPoints': serializer.toJson<int>(halfPoints),
-      'fullStreak': serializer.toJson<int>(fullStreak),
-      'dueDay': serializer.toJson<int>(dueDay),
-      'lastScoredDay': serializer.toJson<int?>(lastScoredDay),
-      'learnedAt': serializer.toJson<int?>(learnedAt),
-    };
-  }
-
-  WordProgressRow copyWith({
-    String? wordId,
-    String? exerciseType,
-    int? halfPoints,
-    int? fullStreak,
-    int? dueDay,
-    Value<int?> lastScoredDay = const Value.absent(),
-    Value<int?> learnedAt = const Value.absent(),
-  }) => WordProgressRow(
-    wordId: wordId ?? this.wordId,
-    exerciseType: exerciseType ?? this.exerciseType,
-    halfPoints: halfPoints ?? this.halfPoints,
-    fullStreak: fullStreak ?? this.fullStreak,
-    dueDay: dueDay ?? this.dueDay,
-    lastScoredDay: lastScoredDay.present
-        ? lastScoredDay.value
-        : this.lastScoredDay,
-    learnedAt: learnedAt.present ? learnedAt.value : this.learnedAt,
-  );
-  WordProgressRow copyWithCompanion(WordProgressEntriesCompanion data) {
-    return WordProgressRow(
-      wordId: data.wordId.present ? data.wordId.value : this.wordId,
-      exerciseType: data.exerciseType.present
-          ? data.exerciseType.value
-          : this.exerciseType,
-      halfPoints: data.halfPoints.present
-          ? data.halfPoints.value
-          : this.halfPoints,
-      fullStreak: data.fullStreak.present
-          ? data.fullStreak.value
-          : this.fullStreak,
-      dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
-      lastScoredDay: data.lastScoredDay.present
-          ? data.lastScoredDay.value
-          : this.lastScoredDay,
-      learnedAt: data.learnedAt.present ? data.learnedAt.value : this.learnedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('WordProgressRow(')
-          ..write('wordId: $wordId, ')
-          ..write('exerciseType: $exerciseType, ')
-          ..write('halfPoints: $halfPoints, ')
-          ..write('fullStreak: $fullStreak, ')
-          ..write('dueDay: $dueDay, ')
-          ..write('lastScoredDay: $lastScoredDay, ')
-          ..write('learnedAt: $learnedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    wordId,
-    exerciseType,
-    halfPoints,
-    fullStreak,
-    dueDay,
-    lastScoredDay,
-    learnedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is WordProgressRow &&
-          other.wordId == this.wordId &&
-          other.exerciseType == this.exerciseType &&
-          other.halfPoints == this.halfPoints &&
-          other.fullStreak == this.fullStreak &&
-          other.dueDay == this.dueDay &&
-          other.lastScoredDay == this.lastScoredDay &&
-          other.learnedAt == this.learnedAt);
-}
-
-class WordProgressEntriesCompanion extends UpdateCompanion<WordProgressRow> {
-  final Value<String> wordId;
-  final Value<String> exerciseType;
-  final Value<int> halfPoints;
-  final Value<int> fullStreak;
-  final Value<int> dueDay;
-  final Value<int?> lastScoredDay;
-  final Value<int?> learnedAt;
-  final Value<int> rowid;
-  const WordProgressEntriesCompanion({
-    this.wordId = const Value.absent(),
-    this.exerciseType = const Value.absent(),
-    this.halfPoints = const Value.absent(),
-    this.fullStreak = const Value.absent(),
-    this.dueDay = const Value.absent(),
-    this.lastScoredDay = const Value.absent(),
-    this.learnedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  WordProgressEntriesCompanion.insert({
-    required String wordId,
-    required String exerciseType,
-    required int halfPoints,
-    required int fullStreak,
-    required int dueDay,
-    this.lastScoredDay = const Value.absent(),
-    this.learnedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : wordId = Value(wordId),
-       exerciseType = Value(exerciseType),
-       halfPoints = Value(halfPoints),
-       fullStreak = Value(fullStreak),
-       dueDay = Value(dueDay);
-  static Insertable<WordProgressRow> custom({
-    Expression<String>? wordId,
-    Expression<String>? exerciseType,
-    Expression<int>? halfPoints,
-    Expression<int>? fullStreak,
-    Expression<int>? dueDay,
-    Expression<int>? lastScoredDay,
-    Expression<int>? learnedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (wordId != null) 'word_id': wordId,
-      if (exerciseType != null) 'exercise_type': exerciseType,
-      if (halfPoints != null) 'half_points': halfPoints,
-      if (fullStreak != null) 'full_streak': fullStreak,
-      if (dueDay != null) 'due_day': dueDay,
-      if (lastScoredDay != null) 'last_scored_day': lastScoredDay,
-      if (learnedAt != null) 'learned_at': learnedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  WordProgressEntriesCompanion copyWith({
-    Value<String>? wordId,
-    Value<String>? exerciseType,
-    Value<int>? halfPoints,
-    Value<int>? fullStreak,
-    Value<int>? dueDay,
-    Value<int?>? lastScoredDay,
-    Value<int?>? learnedAt,
-    Value<int>? rowid,
-  }) {
-    return WordProgressEntriesCompanion(
-      wordId: wordId ?? this.wordId,
-      exerciseType: exerciseType ?? this.exerciseType,
-      halfPoints: halfPoints ?? this.halfPoints,
-      fullStreak: fullStreak ?? this.fullStreak,
-      dueDay: dueDay ?? this.dueDay,
-      lastScoredDay: lastScoredDay ?? this.lastScoredDay,
-      learnedAt: learnedAt ?? this.learnedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (wordId.present) {
-      map['word_id'] = Variable<String>(wordId.value);
-    }
-    if (exerciseType.present) {
-      map['exercise_type'] = Variable<String>(exerciseType.value);
-    }
-    if (halfPoints.present) {
-      map['half_points'] = Variable<int>(halfPoints.value);
-    }
-    if (fullStreak.present) {
-      map['full_streak'] = Variable<int>(fullStreak.value);
-    }
-    if (dueDay.present) {
-      map['due_day'] = Variable<int>(dueDay.value);
-    }
-    if (lastScoredDay.present) {
-      map['last_scored_day'] = Variable<int>(lastScoredDay.value);
-    }
-    if (learnedAt.present) {
-      map['learned_at'] = Variable<int>(learnedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('WordProgressEntriesCompanion(')
-          ..write('wordId: $wordId, ')
-          ..write('exerciseType: $exerciseType, ')
-          ..write('halfPoints: $halfPoints, ')
-          ..write('fullStreak: $fullStreak, ')
-          ..write('dueDay: $dueDay, ')
-          ..write('lastScoredDay: $lastScoredDay, ')
-          ..write('learnedAt: $learnedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4160,16 +4585,18 @@ class $ReviewEventsTable extends ReviewEvents
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _wordIdMeta = const VerificationMeta('wordId');
+  static const VerificationMeta _senseIdMeta = const VerificationMeta(
+    'senseId',
+  );
   @override
-  late final GeneratedColumn<String> wordId = GeneratedColumn<String>(
-    'word_id',
+  late final GeneratedColumn<String> senseId = GeneratedColumn<String>(
+    'sense_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES words (id) ON DELETE CASCADE',
+      'REFERENCES senses (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _exerciseTypeMeta = const VerificationMeta(
@@ -4179,9 +4606,9 @@ class $ReviewEventsTable extends ReviewEvents
   late final GeneratedColumn<String> exerciseType = GeneratedColumn<String>(
     'exercise_type',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -4203,34 +4630,32 @@ class $ReviewEventsTable extends ReviewEvents
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _scoreHalvesMeta = const VerificationMeta(
-    'scoreHalves',
-  );
+  static const VerificationMeta _pointsMeta = const VerificationMeta('points');
   @override
-  late final GeneratedColumn<int> scoreHalves = GeneratedColumn<int>(
-    'score_halves',
+  late final GeneratedColumn<int> points = GeneratedColumn<int>(
+    'points',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _halfPointsBeforeMeta = const VerificationMeta(
-    'halfPointsBefore',
+  static const VerificationMeta _scoreBeforeMeta = const VerificationMeta(
+    'scoreBefore',
   );
   @override
-  late final GeneratedColumn<int> halfPointsBefore = GeneratedColumn<int>(
-    'half_points_before',
+  late final GeneratedColumn<int> scoreBefore = GeneratedColumn<int>(
+    'score_before',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _halfPointsAfterMeta = const VerificationMeta(
-    'halfPointsAfter',
+  static const VerificationMeta _scoreAfterMeta = const VerificationMeta(
+    'scoreAfter',
   );
   @override
-  late final GeneratedColumn<int> halfPointsAfter = GeneratedColumn<int>(
-    'half_points_after',
+  late final GeneratedColumn<int> scoreAfter = GeneratedColumn<int>(
+    'score_after',
     aliasedName,
     false,
     type: DriftSqlType.int,
@@ -4262,13 +4687,13 @@ class $ReviewEventsTable extends ReviewEvents
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    wordId,
+    senseId,
     exerciseType,
     createdAt,
     result,
-    scoreHalves,
-    halfPointsBefore,
-    halfPointsAfter,
+    points,
+    scoreBefore,
+    scoreAfter,
     mode,
     isCheck,
   ];
@@ -4289,13 +4714,13 @@ class $ReviewEventsTable extends ReviewEvents
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('word_id')) {
+    if (data.containsKey('sense_id')) {
       context.handle(
-        _wordIdMeta,
-        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
+        _senseIdMeta,
+        senseId.isAcceptableOrUnknown(data['sense_id']!, _senseIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_wordIdMeta);
+      context.missing(_senseIdMeta);
     }
     if (data.containsKey('exercise_type')) {
       context.handle(
@@ -4305,8 +4730,6 @@ class $ReviewEventsTable extends ReviewEvents
           _exerciseTypeMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_exerciseTypeMeta);
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -4324,38 +4747,32 @@ class $ReviewEventsTable extends ReviewEvents
     } else if (isInserting) {
       context.missing(_resultMeta);
     }
-    if (data.containsKey('score_halves')) {
+    if (data.containsKey('points')) {
       context.handle(
-        _scoreHalvesMeta,
-        scoreHalves.isAcceptableOrUnknown(
-          data['score_halves']!,
-          _scoreHalvesMeta,
-        ),
+        _pointsMeta,
+        points.isAcceptableOrUnknown(data['points']!, _pointsMeta),
       );
     } else if (isInserting) {
-      context.missing(_scoreHalvesMeta);
+      context.missing(_pointsMeta);
     }
-    if (data.containsKey('half_points_before')) {
+    if (data.containsKey('score_before')) {
       context.handle(
-        _halfPointsBeforeMeta,
-        halfPointsBefore.isAcceptableOrUnknown(
-          data['half_points_before']!,
-          _halfPointsBeforeMeta,
+        _scoreBeforeMeta,
+        scoreBefore.isAcceptableOrUnknown(
+          data['score_before']!,
+          _scoreBeforeMeta,
         ),
       );
     } else if (isInserting) {
-      context.missing(_halfPointsBeforeMeta);
+      context.missing(_scoreBeforeMeta);
     }
-    if (data.containsKey('half_points_after')) {
+    if (data.containsKey('score_after')) {
       context.handle(
-        _halfPointsAfterMeta,
-        halfPointsAfter.isAcceptableOrUnknown(
-          data['half_points_after']!,
-          _halfPointsAfterMeta,
-        ),
+        _scoreAfterMeta,
+        scoreAfter.isAcceptableOrUnknown(data['score_after']!, _scoreAfterMeta),
       );
     } else if (isInserting) {
-      context.missing(_halfPointsAfterMeta);
+      context.missing(_scoreAfterMeta);
     }
     if (data.containsKey('mode')) {
       context.handle(
@@ -4384,14 +4801,14 @@ class $ReviewEventsTable extends ReviewEvents
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      wordId: attachedDatabase.typeMapping.read(
+      senseId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}word_id'],
+        data['${effectivePrefix}sense_id'],
       )!,
       exerciseType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}exercise_type'],
-      )!,
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -4400,17 +4817,17 @@ class $ReviewEventsTable extends ReviewEvents
         DriftSqlType.string,
         data['${effectivePrefix}result'],
       )!,
-      scoreHalves: attachedDatabase.typeMapping.read(
+      points: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}score_halves'],
+        data['${effectivePrefix}points'],
       )!,
-      halfPointsBefore: attachedDatabase.typeMapping.read(
+      scoreBefore: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}half_points_before'],
+        data['${effectivePrefix}score_before'],
       )!,
-      halfPointsAfter: attachedDatabase.typeMapping.read(
+      scoreAfter: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}half_points_after'],
+        data['${effectivePrefix}score_after'],
       )!,
       mode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -4431,24 +4848,24 @@ class $ReviewEventsTable extends ReviewEvents
 
 class ReviewEventRow extends DataClass implements Insertable<ReviewEventRow> {
   final String id;
-  final String wordId;
-  final String exerciseType;
+  final String senseId;
+  final String? exerciseType;
   final int createdAt;
   final String result;
-  final int scoreHalves;
-  final int halfPointsBefore;
-  final int halfPointsAfter;
+  final int points;
+  final int scoreBefore;
+  final int scoreAfter;
   final String? mode;
   final bool isCheck;
   const ReviewEventRow({
     required this.id,
-    required this.wordId,
-    required this.exerciseType,
+    required this.senseId,
+    this.exerciseType,
     required this.createdAt,
     required this.result,
-    required this.scoreHalves,
-    required this.halfPointsBefore,
-    required this.halfPointsAfter,
+    required this.points,
+    required this.scoreBefore,
+    required this.scoreAfter,
     this.mode,
     required this.isCheck,
   });
@@ -4456,13 +4873,15 @@ class ReviewEventRow extends DataClass implements Insertable<ReviewEventRow> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['word_id'] = Variable<String>(wordId);
-    map['exercise_type'] = Variable<String>(exerciseType);
+    map['sense_id'] = Variable<String>(senseId);
+    if (!nullToAbsent || exerciseType != null) {
+      map['exercise_type'] = Variable<String>(exerciseType);
+    }
     map['created_at'] = Variable<int>(createdAt);
     map['result'] = Variable<String>(result);
-    map['score_halves'] = Variable<int>(scoreHalves);
-    map['half_points_before'] = Variable<int>(halfPointsBefore);
-    map['half_points_after'] = Variable<int>(halfPointsAfter);
+    map['points'] = Variable<int>(points);
+    map['score_before'] = Variable<int>(scoreBefore);
+    map['score_after'] = Variable<int>(scoreAfter);
     if (!nullToAbsent || mode != null) {
       map['mode'] = Variable<String>(mode);
     }
@@ -4473,13 +4892,15 @@ class ReviewEventRow extends DataClass implements Insertable<ReviewEventRow> {
   ReviewEventsCompanion toCompanion(bool nullToAbsent) {
     return ReviewEventsCompanion(
       id: Value(id),
-      wordId: Value(wordId),
-      exerciseType: Value(exerciseType),
+      senseId: Value(senseId),
+      exerciseType: exerciseType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(exerciseType),
       createdAt: Value(createdAt),
       result: Value(result),
-      scoreHalves: Value(scoreHalves),
-      halfPointsBefore: Value(halfPointsBefore),
-      halfPointsAfter: Value(halfPointsAfter),
+      points: Value(points),
+      scoreBefore: Value(scoreBefore),
+      scoreAfter: Value(scoreAfter),
       mode: mode == null && nullToAbsent ? const Value.absent() : Value(mode),
       isCheck: Value(isCheck),
     );
@@ -4492,13 +4913,13 @@ class ReviewEventRow extends DataClass implements Insertable<ReviewEventRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ReviewEventRow(
       id: serializer.fromJson<String>(json['id']),
-      wordId: serializer.fromJson<String>(json['wordId']),
-      exerciseType: serializer.fromJson<String>(json['exerciseType']),
+      senseId: serializer.fromJson<String>(json['senseId']),
+      exerciseType: serializer.fromJson<String?>(json['exerciseType']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       result: serializer.fromJson<String>(json['result']),
-      scoreHalves: serializer.fromJson<int>(json['scoreHalves']),
-      halfPointsBefore: serializer.fromJson<int>(json['halfPointsBefore']),
-      halfPointsAfter: serializer.fromJson<int>(json['halfPointsAfter']),
+      points: serializer.fromJson<int>(json['points']),
+      scoreBefore: serializer.fromJson<int>(json['scoreBefore']),
+      scoreAfter: serializer.fromJson<int>(json['scoreAfter']),
       mode: serializer.fromJson<String?>(json['mode']),
       isCheck: serializer.fromJson<bool>(json['isCheck']),
     );
@@ -4508,13 +4929,13 @@ class ReviewEventRow extends DataClass implements Insertable<ReviewEventRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'wordId': serializer.toJson<String>(wordId),
-      'exerciseType': serializer.toJson<String>(exerciseType),
+      'senseId': serializer.toJson<String>(senseId),
+      'exerciseType': serializer.toJson<String?>(exerciseType),
       'createdAt': serializer.toJson<int>(createdAt),
       'result': serializer.toJson<String>(result),
-      'scoreHalves': serializer.toJson<int>(scoreHalves),
-      'halfPointsBefore': serializer.toJson<int>(halfPointsBefore),
-      'halfPointsAfter': serializer.toJson<int>(halfPointsAfter),
+      'points': serializer.toJson<int>(points),
+      'scoreBefore': serializer.toJson<int>(scoreBefore),
+      'scoreAfter': serializer.toJson<int>(scoreAfter),
       'mode': serializer.toJson<String?>(mode),
       'isCheck': serializer.toJson<bool>(isCheck),
     };
@@ -4522,45 +4943,43 @@ class ReviewEventRow extends DataClass implements Insertable<ReviewEventRow> {
 
   ReviewEventRow copyWith({
     String? id,
-    String? wordId,
-    String? exerciseType,
+    String? senseId,
+    Value<String?> exerciseType = const Value.absent(),
     int? createdAt,
     String? result,
-    int? scoreHalves,
-    int? halfPointsBefore,
-    int? halfPointsAfter,
+    int? points,
+    int? scoreBefore,
+    int? scoreAfter,
     Value<String?> mode = const Value.absent(),
     bool? isCheck,
   }) => ReviewEventRow(
     id: id ?? this.id,
-    wordId: wordId ?? this.wordId,
-    exerciseType: exerciseType ?? this.exerciseType,
+    senseId: senseId ?? this.senseId,
+    exerciseType: exerciseType.present ? exerciseType.value : this.exerciseType,
     createdAt: createdAt ?? this.createdAt,
     result: result ?? this.result,
-    scoreHalves: scoreHalves ?? this.scoreHalves,
-    halfPointsBefore: halfPointsBefore ?? this.halfPointsBefore,
-    halfPointsAfter: halfPointsAfter ?? this.halfPointsAfter,
+    points: points ?? this.points,
+    scoreBefore: scoreBefore ?? this.scoreBefore,
+    scoreAfter: scoreAfter ?? this.scoreAfter,
     mode: mode.present ? mode.value : this.mode,
     isCheck: isCheck ?? this.isCheck,
   );
   ReviewEventRow copyWithCompanion(ReviewEventsCompanion data) {
     return ReviewEventRow(
       id: data.id.present ? data.id.value : this.id,
-      wordId: data.wordId.present ? data.wordId.value : this.wordId,
+      senseId: data.senseId.present ? data.senseId.value : this.senseId,
       exerciseType: data.exerciseType.present
           ? data.exerciseType.value
           : this.exerciseType,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       result: data.result.present ? data.result.value : this.result,
-      scoreHalves: data.scoreHalves.present
-          ? data.scoreHalves.value
-          : this.scoreHalves,
-      halfPointsBefore: data.halfPointsBefore.present
-          ? data.halfPointsBefore.value
-          : this.halfPointsBefore,
-      halfPointsAfter: data.halfPointsAfter.present
-          ? data.halfPointsAfter.value
-          : this.halfPointsAfter,
+      points: data.points.present ? data.points.value : this.points,
+      scoreBefore: data.scoreBefore.present
+          ? data.scoreBefore.value
+          : this.scoreBefore,
+      scoreAfter: data.scoreAfter.present
+          ? data.scoreAfter.value
+          : this.scoreAfter,
       mode: data.mode.present ? data.mode.value : this.mode,
       isCheck: data.isCheck.present ? data.isCheck.value : this.isCheck,
     );
@@ -4570,13 +4989,13 @@ class ReviewEventRow extends DataClass implements Insertable<ReviewEventRow> {
   String toString() {
     return (StringBuffer('ReviewEventRow(')
           ..write('id: $id, ')
-          ..write('wordId: $wordId, ')
+          ..write('senseId: $senseId, ')
           ..write('exerciseType: $exerciseType, ')
           ..write('createdAt: $createdAt, ')
           ..write('result: $result, ')
-          ..write('scoreHalves: $scoreHalves, ')
-          ..write('halfPointsBefore: $halfPointsBefore, ')
-          ..write('halfPointsAfter: $halfPointsAfter, ')
+          ..write('points: $points, ')
+          ..write('scoreBefore: $scoreBefore, ')
+          ..write('scoreAfter: $scoreAfter, ')
           ..write('mode: $mode, ')
           ..write('isCheck: $isCheck')
           ..write(')'))
@@ -4586,13 +5005,13 @@ class ReviewEventRow extends DataClass implements Insertable<ReviewEventRow> {
   @override
   int get hashCode => Object.hash(
     id,
-    wordId,
+    senseId,
     exerciseType,
     createdAt,
     result,
-    scoreHalves,
-    halfPointsBefore,
-    halfPointsAfter,
+    points,
+    scoreBefore,
+    scoreAfter,
     mode,
     isCheck,
   );
@@ -4601,85 +5020,84 @@ class ReviewEventRow extends DataClass implements Insertable<ReviewEventRow> {
       identical(this, other) ||
       (other is ReviewEventRow &&
           other.id == this.id &&
-          other.wordId == this.wordId &&
+          other.senseId == this.senseId &&
           other.exerciseType == this.exerciseType &&
           other.createdAt == this.createdAt &&
           other.result == this.result &&
-          other.scoreHalves == this.scoreHalves &&
-          other.halfPointsBefore == this.halfPointsBefore &&
-          other.halfPointsAfter == this.halfPointsAfter &&
+          other.points == this.points &&
+          other.scoreBefore == this.scoreBefore &&
+          other.scoreAfter == this.scoreAfter &&
           other.mode == this.mode &&
           other.isCheck == this.isCheck);
 }
 
 class ReviewEventsCompanion extends UpdateCompanion<ReviewEventRow> {
   final Value<String> id;
-  final Value<String> wordId;
-  final Value<String> exerciseType;
+  final Value<String> senseId;
+  final Value<String?> exerciseType;
   final Value<int> createdAt;
   final Value<String> result;
-  final Value<int> scoreHalves;
-  final Value<int> halfPointsBefore;
-  final Value<int> halfPointsAfter;
+  final Value<int> points;
+  final Value<int> scoreBefore;
+  final Value<int> scoreAfter;
   final Value<String?> mode;
   final Value<bool> isCheck;
   final Value<int> rowid;
   const ReviewEventsCompanion({
     this.id = const Value.absent(),
-    this.wordId = const Value.absent(),
+    this.senseId = const Value.absent(),
     this.exerciseType = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.result = const Value.absent(),
-    this.scoreHalves = const Value.absent(),
-    this.halfPointsBefore = const Value.absent(),
-    this.halfPointsAfter = const Value.absent(),
+    this.points = const Value.absent(),
+    this.scoreBefore = const Value.absent(),
+    this.scoreAfter = const Value.absent(),
     this.mode = const Value.absent(),
     this.isCheck = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ReviewEventsCompanion.insert({
     required String id,
-    required String wordId,
-    required String exerciseType,
+    required String senseId,
+    this.exerciseType = const Value.absent(),
     required int createdAt,
     required String result,
-    required int scoreHalves,
-    required int halfPointsBefore,
-    required int halfPointsAfter,
+    required int points,
+    required int scoreBefore,
+    required int scoreAfter,
     this.mode = const Value.absent(),
     required bool isCheck,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       wordId = Value(wordId),
-       exerciseType = Value(exerciseType),
+       senseId = Value(senseId),
        createdAt = Value(createdAt),
        result = Value(result),
-       scoreHalves = Value(scoreHalves),
-       halfPointsBefore = Value(halfPointsBefore),
-       halfPointsAfter = Value(halfPointsAfter),
+       points = Value(points),
+       scoreBefore = Value(scoreBefore),
+       scoreAfter = Value(scoreAfter),
        isCheck = Value(isCheck);
   static Insertable<ReviewEventRow> custom({
     Expression<String>? id,
-    Expression<String>? wordId,
+    Expression<String>? senseId,
     Expression<String>? exerciseType,
     Expression<int>? createdAt,
     Expression<String>? result,
-    Expression<int>? scoreHalves,
-    Expression<int>? halfPointsBefore,
-    Expression<int>? halfPointsAfter,
+    Expression<int>? points,
+    Expression<int>? scoreBefore,
+    Expression<int>? scoreAfter,
     Expression<String>? mode,
     Expression<bool>? isCheck,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (wordId != null) 'word_id': wordId,
+      if (senseId != null) 'sense_id': senseId,
       if (exerciseType != null) 'exercise_type': exerciseType,
       if (createdAt != null) 'created_at': createdAt,
       if (result != null) 'result': result,
-      if (scoreHalves != null) 'score_halves': scoreHalves,
-      if (halfPointsBefore != null) 'half_points_before': halfPointsBefore,
-      if (halfPointsAfter != null) 'half_points_after': halfPointsAfter,
+      if (points != null) 'points': points,
+      if (scoreBefore != null) 'score_before': scoreBefore,
+      if (scoreAfter != null) 'score_after': scoreAfter,
       if (mode != null) 'mode': mode,
       if (isCheck != null) 'is_check': isCheck,
       if (rowid != null) 'rowid': rowid,
@@ -4688,26 +5106,26 @@ class ReviewEventsCompanion extends UpdateCompanion<ReviewEventRow> {
 
   ReviewEventsCompanion copyWith({
     Value<String>? id,
-    Value<String>? wordId,
-    Value<String>? exerciseType,
+    Value<String>? senseId,
+    Value<String?>? exerciseType,
     Value<int>? createdAt,
     Value<String>? result,
-    Value<int>? scoreHalves,
-    Value<int>? halfPointsBefore,
-    Value<int>? halfPointsAfter,
+    Value<int>? points,
+    Value<int>? scoreBefore,
+    Value<int>? scoreAfter,
     Value<String?>? mode,
     Value<bool>? isCheck,
     Value<int>? rowid,
   }) {
     return ReviewEventsCompanion(
       id: id ?? this.id,
-      wordId: wordId ?? this.wordId,
+      senseId: senseId ?? this.senseId,
       exerciseType: exerciseType ?? this.exerciseType,
       createdAt: createdAt ?? this.createdAt,
       result: result ?? this.result,
-      scoreHalves: scoreHalves ?? this.scoreHalves,
-      halfPointsBefore: halfPointsBefore ?? this.halfPointsBefore,
-      halfPointsAfter: halfPointsAfter ?? this.halfPointsAfter,
+      points: points ?? this.points,
+      scoreBefore: scoreBefore ?? this.scoreBefore,
+      scoreAfter: scoreAfter ?? this.scoreAfter,
       mode: mode ?? this.mode,
       isCheck: isCheck ?? this.isCheck,
       rowid: rowid ?? this.rowid,
@@ -4720,8 +5138,8 @@ class ReviewEventsCompanion extends UpdateCompanion<ReviewEventRow> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (wordId.present) {
-      map['word_id'] = Variable<String>(wordId.value);
+    if (senseId.present) {
+      map['sense_id'] = Variable<String>(senseId.value);
     }
     if (exerciseType.present) {
       map['exercise_type'] = Variable<String>(exerciseType.value);
@@ -4732,14 +5150,14 @@ class ReviewEventsCompanion extends UpdateCompanion<ReviewEventRow> {
     if (result.present) {
       map['result'] = Variable<String>(result.value);
     }
-    if (scoreHalves.present) {
-      map['score_halves'] = Variable<int>(scoreHalves.value);
+    if (points.present) {
+      map['points'] = Variable<int>(points.value);
     }
-    if (halfPointsBefore.present) {
-      map['half_points_before'] = Variable<int>(halfPointsBefore.value);
+    if (scoreBefore.present) {
+      map['score_before'] = Variable<int>(scoreBefore.value);
     }
-    if (halfPointsAfter.present) {
-      map['half_points_after'] = Variable<int>(halfPointsAfter.value);
+    if (scoreAfter.present) {
+      map['score_after'] = Variable<int>(scoreAfter.value);
     }
     if (mode.present) {
       map['mode'] = Variable<String>(mode.value);
@@ -4757,13 +5175,13 @@ class ReviewEventsCompanion extends UpdateCompanion<ReviewEventRow> {
   String toString() {
     return (StringBuffer('ReviewEventsCompanion(')
           ..write('id: $id, ')
-          ..write('wordId: $wordId, ')
+          ..write('senseId: $senseId, ')
           ..write('exerciseType: $exerciseType, ')
           ..write('createdAt: $createdAt, ')
           ..write('result: $result, ')
-          ..write('scoreHalves: $scoreHalves, ')
-          ..write('halfPointsBefore: $halfPointsBefore, ')
-          ..write('halfPointsAfter: $halfPointsAfter, ')
+          ..write('points: $points, ')
+          ..write('scoreBefore: $scoreBefore, ')
+          ..write('scoreAfter: $scoreAfter, ')
           ..write('mode: $mode, ')
           ..write('isCheck: $isCheck, ')
           ..write('rowid: $rowid')
@@ -5380,14 +5798,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $WordsTable words = $WordsTable(this);
+  late final $SensesTable senses = $SensesTable(this);
   late final $PipelineRunsTable pipelineRuns = $PipelineRunsTable(this);
   late final $PipelineStepsTable pipelineSteps = $PipelineStepsTable(this);
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $WordCategoriesTable wordCategories = $WordCategoriesTable(this);
   late final $ContextsTable contexts = $ContextsTable(this);
   late final $WordContextsTable wordContexts = $WordContextsTable(this);
-  late final $WordProgressEntriesTable wordProgressEntries =
-      $WordProgressEntriesTable(this);
   late final $ReviewEventsTable reviewEvents = $ReviewEventsTable(this);
   late final $PracticeSchedulesTable practiceSchedules =
       $PracticeSchedulesTable(this);
@@ -5397,18 +5814,25 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     words,
+    senses,
     pipelineRuns,
     pipelineSteps,
     categories,
     wordCategories,
     contexts,
     wordContexts,
-    wordProgressEntries,
     reviewEvents,
     practiceSchedules,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'words',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('senses', kind: UpdateKind.delete)],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'pipeline_runs',
@@ -5446,14 +5870,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'words',
+        'senses',
         limitUpdateKind: UpdateKind.delete,
       ),
-      result: [TableUpdate('word_progress', kind: UpdateKind.delete)],
+      result: [TableUpdate('word_contexts', kind: UpdateKind.update)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'words',
+        'senses',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('review_events', kind: UpdateKind.delete)],
@@ -5472,6 +5896,7 @@ typedef $$WordsTableCreateCompanionBuilder = WordsCompanion Function({
   Value<String?> groupsJson,
   Value<String?> variantsJson,
   required String modelId,
+  Value<String?> filledBy,
   required int createdAt,
   required int updatedAt,
   Value<int?> deletedAt,
@@ -5490,6 +5915,7 @@ typedef $$WordsTableUpdateCompanionBuilder = WordsCompanion Function({
   Value<String?> groupsJson,
   Value<String?> variantsJson,
   Value<String> modelId,
+  Value<String?> filledBy,
   Value<int> createdAt,
   Value<int> updatedAt,
   Value<int?> deletedAt,
@@ -5501,6 +5927,25 @@ typedef $$WordsTableUpdateCompanionBuilder = WordsCompanion Function({
 final class $$WordsTableReferences
     extends BaseReferences<_$AppDatabase, $WordsTable, WordRow> {
   $$WordsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$SensesTable, List<SenseRow>> _sensesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.senses,
+    aliasName: 'words__id__senses__word_id',
+  );
+
+  $$SensesTableProcessedTableManager get sensesRefs {
+    final manager = $$SensesTableTableManager(
+      $_db,
+      $_db.senses,
+    ).filter((f) => f.wordId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_sensesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 
   static MultiTypedResultKey<$WordCategoriesTable, List<WordCategoryRow>>
   _wordCategoriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -5533,45 +5978,6 @@ final class $$WordsTableReferences
     ).filter((f) => f.wordId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_wordContextsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<$WordProgressEntriesTable, List<WordProgressRow>>
-  _wordProgressEntriesRefsTable(_$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.wordProgressEntries,
-        aliasName: 'words__id__word_progress__word_id',
-      );
-
-  $$WordProgressEntriesTableProcessedTableManager get wordProgressEntriesRefs {
-    final manager = $$WordProgressEntriesTableTableManager(
-      $_db,
-      $_db.wordProgressEntries,
-    ).filter((f) => f.wordId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(
-      _wordProgressEntriesRefsTable($_db),
-    );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<$ReviewEventsTable, List<ReviewEventRow>>
-  _reviewEventsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.reviewEvents,
-    aliasName: 'words__id__review_events__word_id',
-  );
-
-  $$ReviewEventsTableProcessedTableManager get reviewEventsRefs {
-    final manager = $$ReviewEventsTableTableManager(
-      $_db,
-      $_db.reviewEvents,
-    ).filter((f) => f.wordId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_reviewEventsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -5636,6 +6042,11 @@ class $$WordsTableFilterComposer extends Composer<_$AppDatabase, $WordsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get filledBy => $composableBuilder(
+    column: $table.filledBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
@@ -5660,6 +6071,31 @@ class $$WordsTableFilterComposer extends Composer<_$AppDatabase, $WordsTable> {
     column: $table.searchKey,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> sensesRefs(
+    Expression<bool> Function($$SensesTableFilterComposer f) f,
+  ) {
+    final $$SensesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.senses,
+      getReferencedColumn: (t) => t.wordId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SensesTableFilterComposer(
+            $db: $db,
+            $table: $db.senses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> wordCategoriesRefs(
     Expression<bool> Function($$WordCategoriesTableFilterComposer f) f,
@@ -5702,56 +6138,6 @@ class $$WordsTableFilterComposer extends Composer<_$AppDatabase, $WordsTable> {
           }) => $$WordContextsTableFilterComposer(
             $db: $db,
             $table: $db.wordContexts,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> wordProgressEntriesRefs(
-    Expression<bool> Function($$WordProgressEntriesTableFilterComposer f) f,
-  ) {
-    final $$WordProgressEntriesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.wordProgressEntries,
-      getReferencedColumn: (t) => t.wordId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WordProgressEntriesTableFilterComposer(
-            $db: $db,
-            $table: $db.wordProgressEntries,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> reviewEventsRefs(
-    Expression<bool> Function($$ReviewEventsTableFilterComposer f) f,
-  ) {
-    final $$ReviewEventsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.reviewEvents,
-      getReferencedColumn: (t) => t.wordId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ReviewEventsTableFilterComposer(
-            $db: $db,
-            $table: $db.reviewEvents,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5818,6 +6204,11 @@ class $$WordsTableOrderingComposer
 
   ColumnOrderings<String> get modelId => $composableBuilder(
     column: $table.modelId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get filledBy => $composableBuilder(
+    column: $table.filledBy,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5898,6 +6289,9 @@ class $$WordsTableAnnotationComposer
   GeneratedColumn<String> get modelId =>
       $composableBuilder(column: $table.modelId, builder: (column) => column);
 
+  GeneratedColumn<String> get filledBy =>
+      $composableBuilder(column: $table.filledBy, builder: (column) => column);
+
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -5912,6 +6306,31 @@ class $$WordsTableAnnotationComposer
 
   GeneratedColumn<String> get searchKey =>
       $composableBuilder(column: $table.searchKey, builder: (column) => column);
+
+  Expression<T> sensesRefs<T extends Object>(
+    Expression<T> Function($$SensesTableAnnotationComposer a) f,
+  ) {
+    final $$SensesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.senses,
+      getReferencedColumn: (t) => t.wordId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SensesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.senses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<T> wordCategoriesRefs<T extends Object>(
     Expression<T> Function($$WordCategoriesTableAnnotationComposer a) f,
@@ -5962,57 +6381,6 @@ class $$WordsTableAnnotationComposer
     );
     return f(composer);
   }
-
-  Expression<T> wordProgressEntriesRefs<T extends Object>(
-    Expression<T> Function($$WordProgressEntriesTableAnnotationComposer a) f,
-  ) {
-    final $$WordProgressEntriesTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.id,
-          referencedTable: $db.wordProgressEntries,
-          getReferencedColumn: (t) => t.wordId,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$WordProgressEntriesTableAnnotationComposer(
-                $db: $db,
-                $table: $db.wordProgressEntries,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return f(composer);
-  }
-
-  Expression<T> reviewEventsRefs<T extends Object>(
-    Expression<T> Function($$ReviewEventsTableAnnotationComposer a) f,
-  ) {
-    final $$ReviewEventsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.reviewEvents,
-      getReferencedColumn: (t) => t.wordId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ReviewEventsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.reviewEvents,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$WordsTableTableManager
@@ -6029,10 +6397,9 @@ class $$WordsTableTableManager
           (WordRow, $$WordsTableReferences),
           WordRow,
           PrefetchHooks Function({
+            bool sensesRefs,
             bool wordCategoriesRefs,
             bool wordContextsRefs,
-            bool wordProgressEntriesRefs,
-            bool reviewEventsRefs,
           })
         > {
   $$WordsTableTableManager(_$AppDatabase db, $WordsTable table)
@@ -6058,6 +6425,7 @@ class $$WordsTableTableManager
                 Value<String?> groupsJson = const Value.absent(),
                 Value<String?> variantsJson = const Value.absent(),
                 Value<String> modelId = const Value.absent(),
+                Value<String?> filledBy = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
@@ -6075,6 +6443,7 @@ class $$WordsTableTableManager
                 groupsJson: groupsJson,
                 variantsJson: variantsJson,
                 modelId: modelId,
+                filledBy: filledBy,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -6094,6 +6463,7 @@ class $$WordsTableTableManager
                 Value<String?> groupsJson = const Value.absent(),
                 Value<String?> variantsJson = const Value.absent(),
                 required String modelId,
+                Value<String?> filledBy = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
                 Value<int?> deletedAt = const Value.absent(),
@@ -6111,6 +6481,7 @@ class $$WordsTableTableManager
                 groupsJson: groupsJson,
                 variantsJson: variantsJson,
                 modelId: modelId,
+                filledBy: filledBy,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -6128,22 +6499,36 @@ class $$WordsTableTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                sensesRefs = false,
                 wordCategoriesRefs = false,
                 wordContextsRefs = false,
-                wordProgressEntriesRefs = false,
-                reviewEventsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (sensesRefs) db.senses,
                     if (wordCategoriesRefs) db.wordCategories,
                     if (wordContextsRefs) db.wordContexts,
-                    if (wordProgressEntriesRefs) db.wordProgressEntries,
-                    if (reviewEventsRefs) db.reviewEvents,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (sensesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          WordRow,
+                          $WordsTable,
+                          SenseRow,
+                          $SensesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$WordsTableReferences
+                              ._sensesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$WordsTableReferences(db, table, p0).sensesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'word_id',
+                          typedResults: items,
+                        ),
                       if (wordCategoriesRefs)
                         await $_getPrefetchedDataByColumns<
                           WordRow,
@@ -6184,46 +6569,6 @@ class $$WordsTableTableManager
                           referencedColumn: 'word_id',
                           typedResults: items,
                         ),
-                      if (wordProgressEntriesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          WordRow,
-                          $WordsTable,
-                          WordProgressRow,
-                          $WordProgressEntriesTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$WordsTableReferences
-                              ._wordProgressEntriesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$WordsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).wordProgressEntriesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'word_id',
-                          typedResults: items,
-                        ),
-                      if (reviewEventsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          WordRow,
-                          $WordsTable,
-                          ReviewEventRow,
-                          $ReviewEventsTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$WordsTableReferences
-                              ._reviewEventsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$WordsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).reviewEventsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'word_id',
-                          typedResults: items,
-                        ),
                     ];
                   },
                 );
@@ -6245,9 +6590,735 @@ typedef $$WordsTableProcessedTableManager =
       (WordRow, $$WordsTableReferences),
       WordRow,
       PrefetchHooks Function({
+        bool sensesRefs,
         bool wordCategoriesRefs,
         bool wordContextsRefs,
-        bool wordProgressEntriesRefs,
+      })
+    >;
+typedef $$SensesTableCreateCompanionBuilder = SensesCompanion Function({
+  required String id,
+  required String wordId,
+  required String groupId,
+  required String partOfSpeech,
+  required int position,
+  required String translationsJson,
+  required String meaning,
+  required String grammar,
+  required String examplesJson,
+  Value<bool> isLearning,
+  Value<int> score,
+  Value<int> fullStreak,
+  Value<int?> dueDay,
+  Value<int?> lastScoredDay,
+  Value<int?> learnedAt,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $$SensesTableUpdateCompanionBuilder = SensesCompanion Function({
+  Value<String> id,
+  Value<String> wordId,
+  Value<String> groupId,
+  Value<String> partOfSpeech,
+  Value<int> position,
+  Value<String> translationsJson,
+  Value<String> meaning,
+  Value<String> grammar,
+  Value<String> examplesJson,
+  Value<bool> isLearning,
+  Value<int> score,
+  Value<int> fullStreak,
+  Value<int?> dueDay,
+  Value<int?> lastScoredDay,
+  Value<int?> learnedAt,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$SensesTableReferences
+    extends BaseReferences<_$AppDatabase, $SensesTable, SenseRow> {
+  $$SensesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $WordsTable _wordIdTable(_$AppDatabase db) =>
+      db.words.createAlias('senses__word_id__words__id');
+
+  $$WordsTableProcessedTableManager get wordId {
+    final $_column = $_itemColumn<String>('word_id')!;
+
+    final manager = $$WordsTableTableManager(
+      $_db,
+      $_db.words,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_wordIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$WordContextsTable, List<WordContextRow>>
+  _wordContextsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.wordContexts,
+    aliasName: 'senses__id__word_contexts__sense_id',
+  );
+
+  $$WordContextsTableProcessedTableManager get wordContextsRefs {
+    final manager = $$WordContextsTableTableManager(
+      $_db,
+      $_db.wordContexts,
+    ).filter((f) => f.senseId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_wordContextsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ReviewEventsTable, List<ReviewEventRow>>
+  _reviewEventsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.reviewEvents,
+    aliasName: 'senses__id__review_events__sense_id',
+  );
+
+  $$ReviewEventsTableProcessedTableManager get reviewEventsRefs {
+    final manager = $$ReviewEventsTableTableManager(
+      $_db,
+      $_db.reviewEvents,
+    ).filter((f) => f.senseId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_reviewEventsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$SensesTableFilterComposer
+    extends Composer<_$AppDatabase, $SensesTable> {
+  $$SensesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partOfSpeech => $composableBuilder(
+    column: $table.partOfSpeech,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get translationsJson => $composableBuilder(
+    column: $table.translationsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get meaning => $composableBuilder(
+    column: $table.meaning,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get grammar => $composableBuilder(
+    column: $table.grammar,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get examplesJson => $composableBuilder(
+    column: $table.examplesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isLearning => $composableBuilder(
+    column: $table.isLearning,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fullStreak => $composableBuilder(
+    column: $table.fullStreak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dueDay => $composableBuilder(
+    column: $table.dueDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastScoredDay => $composableBuilder(
+    column: $table.lastScoredDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get learnedAt => $composableBuilder(
+    column: $table.learnedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$WordsTableFilterComposer get wordId {
+    final $$WordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.wordId,
+      referencedTable: $db.words,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordsTableFilterComposer(
+            $db: $db,
+            $table: $db.words,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> wordContextsRefs(
+    Expression<bool> Function($$WordContextsTableFilterComposer f) f,
+  ) {
+    final $$WordContextsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.wordContexts,
+      getReferencedColumn: (t) => t.senseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordContextsTableFilterComposer(
+            $db: $db,
+            $table: $db.wordContexts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> reviewEventsRefs(
+    Expression<bool> Function($$ReviewEventsTableFilterComposer f) f,
+  ) {
+    final $$ReviewEventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reviewEvents,
+      getReferencedColumn: (t) => t.senseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReviewEventsTableFilterComposer(
+            $db: $db,
+            $table: $db.reviewEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SensesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SensesTable> {
+  $$SensesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partOfSpeech => $composableBuilder(
+    column: $table.partOfSpeech,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get translationsJson => $composableBuilder(
+    column: $table.translationsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get meaning => $composableBuilder(
+    column: $table.meaning,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get grammar => $composableBuilder(
+    column: $table.grammar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get examplesJson => $composableBuilder(
+    column: $table.examplesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isLearning => $composableBuilder(
+    column: $table.isLearning,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fullStreak => $composableBuilder(
+    column: $table.fullStreak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dueDay => $composableBuilder(
+    column: $table.dueDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastScoredDay => $composableBuilder(
+    column: $table.lastScoredDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get learnedAt => $composableBuilder(
+    column: $table.learnedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$WordsTableOrderingComposer get wordId {
+    final $$WordsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.wordId,
+      referencedTable: $db.words,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordsTableOrderingComposer(
+            $db: $db,
+            $table: $db.words,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SensesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SensesTable> {
+  $$SensesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  GeneratedColumn<String> get partOfSpeech => $composableBuilder(
+    column: $table.partOfSpeech,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get translationsJson => $composableBuilder(
+    column: $table.translationsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get meaning =>
+      $composableBuilder(column: $table.meaning, builder: (column) => column);
+
+  GeneratedColumn<String> get grammar =>
+      $composableBuilder(column: $table.grammar, builder: (column) => column);
+
+  GeneratedColumn<String> get examplesJson => $composableBuilder(
+    column: $table.examplesJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isLearning => $composableBuilder(
+    column: $table.isLearning,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get score =>
+      $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumn<int> get fullStreak => $composableBuilder(
+    column: $table.fullStreak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get dueDay =>
+      $composableBuilder(column: $table.dueDay, builder: (column) => column);
+
+  GeneratedColumn<int> get lastScoredDay => $composableBuilder(
+    column: $table.lastScoredDay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get learnedAt =>
+      $composableBuilder(column: $table.learnedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$WordsTableAnnotationComposer get wordId {
+    final $$WordsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.wordId,
+      referencedTable: $db.words,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.words,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> wordContextsRefs<T extends Object>(
+    Expression<T> Function($$WordContextsTableAnnotationComposer a) f,
+  ) {
+    final $$WordContextsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.wordContexts,
+      getReferencedColumn: (t) => t.senseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordContextsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.wordContexts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> reviewEventsRefs<T extends Object>(
+    Expression<T> Function($$ReviewEventsTableAnnotationComposer a) f,
+  ) {
+    final $$ReviewEventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reviewEvents,
+      getReferencedColumn: (t) => t.senseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReviewEventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reviewEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SensesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SensesTable,
+          SenseRow,
+          $$SensesTableFilterComposer,
+          $$SensesTableOrderingComposer,
+          $$SensesTableAnnotationComposer,
+          $$SensesTableCreateCompanionBuilder,
+          $$SensesTableUpdateCompanionBuilder,
+          (SenseRow, $$SensesTableReferences),
+          SenseRow,
+          PrefetchHooks Function({
+            bool wordId,
+            bool wordContextsRefs,
+            bool reviewEventsRefs,
+          })
+        > {
+  $$SensesTableTableManager(_$AppDatabase db, $SensesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SensesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SensesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SensesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> wordId = const Value.absent(),
+                Value<String> groupId = const Value.absent(),
+                Value<String> partOfSpeech = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> translationsJson = const Value.absent(),
+                Value<String> meaning = const Value.absent(),
+                Value<String> grammar = const Value.absent(),
+                Value<String> examplesJson = const Value.absent(),
+                Value<bool> isLearning = const Value.absent(),
+                Value<int> score = const Value.absent(),
+                Value<int> fullStreak = const Value.absent(),
+                Value<int?> dueDay = const Value.absent(),
+                Value<int?> lastScoredDay = const Value.absent(),
+                Value<int?> learnedAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SensesCompanion(
+                id: id,
+                wordId: wordId,
+                groupId: groupId,
+                partOfSpeech: partOfSpeech,
+                position: position,
+                translationsJson: translationsJson,
+                meaning: meaning,
+                grammar: grammar,
+                examplesJson: examplesJson,
+                isLearning: isLearning,
+                score: score,
+                fullStreak: fullStreak,
+                dueDay: dueDay,
+                lastScoredDay: lastScoredDay,
+                learnedAt: learnedAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String wordId,
+                required String groupId,
+                required String partOfSpeech,
+                required int position,
+                required String translationsJson,
+                required String meaning,
+                required String grammar,
+                required String examplesJson,
+                Value<bool> isLearning = const Value.absent(),
+                Value<int> score = const Value.absent(),
+                Value<int> fullStreak = const Value.absent(),
+                Value<int?> dueDay = const Value.absent(),
+                Value<int?> lastScoredDay = const Value.absent(),
+                Value<int?> learnedAt = const Value.absent(),
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SensesCompanion.insert(
+                id: id,
+                wordId: wordId,
+                groupId: groupId,
+                partOfSpeech: partOfSpeech,
+                position: position,
+                translationsJson: translationsJson,
+                meaning: meaning,
+                grammar: grammar,
+                examplesJson: examplesJson,
+                isLearning: isLearning,
+                score: score,
+                fullStreak: fullStreak,
+                dueDay: dueDay,
+                lastScoredDay: lastScoredDay,
+                learnedAt: learnedAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SensesTable, SenseRow>(table),
+                  $$SensesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                wordId = false,
+                wordContextsRefs = false,
+                reviewEventsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (wordContextsRefs) db.wordContexts,
+                    if (reviewEventsRefs) db.reviewEvents,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (wordId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.wordId,
+                            referencedTable: $$SensesTableReferences
+                                ._wordIdTable(db),
+                            referencedColumn: $$SensesTableReferences
+                                ._wordIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (wordContextsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SenseRow,
+                          $SensesTable,
+                          WordContextRow,
+                          $WordContextsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SensesTableReferences
+                              ._wordContextsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SensesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).wordContextsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'sense_id',
+                          typedResults: items,
+                        ),
+                      if (reviewEventsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SenseRow,
+                          $SensesTable,
+                          ReviewEventRow,
+                          $ReviewEventsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SensesTableReferences
+                              ._reviewEventsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SensesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).reviewEventsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'sense_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$SensesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SensesTable,
+      SenseRow,
+      $$SensesTableFilterComposer,
+      $$SensesTableOrderingComposer,
+      $$SensesTableAnnotationComposer,
+      $$SensesTableCreateCompanionBuilder,
+      $$SensesTableUpdateCompanionBuilder,
+      (SenseRow, $$SensesTableReferences),
+      SenseRow,
+      PrefetchHooks Function({
+        bool wordId,
+        bool wordContextsRefs,
         bool reviewEventsRefs,
       })
     >;
@@ -8070,8 +9141,7 @@ typedef $$WordContextsTableCreateCompanionBuilder =
       required String wordId,
       required String contextId,
       required String rangesJson,
-      Value<int?> groupIndex,
-      Value<int?> senseIndex,
+      Value<String?> senseId,
       required bool matched,
       Value<int> rowid,
     });
@@ -8081,8 +9151,7 @@ typedef $$WordContextsTableUpdateCompanionBuilder =
       Value<String> wordId,
       Value<String> contextId,
       Value<String> rangesJson,
-      Value<int?> groupIndex,
-      Value<int?> senseIndex,
+      Value<String?> senseId,
       Value<bool> matched,
       Value<int> rowid,
     });
@@ -8124,6 +9193,23 @@ final class $$WordContextsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static $SensesTable _senseIdTable(_$AppDatabase db) =>
+      db.senses.createAlias('word_contexts__sense_id__senses__id');
+
+  $$SensesTableProcessedTableManager? get senseId {
+    final $_column = $_itemColumn<String>('sense_id');
+    if ($_column == null) return null;
+    final manager = $$SensesTableTableManager(
+      $_db,
+      $_db.senses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_senseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 }
 
 class $$WordContextsTableFilterComposer
@@ -8142,16 +9228,6 @@ class $$WordContextsTableFilterComposer
 
   ColumnFilters<String> get rangesJson => $composableBuilder(
     column: $table.rangesJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get groupIndex => $composableBuilder(
-    column: $table.groupIndex,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get senseIndex => $composableBuilder(
-    column: $table.senseIndex,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8205,6 +9281,29 @@ class $$WordContextsTableFilterComposer
     );
     return composer;
   }
+
+  $$SensesTableFilterComposer get senseId {
+    final $$SensesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.senseId,
+      referencedTable: $db.senses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SensesTableFilterComposer(
+            $db: $db,
+            $table: $db.senses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$WordContextsTableOrderingComposer
@@ -8223,16 +9322,6 @@ class $$WordContextsTableOrderingComposer
 
   ColumnOrderings<String> get rangesJson => $composableBuilder(
     column: $table.rangesJson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get groupIndex => $composableBuilder(
-    column: $table.groupIndex,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get senseIndex => $composableBuilder(
-    column: $table.senseIndex,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8286,6 +9375,29 @@ class $$WordContextsTableOrderingComposer
     );
     return composer;
   }
+
+  $$SensesTableOrderingComposer get senseId {
+    final $$SensesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.senseId,
+      referencedTable: $db.senses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SensesTableOrderingComposer(
+            $db: $db,
+            $table: $db.senses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$WordContextsTableAnnotationComposer
@@ -8302,16 +9414,6 @@ class $$WordContextsTableAnnotationComposer
 
   GeneratedColumn<String> get rangesJson => $composableBuilder(
     column: $table.rangesJson,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get groupIndex => $composableBuilder(
-    column: $table.groupIndex,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get senseIndex => $composableBuilder(
-    column: $table.senseIndex,
     builder: (column) => column,
   );
 
@@ -8363,6 +9465,29 @@ class $$WordContextsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$SensesTableAnnotationComposer get senseId {
+    final $$SensesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.senseId,
+      referencedTable: $db.senses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SensesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.senses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$WordContextsTableTableManager
@@ -8378,7 +9503,7 @@ class $$WordContextsTableTableManager
           $$WordContextsTableUpdateCompanionBuilder,
           (WordContextRow, $$WordContextsTableReferences),
           WordContextRow,
-          PrefetchHooks Function({bool wordId, bool contextId})
+          PrefetchHooks Function({bool wordId, bool contextId, bool senseId})
         > {
   $$WordContextsTableTableManager(_$AppDatabase db, $WordContextsTable table)
     : super(
@@ -8397,8 +9522,7 @@ class $$WordContextsTableTableManager
                 Value<String> wordId = const Value.absent(),
                 Value<String> contextId = const Value.absent(),
                 Value<String> rangesJson = const Value.absent(),
-                Value<int?> groupIndex = const Value.absent(),
-                Value<int?> senseIndex = const Value.absent(),
+                Value<String?> senseId = const Value.absent(),
                 Value<bool> matched = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WordContextsCompanion(
@@ -8406,8 +9530,7 @@ class $$WordContextsTableTableManager
                 wordId: wordId,
                 contextId: contextId,
                 rangesJson: rangesJson,
-                groupIndex: groupIndex,
-                senseIndex: senseIndex,
+                senseId: senseId,
                 matched: matched,
                 rowid: rowid,
               ),
@@ -8417,8 +9540,7 @@ class $$WordContextsTableTableManager
                 required String wordId,
                 required String contextId,
                 required String rangesJson,
-                Value<int?> groupIndex = const Value.absent(),
-                Value<int?> senseIndex = const Value.absent(),
+                Value<String?> senseId = const Value.absent(),
                 required bool matched,
                 Value<int> rowid = const Value.absent(),
               }) => WordContextsCompanion.insert(
@@ -8426,8 +9548,7 @@ class $$WordContextsTableTableManager
                 wordId: wordId,
                 contextId: contextId,
                 rangesJson: rangesJson,
-                groupIndex: groupIndex,
-                senseIndex: senseIndex,
+                senseId: senseId,
                 matched: matched,
                 rowid: rowid,
               ),
@@ -8439,56 +9560,68 @@ class $$WordContextsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({wordId = false, contextId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (wordId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.wordId,
-                        referencedTable: $$WordContextsTableReferences
-                            ._wordIdTable(db),
-                        referencedColumn: $$WordContextsTableReferences
-                            ._wordIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (contextId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.contextId,
-                        referencedTable: $$WordContextsTableReferences
-                            ._contextIdTable(db),
-                        referencedColumn: $$WordContextsTableReferences
-                            ._contextIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({wordId = false, contextId = false, senseId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (wordId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.wordId,
+                            referencedTable: $$WordContextsTableReferences
+                                ._wordIdTable(db),
+                            referencedColumn: $$WordContextsTableReferences
+                                ._wordIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (contextId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.contextId,
+                            referencedTable: $$WordContextsTableReferences
+                                ._contextIdTable(db),
+                            referencedColumn: $$WordContextsTableReferences
+                                ._contextIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (senseId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.senseId,
+                            referencedTable: $$WordContextsTableReferences
+                                ._senseIdTable(db),
+                            referencedColumn: $$WordContextsTableReferences
+                                ._senseIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -8505,398 +9638,18 @@ typedef $$WordContextsTableProcessedTableManager =
       $$WordContextsTableUpdateCompanionBuilder,
       (WordContextRow, $$WordContextsTableReferences),
       WordContextRow,
-      PrefetchHooks Function({bool wordId, bool contextId})
-    >;
-typedef $$WordProgressEntriesTableCreateCompanionBuilder =
-    WordProgressEntriesCompanion Function({
-      required String wordId,
-      required String exerciseType,
-      required int halfPoints,
-      required int fullStreak,
-      required int dueDay,
-      Value<int?> lastScoredDay,
-      Value<int?> learnedAt,
-      Value<int> rowid,
-    });
-typedef $$WordProgressEntriesTableUpdateCompanionBuilder =
-    WordProgressEntriesCompanion Function({
-      Value<String> wordId,
-      Value<String> exerciseType,
-      Value<int> halfPoints,
-      Value<int> fullStreak,
-      Value<int> dueDay,
-      Value<int?> lastScoredDay,
-      Value<int?> learnedAt,
-      Value<int> rowid,
-    });
-
-final class $$WordProgressEntriesTableReferences
-    extends
-        BaseReferences<
-          _$AppDatabase,
-          $WordProgressEntriesTable,
-          WordProgressRow
-        > {
-  $$WordProgressEntriesTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
-
-  static $WordsTable _wordIdTable(_$AppDatabase db) =>
-      db.words.createAlias('word_progress__word_id__words__id');
-
-  $$WordsTableProcessedTableManager get wordId {
-    final $_column = $_itemColumn<String>('word_id')!;
-
-    final manager = $$WordsTableTableManager(
-      $_db,
-      $_db.words,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_wordIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $$WordProgressEntriesTableFilterComposer
-    extends Composer<_$AppDatabase, $WordProgressEntriesTable> {
-  $$WordProgressEntriesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get exerciseType => $composableBuilder(
-    column: $table.exerciseType,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get halfPoints => $composableBuilder(
-    column: $table.halfPoints,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get fullStreak => $composableBuilder(
-    column: $table.fullStreak,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get dueDay => $composableBuilder(
-    column: $table.dueDay,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get lastScoredDay => $composableBuilder(
-    column: $table.lastScoredDay,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get learnedAt => $composableBuilder(
-    column: $table.learnedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$WordsTableFilterComposer get wordId {
-    final $$WordsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.wordId,
-      referencedTable: $db.words,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WordsTableFilterComposer(
-            $db: $db,
-            $table: $db.words,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$WordProgressEntriesTableOrderingComposer
-    extends Composer<_$AppDatabase, $WordProgressEntriesTable> {
-  $$WordProgressEntriesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get exerciseType => $composableBuilder(
-    column: $table.exerciseType,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get halfPoints => $composableBuilder(
-    column: $table.halfPoints,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get fullStreak => $composableBuilder(
-    column: $table.fullStreak,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get dueDay => $composableBuilder(
-    column: $table.dueDay,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get lastScoredDay => $composableBuilder(
-    column: $table.lastScoredDay,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get learnedAt => $composableBuilder(
-    column: $table.learnedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$WordsTableOrderingComposer get wordId {
-    final $$WordsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.wordId,
-      referencedTable: $db.words,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WordsTableOrderingComposer(
-            $db: $db,
-            $table: $db.words,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$WordProgressEntriesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $WordProgressEntriesTable> {
-  $$WordProgressEntriesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get exerciseType => $composableBuilder(
-    column: $table.exerciseType,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get halfPoints => $composableBuilder(
-    column: $table.halfPoints,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get fullStreak => $composableBuilder(
-    column: $table.fullStreak,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get dueDay =>
-      $composableBuilder(column: $table.dueDay, builder: (column) => column);
-
-  GeneratedColumn<int> get lastScoredDay => $composableBuilder(
-    column: $table.lastScoredDay,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get learnedAt =>
-      $composableBuilder(column: $table.learnedAt, builder: (column) => column);
-
-  $$WordsTableAnnotationComposer get wordId {
-    final $$WordsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.wordId,
-      referencedTable: $db.words,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WordsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.words,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$WordProgressEntriesTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $WordProgressEntriesTable,
-          WordProgressRow,
-          $$WordProgressEntriesTableFilterComposer,
-          $$WordProgressEntriesTableOrderingComposer,
-          $$WordProgressEntriesTableAnnotationComposer,
-          $$WordProgressEntriesTableCreateCompanionBuilder,
-          $$WordProgressEntriesTableUpdateCompanionBuilder,
-          (WordProgressRow, $$WordProgressEntriesTableReferences),
-          WordProgressRow,
-          PrefetchHooks Function({bool wordId})
-        > {
-  $$WordProgressEntriesTableTableManager(
-    _$AppDatabase db,
-    $WordProgressEntriesTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$WordProgressEntriesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$WordProgressEntriesTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
-          createComputedFieldComposer: () =>
-              $$WordProgressEntriesTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
-          updateCompanionCallback:
-              ({
-                Value<String> wordId = const Value.absent(),
-                Value<String> exerciseType = const Value.absent(),
-                Value<int> halfPoints = const Value.absent(),
-                Value<int> fullStreak = const Value.absent(),
-                Value<int> dueDay = const Value.absent(),
-                Value<int?> lastScoredDay = const Value.absent(),
-                Value<int?> learnedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => WordProgressEntriesCompanion(
-                wordId: wordId,
-                exerciseType: exerciseType,
-                halfPoints: halfPoints,
-                fullStreak: fullStreak,
-                dueDay: dueDay,
-                lastScoredDay: lastScoredDay,
-                learnedAt: learnedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String wordId,
-                required String exerciseType,
-                required int halfPoints,
-                required int fullStreak,
-                required int dueDay,
-                Value<int?> lastScoredDay = const Value.absent(),
-                Value<int?> learnedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => WordProgressEntriesCompanion.insert(
-                wordId: wordId,
-                exerciseType: exerciseType,
-                halfPoints: halfPoints,
-                fullStreak: fullStreak,
-                dueDay: dueDay,
-                lastScoredDay: lastScoredDay,
-                learnedAt: learnedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$WordProgressEntriesTable, WordProgressRow>(
-                    table,
-                  ),
-                  $$WordProgressEntriesTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({wordId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (wordId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.wordId,
-                        referencedTable: $$WordProgressEntriesTableReferences
-                            ._wordIdTable(db),
-                        referencedColumn: $$WordProgressEntriesTableReferences
-                            ._wordIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$WordProgressEntriesTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $WordProgressEntriesTable,
-      WordProgressRow,
-      $$WordProgressEntriesTableFilterComposer,
-      $$WordProgressEntriesTableOrderingComposer,
-      $$WordProgressEntriesTableAnnotationComposer,
-      $$WordProgressEntriesTableCreateCompanionBuilder,
-      $$WordProgressEntriesTableUpdateCompanionBuilder,
-      (WordProgressRow, $$WordProgressEntriesTableReferences),
-      WordProgressRow,
-      PrefetchHooks Function({bool wordId})
+      PrefetchHooks Function({bool wordId, bool contextId, bool senseId})
     >;
 typedef $$ReviewEventsTableCreateCompanionBuilder =
     ReviewEventsCompanion Function({
       required String id,
-      required String wordId,
-      required String exerciseType,
+      required String senseId,
+      Value<String?> exerciseType,
       required int createdAt,
       required String result,
-      required int scoreHalves,
-      required int halfPointsBefore,
-      required int halfPointsAfter,
+      required int points,
+      required int scoreBefore,
+      required int scoreAfter,
       Value<String?> mode,
       required bool isCheck,
       Value<int> rowid,
@@ -8904,13 +9657,13 @@ typedef $$ReviewEventsTableCreateCompanionBuilder =
 typedef $$ReviewEventsTableUpdateCompanionBuilder =
     ReviewEventsCompanion Function({
       Value<String> id,
-      Value<String> wordId,
-      Value<String> exerciseType,
+      Value<String> senseId,
+      Value<String?> exerciseType,
       Value<int> createdAt,
       Value<String> result,
-      Value<int> scoreHalves,
-      Value<int> halfPointsBefore,
-      Value<int> halfPointsAfter,
+      Value<int> points,
+      Value<int> scoreBefore,
+      Value<int> scoreAfter,
       Value<String?> mode,
       Value<bool> isCheck,
       Value<int> rowid,
@@ -8920,17 +9673,17 @@ final class $$ReviewEventsTableReferences
     extends BaseReferences<_$AppDatabase, $ReviewEventsTable, ReviewEventRow> {
   $$ReviewEventsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $WordsTable _wordIdTable(_$AppDatabase db) =>
-      db.words.createAlias('review_events__word_id__words__id');
+  static $SensesTable _senseIdTable(_$AppDatabase db) =>
+      db.senses.createAlias('review_events__sense_id__senses__id');
 
-  $$WordsTableProcessedTableManager get wordId {
-    final $_column = $_itemColumn<String>('word_id')!;
+  $$SensesTableProcessedTableManager get senseId {
+    final $_column = $_itemColumn<String>('sense_id')!;
 
-    final manager = $$WordsTableTableManager(
+    final manager = $$SensesTableTableManager(
       $_db,
-      $_db.words,
+      $_db.senses,
     ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_wordIdTable($_db));
+    final item = $_typedResult.readTableOrNull(_senseIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -8967,18 +9720,18 @@ class $$ReviewEventsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get scoreHalves => $composableBuilder(
-    column: $table.scoreHalves,
+  ColumnFilters<int> get points => $composableBuilder(
+    column: $table.points,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get halfPointsBefore => $composableBuilder(
-    column: $table.halfPointsBefore,
+  ColumnFilters<int> get scoreBefore => $composableBuilder(
+    column: $table.scoreBefore,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get halfPointsAfter => $composableBuilder(
-    column: $table.halfPointsAfter,
+  ColumnFilters<int> get scoreAfter => $composableBuilder(
+    column: $table.scoreAfter,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8992,20 +9745,20 @@ class $$ReviewEventsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  $$WordsTableFilterComposer get wordId {
-    final $$WordsTableFilterComposer composer = $composerBuilder(
+  $$SensesTableFilterComposer get senseId {
+    final $$SensesTableFilterComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.wordId,
-      referencedTable: $db.words,
+      getCurrentColumn: (t) => t.senseId,
+      referencedTable: $db.senses,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$WordsTableFilterComposer(
+          }) => $$SensesTableFilterComposer(
             $db: $db,
-            $table: $db.words,
+            $table: $db.senses,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -9045,18 +9798,18 @@ class $$ReviewEventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get scoreHalves => $composableBuilder(
-    column: $table.scoreHalves,
+  ColumnOrderings<int> get points => $composableBuilder(
+    column: $table.points,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get halfPointsBefore => $composableBuilder(
-    column: $table.halfPointsBefore,
+  ColumnOrderings<int> get scoreBefore => $composableBuilder(
+    column: $table.scoreBefore,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get halfPointsAfter => $composableBuilder(
-    column: $table.halfPointsAfter,
+  ColumnOrderings<int> get scoreAfter => $composableBuilder(
+    column: $table.scoreAfter,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -9070,20 +9823,20 @@ class $$ReviewEventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$WordsTableOrderingComposer get wordId {
-    final $$WordsTableOrderingComposer composer = $composerBuilder(
+  $$SensesTableOrderingComposer get senseId {
+    final $$SensesTableOrderingComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.wordId,
-      referencedTable: $db.words,
+      getCurrentColumn: (t) => t.senseId,
+      referencedTable: $db.senses,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$WordsTableOrderingComposer(
+          }) => $$SensesTableOrderingComposer(
             $db: $db,
-            $table: $db.words,
+            $table: $db.senses,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -9117,18 +9870,16 @@ class $$ReviewEventsTableAnnotationComposer
   GeneratedColumn<String> get result =>
       $composableBuilder(column: $table.result, builder: (column) => column);
 
-  GeneratedColumn<int> get scoreHalves => $composableBuilder(
-    column: $table.scoreHalves,
+  GeneratedColumn<int> get points =>
+      $composableBuilder(column: $table.points, builder: (column) => column);
+
+  GeneratedColumn<int> get scoreBefore => $composableBuilder(
+    column: $table.scoreBefore,
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get halfPointsBefore => $composableBuilder(
-    column: $table.halfPointsBefore,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get halfPointsAfter => $composableBuilder(
-    column: $table.halfPointsAfter,
+  GeneratedColumn<int> get scoreAfter => $composableBuilder(
+    column: $table.scoreAfter,
     builder: (column) => column,
   );
 
@@ -9138,20 +9889,20 @@ class $$ReviewEventsTableAnnotationComposer
   GeneratedColumn<bool> get isCheck =>
       $composableBuilder(column: $table.isCheck, builder: (column) => column);
 
-  $$WordsTableAnnotationComposer get wordId {
-    final $$WordsTableAnnotationComposer composer = $composerBuilder(
+  $$SensesTableAnnotationComposer get senseId {
+    final $$SensesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.wordId,
-      referencedTable: $db.words,
+      getCurrentColumn: (t) => t.senseId,
+      referencedTable: $db.senses,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$WordsTableAnnotationComposer(
+          }) => $$SensesTableAnnotationComposer(
             $db: $db,
-            $table: $db.words,
+            $table: $db.senses,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -9175,7 +9926,7 @@ class $$ReviewEventsTableTableManager
           $$ReviewEventsTableUpdateCompanionBuilder,
           (ReviewEventRow, $$ReviewEventsTableReferences),
           ReviewEventRow,
-          PrefetchHooks Function({bool wordId})
+          PrefetchHooks Function({bool senseId})
         > {
   $$ReviewEventsTableTableManager(_$AppDatabase db, $ReviewEventsTable table)
     : super(
@@ -9191,25 +9942,25 @@ class $$ReviewEventsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> wordId = const Value.absent(),
-                Value<String> exerciseType = const Value.absent(),
+                Value<String> senseId = const Value.absent(),
+                Value<String?> exerciseType = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<String> result = const Value.absent(),
-                Value<int> scoreHalves = const Value.absent(),
-                Value<int> halfPointsBefore = const Value.absent(),
-                Value<int> halfPointsAfter = const Value.absent(),
+                Value<int> points = const Value.absent(),
+                Value<int> scoreBefore = const Value.absent(),
+                Value<int> scoreAfter = const Value.absent(),
                 Value<String?> mode = const Value.absent(),
                 Value<bool> isCheck = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReviewEventsCompanion(
                 id: id,
-                wordId: wordId,
+                senseId: senseId,
                 exerciseType: exerciseType,
                 createdAt: createdAt,
                 result: result,
-                scoreHalves: scoreHalves,
-                halfPointsBefore: halfPointsBefore,
-                halfPointsAfter: halfPointsAfter,
+                points: points,
+                scoreBefore: scoreBefore,
+                scoreAfter: scoreAfter,
                 mode: mode,
                 isCheck: isCheck,
                 rowid: rowid,
@@ -9217,25 +9968,25 @@ class $$ReviewEventsTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                required String wordId,
-                required String exerciseType,
+                required String senseId,
+                Value<String?> exerciseType = const Value.absent(),
                 required int createdAt,
                 required String result,
-                required int scoreHalves,
-                required int halfPointsBefore,
-                required int halfPointsAfter,
+                required int points,
+                required int scoreBefore,
+                required int scoreAfter,
                 Value<String?> mode = const Value.absent(),
                 required bool isCheck,
                 Value<int> rowid = const Value.absent(),
               }) => ReviewEventsCompanion.insert(
                 id: id,
-                wordId: wordId,
+                senseId: senseId,
                 exerciseType: exerciseType,
                 createdAt: createdAt,
                 result: result,
-                scoreHalves: scoreHalves,
-                halfPointsBefore: halfPointsBefore,
-                halfPointsAfter: halfPointsAfter,
+                points: points,
+                scoreBefore: scoreBefore,
+                scoreAfter: scoreAfter,
                 mode: mode,
                 isCheck: isCheck,
                 rowid: rowid,
@@ -9248,7 +9999,7 @@ class $$ReviewEventsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({wordId = false}) {
+          prefetchHooksCallback: ({senseId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -9268,14 +10019,14 @@ class $$ReviewEventsTableTableManager
                       dynamic
                     >
                   >(state) {
-                    if (wordId) {
+                    if (senseId) {
                       state = state.withJoin(
                         currentTable: table,
-                        currentColumn: table.wordId,
+                        currentColumn: table.senseId,
                         referencedTable: $$ReviewEventsTableReferences
-                            ._wordIdTable(db),
+                            ._senseIdTable(db),
                         referencedColumn: $$ReviewEventsTableReferences
-                            ._wordIdTable(db)
+                            ._senseIdTable(db)
                             .id,
                       ) as T;
                     }
@@ -9303,7 +10054,7 @@ typedef $$ReviewEventsTableProcessedTableManager =
       $$ReviewEventsTableUpdateCompanionBuilder,
       (ReviewEventRow, $$ReviewEventsTableReferences),
       ReviewEventRow,
-      PrefetchHooks Function({bool wordId})
+      PrefetchHooks Function({bool senseId})
     >;
 typedef $$PracticeSchedulesTableCreateCompanionBuilder =
     PracticeSchedulesCompanion Function({
@@ -9625,6 +10376,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$WordsTableTableManager get words =>
       $$WordsTableTableManager(_db, _db.words);
+  $$SensesTableTableManager get senses =>
+      $$SensesTableTableManager(_db, _db.senses);
   $$PipelineRunsTableTableManager get pipelineRuns =>
       $$PipelineRunsTableTableManager(_db, _db.pipelineRuns);
   $$PipelineStepsTableTableManager get pipelineSteps =>
@@ -9637,8 +10390,6 @@ class $AppDatabaseManager {
       $$ContextsTableTableManager(_db, _db.contexts);
   $$WordContextsTableTableManager get wordContexts =>
       $$WordContextsTableTableManager(_db, _db.wordContexts);
-  $$WordProgressEntriesTableTableManager get wordProgressEntries =>
-      $$WordProgressEntriesTableTableManager(_db, _db.wordProgressEntries);
   $$ReviewEventsTableTableManager get reviewEvents =>
       $$ReviewEventsTableTableManager(_db, _db.reviewEvents);
   $$PracticeSchedulesTableTableManager get practiceSchedules =>

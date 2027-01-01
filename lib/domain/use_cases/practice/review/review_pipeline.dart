@@ -33,14 +33,21 @@ PipelineDefinition reviewPipeline({
   },
 );
 
-String scoreArgument(ReviewResult result, PracticeMode mode) =>
-    jsonEncode({'result': result.name, 'mode': mode.name});
+String scoreArgument(
+  ReviewResult result,
+  PracticeMode mode, {
+  required String senseId,
+}) =>
+    jsonEncode({'result': result.name, 'mode': mode.name, 'senseId': senseId});
 
-({ReviewResult result, PracticeMode mode}) readScore(String argument) {
+({ReviewResult result, PracticeMode mode, String senseId}) readScore(
+  String argument,
+) {
   final json = jsonDecode(argument) as Map<String, dynamic>;
   return (
     result: ReviewResult.values.byName(json['result'] as String),
     mode: PracticeMode.values.byName(json['mode'] as String),
+    senseId: json['senseId'] as String,
   );
 }
 
@@ -70,10 +77,10 @@ class ScoreHandler implements StepHandler {
 
   @override
   Future<StepResult> execute(PipelineRun run, PipelineStep step) async {
-    final (:result, :mode) = readScore(step.argument!);
+    final (:result, :mode, :senseId) = readScore(step.argument!);
     return StepSucceeded(
       write: () => _practice.answer(
-        run.subject.id,
+        senseId,
         exercise: _exercise,
         result: result,
         mode: mode,
