@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/utils/stable_id.dart';
@@ -15,6 +16,7 @@ import 'package:lexicon/domain/models/json_schema.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/language_profile.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/models/text_tokens.dart';
@@ -90,8 +92,10 @@ void main() {
   late WordQueue queue;
   late List<String> duplicates;
 
+  late AppDatabase database;
+
   void build({String? apiKey = 'secret-1234'}) {
-    final database = AppDatabase(NativeDatabase.memory());
+    database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     model = ScriptedModel();
     words = WordRepository(database);
@@ -277,6 +281,80 @@ void main() {
       expect((await runOf(wordId))!.status, isNot(PipelineStatus.done));
       expect(after.groups.first.senses, before.groups.first.senses);
       expect(after.groups.first.details, before.groups.first.details);
+    });
+
+    Future<void> mark(String senseId) =>
+        (database.update(database.senses)
+              ..where((senses) => senses.id.equals(senseId)))
+            .write(const SensesCompanion(isLearning: Value(true)));
+
+    Future<List<SenseRow>> markedRows() => (database.select(
+      database.senses,
+    )..where((senses) => senses.isLearning)).get();
+
+    test('keeps the mark of a reworded sense', () async {
+      final wordId = await addFilled();
+      final before = (await wordOf(wordId)).groups.single.senses!.single;
+      await mark(before.id);
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('new meaning')
+          : classifyResponse();
+
+      await refill(wordId);
+
+      final senses = (await wordOf(wordId)).groups.single.senses!;
+      expect(senses.single.meaning, 'new meaning');
+      expect(senses.single.id, before.id);
+      expect(await markedRows(), hasLength(1));
+    });
+
+    test('keeps a marked sense the new content does not repeat', () async {
+      final wordId = await addFilled();
+      final before = (await wordOf(wordId)).groups.single.senses!.single;
+      await mark(before.id);
+      model.respond = (message) {
+        if (!message.startsWith('Word:')) return classifyResponse();
+        final response = meaning('another meaning');
+        ((response['senses'] as List).first as Map)['translations'] = [
+          'управлять',
+        ];
+        return response;
+      };
+
+      await refill(wordId);
+
+      final senses = (await wordOf(wordId)).groups.single.senses!;
+      expect(senses.map((sense) => sense.meaning), [
+        'another meaning',
+        'old meaning',
+      ]);
+      expect(senses.last.id, before.id);
+      expect((await markedRows()).single.id, before.id);
+    });
+
+    test('keeps the part of speech of a practised sense', () async {
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('old meaning')
+          : classifyResponse(groups: [('verb', '/rʌn/'), ('noun', '/rʌn/')]);
+      final wordId = await addAndFinish('run');
+      final noun = (await wordOf(wordId)).groups.last;
+      await (database.update(database.senses)
+            ..where((senses) => senses.groupId.equals(noun.id)))
+          .write(const SensesCompanion(dueDay: Value(1)));
+      model.respond = (message) => message.startsWith('Word:')
+          ? meaning('new meaning')
+          : classifyResponse();
+
+      await refill(wordId);
+
+      final groups = (await wordOf(wordId)).groups;
+      expect(groups.map((group) => group.partOfSpeech), [
+        PartOfSpeech.verb,
+        noun.partOfSpeech,
+      ]);
+      expect(groups.last.id, noun.id);
+      expect(groups.last.senses, noun.senses);
+      expect((await runOf(wordId))!.status, PipelineStatus.done);
     });
 
     test('keeps the old content when the request fails', () async {

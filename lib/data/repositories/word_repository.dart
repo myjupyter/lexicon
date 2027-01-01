@@ -75,12 +75,29 @@ class WordRepository {
   });
 
   Future<void> updateWord(Word word) => _database.transaction(() async {
-    final groups = withGroupIds(word.groups);
+    final changed = withGroupIds(word.groups);
+    final groups = [...changed, ...await _keptGroups(word.id, changed)];
     final isSaved = await _database
         .update(_database.words)
         .replace(_wordRow(word.copyWith(groups: groups)));
     if (isSaved) await saveSenses(_database, word.id, groups, now: _now());
   });
+
+  Future<List<WordGroup>> _keptGroups(
+    String wordId,
+    List<WordGroup> changed,
+  ) async {
+    final row = await (_database.select(
+      _database.words,
+    )..where((words) => words.id.equals(wordId))).getSingleOrNull();
+    final kept = await protectedGroupIds(_database, wordId)
+      ..removeAll(changed.map((group) => group.id));
+    return [
+      for (final json in jsonDecode(row?.groupsJson ?? '[]') as List<dynamic>)
+        if (kept.contains((json as Map<String, dynamic>)['id']))
+          WordGroup.fromJson(json),
+    ];
+  }
 
   /// Gives a word its stable id. To be called when no step of the word is
   /// left: until then its runs and screens rely on the id it was added with.

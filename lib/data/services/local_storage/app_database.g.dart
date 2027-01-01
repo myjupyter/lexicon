@@ -982,6 +982,74 @@ class $SensesTable extends Senses with TableInfo<$SensesTable, SenseRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _isLearningMeta = const VerificationMeta(
+    'isLearning',
+  );
+  @override
+  late final GeneratedColumn<bool> isLearning = GeneratedColumn<bool>(
+    'is_learning',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_learning" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _scoreMeta = const VerificationMeta('score');
+  @override
+  late final GeneratedColumn<int> score = GeneratedColumn<int>(
+    'score',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _fullStreakMeta = const VerificationMeta(
+    'fullStreak',
+  );
+  @override
+  late final GeneratedColumn<int> fullStreak = GeneratedColumn<int>(
+    'full_streak',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _dueDayMeta = const VerificationMeta('dueDay');
+  @override
+  late final GeneratedColumn<int> dueDay = GeneratedColumn<int>(
+    'due_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastScoredDayMeta = const VerificationMeta(
+    'lastScoredDay',
+  );
+  @override
+  late final GeneratedColumn<int> lastScoredDay = GeneratedColumn<int>(
+    'last_scored_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _learnedAtMeta = const VerificationMeta(
+    'learnedAt',
+  );
+  @override
+  late final GeneratedColumn<int> learnedAt = GeneratedColumn<int>(
+    'learned_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -1004,6 +1072,12 @@ class $SensesTable extends Senses with TableInfo<$SensesTable, SenseRow> {
     meaning,
     grammar,
     examplesJson,
+    isLearning,
+    score,
+    fullStreak,
+    dueDay,
+    lastScoredDay,
+    learnedAt,
     updatedAt,
   ];
   @override
@@ -1096,6 +1170,45 @@ class $SensesTable extends Senses with TableInfo<$SensesTable, SenseRow> {
     } else if (isInserting) {
       context.missing(_examplesJsonMeta);
     }
+    if (data.containsKey('is_learning')) {
+      context.handle(
+        _isLearningMeta,
+        isLearning.isAcceptableOrUnknown(data['is_learning']!, _isLearningMeta),
+      );
+    }
+    if (data.containsKey('score')) {
+      context.handle(
+        _scoreMeta,
+        score.isAcceptableOrUnknown(data['score']!, _scoreMeta),
+      );
+    }
+    if (data.containsKey('full_streak')) {
+      context.handle(
+        _fullStreakMeta,
+        fullStreak.isAcceptableOrUnknown(data['full_streak']!, _fullStreakMeta),
+      );
+    }
+    if (data.containsKey('due_day')) {
+      context.handle(
+        _dueDayMeta,
+        dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
+      );
+    }
+    if (data.containsKey('last_scored_day')) {
+      context.handle(
+        _lastScoredDayMeta,
+        lastScoredDay.isAcceptableOrUnknown(
+          data['last_scored_day']!,
+          _lastScoredDayMeta,
+        ),
+      );
+    }
+    if (data.containsKey('learned_at')) {
+      context.handle(
+        _learnedAtMeta,
+        learnedAt.isAcceptableOrUnknown(data['learned_at']!, _learnedAtMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -1149,6 +1262,30 @@ class $SensesTable extends Senses with TableInfo<$SensesTable, SenseRow> {
         DriftSqlType.string,
         data['${effectivePrefix}examples_json'],
       )!,
+      isLearning: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_learning'],
+      )!,
+      score: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score'],
+      )!,
+      fullStreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}full_streak'],
+      )!,
+      dueDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}due_day'],
+      ),
+      lastScoredDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_scored_day'],
+      ),
+      learnedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}learned_at'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}updated_at'],
@@ -1172,6 +1309,12 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
   final String meaning;
   final String grammar;
   final String examplesJson;
+  final bool isLearning;
+  final int score;
+  final int fullStreak;
+  final int? dueDay;
+  final int? lastScoredDay;
+  final int? learnedAt;
   final int updatedAt;
   const SenseRow({
     required this.id,
@@ -1183,6 +1326,12 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
     required this.meaning,
     required this.grammar,
     required this.examplesJson,
+    required this.isLearning,
+    required this.score,
+    required this.fullStreak,
+    this.dueDay,
+    this.lastScoredDay,
+    this.learnedAt,
     required this.updatedAt,
   });
   @override
@@ -1197,6 +1346,18 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
     map['meaning'] = Variable<String>(meaning);
     map['grammar'] = Variable<String>(grammar);
     map['examples_json'] = Variable<String>(examplesJson);
+    map['is_learning'] = Variable<bool>(isLearning);
+    map['score'] = Variable<int>(score);
+    map['full_streak'] = Variable<int>(fullStreak);
+    if (!nullToAbsent || dueDay != null) {
+      map['due_day'] = Variable<int>(dueDay);
+    }
+    if (!nullToAbsent || lastScoredDay != null) {
+      map['last_scored_day'] = Variable<int>(lastScoredDay);
+    }
+    if (!nullToAbsent || learnedAt != null) {
+      map['learned_at'] = Variable<int>(learnedAt);
+    }
     map['updated_at'] = Variable<int>(updatedAt);
     return map;
   }
@@ -1212,6 +1373,18 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
       meaning: Value(meaning),
       grammar: Value(grammar),
       examplesJson: Value(examplesJson),
+      isLearning: Value(isLearning),
+      score: Value(score),
+      fullStreak: Value(fullStreak),
+      dueDay: dueDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDay),
+      lastScoredDay: lastScoredDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastScoredDay),
+      learnedAt: learnedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(learnedAt),
       updatedAt: Value(updatedAt),
     );
   }
@@ -1231,6 +1404,12 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
       meaning: serializer.fromJson<String>(json['meaning']),
       grammar: serializer.fromJson<String>(json['grammar']),
       examplesJson: serializer.fromJson<String>(json['examplesJson']),
+      isLearning: serializer.fromJson<bool>(json['isLearning']),
+      score: serializer.fromJson<int>(json['score']),
+      fullStreak: serializer.fromJson<int>(json['fullStreak']),
+      dueDay: serializer.fromJson<int?>(json['dueDay']),
+      lastScoredDay: serializer.fromJson<int?>(json['lastScoredDay']),
+      learnedAt: serializer.fromJson<int?>(json['learnedAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
   }
@@ -1247,6 +1426,12 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
       'meaning': serializer.toJson<String>(meaning),
       'grammar': serializer.toJson<String>(grammar),
       'examplesJson': serializer.toJson<String>(examplesJson),
+      'isLearning': serializer.toJson<bool>(isLearning),
+      'score': serializer.toJson<int>(score),
+      'fullStreak': serializer.toJson<int>(fullStreak),
+      'dueDay': serializer.toJson<int?>(dueDay),
+      'lastScoredDay': serializer.toJson<int?>(lastScoredDay),
+      'learnedAt': serializer.toJson<int?>(learnedAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
     };
   }
@@ -1261,6 +1446,12 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
     String? meaning,
     String? grammar,
     String? examplesJson,
+    bool? isLearning,
+    int? score,
+    int? fullStreak,
+    Value<int?> dueDay = const Value.absent(),
+    Value<int?> lastScoredDay = const Value.absent(),
+    Value<int?> learnedAt = const Value.absent(),
     int? updatedAt,
   }) => SenseRow(
     id: id ?? this.id,
@@ -1272,6 +1463,14 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
     meaning: meaning ?? this.meaning,
     grammar: grammar ?? this.grammar,
     examplesJson: examplesJson ?? this.examplesJson,
+    isLearning: isLearning ?? this.isLearning,
+    score: score ?? this.score,
+    fullStreak: fullStreak ?? this.fullStreak,
+    dueDay: dueDay.present ? dueDay.value : this.dueDay,
+    lastScoredDay: lastScoredDay.present
+        ? lastScoredDay.value
+        : this.lastScoredDay,
+    learnedAt: learnedAt.present ? learnedAt.value : this.learnedAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   SenseRow copyWithCompanion(SensesCompanion data) {
@@ -1291,6 +1490,18 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
       examplesJson: data.examplesJson.present
           ? data.examplesJson.value
           : this.examplesJson,
+      isLearning: data.isLearning.present
+          ? data.isLearning.value
+          : this.isLearning,
+      score: data.score.present ? data.score.value : this.score,
+      fullStreak: data.fullStreak.present
+          ? data.fullStreak.value
+          : this.fullStreak,
+      dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
+      lastScoredDay: data.lastScoredDay.present
+          ? data.lastScoredDay.value
+          : this.lastScoredDay,
+      learnedAt: data.learnedAt.present ? data.learnedAt.value : this.learnedAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -1307,6 +1518,12 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
           ..write('meaning: $meaning, ')
           ..write('grammar: $grammar, ')
           ..write('examplesJson: $examplesJson, ')
+          ..write('isLearning: $isLearning, ')
+          ..write('score: $score, ')
+          ..write('fullStreak: $fullStreak, ')
+          ..write('dueDay: $dueDay, ')
+          ..write('lastScoredDay: $lastScoredDay, ')
+          ..write('learnedAt: $learnedAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -1323,6 +1540,12 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
     meaning,
     grammar,
     examplesJson,
+    isLearning,
+    score,
+    fullStreak,
+    dueDay,
+    lastScoredDay,
+    learnedAt,
     updatedAt,
   );
   @override
@@ -1338,6 +1561,12 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
           other.meaning == this.meaning &&
           other.grammar == this.grammar &&
           other.examplesJson == this.examplesJson &&
+          other.isLearning == this.isLearning &&
+          other.score == this.score &&
+          other.fullStreak == this.fullStreak &&
+          other.dueDay == this.dueDay &&
+          other.lastScoredDay == this.lastScoredDay &&
+          other.learnedAt == this.learnedAt &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -1351,6 +1580,12 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
   final Value<String> meaning;
   final Value<String> grammar;
   final Value<String> examplesJson;
+  final Value<bool> isLearning;
+  final Value<int> score;
+  final Value<int> fullStreak;
+  final Value<int?> dueDay;
+  final Value<int?> lastScoredDay;
+  final Value<int?> learnedAt;
   final Value<int> updatedAt;
   final Value<int> rowid;
   const SensesCompanion({
@@ -1363,6 +1598,12 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
     this.meaning = const Value.absent(),
     this.grammar = const Value.absent(),
     this.examplesJson = const Value.absent(),
+    this.isLearning = const Value.absent(),
+    this.score = const Value.absent(),
+    this.fullStreak = const Value.absent(),
+    this.dueDay = const Value.absent(),
+    this.lastScoredDay = const Value.absent(),
+    this.learnedAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1376,6 +1617,12 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
     required String meaning,
     required String grammar,
     required String examplesJson,
+    this.isLearning = const Value.absent(),
+    this.score = const Value.absent(),
+    this.fullStreak = const Value.absent(),
+    this.dueDay = const Value.absent(),
+    this.lastScoredDay = const Value.absent(),
+    this.learnedAt = const Value.absent(),
     required int updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1398,6 +1645,12 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
     Expression<String>? meaning,
     Expression<String>? grammar,
     Expression<String>? examplesJson,
+    Expression<bool>? isLearning,
+    Expression<int>? score,
+    Expression<int>? fullStreak,
+    Expression<int>? dueDay,
+    Expression<int>? lastScoredDay,
+    Expression<int>? learnedAt,
     Expression<int>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -1411,6 +1664,12 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
       if (meaning != null) 'meaning': meaning,
       if (grammar != null) 'grammar': grammar,
       if (examplesJson != null) 'examples_json': examplesJson,
+      if (isLearning != null) 'is_learning': isLearning,
+      if (score != null) 'score': score,
+      if (fullStreak != null) 'full_streak': fullStreak,
+      if (dueDay != null) 'due_day': dueDay,
+      if (lastScoredDay != null) 'last_scored_day': lastScoredDay,
+      if (learnedAt != null) 'learned_at': learnedAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1426,6 +1685,12 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
     Value<String>? meaning,
     Value<String>? grammar,
     Value<String>? examplesJson,
+    Value<bool>? isLearning,
+    Value<int>? score,
+    Value<int>? fullStreak,
+    Value<int?>? dueDay,
+    Value<int?>? lastScoredDay,
+    Value<int?>? learnedAt,
     Value<int>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -1439,6 +1704,12 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
       meaning: meaning ?? this.meaning,
       grammar: grammar ?? this.grammar,
       examplesJson: examplesJson ?? this.examplesJson,
+      isLearning: isLearning ?? this.isLearning,
+      score: score ?? this.score,
+      fullStreak: fullStreak ?? this.fullStreak,
+      dueDay: dueDay ?? this.dueDay,
+      lastScoredDay: lastScoredDay ?? this.lastScoredDay,
+      learnedAt: learnedAt ?? this.learnedAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1474,6 +1745,24 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
     if (examplesJson.present) {
       map['examples_json'] = Variable<String>(examplesJson.value);
     }
+    if (isLearning.present) {
+      map['is_learning'] = Variable<bool>(isLearning.value);
+    }
+    if (score.present) {
+      map['score'] = Variable<int>(score.value);
+    }
+    if (fullStreak.present) {
+      map['full_streak'] = Variable<int>(fullStreak.value);
+    }
+    if (dueDay.present) {
+      map['due_day'] = Variable<int>(dueDay.value);
+    }
+    if (lastScoredDay.present) {
+      map['last_scored_day'] = Variable<int>(lastScoredDay.value);
+    }
+    if (learnedAt.present) {
+      map['learned_at'] = Variable<int>(learnedAt.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<int>(updatedAt.value);
     }
@@ -1495,6 +1784,12 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
           ..write('meaning: $meaning, ')
           ..write('grammar: $grammar, ')
           ..write('examplesJson: $examplesJson, ')
+          ..write('isLearning: $isLearning, ')
+          ..write('score: $score, ')
+          ..write('fullStreak: $fullStreak, ')
+          ..write('dueDay: $dueDay, ')
+          ..write('lastScoredDay: $lastScoredDay, ')
+          ..write('learnedAt: $learnedAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -6933,6 +7228,12 @@ typedef $$SensesTableCreateCompanionBuilder = SensesCompanion Function({
   required String meaning,
   required String grammar,
   required String examplesJson,
+  Value<bool> isLearning,
+  Value<int> score,
+  Value<int> fullStreak,
+  Value<int?> dueDay,
+  Value<int?> lastScoredDay,
+  Value<int?> learnedAt,
   required int updatedAt,
   Value<int> rowid,
 });
@@ -6946,6 +7247,12 @@ typedef $$SensesTableUpdateCompanionBuilder = SensesCompanion Function({
   Value<String> meaning,
   Value<String> grammar,
   Value<String> examplesJson,
+  Value<bool> isLearning,
+  Value<int> score,
+  Value<int> fullStreak,
+  Value<int?> dueDay,
+  Value<int?> lastScoredDay,
+  Value<int?> learnedAt,
   Value<int> updatedAt,
   Value<int> rowid,
 });
@@ -7036,6 +7343,36 @@ class $$SensesTableFilterComposer
 
   ColumnFilters<String> get examplesJson => $composableBuilder(
     column: $table.examplesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isLearning => $composableBuilder(
+    column: $table.isLearning,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fullStreak => $composableBuilder(
+    column: $table.fullStreak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dueDay => $composableBuilder(
+    column: $table.dueDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastScoredDay => $composableBuilder(
+    column: $table.lastScoredDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get learnedAt => $composableBuilder(
+    column: $table.learnedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7142,6 +7479,36 @@ class $$SensesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isLearning => $composableBuilder(
+    column: $table.isLearning,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fullStreak => $composableBuilder(
+    column: $table.fullStreak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dueDay => $composableBuilder(
+    column: $table.dueDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastScoredDay => $composableBuilder(
+    column: $table.lastScoredDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get learnedAt => $composableBuilder(
+    column: $table.learnedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -7209,6 +7576,30 @@ class $$SensesTableAnnotationComposer
     column: $table.examplesJson,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get isLearning => $composableBuilder(
+    column: $table.isLearning,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get score =>
+      $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumn<int> get fullStreak => $composableBuilder(
+    column: $table.fullStreak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get dueDay =>
+      $composableBuilder(column: $table.dueDay, builder: (column) => column);
+
+  GeneratedColumn<int> get lastScoredDay => $composableBuilder(
+    column: $table.lastScoredDay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get learnedAt =>
+      $composableBuilder(column: $table.learnedAt, builder: (column) => column);
 
   GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -7299,6 +7690,12 @@ class $$SensesTableTableManager
                 Value<String> meaning = const Value.absent(),
                 Value<String> grammar = const Value.absent(),
                 Value<String> examplesJson = const Value.absent(),
+                Value<bool> isLearning = const Value.absent(),
+                Value<int> score = const Value.absent(),
+                Value<int> fullStreak = const Value.absent(),
+                Value<int?> dueDay = const Value.absent(),
+                Value<int?> lastScoredDay = const Value.absent(),
+                Value<int?> learnedAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SensesCompanion(
@@ -7311,6 +7708,12 @@ class $$SensesTableTableManager
                 meaning: meaning,
                 grammar: grammar,
                 examplesJson: examplesJson,
+                isLearning: isLearning,
+                score: score,
+                fullStreak: fullStreak,
+                dueDay: dueDay,
+                lastScoredDay: lastScoredDay,
+                learnedAt: learnedAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -7325,6 +7728,12 @@ class $$SensesTableTableManager
                 required String meaning,
                 required String grammar,
                 required String examplesJson,
+                Value<bool> isLearning = const Value.absent(),
+                Value<int> score = const Value.absent(),
+                Value<int> fullStreak = const Value.absent(),
+                Value<int?> dueDay = const Value.absent(),
+                Value<int?> lastScoredDay = const Value.absent(),
+                Value<int?> learnedAt = const Value.absent(),
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => SensesCompanion.insert(
@@ -7337,6 +7746,12 @@ class $$SensesTableTableManager
                 meaning: meaning,
                 grammar: grammar,
                 examplesJson: examplesJson,
+                isLearning: isLearning,
+                score: score,
+                fullStreak: fullStreak,
+                dueDay: dueDay,
+                lastScoredDay: lastScoredDay,
+                learnedAt: learnedAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),

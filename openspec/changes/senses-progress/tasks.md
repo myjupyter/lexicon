@@ -8,7 +8,7 @@
 ## 2. Pipelines
 
 - [x] 2.1 Address groups by id in group, details and conjugate steps; verify queue tests, including adding a variant and choosing while a request runs; commit
-- [ ] 2.2 Keep marked and practised senses on refill; verify tests for a reworded, a missing and a dropped part of speech; commit
+- [x] 2.2 Keep marked and practised senses on refill; verify tests for a reworded, a missing and a dropped part of speech; commit
 - [ ] 2.3 Add the `mark` step to every enrichment path; verify tests for a typed word, a word from a text and a later text; commit
 
 ## 3. Progress per sense

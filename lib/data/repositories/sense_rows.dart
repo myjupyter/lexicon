@@ -16,41 +16,72 @@ Future<void> saveSenses(
   final unused = {
     for (final row in await _rowsOf(database, [wordId])) row.id: row,
   };
+  final keptAfter = <String, int>{};
   for (final group in groups) {
     final senses = group.senses ?? const <WordSense>[];
+    keptAfter[group.id] = senses.length;
     final matches = _match(
       senses,
       unused.values.where((row) => row.groupId == group.id).toList(),
     );
     for (final (position, sense) in senses.indexed) {
       final saved = unused.remove(matches[position]);
-      final row = SenseRow(
-        id: saved?.id ?? (sense.id.isEmpty ? const Uuid().v4() : sense.id),
-        wordId: wordId,
-        groupId: group.id,
-        partOfSpeech: group.partOfSpeech.code,
-        position: position,
-        translationsJson: jsonEncode(sense.translations),
-        meaning: sense.meaning,
-        grammar: sense.grammar,
-        examplesJson: jsonEncode([
-          for (final example in sense.examples) example.toJson(),
-        ]),
-        updatedAt: saved?.updatedAt ?? now.millisecondsSinceEpoch,
+      final content = SensesCompanion(
+        wordId: Value(wordId),
+        groupId: Value(group.id),
+        partOfSpeech: Value(group.partOfSpeech.code),
+        position: Value(position),
+        translationsJson: Value(jsonEncode(sense.translations)),
+        meaning: Value(sense.meaning),
+        grammar: Value(sense.grammar),
+        examplesJson: Value(
+          jsonEncode([for (final example in sense.examples) example.toJson()]),
+        ),
       );
+      final updatedAt = Value(now.millisecondsSinceEpoch);
       if (saved == null) {
-        await database.into(database.senses).insert(row);
-      } else if (row != saved) {
+        final id = sense.id.isEmpty ? const Uuid().v4() : sense.id;
         await database
-            .update(database.senses)
-            .replace(row.copyWith(updatedAt: now.millisecondsSinceEpoch));
+            .into(database.senses)
+            .insert(content.copyWith(id: Value(id), updatedAt: updatedAt));
+      } else if (saved.copyWithCompanion(content) != saved) {
+        await _write(
+          database,
+          saved.id,
+          content.copyWith(updatedAt: updatedAt),
+        );
       }
     }
   }
+  final dropped = <String>[];
+  for (final row in unused.values) {
+    if (!_isProtected(row)) {
+      dropped.add(row.id);
+      continue;
+    }
+    final position = keptAfter[row.groupId] ?? 0;
+    keptAfter[row.groupId] = position + 1;
+    await _write(database, row.id, SensesCompanion(position: Value(position)));
+  }
   await (database.delete(
     database.senses,
-  )..where((senses) => senses.id.isIn(unused.keys))).go();
+  )..where((senses) => senses.id.isIn(dropped))).go();
 }
+
+Future<Set<String>> protectedGroupIds(
+  AppDatabase database,
+  String wordId,
+) async => {
+  for (final row in await _rowsOf(database, [wordId]))
+    if (_isProtected(row)) row.groupId,
+};
+
+bool _isProtected(SenseRow row) => row.isLearning || row.dueDay != null;
+
+Future<void> _write(AppDatabase database, String id, SensesCompanion values) =>
+    (database.update(
+      database.senses,
+    )..where((senses) => senses.id.equals(id))).write(values);
 
 Map<int, String> _match(List<WordSense> senses, List<SenseRow> saved) {
   final free = [...saved];

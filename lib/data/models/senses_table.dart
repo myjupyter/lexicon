@@ -14,6 +14,12 @@ class Senses extends Table {
   TextColumn get meaning => text()();
   TextColumn get grammar => text()();
   TextColumn get examplesJson => text()();
+  BoolColumn get isLearning => boolean().withDefault(const Constant(false))();
+  IntColumn get score => integer().withDefault(const Constant(0))();
+  IntColumn get fullStreak => integer().withDefault(const Constant(0))();
+  IntColumn get dueDay => integer().nullable()();
+  IntColumn get lastScoredDay => integer().nullable()();
+  IntColumn get learnedAt => integer().nullable()();
   IntColumn get updatedAt => integer()();
 
   @override
