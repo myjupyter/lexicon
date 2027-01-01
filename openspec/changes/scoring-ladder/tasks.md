@@ -32,3 +32,8 @@
 - [x] 5.3 Fill rings towards the goal and show the check mark when learned
 - [x] 5.4 Show the attempts left on both cards and the answer after the third failure
 - [x] 5.5 Update the screen tests, run `flutter analyze` and `flutter test`, commit
+
+## 6. Days per exercise
+
+- [x] 6.1 Keep a practice day per exercise and let the score rise once a day
+- [x] 6.2 Mark practice-only cards and show when the next words come

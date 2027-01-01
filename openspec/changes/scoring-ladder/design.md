@@ -40,7 +40,7 @@ A sense passed an exercise when its score is above the ceiling, or equals it wit
 
 Rejected: Fill the gaps taking only senses that passed Cards. The user may want to start with it. The price is that answering there moves a sense on without the extra repetitions of Cards.
 
-The filter applies before a sense is chosen for a word, and a sense answered today passes it, so a word is still asked once a day. Control checks and repeat take senses in any chosen exercise.
+The filter applies before a sense is chosen for a word. A sense answered today in the exercise passes it, so each exercise asks a word once a day. Control checks and repeat take senses in any chosen exercise.
 
 ### Learned
 
@@ -51,6 +51,12 @@ Changing the goal recomputes `learnedAt` for the language from the score and the
 ### Rings
 
 The fill is score divided by the goal, at most full. The check mark means learned. The number and the colours still follow the score. A word ring fills from the word score and shows the check mark when every marked sense is learned.
+
+### Days per exercise, one score
+
+Each exercise keeps its own next day for a sense, so the user can do both in a day. The score stays shared and rises once a day: recalling a word again minutes later says little about memory. `dueDay` is the day for an exercise that has not asked the sense, `dueDaysJson` holds the rest.
+
+Rejected: both answers of a day giving points, which learns a sense in two sessions, and a score per exercise, which breaks the ladder.
 
 ### Day after a failure
 
@@ -64,7 +70,7 @@ A failed answer sets the next day to tomorrow. With penalties of 2, the interval
 
 ### Schema
 
-Version 17 adds the column. The existing upgrade recreates the database.
+Version 18 adds `confirmations` and `dueDaysJson`. The existing upgrade recreates the database.
 
 ## Risks / Trade-offs
 

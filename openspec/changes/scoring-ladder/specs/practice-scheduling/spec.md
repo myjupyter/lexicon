@@ -54,6 +54,31 @@ An exercise SHALL ask a sense being learned until the sense passes it, and the l
 - **WHEN** a sense with 6 is failed in Fill the gaps
 - **THEN** it has 4 and Cards can ask it again
 
+### Requirement: Practice day per exercise
+The system SHALL keep the next practice day of a sense separately for each exercise. An answer SHALL set the day of its exercise only, and an exercise that has not asked a practised sense SHALL be able to ask it at once. A score of 0 SHALL also bring the other days no later than the next day.
+
+#### Scenario: Both exercises in a day
+- **WHEN** a new sense is answered in Cards
+- **THEN** Fill the gaps can ask it the same day and Cards cannot
+
+### Requirement: One rise a day
+A right answer SHALL change the score, the full answers in a row and the extra repetitions only when it is the first scored answer of the sense that day. A later right answer SHALL only set the practice day, and the card SHALL say beforehand that the points are already counted. A score of 0 SHALL always count.
+
+#### Scenario: Second exercise
+- **WHEN** a new sense is typed right in Cards and then in Fill the gaps the same day
+- **THEN** it has 2
+
+#### Scenario: Mistake after a right answer
+- **WHEN** a sense rises to 6 in Cards and is failed in Fill the gaps the same day
+- **THEN** it has 4 and returns the next day
+
+### Requirement: Next words
+When an exercise has neither a portion nor another portion to offer, the practice screen SHALL say in how many days its next words come, if any will.
+
+#### Scenario: Done for today
+- **WHEN** every word was answered right at once in Cards today
+- **THEN** Cards says that the next words come in 2 days
+
 ## MODIFIED Requirements
 
 ### Requirement: Practice screen
@@ -79,7 +104,7 @@ The system SHALL keep progress from 0 to 10 for each sense, shared by all exerci
 - **THEN** it has 6 in Fill the gaps too
 
 ### Requirement: Growing intervals
-After a right answer the system SHALL set the next practice day of the sense from the whole part of half its score: 0 gives 1 day, 1 gives 2, 2 gives 4, 3 gives 9, 4 and 5 give 21 days. After a score of 0 the sense SHALL be due the next day.
+After a right answer the system SHALL set the next practice day of the sense in that exercise from the whole part of half its score: 0 gives 1 day, 1 gives 2, 2 gives 4, 3 gives 9, 4 and 5 give 21 days. After a score of 0 the sense SHALL be due the next day.
 
 #### Scenario: Half point
 - **WHEN** a sense moves from 4 to 5

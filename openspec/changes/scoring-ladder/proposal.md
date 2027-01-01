@@ -13,6 +13,8 @@ Every exercise gives the same points, so a sense can be learned by recalling its
 - Cards stops asking a sense that passed it; Fill the gaps takes any sense being learned, new ones included.
 - A sense is learned when it reaches the goal with its confirmations.
 - Rings fill towards the goal and show a check mark when learned.
+- Each exercise has its own practice days; the score rises once a day.
+- An exercise with nothing to offer says when its next words come.
 - A typed answer has three attempts. A right answer on the second or third counts as helped, and a third wrong one fails.
 
 ## Capabilities
