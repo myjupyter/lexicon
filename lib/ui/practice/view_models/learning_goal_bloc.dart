@@ -53,29 +53,45 @@ class LearningGoalState {
 class LearningGoalBloc extends Bloc<LearningGoalEvent, LearningGoalState> {
   LearningGoalBloc({required this._practice, required this.language})
     : super(const LearningGoalState()) {
-    on<LearningGoalRequested>(
-      (event, emit) async =>
-          emit(LearningGoalState(goal: await _practice.goal(language))),
+    on<LearningGoalEvent>(
+      (event, emit) => switch (event) {
+        LearningGoalRequested() => _onRequested(emit),
+        ExerciseToggled() => _onExerciseToggled(event, emit),
+        ExtraRepetitionsSelected() => _onRepetitionsSelected(event, emit),
+        GoalChangeAnswered() => _onChangeAnswered(event, emit),
+      },
+      // One at a time, so that a change starts from the saved goal.
+      transformer: (events, mapper) => events.asyncExpand(mapper),
     );
-    on<ExerciseToggled>(_onExerciseToggled);
-    on<ExtraRepetitionsSelected>((event, emit) async {
-      final goal = state.goal;
-      if (goal == null) return;
-      await _save(goal.copyWith(extraRepetitions: event.count), emit);
-    });
-    on<GoalChangeAnswered>((event, emit) async {
-      final pending = state.pending;
-      if (pending == null) return;
-      if (event.isConfirmed) {
-        await _save(pending.goal, emit);
-      } else {
-        emit(LearningGoalState(goal: state.goal));
-      }
-    });
   }
 
   final Practice _practice;
   final Language language;
+
+  Future<void> _onRequested(Emitter<LearningGoalState> emit) async =>
+      emit(LearningGoalState(goal: await _practice.goal(language)));
+
+  Future<void> _onRepetitionsSelected(
+    ExtraRepetitionsSelected event,
+    Emitter<LearningGoalState> emit,
+  ) async {
+    final goal = state.goal;
+    if (goal == null) return;
+    await _save(goal.copyWith(extraRepetitions: event.count), emit);
+  }
+
+  Future<void> _onChangeAnswered(
+    GoalChangeAnswered event,
+    Emitter<LearningGoalState> emit,
+  ) async {
+    final pending = state.pending;
+    if (pending == null) return;
+    if (event.isConfirmed) {
+      await _save(pending.goal, emit);
+    } else {
+      emit(LearningGoalState(goal: state.goal));
+    }
+  }
 
   Future<void> _onExerciseToggled(
     ExerciseToggled event,

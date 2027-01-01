@@ -299,4 +299,14 @@ void main() {
     expect(first.dueDayIn(ExerciseType.cards), today + 2);
     expect(first.dueDayIn(ExerciseType.gaps), today);
   });
+
+  test('a forgotten sense rises again the same day', () {
+    final forgotten = forgetSense(
+      progress(6, lastScoredDay: today),
+      senseId: 'sense',
+      now: now,
+    ).progress!;
+
+    expect(forgotten.lastScoredDay, isNull);
+  });
 }

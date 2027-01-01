@@ -185,21 +185,9 @@ class PracticeRepository {
     required DateTime to,
   }) async {
     final events = _database.reviewEvents;
-    final senses = _database.senses;
     final words = _database.words;
-    final query =
-        _database.select(events).join([
-          innerJoin(senses, senses.id.equalsExp(events.senseId)),
-          innerJoin(words, words.id.equalsExp(senses.wordId)),
-        ])..where(
-          words.studiedLang.equals(language.code) &
-              events.exerciseType.equals(exercise.name) &
-              events.mode.equals(PracticeMode.portion.name) &
-              events.createdAt.isBiggerOrEqualValue(
-                from.millisecondsSinceEpoch,
-              ) &
-              events.createdAt.isSmallerThanValue(to.millisecondsSinceEpoch),
-        );
+    final query = _answers(exercise, language, from: from, to: to)
+      ..where(events.mode.equals(PracticeMode.portion.name));
     final rows = await query.get();
     return AnsweredCounts(
       words: {for (final row in rows) row.readTable(words).id}.length,
@@ -210,7 +198,41 @@ class PracticeRepository {
     );
   }
 
-  Future<List<PractisedSense>> practised(Language language) async {
+  Future<Set<String>> answeredSenses(
+    ExerciseType exercise,
+    Language language, {
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final events = _database.reviewEvents;
+    final query = _answers(exercise, language, from: from, to: to)
+      ..where(
+        events.mode.isIn([PracticeMode.portion.name, PracticeMode.extra.name]),
+      );
+    return {for (final row in await query.get()) row.readTable(events).senseId};
+  }
+
+  JoinedSelectStatement<HasResultSet, dynamic> _answers(
+    ExerciseType exercise,
+    Language language, {
+    required DateTime from,
+    required DateTime to,
+  }) {
+    final events = _database.reviewEvents;
+    final senses = _database.senses;
+    final words = _database.words;
+    return _database.select(events).join([
+      innerJoin(senses, senses.id.equalsExp(events.senseId)),
+      innerJoin(words, words.id.equalsExp(senses.wordId)),
+    ])..where(
+      words.studiedLang.equals(language.code) &
+          events.exerciseType.equals(exercise.name) &
+          events.createdAt.isBiggerOrEqualValue(from.millisecondsSinceEpoch) &
+          events.createdAt.isSmallerThanValue(to.millisecondsSinceEpoch),
+    );
+  }
+
+  Future<List<SenseProgress>> practised(Language language) async {
     final senses = _database.senses;
     final words = _database.words;
     final query =
@@ -222,11 +244,7 @@ class PracticeRepository {
               senses.dueDay.isNotNull(),
         );
     return [
-      for (final row in await query.get())
-        (
-          progress: toProgress(row.readTable(senses))!,
-          isMarked: row.readTable(senses).isLearning,
-        ),
+      for (final row in await query.get()) toProgress(row.readTable(senses))!,
     ];
   }
 

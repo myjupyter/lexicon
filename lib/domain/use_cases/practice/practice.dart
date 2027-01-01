@@ -112,6 +112,7 @@ class Practice {
   ) async {
     final senses = sensesOf(word);
     final today = practiceDay(_now());
+    final answered = await _answeredSenses(exercise, word.studiedLanguage);
     final chosen = askedSense(
       _asked(
         [
@@ -121,10 +122,11 @@ class Practice {
         exercise: exercise,
         goal: await _repository.goal(word.studiedLanguage),
         kind: kind,
-        today: today,
+        answered: answered,
       ),
       today: today,
       checkLearnedDays: await _repository.checkLearnedDays(),
+      answered: answered,
       practisedOnly: kind == SessionKind.repeat,
     );
     return senses.where((used) => used.sense.id == chosen?.id).firstOrNull ??
@@ -175,9 +177,8 @@ class Practice {
   Future<LearningGoal> goal(Language language) => _repository.goal(language);
 
   Future<int> returningSenses(Language language, LearningGoal next) async => [
-    for (final (:progress, :isMarked) in await _repository.practised(language))
-      if (isMarked && progress.isLearned && !reachesGoal(progress, next))
-        progress,
+    for (final progress in await _repository.practised(language))
+      if (progress.isLearned && !reachesGoal(progress, next)) progress,
   ].length;
 
   Future<void> saveGoal(Language language, LearningGoal next) async {
@@ -189,10 +190,10 @@ class Practice {
   Future<void> _relearn(Language language, LearningGoal goal) async {
     final now = _now();
     await _repository.saveLearned([
-      for (final (:progress, isMarked: _) in await _repository.practised(
-        language,
-      ))
-        if (reachesGoal(progress, goal) != progress.isLearned)
+      for (final progress in await _repository.practised(language))
+        if (progress.isLearned
+            ? !reachesGoal(progress, goal)
+            : meetsGoal(progress, goal))
           progress.learnedSince(progress.isLearned ? null : now),
     ], now: now);
   }
@@ -212,6 +213,7 @@ class Practice {
     final checkLearnedDays = await _repository.checkLearnedDays();
     final goal = await _repository.goal(language);
     final isRepeat = kind == SessionKind.repeat;
+    final answered = await _answeredSenses(exercise, language);
     final candidates = <PracticeCandidate>[];
     for (final word in await _repository.words(language)) {
       final asked = _asked(
@@ -219,7 +221,7 @@ class Practice {
         exercise: exercise,
         goal: goal,
         kind: kind,
-        today: today,
+        answered: answered,
       );
       if (asked.isEmpty) continue;
       candidates.add(
@@ -230,6 +232,7 @@ class Practice {
             asked,
             today: today,
             checkLearnedDays: checkLearnedDays,
+            answered: answered,
             practisedOnly: isRepeat,
           )?.progress,
         ),
@@ -258,12 +261,17 @@ class Practice {
     required ExerciseType exercise,
     required LearningGoal goal,
     required SessionKind kind,
-    required int today,
+    required Set<String> answered,
   }) => [
     for (final (:id, :progress)
         in kind == SessionKind.repeat
             ? marked
-            : takenSenses(marked, exercise: exercise, goal: goal, today: today))
+            : takenSenses(
+                marked,
+                exercise: exercise,
+                goal: goal,
+                answered: answered,
+              ))
       (id: id, progress: progress?.forExercise(exercise)),
   ];
 
@@ -287,7 +295,6 @@ class Practice {
           word.marked,
           exercise: exercise,
           goal: goal,
-          today: today + 1,
         ))
           ?daysTo(sense.progress),
     ];
@@ -302,10 +309,26 @@ class Practice {
     ExerciseType exercise,
     Language language,
   ) {
-    final now = _now();
+    final (:from, :to) = _todayRange();
     return _repository.answeredInPortion(
       exercise,
       language,
+      from: from,
+      to: to,
+    );
+  }
+
+  Future<Set<String>> _answeredSenses(
+    ExerciseType exercise,
+    Language language,
+  ) {
+    final (:from, :to) = _todayRange();
+    return _repository.answeredSenses(exercise, language, from: from, to: to);
+  }
+
+  ({DateTime from, DateTime to}) _todayRange() {
+    final now = _now();
+    return (
       from: DateTime(now.year, now.month, now.day),
       to: DateTime(now.year, now.month, now.day + 1),
     );

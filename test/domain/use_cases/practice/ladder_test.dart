@@ -171,6 +171,25 @@ void main() {
     expect(await asked(ExerciseType.gaps), group.senses!.first.id);
   });
 
+  test('a lowered goal waits for the extra repetitions', () async {
+    const repeated = LearningGoal(extraRepetitions: 2);
+    const repeatedCards = LearningGoal(
+      exercises: {ExerciseType.cards},
+      extraRepetitions: 2,
+    );
+    repository.savedGoals[Language.en] = repeated;
+    have(6, fullStreak: 2, confirmations: 1);
+
+    await practice.saveGoal(Language.en, repeatedCards);
+    expect(repository.progress[senseId]!.isLearned, isFalse);
+
+    repository.savedGoals[Language.en] = repeated;
+    have(6, fullStreak: 2, confirmations: 2);
+
+    await practice.saveGoal(Language.en, repeatedCards);
+    expect(repository.progress[senseId]!.isLearned, isTrue);
+  });
+
   test('a raised goal returns senses below it to learning', () async {
     repository.savedGoals[Language.en] = cardsOnly;
     have(6, fullStreak: 2, learned: true);
@@ -236,5 +255,75 @@ void main() {
 
     expect((await status(ExerciseType.cards)).daysToNext, isNull);
     expect((await status(ExerciseType.gaps)).daysToNext, 9);
+  });
+
+  group('with two senses', () {
+    late FakePracticeRepository two;
+    late List<String> ids;
+    late String id;
+
+    setUp(() {
+      final saved = twoSenseRun().word;
+      final group = saved.groups.single;
+      final word = saved.copyWith(
+        groups: [
+          group.withSenses([for (final sense in group.senses!) marked(sense)]),
+        ],
+      );
+      id = word.id;
+      ids = [for (final sense in group.senses!) sense.id];
+      two = FakePracticeRepository(FakeWordRepository([SavedWord(word: word)]));
+    });
+
+    void scoredToday(String senseId, ExerciseType exercise) {
+      two.progress[senseId] = SenseProgress(
+        senseId: senseId,
+        score: 4,
+        fullStreak: 1,
+        dueDay: today - 9,
+        dueDays: {exercise: today + 4, ExerciseType.gaps: today + 3},
+        lastScoredDay: today,
+      );
+      two.events.add(
+        ReviewEvent(
+          senseId: senseId,
+          exercise: exercise,
+          createdAt: now,
+          result: ReviewResult.typed,
+          scoreBefore: 3,
+          scoreAfter: 4,
+          mode: PracticeMode.portion,
+        ),
+      );
+    }
+
+    Future<List<String>> gaps() => fakePractice(
+      two,
+      () => now,
+    ).compose(ExerciseType.gaps, Language.en, SessionKind.today);
+
+    test('a due sense is asked after another one in Cards', () async {
+      scoredToday(ids.first, ExerciseType.cards);
+      two.progress[ids.last] = SenseProgress(
+        senseId: ids.last,
+        score: 2,
+        fullStreak: 1,
+        dueDay: today - 1,
+      );
+
+      expect(await gaps(), [id]);
+    });
+
+    test('an exercise asks a word once a day', () async {
+      scoredToday(ids.first, ExerciseType.gaps);
+      two.progress[ids.last] = SenseProgress(
+        senseId: ids.last,
+        score: 2,
+        fullStreak: 1,
+        dueDay: today - 1,
+      );
+
+      expect(await gaps(), isEmpty);
+    });
   });
 }

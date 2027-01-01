@@ -44,6 +44,11 @@ PracticeUpdate scoreAnswer(
 bool reachesGoal(SenseProgress progress, LearningGoal goal) =>
     progress.score >= goal.score && progress.fullStreak >= _fullAnswersToLearn;
 
+bool meetsGoal(SenseProgress progress, LearningGoal goal) =>
+    reachesGoal(progress, goal) &&
+    (progress.score > goal.score ||
+        progress.confirmations >= goal.extraRepetitions);
+
 SenseProgress _scored(
   SenseProgress? current,
   String senseId,
@@ -83,13 +88,8 @@ SenseProgress _scored(
     },
     lastScoredDay: today,
   );
-  final isConfirmed =
-      progress.score > goal.score ||
-      progress.confirmations >= goal.extraRepetitions;
   final isLearned =
-      isFull &&
-      ((current?.isLearned ?? false) ||
-          reachesGoal(progress, goal) && isConfirmed);
+      isFull && ((current?.isLearned ?? false) || meetsGoal(progress, goal));
   return isLearned
       ? progress.learnedSince(current?.learnedAt ?? now)
       : progress;
@@ -105,7 +105,6 @@ PracticeUpdate forgetSense(
     score: 0,
     fullStreak: 0,
     dueDay: practiceDay(now),
-    lastScoredDay: current?.lastScoredDay,
   ),
   event: ReviewEvent(
     senseId: senseId,

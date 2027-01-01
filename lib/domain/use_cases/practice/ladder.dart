@@ -13,20 +13,19 @@ List<MarkedSense> takenSenses(
   List<MarkedSense> marked, {
   required ExerciseType exercise,
   required LearningGoal goal,
-  required int today,
+  Set<String> answered = const {},
 }) => [
   for (final sense in marked)
-    if (_takes(sense.progress, exercise, goal, today)) sense,
+    if (answered.contains(sense.id) || _takes(sense.progress, exercise, goal))
+      sense,
 ];
 
 bool _takes(
   SenseProgress? progress,
   ExerciseType exercise,
   LearningGoal goal,
-  int today,
 ) =>
     progress == null ||
     progress.isLearned ||
-    progress.lastScoredDay == today && progress.dueDayIn(exercise) > today ||
     exercise == goal.lastExercise ||
     !hasPassed(progress, exercise, goal);

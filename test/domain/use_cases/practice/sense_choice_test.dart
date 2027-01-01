@@ -25,22 +25,39 @@ void main() {
     ),
   );
 
-  String? asked(List<MarkedSense> marked, {bool practisedOnly = false}) =>
-      askedSense(
-        marked,
-        today: today,
-        checkLearnedDays: 30,
-        practisedOnly: practisedOnly,
-      )?.id;
+  String? asked(
+    List<MarkedSense> marked, {
+    Set<String> answered = const {},
+    bool practisedOnly = false,
+  }) => askedSense(
+    marked,
+    today: today,
+    checkLearnedDays: 30,
+    answered: answered,
+    practisedOnly: practisedOnly,
+  )?.id;
 
-  test('takes the sense answered today before an overdue one', () {
+  test('takes the sense answered here today before an overdue one', () {
+    expect(
+      asked(
+        [
+          practised('overdue', dueDay: today - 9),
+          practised('answered', lastScoredDay: today),
+          fresh('new'),
+        ],
+        answered: {'answered'},
+      ),
+      'answered',
+    );
+  });
+
+  test('passes over a sense answered in another exercise today', () {
     expect(
       asked([
-        practised('overdue', dueDay: today - 9),
-        practised('answered', lastScoredDay: today),
-        fresh('new'),
+        practised('elsewhere', lastScoredDay: today),
+        practised('overdue', dueDay: today - 1),
       ]),
-      'answered',
+      'overdue',
     );
   });
 

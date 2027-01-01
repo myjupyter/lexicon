@@ -147,13 +147,41 @@ void main() {
     await answer(senseId);
     final before = (await practice.practised(Language.en)).single;
 
-    await practice.saveLearned([before.progress.learnedSince(now)], now: now);
+    await practice.saveLearned([before.learnedSince(now)], now: now);
 
     final after = (await practice.practised(Language.en)).single;
-    expect(after.isMarked, isTrue);
-    expect(after.progress.learnedAt, now);
+    expect(after.learnedAt, now);
     expect(await practice.languageOf(senseId), Language.en);
     expect(await practice.practised(Language.fr), isEmpty);
+  });
+
+  test('keeps an unmarked sense among the practised', () async {
+    final word = englishReceive().word;
+    final senseId = await insertMarked(words, word);
+    await answer(senseId);
+
+    await words.setLearning(word.id, [senseId], isLearning: false);
+
+    expect(await practice.practised(Language.en), hasLength(1));
+  });
+
+  test('names the senses answered in an exercise that day', () async {
+    final senseId = await insertMarked(words, englishReceive().word);
+
+    Future<Set<String>> answered(ExerciseType exercise) =>
+        practice.answeredSenses(
+          exercise,
+          Language.en,
+          from: DateTime(2026, 3, 10),
+          to: DateTime(2026, 3, 11),
+        );
+
+    await answer(senseId, mode: PracticeMode.repeat);
+    expect(await answered(ExerciseType.cards), isEmpty);
+
+    await answer(senseId, mode: PracticeMode.extra);
+    expect(await answered(ExerciseType.cards), {senseId});
+    expect(await answered(ExerciseType.gaps), isEmpty);
   });
 
   test('offers no word without a marked sense', () async {
