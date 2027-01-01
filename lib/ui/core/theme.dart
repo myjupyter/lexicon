@@ -103,6 +103,11 @@ extension HeadwordStyle on ThemeData {
     fontWeight: FontWeight.w800,
   );
 
+  TextStyle? get counterStyle => textTheme.labelLarge?.copyWith(
+    color: colorScheme.onSurfaceVariant,
+    fontWeight: FontWeight.w800,
+  );
+
   TextStyle? get badgeStyle => textTheme.labelSmall?.copyWith(
     color: colorScheme.onSurfaceVariant,
     fontWeight: FontWeight.w800,

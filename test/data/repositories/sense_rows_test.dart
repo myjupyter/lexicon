@@ -107,6 +107,20 @@ void main() {
     expect(senseIds(ready), senseIds(word));
   });
 
+  test('keeps at least one sense marked', () async {
+    final [first, second] = senseIds(await insertTwoSenses());
+    Future<List<bool>> marks() async => [
+      for (final sense in (await saved()).groups.single.senses!)
+        sense.isLearning,
+    ];
+    await words.setLearning('run-id', [first, second], isLearning: true);
+
+    await words.setLearning('run-id', [first], isLearning: false);
+    await words.setLearning('run-id', [second], isLearning: false);
+
+    expect(await marks(), [false, true]);
+  });
+
   test('deleting a word deletes its senses', () async {
     await insertTwoSenses();
 

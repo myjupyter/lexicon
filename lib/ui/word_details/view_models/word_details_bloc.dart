@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/domain/models/word_variant.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 
@@ -40,6 +41,12 @@ final class WordVariantAdded extends WordDetailsEvent {
   const WordVariantAdded(this.variant);
 
   final WordVariant variant;
+}
+
+final class WordSenseToggled extends WordDetailsEvent {
+  const WordSenseToggled(this.sense);
+
+  final WordSense sense;
 }
 
 sealed class WordNotice {
@@ -127,6 +134,11 @@ class WordDetailsBloc extends Bloc<WordDetailsEvent, WordDetailsState> {
     on<WordSuggestionAccepted>(_onSuggestionAccepted);
     on<WordVariantsChosen>(_onVariantsChosen);
     on<WordVariantAdded>(_onVariantAdded);
+    on<WordSenseToggled>(
+      (event, emit) => _words.setLearning(_wordId, [
+        event.sense.id,
+      ], isLearning: !event.sense.isLearning),
+    );
   }
 
   final WordRepository _words;

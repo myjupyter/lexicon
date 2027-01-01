@@ -16,15 +16,6 @@ WordSense identified(WordSense sense, String id) => WordSense(
   progress: sense.progress,
 );
 
-WordSense learning(WordSense sense) => WordSense(
-  id: sense.id,
-  translations: sense.translations,
-  meaning: sense.meaning,
-  grammar: sense.grammar,
-  examples: sense.examples,
-  isLearning: true,
-);
-
 const runSense = WordSense(
   id: 'run-sense',
   translations: ['бежать', 'бегать'],

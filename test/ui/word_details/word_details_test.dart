@@ -389,9 +389,11 @@ void main() {
       tester,
       verbAndNounRun(run: runState(PipelineStatus.pending)),
     );
+    await tester.ensureVisible(find.text('управлять'));
     await tester.tap(find.text('управлять'));
     await tester.pump();
 
+    await tester.ensureVisible(find.text('Noun'));
     await selectTab(tester, 'Noun');
     queue.repository.replace(verbAndNounRun());
     await tester.pumpAndSettle();
@@ -859,5 +861,56 @@ void main() {
       find.text('Forms · Failed · The model returned an invalid response'),
       findsOneWidget,
     );
+  });
+  group('learning marks', () {
+    SavedWord oneOfThreeMarked() {
+      final saved = verbAndNounRun();
+      final [verb, noun] = saved.word.groups;
+      return SavedWord(
+        word: saved.word.copyWith(
+          groups: [
+            verb.withSenses([marked(verb.senses!.first), verb.senses!.last]),
+            noun,
+          ],
+        ),
+      );
+    }
+
+    testWidgets('counts the marked meanings of a part of speech', (
+      tester,
+    ) async {
+      await openUnfinished(tester, oneOfThreeMarked());
+
+      expect(find.text('Learning 1 of 2 meanings'), findsOneWidget);
+      expect(find.text('Learning'), findsOneWidget);
+      expect(find.text('Learn'), findsOneWidget);
+
+      await tester.tap(find.text('Noun'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Learning 0 of 1 meaning'), findsOneWidget);
+    });
+
+    testWidgets('marks and unmarks a meaning', (tester) async {
+      await openUnfinished(tester, oneOfThreeMarked());
+
+      await tester.ensureVisible(find.text('Learn'));
+      await tester.tap(find.text('Learn'));
+      await tester.pumpAndSettle();
+      expect(find.text('Learning 2 of 2 meanings'), findsOneWidget);
+
+      await tester.tap(find.text('Learning').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Learning 1 of 2 meanings'), findsOneWidget);
+    });
+
+    testWidgets('keeps the only marked meaning', (tester) async {
+      await openUnfinished(tester, oneOfThreeMarked());
+
+      await tester.tap(find.text('Learning'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Learning 1 of 2 meanings'), findsOneWidget);
+    });
   });
 }

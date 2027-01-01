@@ -398,6 +398,9 @@ class _WordCard extends StatelessWidget {
                 hasTranslations: word.studiedLanguage != word.nativeLanguage,
                 groups: word.groups,
                 metSenses: texts.metSenses,
+                onToggleLearning: (sense) => context
+                    .read<WordDetailsBloc>()
+                    .add(WordSenseToggled(sense)),
                 stateTexts: [
                   for (var index = 0; index < word.groups.length; index++)
                     _stateTextFor(index),

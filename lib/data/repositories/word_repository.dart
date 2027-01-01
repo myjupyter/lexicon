@@ -82,6 +82,7 @@ class WordRepository {
     Iterable<String> senseIds, {
     required bool isLearning,
   }) => _database.transaction(() async {
+    if (!isLearning && !await _keepsAMark(wordId, senseIds)) return;
     final now = _now().millisecondsSinceEpoch;
     await (_database.update(_database.senses)..where(
           (senses) => senses.wordId.equals(wordId) & senses.id.isIn(senseIds),
@@ -93,6 +94,18 @@ class WordRepository {
           ..where((words) => words.id.equals(wordId)))
         .write(WordsCompanion(updatedAt: Value(now)));
   });
+
+  Future<bool> _keepsAMark(String wordId, Iterable<String> unmarked) async {
+    final query = _database.select(_database.senses)
+      ..where(
+        (senses) =>
+            senses.wordId.equals(wordId) &
+            senses.isLearning &
+            senses.id.isNotIn(unmarked),
+      )
+      ..limit(1);
+    return await query.getSingleOrNull() != null;
+  }
 
   Future<List<WordGroup>> _keptGroups(
     String wordId,

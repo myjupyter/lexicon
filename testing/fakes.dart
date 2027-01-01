@@ -347,8 +347,54 @@ class FakeWordRepository extends Fake implements WordRepository {
     _changes.add(null);
   }
 
+  @override
+  Future<void> setLearning(
+    String wordId,
+    Iterable<String> senseIds, {
+    required bool isLearning,
+  }) async {
+    final saved = words.firstWhere((each) => each.word.id == wordId);
+    final senses = [
+      for (final group in saved.word.groups)
+        ...group.senses ?? const <WordSense>[],
+    ];
+    final keepsAMark = senses.any(
+      (sense) => sense.isLearning && !senseIds.contains(sense.id),
+    );
+    if (!isLearning && !keepsAMark) return;
+    replace(
+      SavedWord(
+        word: saved.word.copyWith(
+          groups: [
+            for (final group in saved.word.groups)
+              if (group.senses case final senses?)
+                group.withSenses([
+                  for (final sense in senses)
+                    senseIds.contains(sense.id)
+                        ? marked(sense, isLearning: isLearning)
+                        : sense,
+                ])
+              else
+                group,
+          ],
+        ),
+        run: saved.run,
+      ),
+    );
+  }
+
   Stream<T> _watch<T>(T Function() read) => _watchValue(_changes.stream, read);
 }
+
+WordSense marked(WordSense sense, {bool isLearning = true}) => WordSense(
+  id: sense.id,
+  translations: sense.translations,
+  meaning: sense.meaning,
+  grammar: sense.grammar,
+  examples: sense.examples,
+  isLearning: isLearning,
+  progress: sense.progress,
+);
 
 Stream<T> _watchValue<T>(Stream<void> changes, T Function() read) =>
     Stream.multi((controller) {

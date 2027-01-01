@@ -43,6 +43,7 @@ Named styles are `ThemeData` extensions in `theme.dart`: `Theme.of(context).item
 | `buttonLabelStyle`   | extra bold label of a button outside a window    |
 | `captionStyle`       | small accent heading inside a card               |
 | `badgeStyle`         | text of a small label badge                      |
+| `counterStyle`       | muted counter above a list                       |
 | `tableHeaderStyle`   | header row of a table                            |
 | `highlightSpanStyle` | a highlighted word inside a text                 |
 | `answerSpanStyle`    | the answer inside a sentence                     |
@@ -76,7 +77,8 @@ All are in `lib/ui/core`.
 | `AppDrawer`                           | the side menu of a top-level section; its app bar then shows a menu button instead of back |
 | `ConfirmationDialog`                  | a question with Cancel and a confirm action; `isDestructive` when it deletes |
 | `EmptyState`                          | an empty list or failed screen; `fitsContent` inside a window |
-| `FlatCard`                            | a card; pass `color` on a window background or for a chosen card |
+| `FlatCard`                            | a card; pass `color` on a window background or for a chosen card, `isOutlined` for a marked one |
+| `LearnButton`                         | marks a meaning to learn                        |
 | `SearchField`                         | a search input                                  |
 | `SectionTitle`                        | heading of a settings group                     |
 | `PageColumn`                          | page content with a limited width               |

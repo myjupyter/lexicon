@@ -236,7 +236,7 @@ void main() {
             groups: [
               group.withSenses([
                 group.senses!.first,
-                learning(group.senses!.last),
+                marked(group.senses!.last),
               ]),
             ],
           ),
