@@ -769,6 +769,13 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
   }
 
   @override
+  Future<Language?> languageOf(String senseId) async => saved.words
+      .where((each) => _senseIdsOf(each.word).contains(senseId))
+      .firstOrNull
+      ?.word
+      .studiedLanguage;
+
+  @override
   Future<SenseProgress?> progressOf(String senseId) async => progress[senseId];
 
   @override

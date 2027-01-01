@@ -8,9 +8,9 @@
 
 ## 2. Scoring
 
-- [ ] 2.1 Give `ExerciseType` a ceiling and a penalty, add the ceiling of a chosen answer, and apply them in `scoreAnswer`
-- [ ] 2.2 Count confirmations, decide learned by the goal, and make a failed sense due the next day
-- [ ] 2.3 Update `scoring_test.dart`, run `flutter analyze` and `flutter test`, commit
+- [x] 2.1 Give `ExerciseType` a ceiling and a penalty, add the ceiling of a chosen answer, and apply them in `scoreAnswer`
+- [x] 2.2 Count confirmations, decide learned by the goal, and make a failed sense due the next day
+- [x] 2.3 Update `scoring_test.dart`, run `flutter analyze` and `flutter test`, commit
 
 ## 3. Portions and goal
 

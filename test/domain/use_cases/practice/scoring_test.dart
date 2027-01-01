@@ -9,12 +9,14 @@ void main() {
   SenseProgress progress(
     int score, {
     int fullStreak = 0,
+    int confirmations = 0,
     bool learned = false,
     int? lastScoredDay,
   }) => SenseProgress(
     senseId: 'sense',
     score: score,
     fullStreak: fullStreak,
+    confirmations: confirmations,
     dueDay: today,
     lastScoredDay: lastScoredDay,
     learnedAt: learned ? DateTime(2026) : null,
@@ -24,26 +26,65 @@ void main() {
     SenseProgress? current,
     ReviewResult result, {
     PracticeMode mode = PracticeMode.portion,
+    ExerciseType exercise = ExerciseType.cards,
+    LearningGoal goal = const LearningGoal(),
   }) => scoreAnswer(
     current,
     senseId: 'sense',
-    exercise: ExerciseType.cards,
+    exercise: exercise,
     result: result,
     mode: mode,
+    goal: goal,
     now: now,
   );
 
-  test('a forgotten word with 4 points has 2 points', () {
-    final update = answer(progress(8), ReviewResult.revealed);
+  const cardsOnly = LearningGoal(exercises: {ExerciseType.cards});
 
-    expect(update.progress!.score, 4);
-    expect(update.event.scoreBefore, 8);
-    expect(update.event.scoreAfter, 4);
+  test('a failure costs more in Cards than in Fill the gaps', () {
+    final cards = answer(progress(6), ReviewResult.revealed);
+    final gaps = answer(
+      progress(6),
+      ReviewResult.revealed,
+      exercise: ExerciseType.gaps,
+    );
+
+    expect(cards.progress!.score, 2);
+    expect(cards.event.scoreBefore, 6);
+    expect(cards.event.scoreAfter, 2);
+    expect(gaps.progress!.score, 4);
   });
 
-  test('points stay between 0 and 5', () {
+  test('a score never goes below 0', () {
     expect(answer(null, ReviewResult.revealed).progress!.score, 0);
-    expect(answer(progress(10), ReviewResult.typed).progress!.score, 10);
+    expect(answer(progress(2), ReviewResult.revealed).progress!.score, 0);
+  });
+
+  test('a right answer stops at the ceiling of what was asked', () {
+    int scored(int score, ReviewResult result, ExerciseType exercise) =>
+        answer(progress(score), result, exercise: exercise).progress!.score;
+
+    expect(scored(5, ReviewResult.typed, ExerciseType.cards), 6);
+    expect(scored(7, ReviewResult.typed, ExerciseType.gaps), 8);
+    expect(scored(2, ReviewResult.chosen, ExerciseType.gaps), 3);
+    expect(scored(3, ReviewResult.chosen, ExerciseType.cards), 3);
+  });
+
+  test('a right answer never lowers a score above the ceiling', () {
+    final update = answer(progress(7), ReviewResult.chosen);
+
+    expect(update.progress!.score, 7);
+    expect(update.progress!.lastScoredDay, today);
+  });
+
+  test('a failed sense is due the next day', () {
+    final failed = answer(
+      progress(8),
+      ReviewResult.revealed,
+      exercise: ExerciseType.gaps,
+    ).progress!;
+
+    expect(failed.score, 6);
+    expect(failed.dueDay, today + 1);
   });
 
   test('intervals grow with the whole part of the points', () {
@@ -66,40 +107,101 @@ void main() {
     expect(due, practiceDay(DateTime(2026, 3, 11, 7)));
   });
 
-  test('is learned at 5 points after two full answers', () {
-    final first = answer(progress(8), ReviewResult.typed).progress!;
-    final second = answer(first, ReviewResult.typed).progress!;
+  test('is learned at the goal after two full answers', () {
+    final first = answer(
+      progress(6),
+      ReviewResult.typed,
+      exercise: ExerciseType.gaps,
+    ).progress!;
+    final second = answer(
+      first,
+      ReviewResult.typed,
+      exercise: ExerciseType.gaps,
+    ).progress!;
 
     expect(first.isLearned, isFalse);
+    expect(second.score, 8);
     expect(second.isLearned, isTrue);
   });
 
-  test('helped answers alone never make a word learned', () {
-    var current = progress(8);
+  test('Cards alone never learns with a goal of 8', () {
+    var current = progress(4);
     for (var i = 0; i < 4; i++) {
-      current = answer(current, ReviewResult.chosen).progress!;
+      current = answer(current, ReviewResult.typed).progress!;
     }
 
-    expect(current.score, 10);
+    expect(current.score, 6);
     expect(current.isLearned, isFalse);
   });
 
-  test('a passed check keeps the word learned', () {
-    final update = answer(
-      progress(10, fullStreak: 2, learned: true),
+  test('helped answers alone never make a sense learned', () {
+    var current = progress(4);
+    for (var i = 0; i < 4; i++) {
+      current = answer(current, ReviewResult.hinted, goal: cardsOnly).progress!;
+    }
+
+    expect(current.score, 6);
+    expect(current.isLearned, isFalse);
+  });
+
+  test('counts full answers at the ceiling as confirmations', () {
+    final reached = answer(progress(4), ReviewResult.typed).progress!;
+    final once = answer(reached, ReviewResult.typed).progress!;
+    final helped = answer(once, ReviewResult.hinted).progress!;
+    final twice = answer(helped, ReviewResult.typed).progress!;
+
+    expect(reached.confirmations, 0);
+    expect(once.confirmations, 1);
+    expect(helped.confirmations, 1);
+    expect(twice.confirmations, 2);
+  });
+
+  test('a changed score or a failure restarts the confirmations', () {
+    final confirmed = progress(6, confirmations: 2);
+
+    final raised = answer(
+      confirmed,
       ReviewResult.typed,
+      exercise: ExerciseType.gaps,
+    );
+    final failed = answer(confirmed, ReviewResult.revealed);
+
+    expect(raised.progress!.confirmations, 0);
+    expect(failed.progress!.confirmations, 0);
+  });
+
+  test('the goal needs its extra repetitions', () {
+    const goal = LearningGoal(
+      exercises: {ExerciseType.cards},
+      extraRepetitions: 2,
+    );
+    var current = progress(4, fullStreak: 1);
+    final learned = <bool>[];
+    for (var i = 0; i < 3; i++) {
+      current = answer(current, ReviewResult.typed, goal: goal).progress!;
+      learned.add(current.isLearned);
+    }
+
+    expect(learned, [false, false, true]);
+  });
+
+  test('a passed check keeps the sense learned', () {
+    final update = answer(
+      progress(8, fullStreak: 2, learned: true),
+      ReviewResult.typed,
+      goal: const LearningGoal(extraRepetitions: 3),
     );
 
     expect(update.progress!.isLearned, isTrue);
     expect(update.event.isCheck, isTrue);
   });
 
-  test('a check below 1 makes the word not learned', () {
-    final learned = progress(10, fullStreak: 2, learned: true);
+  test('a check below 1 makes the sense not learned', () {
+    final learned = progress(8, fullStreak: 2, learned: true);
 
     expect(answer(learned, ReviewResult.hinted).progress!.isLearned, isFalse);
     final failed = answer(learned, ReviewResult.revealed).progress!;
-    expect(failed.score, 6);
+    expect(failed.score, 4);
     expect(failed.isLearned, isFalse);
   });
 

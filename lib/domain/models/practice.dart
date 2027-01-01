@@ -2,7 +2,15 @@ import 'package:flutter/foundation.dart';
 
 import 'package:lexicon/domain/models/language.dart';
 
-enum ExerciseType { cards, gaps }
+enum ExerciseType {
+  cards(ceiling: 6, penalty: 4),
+  gaps(ceiling: 8, penalty: 2);
+
+  const ExerciseType({required this.ceiling, required this.penalty});
+
+  final int ceiling;
+  final int penalty;
+}
 
 const maxExtraRepetitions = 3;
 
@@ -12,14 +20,15 @@ enum ReviewResult {
   typed(2),
   accent(1),
   hinted(1),
-  chosen(1),
+  chosen(1, ceiling: 3),
   wrongChoice(0),
   revealed(0),
   forgotten(0);
 
-  const ReviewResult(this.points);
+  const ReviewResult(this.points, {this.ceiling});
 
   final int points;
+  final int? ceiling;
 }
 
 int practiceDay(DateTime time) =>
@@ -47,6 +56,16 @@ class SenseProgress {
   final DateTime? learnedAt;
 
   bool get isLearned => learnedAt != null;
+
+  SenseProgress learnedSince(DateTime? learnedAt) => SenseProgress(
+    senseId: senseId,
+    score: score,
+    fullStreak: fullStreak,
+    confirmations: confirmations,
+    dueDay: dueDay,
+    lastScoredDay: lastScoredDay,
+    learnedAt: learnedAt,
+  );
 
   Object get _fields => (
     senseId,
@@ -139,6 +158,11 @@ class LearningGoal {
 
   final Set<ExerciseType> exercises;
   final int extraRepetitions;
+
+  ExerciseType get lastExercise =>
+      exercises.reduce((a, b) => a.ceiling >= b.ceiling ? a : b);
+
+  int get score => lastExercise.ceiling;
 
   LearningGoal copyWith({
     Set<ExerciseType>? exercises,

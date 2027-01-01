@@ -209,6 +209,18 @@ class PracticeRepository {
     );
   }
 
+  Future<Language?> languageOf(String senseId) async {
+    final senses = _database.senses;
+    final words = _database.words;
+    final query = _database.select(senses).join([
+      innerJoin(words, words.id.equalsExp(senses.wordId)),
+    ])..where(senses.id.equals(senseId));
+    final row = await query.getSingleOrNull();
+    return row == null
+        ? null
+        : Language.fromCode(row.readTable(words).studiedLang);
+  }
+
   Future<SenseProgress?> progressOf(String senseId) async {
     final row = await _sense(senseId);
     return row == null ? null : toProgress(row);

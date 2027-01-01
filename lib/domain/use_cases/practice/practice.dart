@@ -102,17 +102,23 @@ class Practice {
     required ExerciseType exercise,
     required ReviewResult result,
     required PracticeMode mode,
-  }) => _repository.update(
-    senseId,
-    (current) => scoreAnswer(
-      current,
-      senseId: senseId,
-      exercise: exercise,
-      result: result,
-      mode: mode,
-      now: _now(),
-    ),
-  );
+  }) async {
+    final language = await _repository.languageOf(senseId);
+    if (language == null) return;
+    final goal = await _repository.goal(language);
+    await _repository.update(
+      senseId,
+      (current) => scoreAnswer(
+        current,
+        senseId: senseId,
+        exercise: exercise,
+        result: result,
+        mode: mode,
+        goal: goal,
+        now: _now(),
+      ),
+    );
+  }
 
   Future<void> forget(String wordId) async {
     for (final sense in await _repository.markedSenses(wordId)) {
