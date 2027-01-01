@@ -33,6 +33,7 @@ class Example {
 @immutable
 class WordSense {
   const WordSense({
+    this.id = '',
     required this.meaning,
     required this.grammar,
     required this.examples,
@@ -49,6 +50,7 @@ class WordSense {
     ],
   );
 
+  final String id;
   final List<String> translations;
   final String meaning;
   final String grammar;
@@ -162,6 +164,7 @@ class GroupDetails {
 @immutable
 class WordGroup {
   const WordGroup({
+    this.id = '',
     required this.partOfSpeech,
     required this.transcription,
     this.gender,
@@ -173,6 +176,7 @@ class WordGroup {
   });
 
   factory WordGroup.fromJson(Map<String, dynamic> json) => WordGroup(
+    id: json['id'] as String? ?? '',
     partOfSpeech: PartOfSpeech.fromCode(json['partOfSpeech'] as String),
     transcription: json['transcription'] as String,
     gender: switch (json['gender'] as String?) {
@@ -194,6 +198,7 @@ class WordGroup {
     ),
   );
 
+  final String id;
   final PartOfSpeech partOfSpeech;
   final String transcription;
   final Gender? gender;
@@ -204,6 +209,7 @@ class WordGroup {
   final Map<String, List<WordForm>>? conjugation;
 
   WordGroup withoutContent() => WordGroup(
+    id: id,
     partOfSpeech: partOfSpeech,
     transcription: transcription,
     gender: gender,
@@ -211,7 +217,9 @@ class WordGroup {
   );
 
   WordGroup withContentOf(WordGroup other) =>
-      _copyWith(senses: other.senses, details: other.details);
+      _copyWith(id: other.id, senses: other.senses, details: other.details);
+
+  WordGroup withId(String id) => _copyWith(id: id);
 
   WordGroup withSenses(List<WordSense> senses) => _copyWith(senses: senses);
 
@@ -225,12 +233,14 @@ class WordGroup {
   WordGroup awaitingDetails() => _copyWith(expectsDetails: true);
 
   WordGroup _copyWith({
+    String? id,
     String? hint,
     List<WordSense>? senses,
     GroupDetails? details,
     bool? expectsDetails,
     Map<String, List<WordForm>>? conjugation,
   }) => WordGroup(
+    id: id ?? this.id,
     partOfSpeech: partOfSpeech,
     transcription: transcription,
     gender: gender,
@@ -242,6 +252,7 @@ class WordGroup {
   );
 
   Map<String, dynamic> toJson() => {
+    if (id.isNotEmpty) 'id': id,
     'partOfSpeech': partOfSpeech.code,
     'transcription': transcription,
     'gender': ?gender?.code,

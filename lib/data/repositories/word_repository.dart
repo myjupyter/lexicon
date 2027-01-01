@@ -13,6 +13,7 @@ import 'package:lexicon/utils/stable_id.dart';
 import 'package:lexicon/data/services/local_storage/app_database.dart';
 import 'package:lexicon/data/repositories/orphan_contexts.dart';
 import 'package:lexicon/data/repositories/run_rows.dart';
+import 'package:lexicon/data/repositories/sense_rows.dart';
 
 class WordRepository {
   WordRepository(this._database, {this._now = DateTime.now});
@@ -36,6 +37,9 @@ class WordRepository {
     await (_database.delete(
       _database.wordContexts,
     )..where((links) => links.wordId.equals(id))).go();
+    await (_database.delete(
+      _database.senses,
+    )..where((senses) => senses.wordId.equals(id))).go();
     await (_database.delete(
       _database.wordCategories,
     )..where((links) => links.wordId.equals(id))).go();
@@ -62,11 +66,21 @@ class WordRepository {
     await deleteOrphanContexts(_database);
   });
 
-  Future<void> insertWord(Word word) =>
-      _database.into(_database.words).insert(_wordRow(word));
+  Future<void> insertWord(Word word) => _database.transaction(() async {
+    final groups = withGroupIds(word.groups);
+    await _database
+        .into(_database.words)
+        .insert(_wordRow(word.copyWith(groups: groups)));
+    await saveSenses(_database, word.id, groups, now: _now());
+  });
 
-  Future<void> updateWord(Word word) =>
-      _database.update(_database.words).replace(_wordRow(word));
+  Future<void> updateWord(Word word) => _database.transaction(() async {
+    final groups = withGroupIds(word.groups);
+    final isSaved = await _database
+        .update(_database.words)
+        .replace(_wordRow(word.copyWith(groups: groups)));
+    if (isSaved) await saveSenses(_database, word.id, groups, now: _now());
+  });
 
   /// Gives a word its stable id. To be called when no step of the word is
   /// left: until then its runs and screens rely on the id it was added with.
@@ -95,6 +109,9 @@ class WordRepository {
           ..where((words) => words.id.equals(from)))
         .write(const WordsCompanion(lemmaKey: Value(null)));
     await _database.into(_database.words).insert(to);
+    await (_database.update(_database.senses)
+          ..where((senses) => senses.wordId.equals(from)))
+        .write(SensesCompanion(wordId: Value(to.id)));
     await (_database.update(_database.wordContexts)
           ..where((links) => links.wordId.equals(from)))
         .write(WordContextsCompanion(wordId: Value(to.id)));
@@ -123,7 +140,8 @@ class WordRepository {
     final query = _database.select(_database.words)
       ..where((words) => words.id.equals(id) & words.deletedAt.isNull());
     final row = await query.getSingleOrNull();
-    return row == null ? null : _toWord(row);
+    if (row == null) return null;
+    return _toWord(row, await loadSenses(_database, [id]));
   }
 
   Future<List<Word>> findByLanguage(Language language) async {
@@ -132,7 +150,11 @@ class WordRepository {
         (words) =>
             words.studiedLang.equals(language.code) & words.deletedAt.isNull(),
       );
-    return (await query.get()).map(_toWord).toList();
+    final rows = await query.get();
+    final senses = await loadSenses(_database, [
+      for (final row in rows) row.id,
+    ]);
+    return [for (final row in rows) _toWord(row, senses)];
   }
 
   Future<String?> findIdByInput(
@@ -181,7 +203,7 @@ class WordRepository {
       ..where(_matches(language, categoryIds, matchEvery, query))
       ..orderBy(_newestFirst);
     if (until != null) select.where(_isOlder(until).not());
-    return select.watch().map((rows) => rows.map(_toSavedWord).toList());
+    return select.watch().asyncMap(_toSavedWords);
   }
 
   Future<WordCursor?> findPageEnd({
@@ -278,8 +300,8 @@ class WordRepository {
       ..where(
         _database.words.id.equals(id) & _database.words.deletedAt.isNull(),
       );
-    return query.watchSingleOrNull().map(
-      (row) => row == null ? null : _toSavedWord(row),
+    return query.watchSingleOrNull().asyncMap(
+      (row) async => row == null ? null : (await _toSavedWords([row])).single,
     );
   }
 
@@ -294,12 +316,20 @@ class WordRepository {
     ),
   ]);
 
-  SavedWord _toSavedWord(TypedResult row) {
-    final run = row.readTableOrNull(_database.pipelineRuns);
-    return SavedWord(
-      word: _toWord(row.readTable(_database.words)),
-      run: run == null ? null : toRun(run),
-    );
+  Future<List<SavedWord>> _toSavedWords(List<TypedResult> rows) async {
+    final senses = await loadSenses(_database, [
+      for (final row in rows) row.readTable(_database.words).id,
+    ]);
+    return [
+      for (final row in rows)
+        SavedWord(
+          word: _toWord(row.readTable(_database.words), senses),
+          run: switch (row.readTableOrNull(_database.pipelineRuns)) {
+            final run? => toRun(run),
+            null => null,
+          },
+        ),
+    ];
   }
 
   WordRow _wordRow(Word word) => WordRow(
@@ -318,7 +348,9 @@ class WordRepository {
     nativeLang: word.nativeLanguage.code,
     groupsJson: word.groups.isEmpty
         ? null
-        : jsonEncode([for (final group in word.groups) group.toJson()]),
+        : jsonEncode([
+            for (final group in word.groups) group.toJson()..remove('senses'),
+          ]),
     variantsJson: word.variants.isEmpty
         ? null
         : jsonEncode([for (final variant in word.variants) variant.toJson()]),
@@ -327,7 +359,16 @@ class WordRepository {
     searchKey: searchKey([word.lemma, word.enteredWord, ...word.translations]),
   );
 
-  Word _toWord(WordRow row) => Word(
+  WordGroup _toGroup(
+    Map<String, dynamic> json,
+    Map<String, List<WordSense>> senses,
+  ) {
+    final group = WordGroup.fromJson(json);
+    final saved = senses[group.id];
+    return saved == null ? group : group.withSenses(saved);
+  }
+
+  Word _toWord(WordRow row, Map<String, List<WordSense>> senses) => Word(
     id: row.id,
     enteredWord: row.enteredWord,
     lemma: row.lemma,
@@ -335,7 +376,7 @@ class WordRepository {
     nativeLanguage: Language.fromCode(row.nativeLang),
     groups: [
       for (final group in jsonDecode(row.groupsJson ?? '[]') as List<dynamic>)
-        WordGroup.fromJson(group as Map<String, dynamic>),
+        _toGroup(group as Map<String, dynamic>, senses),
     ],
     variants: [
       for (final variant

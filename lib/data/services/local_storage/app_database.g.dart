@@ -879,6 +879,629 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
   }
 }
 
+class $SensesTable extends Senses with TableInfo<$SensesTable, SenseRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SensesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wordIdMeta = const VerificationMeta('wordId');
+  @override
+  late final GeneratedColumn<String> wordId = GeneratedColumn<String>(
+    'word_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES words (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partOfSpeechMeta = const VerificationMeta(
+    'partOfSpeech',
+  );
+  @override
+  late final GeneratedColumn<String> partOfSpeech = GeneratedColumn<String>(
+    'part_of_speech',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _translationsJsonMeta = const VerificationMeta(
+    'translationsJson',
+  );
+  @override
+  late final GeneratedColumn<String> translationsJson = GeneratedColumn<String>(
+    'translations_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _meaningMeta = const VerificationMeta(
+    'meaning',
+  );
+  @override
+  late final GeneratedColumn<String> meaning = GeneratedColumn<String>(
+    'meaning',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _grammarMeta = const VerificationMeta(
+    'grammar',
+  );
+  @override
+  late final GeneratedColumn<String> grammar = GeneratedColumn<String>(
+    'grammar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _examplesJsonMeta = const VerificationMeta(
+    'examplesJson',
+  );
+  @override
+  late final GeneratedColumn<String> examplesJson = GeneratedColumn<String>(
+    'examples_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    wordId,
+    groupId,
+    partOfSpeech,
+    position,
+    translationsJson,
+    meaning,
+    grammar,
+    examplesJson,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'senses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SenseRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('word_id')) {
+      context.handle(
+        _wordIdMeta,
+        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wordIdMeta);
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('part_of_speech')) {
+      context.handle(
+        _partOfSpeechMeta,
+        partOfSpeech.isAcceptableOrUnknown(
+          data['part_of_speech']!,
+          _partOfSpeechMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_partOfSpeechMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('translations_json')) {
+      context.handle(
+        _translationsJsonMeta,
+        translationsJson.isAcceptableOrUnknown(
+          data['translations_json']!,
+          _translationsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_translationsJsonMeta);
+    }
+    if (data.containsKey('meaning')) {
+      context.handle(
+        _meaningMeta,
+        meaning.isAcceptableOrUnknown(data['meaning']!, _meaningMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_meaningMeta);
+    }
+    if (data.containsKey('grammar')) {
+      context.handle(
+        _grammarMeta,
+        grammar.isAcceptableOrUnknown(data['grammar']!, _grammarMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_grammarMeta);
+    }
+    if (data.containsKey('examples_json')) {
+      context.handle(
+        _examplesJsonMeta,
+        examplesJson.isAcceptableOrUnknown(
+          data['examples_json']!,
+          _examplesJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_examplesJsonMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SenseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SenseRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      wordId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}word_id'],
+      )!,
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      )!,
+      partOfSpeech: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}part_of_speech'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      translationsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}translations_json'],
+      )!,
+      meaning: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meaning'],
+      )!,
+      grammar: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}grammar'],
+      )!,
+      examplesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}examples_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SensesTable createAlias(String alias) {
+    return $SensesTable(attachedDatabase, alias);
+  }
+}
+
+class SenseRow extends DataClass implements Insertable<SenseRow> {
+  final String id;
+  final String wordId;
+  final String groupId;
+  final String partOfSpeech;
+  final int position;
+  final String translationsJson;
+  final String meaning;
+  final String grammar;
+  final String examplesJson;
+  final int updatedAt;
+  const SenseRow({
+    required this.id,
+    required this.wordId,
+    required this.groupId,
+    required this.partOfSpeech,
+    required this.position,
+    required this.translationsJson,
+    required this.meaning,
+    required this.grammar,
+    required this.examplesJson,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['word_id'] = Variable<String>(wordId);
+    map['group_id'] = Variable<String>(groupId);
+    map['part_of_speech'] = Variable<String>(partOfSpeech);
+    map['position'] = Variable<int>(position);
+    map['translations_json'] = Variable<String>(translationsJson);
+    map['meaning'] = Variable<String>(meaning);
+    map['grammar'] = Variable<String>(grammar);
+    map['examples_json'] = Variable<String>(examplesJson);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  SensesCompanion toCompanion(bool nullToAbsent) {
+    return SensesCompanion(
+      id: Value(id),
+      wordId: Value(wordId),
+      groupId: Value(groupId),
+      partOfSpeech: Value(partOfSpeech),
+      position: Value(position),
+      translationsJson: Value(translationsJson),
+      meaning: Value(meaning),
+      grammar: Value(grammar),
+      examplesJson: Value(examplesJson),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SenseRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SenseRow(
+      id: serializer.fromJson<String>(json['id']),
+      wordId: serializer.fromJson<String>(json['wordId']),
+      groupId: serializer.fromJson<String>(json['groupId']),
+      partOfSpeech: serializer.fromJson<String>(json['partOfSpeech']),
+      position: serializer.fromJson<int>(json['position']),
+      translationsJson: serializer.fromJson<String>(json['translationsJson']),
+      meaning: serializer.fromJson<String>(json['meaning']),
+      grammar: serializer.fromJson<String>(json['grammar']),
+      examplesJson: serializer.fromJson<String>(json['examplesJson']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'wordId': serializer.toJson<String>(wordId),
+      'groupId': serializer.toJson<String>(groupId),
+      'partOfSpeech': serializer.toJson<String>(partOfSpeech),
+      'position': serializer.toJson<int>(position),
+      'translationsJson': serializer.toJson<String>(translationsJson),
+      'meaning': serializer.toJson<String>(meaning),
+      'grammar': serializer.toJson<String>(grammar),
+      'examplesJson': serializer.toJson<String>(examplesJson),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  SenseRow copyWith({
+    String? id,
+    String? wordId,
+    String? groupId,
+    String? partOfSpeech,
+    int? position,
+    String? translationsJson,
+    String? meaning,
+    String? grammar,
+    String? examplesJson,
+    int? updatedAt,
+  }) => SenseRow(
+    id: id ?? this.id,
+    wordId: wordId ?? this.wordId,
+    groupId: groupId ?? this.groupId,
+    partOfSpeech: partOfSpeech ?? this.partOfSpeech,
+    position: position ?? this.position,
+    translationsJson: translationsJson ?? this.translationsJson,
+    meaning: meaning ?? this.meaning,
+    grammar: grammar ?? this.grammar,
+    examplesJson: examplesJson ?? this.examplesJson,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SenseRow copyWithCompanion(SensesCompanion data) {
+    return SenseRow(
+      id: data.id.present ? data.id.value : this.id,
+      wordId: data.wordId.present ? data.wordId.value : this.wordId,
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      partOfSpeech: data.partOfSpeech.present
+          ? data.partOfSpeech.value
+          : this.partOfSpeech,
+      position: data.position.present ? data.position.value : this.position,
+      translationsJson: data.translationsJson.present
+          ? data.translationsJson.value
+          : this.translationsJson,
+      meaning: data.meaning.present ? data.meaning.value : this.meaning,
+      grammar: data.grammar.present ? data.grammar.value : this.grammar,
+      examplesJson: data.examplesJson.present
+          ? data.examplesJson.value
+          : this.examplesJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SenseRow(')
+          ..write('id: $id, ')
+          ..write('wordId: $wordId, ')
+          ..write('groupId: $groupId, ')
+          ..write('partOfSpeech: $partOfSpeech, ')
+          ..write('position: $position, ')
+          ..write('translationsJson: $translationsJson, ')
+          ..write('meaning: $meaning, ')
+          ..write('grammar: $grammar, ')
+          ..write('examplesJson: $examplesJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    wordId,
+    groupId,
+    partOfSpeech,
+    position,
+    translationsJson,
+    meaning,
+    grammar,
+    examplesJson,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SenseRow &&
+          other.id == this.id &&
+          other.wordId == this.wordId &&
+          other.groupId == this.groupId &&
+          other.partOfSpeech == this.partOfSpeech &&
+          other.position == this.position &&
+          other.translationsJson == this.translationsJson &&
+          other.meaning == this.meaning &&
+          other.grammar == this.grammar &&
+          other.examplesJson == this.examplesJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SensesCompanion extends UpdateCompanion<SenseRow> {
+  final Value<String> id;
+  final Value<String> wordId;
+  final Value<String> groupId;
+  final Value<String> partOfSpeech;
+  final Value<int> position;
+  final Value<String> translationsJson;
+  final Value<String> meaning;
+  final Value<String> grammar;
+  final Value<String> examplesJson;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const SensesCompanion({
+    this.id = const Value.absent(),
+    this.wordId = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.partOfSpeech = const Value.absent(),
+    this.position = const Value.absent(),
+    this.translationsJson = const Value.absent(),
+    this.meaning = const Value.absent(),
+    this.grammar = const Value.absent(),
+    this.examplesJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SensesCompanion.insert({
+    required String id,
+    required String wordId,
+    required String groupId,
+    required String partOfSpeech,
+    required int position,
+    required String translationsJson,
+    required String meaning,
+    required String grammar,
+    required String examplesJson,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       wordId = Value(wordId),
+       groupId = Value(groupId),
+       partOfSpeech = Value(partOfSpeech),
+       position = Value(position),
+       translationsJson = Value(translationsJson),
+       meaning = Value(meaning),
+       grammar = Value(grammar),
+       examplesJson = Value(examplesJson),
+       updatedAt = Value(updatedAt);
+  static Insertable<SenseRow> custom({
+    Expression<String>? id,
+    Expression<String>? wordId,
+    Expression<String>? groupId,
+    Expression<String>? partOfSpeech,
+    Expression<int>? position,
+    Expression<String>? translationsJson,
+    Expression<String>? meaning,
+    Expression<String>? grammar,
+    Expression<String>? examplesJson,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (wordId != null) 'word_id': wordId,
+      if (groupId != null) 'group_id': groupId,
+      if (partOfSpeech != null) 'part_of_speech': partOfSpeech,
+      if (position != null) 'position': position,
+      if (translationsJson != null) 'translations_json': translationsJson,
+      if (meaning != null) 'meaning': meaning,
+      if (grammar != null) 'grammar': grammar,
+      if (examplesJson != null) 'examples_json': examplesJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SensesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? wordId,
+    Value<String>? groupId,
+    Value<String>? partOfSpeech,
+    Value<int>? position,
+    Value<String>? translationsJson,
+    Value<String>? meaning,
+    Value<String>? grammar,
+    Value<String>? examplesJson,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return SensesCompanion(
+      id: id ?? this.id,
+      wordId: wordId ?? this.wordId,
+      groupId: groupId ?? this.groupId,
+      partOfSpeech: partOfSpeech ?? this.partOfSpeech,
+      position: position ?? this.position,
+      translationsJson: translationsJson ?? this.translationsJson,
+      meaning: meaning ?? this.meaning,
+      grammar: grammar ?? this.grammar,
+      examplesJson: examplesJson ?? this.examplesJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (wordId.present) {
+      map['word_id'] = Variable<String>(wordId.value);
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (partOfSpeech.present) {
+      map['part_of_speech'] = Variable<String>(partOfSpeech.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (translationsJson.present) {
+      map['translations_json'] = Variable<String>(translationsJson.value);
+    }
+    if (meaning.present) {
+      map['meaning'] = Variable<String>(meaning.value);
+    }
+    if (grammar.present) {
+      map['grammar'] = Variable<String>(grammar.value);
+    }
+    if (examplesJson.present) {
+      map['examples_json'] = Variable<String>(examplesJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SensesCompanion(')
+          ..write('id: $id, ')
+          ..write('wordId: $wordId, ')
+          ..write('groupId: $groupId, ')
+          ..write('partOfSpeech: $partOfSpeech, ')
+          ..write('position: $position, ')
+          ..write('translationsJson: $translationsJson, ')
+          ..write('meaning: $meaning, ')
+          ..write('grammar: $grammar, ')
+          ..write('examplesJson: $examplesJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PipelineRunsTable extends PipelineRuns
     with TableInfo<$PipelineRunsTable, RunRow> {
   @override
@@ -5380,6 +6003,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $WordsTable words = $WordsTable(this);
+  late final $SensesTable senses = $SensesTable(this);
   late final $PipelineRunsTable pipelineRuns = $PipelineRunsTable(this);
   late final $PipelineStepsTable pipelineSteps = $PipelineStepsTable(this);
   late final $CategoriesTable categories = $CategoriesTable(this);
@@ -5397,6 +6021,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     words,
+    senses,
     pipelineRuns,
     pipelineSteps,
     categories,
@@ -5409,6 +6034,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'words',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('senses', kind: UpdateKind.delete)],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'pipeline_runs',
@@ -5501,6 +6133,25 @@ typedef $$WordsTableUpdateCompanionBuilder = WordsCompanion Function({
 final class $$WordsTableReferences
     extends BaseReferences<_$AppDatabase, $WordsTable, WordRow> {
   $$WordsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$SensesTable, List<SenseRow>> _sensesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.senses,
+    aliasName: 'words__id__senses__word_id',
+  );
+
+  $$SensesTableProcessedTableManager get sensesRefs {
+    final manager = $$SensesTableTableManager(
+      $_db,
+      $_db.senses,
+    ).filter((f) => f.wordId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_sensesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 
   static MultiTypedResultKey<$WordCategoriesTable, List<WordCategoryRow>>
   _wordCategoriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -5660,6 +6311,31 @@ class $$WordsTableFilterComposer extends Composer<_$AppDatabase, $WordsTable> {
     column: $table.searchKey,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> sensesRefs(
+    Expression<bool> Function($$SensesTableFilterComposer f) f,
+  ) {
+    final $$SensesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.senses,
+      getReferencedColumn: (t) => t.wordId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SensesTableFilterComposer(
+            $db: $db,
+            $table: $db.senses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> wordCategoriesRefs(
     Expression<bool> Function($$WordCategoriesTableFilterComposer f) f,
@@ -5913,6 +6589,31 @@ class $$WordsTableAnnotationComposer
   GeneratedColumn<String> get searchKey =>
       $composableBuilder(column: $table.searchKey, builder: (column) => column);
 
+  Expression<T> sensesRefs<T extends Object>(
+    Expression<T> Function($$SensesTableAnnotationComposer a) f,
+  ) {
+    final $$SensesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.senses,
+      getReferencedColumn: (t) => t.wordId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SensesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.senses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> wordCategoriesRefs<T extends Object>(
     Expression<T> Function($$WordCategoriesTableAnnotationComposer a) f,
   ) {
@@ -6029,6 +6730,7 @@ class $$WordsTableTableManager
           (WordRow, $$WordsTableReferences),
           WordRow,
           PrefetchHooks Function({
+            bool sensesRefs,
             bool wordCategoriesRefs,
             bool wordContextsRefs,
             bool wordProgressEntriesRefs,
@@ -6128,6 +6830,7 @@ class $$WordsTableTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                sensesRefs = false,
                 wordCategoriesRefs = false,
                 wordContextsRefs = false,
                 wordProgressEntriesRefs = false,
@@ -6136,6 +6839,7 @@ class $$WordsTableTableManager
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (sensesRefs) db.senses,
                     if (wordCategoriesRefs) db.wordCategories,
                     if (wordContextsRefs) db.wordContexts,
                     if (wordProgressEntriesRefs) db.wordProgressEntries,
@@ -6144,6 +6848,22 @@ class $$WordsTableTableManager
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (sensesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          WordRow,
+                          $WordsTable,
+                          SenseRow,
+                          $SensesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$WordsTableReferences
+                              ._sensesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$WordsTableReferences(db, table, p0).sensesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'word_id',
+                          typedResults: items,
+                        ),
                       if (wordCategoriesRefs)
                         await $_getPrefetchedDataByColumns<
                           WordRow,
@@ -6245,11 +6965,427 @@ typedef $$WordsTableProcessedTableManager =
       (WordRow, $$WordsTableReferences),
       WordRow,
       PrefetchHooks Function({
+        bool sensesRefs,
         bool wordCategoriesRefs,
         bool wordContextsRefs,
         bool wordProgressEntriesRefs,
         bool reviewEventsRefs,
       })
+    >;
+typedef $$SensesTableCreateCompanionBuilder = SensesCompanion Function({
+  required String id,
+  required String wordId,
+  required String groupId,
+  required String partOfSpeech,
+  required int position,
+  required String translationsJson,
+  required String meaning,
+  required String grammar,
+  required String examplesJson,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $$SensesTableUpdateCompanionBuilder = SensesCompanion Function({
+  Value<String> id,
+  Value<String> wordId,
+  Value<String> groupId,
+  Value<String> partOfSpeech,
+  Value<int> position,
+  Value<String> translationsJson,
+  Value<String> meaning,
+  Value<String> grammar,
+  Value<String> examplesJson,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$SensesTableReferences
+    extends BaseReferences<_$AppDatabase, $SensesTable, SenseRow> {
+  $$SensesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $WordsTable _wordIdTable(_$AppDatabase db) =>
+      db.words.createAlias('senses__word_id__words__id');
+
+  $$WordsTableProcessedTableManager get wordId {
+    final $_column = $_itemColumn<String>('word_id')!;
+
+    final manager = $$WordsTableTableManager(
+      $_db,
+      $_db.words,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_wordIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SensesTableFilterComposer
+    extends Composer<_$AppDatabase, $SensesTable> {
+  $$SensesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partOfSpeech => $composableBuilder(
+    column: $table.partOfSpeech,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get translationsJson => $composableBuilder(
+    column: $table.translationsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get meaning => $composableBuilder(
+    column: $table.meaning,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get grammar => $composableBuilder(
+    column: $table.grammar,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get examplesJson => $composableBuilder(
+    column: $table.examplesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$WordsTableFilterComposer get wordId {
+    final $$WordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.wordId,
+      referencedTable: $db.words,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordsTableFilterComposer(
+            $db: $db,
+            $table: $db.words,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SensesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SensesTable> {
+  $$SensesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partOfSpeech => $composableBuilder(
+    column: $table.partOfSpeech,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get translationsJson => $composableBuilder(
+    column: $table.translationsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get meaning => $composableBuilder(
+    column: $table.meaning,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get grammar => $composableBuilder(
+    column: $table.grammar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get examplesJson => $composableBuilder(
+    column: $table.examplesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$WordsTableOrderingComposer get wordId {
+    final $$WordsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.wordId,
+      referencedTable: $db.words,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordsTableOrderingComposer(
+            $db: $db,
+            $table: $db.words,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SensesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SensesTable> {
+  $$SensesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  GeneratedColumn<String> get partOfSpeech => $composableBuilder(
+    column: $table.partOfSpeech,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get translationsJson => $composableBuilder(
+    column: $table.translationsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get meaning =>
+      $composableBuilder(column: $table.meaning, builder: (column) => column);
+
+  GeneratedColumn<String> get grammar =>
+      $composableBuilder(column: $table.grammar, builder: (column) => column);
+
+  GeneratedColumn<String> get examplesJson => $composableBuilder(
+    column: $table.examplesJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$WordsTableAnnotationComposer get wordId {
+    final $$WordsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.wordId,
+      referencedTable: $db.words,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.words,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SensesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SensesTable,
+          SenseRow,
+          $$SensesTableFilterComposer,
+          $$SensesTableOrderingComposer,
+          $$SensesTableAnnotationComposer,
+          $$SensesTableCreateCompanionBuilder,
+          $$SensesTableUpdateCompanionBuilder,
+          (SenseRow, $$SensesTableReferences),
+          SenseRow,
+          PrefetchHooks Function({bool wordId})
+        > {
+  $$SensesTableTableManager(_$AppDatabase db, $SensesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SensesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SensesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SensesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> wordId = const Value.absent(),
+                Value<String> groupId = const Value.absent(),
+                Value<String> partOfSpeech = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> translationsJson = const Value.absent(),
+                Value<String> meaning = const Value.absent(),
+                Value<String> grammar = const Value.absent(),
+                Value<String> examplesJson = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SensesCompanion(
+                id: id,
+                wordId: wordId,
+                groupId: groupId,
+                partOfSpeech: partOfSpeech,
+                position: position,
+                translationsJson: translationsJson,
+                meaning: meaning,
+                grammar: grammar,
+                examplesJson: examplesJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String wordId,
+                required String groupId,
+                required String partOfSpeech,
+                required int position,
+                required String translationsJson,
+                required String meaning,
+                required String grammar,
+                required String examplesJson,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SensesCompanion.insert(
+                id: id,
+                wordId: wordId,
+                groupId: groupId,
+                partOfSpeech: partOfSpeech,
+                position: position,
+                translationsJson: translationsJson,
+                meaning: meaning,
+                grammar: grammar,
+                examplesJson: examplesJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SensesTable, SenseRow>(table),
+                  $$SensesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({wordId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (wordId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.wordId,
+                        referencedTable: $$SensesTableReferences._wordIdTable(
+                          db,
+                        ),
+                        referencedColumn: $$SensesTableReferences
+                            ._wordIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SensesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SensesTable,
+      SenseRow,
+      $$SensesTableFilterComposer,
+      $$SensesTableOrderingComposer,
+      $$SensesTableAnnotationComposer,
+      $$SensesTableCreateCompanionBuilder,
+      $$SensesTableUpdateCompanionBuilder,
+      (SenseRow, $$SensesTableReferences),
+      SenseRow,
+      PrefetchHooks Function({bool wordId})
     >;
 typedef $$PipelineRunsTableCreateCompanionBuilder =
     PipelineRunsCompanion Function({
@@ -9625,6 +10761,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$WordsTableTableManager get words =>
       $$WordsTableTableManager(_db, _db.words);
+  $$SensesTableTableManager get senses =>
+      $$SensesTableTableManager(_db, _db.senses);
   $$PipelineRunsTableTableManager get pipelineRuns =>
       $$PipelineRunsTableTableManager(_db, _db.pipelineRuns);
   $$PipelineStepsTableTableManager get pipelineSteps =>

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -122,9 +121,18 @@ class PracticeRepository {
             OrderingTerm.asc(words.createdAt),
             OrderingTerm.asc(words.rowId),
           ]);
+    final senses = _database.senses;
+    final filled = {
+      for (final row in await (_database.selectOnly(
+        senses,
+        distinct: true,
+      )..addColumns([senses.wordId])).get())
+        row.read(senses.wordId)!,
+    };
     return [
       for (final row in await query.get())
-        if (_hasFinishedCard(row.readTable(words), row.readTableOrNull(runs)))
+        if (filled.contains(row.readTable(words).id) &&
+            _isDone(row.readTableOrNull(runs)))
           PracticeCandidate(
             wordId: row.readTable(words).id,
             createdAt: DateTime.fromMillisecondsSinceEpoch(
@@ -215,17 +223,8 @@ class PracticeRepository {
     await _database.into(_database.reviewEvents).insert(_toEventRow(event));
   });
 
-  bool _hasFinishedCard(WordRow word, RunRow? run) {
-    final isDone = run == null || run.status == PipelineStatus.done.name;
-    final groups = jsonDecode(word.groupsJson ?? '[]') as List<dynamic>;
-    return isDone &&
-        groups.any(
-          (group) =>
-              ((group as Map<String, dynamic>)['senses'] as List?)
-                  ?.isNotEmpty ??
-              false,
-        );
-  }
+  bool _isDone(RunRow? run) =>
+      run == null || run.status == PipelineStatus.done.name;
 
   WordProgress _toProgress(WordProgressRow row) => WordProgress(
     wordId: row.wordId,
