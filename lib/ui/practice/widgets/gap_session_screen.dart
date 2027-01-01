@@ -198,7 +198,6 @@ class _CardViewState extends State<_CardView> {
     return PracticeCardLayout(
       children: [
         PartOfSpeechLabel(card.partOfSpeech, isSecondLook: card.isSecondLook),
-        if (card.isScoredToday && !card.isSecondLook) const ScoredTodayNote(),
         if (card.result case final result?)
           ..._answer(theme, result)
         else ...[
@@ -216,6 +215,8 @@ class _CardViewState extends State<_CardView> {
           if (card.options == null) _field(),
         ],
         const Spacer(),
+        if (card.result == null && card.isScoredToday && !card.isSecondLook)
+          const ScoredTodayNote(),
         if (card.isFailed) const SaveError(),
         if (card.result != null)
           FilledButton(

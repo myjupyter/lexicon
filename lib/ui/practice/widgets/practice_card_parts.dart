@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/ui/core/bottom_safe_padding.dart';
+import 'package:lexicon/ui/core/flat_card.dart';
 import 'package:lexicon/ui/core/page_app_bar.dart';
 import 'package:lexicon/ui/core/theme.dart';
 import 'package:lexicon/ui/core/word_labels.dart';
@@ -54,16 +55,53 @@ class PartOfSpeechLabel extends StatelessWidget {
   }
 }
 
+class Notice extends StatelessWidget {
+  const Notice(this.text, {super.key, this.isCompact = false});
+
+  final String text;
+  final bool isCompact;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return FlatCard(
+      color: colors.secondaryContainer,
+      child: Padding(
+        padding: isCompact
+            ? const EdgeInsets.symmetric(horizontal: 8)
+            : const EdgeInsets.all(12),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: isCompact ? 4 : 12,
+          children: [
+            Icon(
+              Icons.warning_amber_rounded,
+              size: isCompact ? 16 : null,
+              color: colors.scoreMiddle,
+            ),
+            Flexible(
+              child: Text(
+                text,
+                maxLines: isCompact ? 1 : null,
+                overflow: isCompact ? TextOverflow.ellipsis : null,
+                style: isCompact ? theme.textTheme.bodySmall : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class ScoredTodayNote extends StatelessWidget {
   const ScoredTodayNote({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      'Practice: points are already counted today, a mistake still lowers '
-      'them',
-      textAlign: TextAlign.center,
-      style: Theme.of(context).translationStyle,
+    return const Notice(
+      'Points for today are already counted. A mistake still lowers them.',
     );
   }
 }

@@ -20,6 +20,7 @@ import 'package:lexicon/ui/practice/widgets/check_learned_sheet.dart';
 import 'package:lexicon/ui/practice/widgets/exercise_settings_sheet.dart';
 import 'package:lexicon/ui/practice/widgets/gap_session_screen.dart';
 import 'package:lexicon/ui/practice/widgets/learning_goal_sheet.dart';
+import 'package:lexicon/ui/practice/widgets/practice_card_parts.dart';
 import 'package:lexicon/ui/practice/widgets/practice_choices.dart';
 import 'package:lexicon/ui/practice/widgets/reminder_sheet.dart';
 
@@ -133,13 +134,25 @@ class _ExerciseCard extends StatelessWidget {
                 ),
               ],
             ),
-            Text('$answered of ${status.size}'),
+            Row(
+              spacing: 12,
+              children: [
+                Text('$answered of ${status.size}'),
+                if (status.daysToNext case final days?)
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Notice(
+                        days == 1
+                            ? 'Next words tomorrow'
+                            : 'Next words in $days days',
+                        isCompact: true,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
             LinearProgressIndicator(value: answered / status.size),
-            if (status.daysToNext case final days?)
-              Text(
-                days == 1 ? 'Next words tomorrow' : 'Next words in $days days',
-                textAlign: TextAlign.center,
-              ),
             FilledButton(
               onPressed: status.canStart
                   ? () => _start(context, SessionKind.today)

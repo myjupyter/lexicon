@@ -99,6 +99,43 @@ void main() {
     expect(gaps, [wordId]);
   });
 
+  test('a repeat picks its words at random', () async {
+    final words = FakeWordRepository([
+      for (var i = 0; i < 6; i++) SavedWord(word: numberedWord(i)),
+    ]);
+    final practised = FakePracticeRepository(words);
+    for (var i = 0; i < 6; i++) {
+      practised.progress['word-$i-sense'] = SenseProgress(
+        senseId: 'word-$i-sense',
+        score: i,
+        fullStreak: 0,
+        dueDay: today,
+      );
+    }
+    practised.savedSettings[(
+      ExerciseType.cards,
+      Language.en,
+    )] = const PracticeSettings(
+      exercise: ExerciseType.cards,
+      language: Language.en,
+      batchSize: 2,
+    );
+    final repeating = fakePractice(practised, () => now);
+    final seen = <String>{};
+
+    for (var i = 0; i < 50; i++) {
+      final picked = await repeating.compose(
+        ExerciseType.cards,
+        Language.en,
+        SessionKind.repeat,
+      );
+      expect(picked.toSet(), hasLength(2));
+      seen.addAll(picked);
+    }
+
+    expect(seen, hasLength(6));
+  });
+
   test('a repeat takes a passed sense', () async {
     have(6, dueIn: 5);
 

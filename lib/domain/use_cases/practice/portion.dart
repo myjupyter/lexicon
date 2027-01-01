@@ -42,10 +42,11 @@ List<String> composePortion(
 List<String> composeRepeat(
   List<PracticeCandidate> candidates, {
   required int size,
+  required Random random,
 }) {
   final practised =
       candidates.where((candidate) => candidate.progress != null).toList()
-        ..sort(_weakestFirst);
+        ..shuffle(random);
   return [for (final candidate in practised.take(size)) candidate.wordId];
 }
 
@@ -62,9 +63,4 @@ int _longestUncheckedFirst(PracticeCandidate a, PracticeCandidate b) {
     b.progress!.lastScoredDay!,
   );
   return byScored != 0 ? byScored : _oldestFirst(a, b);
-}
-
-int _weakestFirst(PracticeCandidate a, PracticeCandidate b) {
-  final byPoints = a.progress!.score.compareTo(b.progress!.score);
-  return byPoints != 0 ? byPoints : _mostOverdueFirst(a, b);
 }

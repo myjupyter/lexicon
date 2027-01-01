@@ -49,10 +49,15 @@ class ExerciseStatus {
 }
 
 class Practice {
-  Practice({required this._repository, this._now = DateTime.now});
+  Practice({
+    required this._repository,
+    this._now = DateTime.now,
+    Random? random,
+  }) : _random = random ?? Random();
 
   final PracticeRepository _repository;
   final DateTime Function() _now;
+  final Random _random;
 
   Stream<List<ExerciseStatus>> watchStatuses(Language language) =>
       _repository.watchChanges().asyncMap((_) async {
@@ -231,7 +236,11 @@ class Practice {
       );
     }
     if (isRepeat) {
-      return composeRepeat(candidates, size: settings.batchSize);
+      return composeRepeat(
+        candidates,
+        size: settings.batchSize,
+        random: _random,
+      );
     }
     return composePortion(
       candidates,

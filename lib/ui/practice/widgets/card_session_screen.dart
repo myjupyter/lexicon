@@ -109,7 +109,6 @@ class _CardViewState extends State<_CardView> {
           question.partOfSpeech,
           isSecondLook: card.isSecondLook,
         ),
-        if (card.isScoredToday && !card.isSecondLook) const ScoredTodayNote(),
         Text(
           question.prompt,
           textAlign: TextAlign.center,
@@ -120,6 +119,8 @@ class _CardViewState extends State<_CardView> {
         else if (card.options == null)
           _field(),
         const Spacer(),
+        if (card.result == null && card.isScoredToday && !card.isSecondLook)
+          const ScoredTodayNote(),
         if (card.isFailed) const SaveError(),
         if (card.result != null)
           _next
