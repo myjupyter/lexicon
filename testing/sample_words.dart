@@ -47,6 +47,7 @@ SavedWord russianRun({
 );
 
 const manageSense = WordSense(
+  id: 'manage-sense',
   translations: ['управлять'],
   meaning: 'Руководить работой.',
   grammar: 'run a business',

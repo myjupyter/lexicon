@@ -3,7 +3,7 @@
 ## 1. Senses table
 
 - [x] 1.1 Add the `senses` table and group and sense ids; split and join them in the word repository; verify repository tests cover reading, rewriting with kept ids and deletion; commit
-- [ ] 1.2 Replace `groupIndex` and `senseIndex` with `senseId` in text links, matching and the word screen; verify context, queue and word screen tests pass; commit
+- [x] 1.2 Replace `groupIndex` and `senseIndex` with `senseId` in text links, matching and the word screen; verify context, queue and word screen tests pass; commit
 
 ## 2. Pipelines
 

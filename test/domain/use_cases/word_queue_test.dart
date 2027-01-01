@@ -576,7 +576,8 @@ void main() {
         ),
       );
       final link = await linkOf(id);
-      expect((link.groupIndex, link.senseIndex, link.matched), (1, 1, true));
+      final sense = (await wordOf(id)).groups[1].senses![1];
+      expect((link.senseId, link.matched), (sense.id, true));
       expect((await runOf(id))!.status, PipelineStatus.done);
     });
 
@@ -595,10 +596,7 @@ void main() {
       final id = await saveAndFinish();
 
       final link = await linkOf(id);
-      expect(
-        (link.groupIndex, link.senseIndex, link.matched),
-        (null, null, true),
-      );
+      expect((link.senseId, link.matched), (null, true));
     });
 
     test('fails on a sense that was not offered', () async {

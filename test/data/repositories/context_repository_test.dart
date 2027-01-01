@@ -7,6 +7,8 @@ import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/models/word.dart';
 
+import '../../../testing/sample_words.dart';
+
 SourceContext sourceContext(String id, {int day = 1}) => SourceContext(
   id: id,
   studiedLanguage: Language.en,
@@ -75,7 +77,15 @@ void main() {
     expect(second.spans, const [WordSpan(3, 7), WordSpan(11, 13)]);
   });
 
+  Future<String> savedSenseId() async {
+    await words.insertWord(
+      word('run').copyWith(groups: russianRun().word.groups),
+    );
+    return (await words.findWord('run'))!.groups.single.senses!.single.id;
+  }
+
   test('saves the matched sense', () async {
+    final senseId = await savedSenseId();
     await contexts.save(sourceContext('text'));
     final link = await contexts.link(
       wordId: 'gave',
@@ -83,10 +93,10 @@ void main() {
       spans: const [],
     );
 
-    await contexts.saveMatch(link.id, groupIndex: 1, senseIndex: 2);
+    await contexts.saveMatch(link.id, senseId: senseId);
 
     final saved = (await contexts.findByLink(link.id))!.link;
-    expect((saved.groupIndex, saved.senseIndex, saved.matched), (1, 2, true));
+    expect((saved.senseId, saved.matched), (senseId, true));
   });
 
   test('moves links and forgets the matched sense', () async {
@@ -96,12 +106,13 @@ void main() {
       contextId: 'text',
       spans: const [WordSpan(3, 7)],
     );
-    await contexts.saveMatch(link.id, groupIndex: 0, senseIndex: 0);
+    await contexts.saveMatch(link.id, senseId: await savedSenseId());
 
     final moved = await contexts.moveLinks(from: 'gave', to: 'up');
 
     expect(await contexts.findByWord('gave'), isEmpty);
     expect(moved.single.wordId, 'up');
+    expect(moved.single.senseId, isNull);
     expect(moved.single.matched, isFalse);
   });
 

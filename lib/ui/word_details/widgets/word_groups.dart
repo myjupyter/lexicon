@@ -20,7 +20,7 @@ class WordGroups extends StatefulWidget {
   final Language language;
   final bool hasTranslations;
   final List<WordGroup> groups;
-  final Set<(int, int)> metSenses;
+  final Set<String> metSenses;
   final List<String?> stateTexts;
   final List<String?> detailsStateTexts;
   final ValueChanged<int> onConjugate;
@@ -65,7 +65,9 @@ class _WordGroupsState extends State<WordGroups> {
     isToggled: (senseIndex) =>
         _toggledSenses.contains((groupIndex, senseIndex)),
     onToggle: (senseIndex) => _toggle((groupIndex, senseIndex)),
-    isMet: (senseIndex) => widget.metSenses.contains((groupIndex, senseIndex)),
+    isMet: (senseIndex) => widget.metSenses.contains(
+      widget.groups[groupIndex].senses![senseIndex].id,
+    ),
     hasTranslations: widget.hasTranslations,
     showsDetails: _showsDetails,
     onViewChanged: (showsDetails) =>

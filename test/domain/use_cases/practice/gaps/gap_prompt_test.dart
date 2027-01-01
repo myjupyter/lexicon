@@ -24,13 +24,12 @@ void main() {
 
   test('sends the marked sense', () {
     final word = twoSenseRun().word;
-    const link = ContextLink(
+    final link = ContextLink(
       id: 'link',
       wordId: 'run-id',
       contextId: 'context',
       spans: [],
-      groupIndex: 0,
-      senseIndex: 1,
+      senseId: manageSense.id,
     );
 
     final message = const GapPrompt(studied: Language.en).userMessage([

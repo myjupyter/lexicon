@@ -3851,27 +3851,19 @@ class $WordContextsTable extends WordContexts
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _groupIndexMeta = const VerificationMeta(
-    'groupIndex',
+  static const VerificationMeta _senseIdMeta = const VerificationMeta(
+    'senseId',
   );
   @override
-  late final GeneratedColumn<int> groupIndex = GeneratedColumn<int>(
-    'group_index',
+  late final GeneratedColumn<String> senseId = GeneratedColumn<String>(
+    'sense_id',
     aliasedName,
     true,
-    type: DriftSqlType.int,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
-  );
-  static const VerificationMeta _senseIndexMeta = const VerificationMeta(
-    'senseIndex',
-  );
-  @override
-  late final GeneratedColumn<int> senseIndex = GeneratedColumn<int>(
-    'sense_index',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES senses (id) ON DELETE SET NULL',
+    ),
   );
   static const VerificationMeta _matchedMeta = const VerificationMeta(
     'matched',
@@ -3893,8 +3885,7 @@ class $WordContextsTable extends WordContexts
     wordId,
     contextId,
     rangesJson,
-    groupIndex,
-    senseIndex,
+    senseId,
     matched,
   ];
   @override
@@ -3938,16 +3929,10 @@ class $WordContextsTable extends WordContexts
     } else if (isInserting) {
       context.missing(_rangesJsonMeta);
     }
-    if (data.containsKey('group_index')) {
+    if (data.containsKey('sense_id')) {
       context.handle(
-        _groupIndexMeta,
-        groupIndex.isAcceptableOrUnknown(data['group_index']!, _groupIndexMeta),
-      );
-    }
-    if (data.containsKey('sense_index')) {
-      context.handle(
-        _senseIndexMeta,
-        senseIndex.isAcceptableOrUnknown(data['sense_index']!, _senseIndexMeta),
+        _senseIdMeta,
+        senseId.isAcceptableOrUnknown(data['sense_id']!, _senseIdMeta),
       );
     }
     if (data.containsKey('matched')) {
@@ -3987,13 +3972,9 @@ class $WordContextsTable extends WordContexts
         DriftSqlType.string,
         data['${effectivePrefix}ranges_json'],
       )!,
-      groupIndex: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}group_index'],
-      ),
-      senseIndex: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sense_index'],
+      senseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sense_id'],
       ),
       matched: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
@@ -4013,16 +3994,14 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
   final String wordId;
   final String contextId;
   final String rangesJson;
-  final int? groupIndex;
-  final int? senseIndex;
+  final String? senseId;
   final bool matched;
   const WordContextRow({
     required this.id,
     required this.wordId,
     required this.contextId,
     required this.rangesJson,
-    this.groupIndex,
-    this.senseIndex,
+    this.senseId,
     required this.matched,
   });
   @override
@@ -4032,11 +4011,8 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
     map['word_id'] = Variable<String>(wordId);
     map['context_id'] = Variable<String>(contextId);
     map['ranges_json'] = Variable<String>(rangesJson);
-    if (!nullToAbsent || groupIndex != null) {
-      map['group_index'] = Variable<int>(groupIndex);
-    }
-    if (!nullToAbsent || senseIndex != null) {
-      map['sense_index'] = Variable<int>(senseIndex);
+    if (!nullToAbsent || senseId != null) {
+      map['sense_id'] = Variable<String>(senseId);
     }
     map['matched'] = Variable<bool>(matched);
     return map;
@@ -4048,12 +4024,9 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
       wordId: Value(wordId),
       contextId: Value(contextId),
       rangesJson: Value(rangesJson),
-      groupIndex: groupIndex == null && nullToAbsent
+      senseId: senseId == null && nullToAbsent
           ? const Value.absent()
-          : Value(groupIndex),
-      senseIndex: senseIndex == null && nullToAbsent
-          ? const Value.absent()
-          : Value(senseIndex),
+          : Value(senseId),
       matched: Value(matched),
     );
   }
@@ -4068,8 +4041,7 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
       wordId: serializer.fromJson<String>(json['wordId']),
       contextId: serializer.fromJson<String>(json['contextId']),
       rangesJson: serializer.fromJson<String>(json['rangesJson']),
-      groupIndex: serializer.fromJson<int?>(json['groupIndex']),
-      senseIndex: serializer.fromJson<int?>(json['senseIndex']),
+      senseId: serializer.fromJson<String?>(json['senseId']),
       matched: serializer.fromJson<bool>(json['matched']),
     );
   }
@@ -4081,8 +4053,7 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
       'wordId': serializer.toJson<String>(wordId),
       'contextId': serializer.toJson<String>(contextId),
       'rangesJson': serializer.toJson<String>(rangesJson),
-      'groupIndex': serializer.toJson<int?>(groupIndex),
-      'senseIndex': serializer.toJson<int?>(senseIndex),
+      'senseId': serializer.toJson<String?>(senseId),
       'matched': serializer.toJson<bool>(matched),
     };
   }
@@ -4092,16 +4063,14 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
     String? wordId,
     String? contextId,
     String? rangesJson,
-    Value<int?> groupIndex = const Value.absent(),
-    Value<int?> senseIndex = const Value.absent(),
+    Value<String?> senseId = const Value.absent(),
     bool? matched,
   }) => WordContextRow(
     id: id ?? this.id,
     wordId: wordId ?? this.wordId,
     contextId: contextId ?? this.contextId,
     rangesJson: rangesJson ?? this.rangesJson,
-    groupIndex: groupIndex.present ? groupIndex.value : this.groupIndex,
-    senseIndex: senseIndex.present ? senseIndex.value : this.senseIndex,
+    senseId: senseId.present ? senseId.value : this.senseId,
     matched: matched ?? this.matched,
   );
   WordContextRow copyWithCompanion(WordContextsCompanion data) {
@@ -4112,12 +4081,7 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
       rangesJson: data.rangesJson.present
           ? data.rangesJson.value
           : this.rangesJson,
-      groupIndex: data.groupIndex.present
-          ? data.groupIndex.value
-          : this.groupIndex,
-      senseIndex: data.senseIndex.present
-          ? data.senseIndex.value
-          : this.senseIndex,
+      senseId: data.senseId.present ? data.senseId.value : this.senseId,
       matched: data.matched.present ? data.matched.value : this.matched,
     );
   }
@@ -4129,23 +4093,15 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
           ..write('wordId: $wordId, ')
           ..write('contextId: $contextId, ')
           ..write('rangesJson: $rangesJson, ')
-          ..write('groupIndex: $groupIndex, ')
-          ..write('senseIndex: $senseIndex, ')
+          ..write('senseId: $senseId, ')
           ..write('matched: $matched')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    wordId,
-    contextId,
-    rangesJson,
-    groupIndex,
-    senseIndex,
-    matched,
-  );
+  int get hashCode =>
+      Object.hash(id, wordId, contextId, rangesJson, senseId, matched);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4154,8 +4110,7 @@ class WordContextRow extends DataClass implements Insertable<WordContextRow> {
           other.wordId == this.wordId &&
           other.contextId == this.contextId &&
           other.rangesJson == this.rangesJson &&
-          other.groupIndex == this.groupIndex &&
-          other.senseIndex == this.senseIndex &&
+          other.senseId == this.senseId &&
           other.matched == this.matched);
 }
 
@@ -4164,8 +4119,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
   final Value<String> wordId;
   final Value<String> contextId;
   final Value<String> rangesJson;
-  final Value<int?> groupIndex;
-  final Value<int?> senseIndex;
+  final Value<String?> senseId;
   final Value<bool> matched;
   final Value<int> rowid;
   const WordContextsCompanion({
@@ -4173,8 +4127,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
     this.wordId = const Value.absent(),
     this.contextId = const Value.absent(),
     this.rangesJson = const Value.absent(),
-    this.groupIndex = const Value.absent(),
-    this.senseIndex = const Value.absent(),
+    this.senseId = const Value.absent(),
     this.matched = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -4183,8 +4136,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
     required String wordId,
     required String contextId,
     required String rangesJson,
-    this.groupIndex = const Value.absent(),
-    this.senseIndex = const Value.absent(),
+    this.senseId = const Value.absent(),
     required bool matched,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -4197,8 +4149,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
     Expression<String>? wordId,
     Expression<String>? contextId,
     Expression<String>? rangesJson,
-    Expression<int>? groupIndex,
-    Expression<int>? senseIndex,
+    Expression<String>? senseId,
     Expression<bool>? matched,
     Expression<int>? rowid,
   }) {
@@ -4207,8 +4158,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
       if (wordId != null) 'word_id': wordId,
       if (contextId != null) 'context_id': contextId,
       if (rangesJson != null) 'ranges_json': rangesJson,
-      if (groupIndex != null) 'group_index': groupIndex,
-      if (senseIndex != null) 'sense_index': senseIndex,
+      if (senseId != null) 'sense_id': senseId,
       if (matched != null) 'matched': matched,
       if (rowid != null) 'rowid': rowid,
     });
@@ -4219,8 +4169,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
     Value<String>? wordId,
     Value<String>? contextId,
     Value<String>? rangesJson,
-    Value<int?>? groupIndex,
-    Value<int?>? senseIndex,
+    Value<String?>? senseId,
     Value<bool>? matched,
     Value<int>? rowid,
   }) {
@@ -4229,8 +4178,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
       wordId: wordId ?? this.wordId,
       contextId: contextId ?? this.contextId,
       rangesJson: rangesJson ?? this.rangesJson,
-      groupIndex: groupIndex ?? this.groupIndex,
-      senseIndex: senseIndex ?? this.senseIndex,
+      senseId: senseId ?? this.senseId,
       matched: matched ?? this.matched,
       rowid: rowid ?? this.rowid,
     );
@@ -4251,11 +4199,8 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
     if (rangesJson.present) {
       map['ranges_json'] = Variable<String>(rangesJson.value);
     }
-    if (groupIndex.present) {
-      map['group_index'] = Variable<int>(groupIndex.value);
-    }
-    if (senseIndex.present) {
-      map['sense_index'] = Variable<int>(senseIndex.value);
+    if (senseId.present) {
+      map['sense_id'] = Variable<String>(senseId.value);
     }
     if (matched.present) {
       map['matched'] = Variable<bool>(matched.value);
@@ -4273,8 +4218,7 @@ class WordContextsCompanion extends UpdateCompanion<WordContextRow> {
           ..write('wordId: $wordId, ')
           ..write('contextId: $contextId, ')
           ..write('rangesJson: $rangesJson, ')
-          ..write('groupIndex: $groupIndex, ')
-          ..write('senseIndex: $senseIndex, ')
+          ..write('senseId: $senseId, ')
           ..write('matched: $matched, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -6078,6 +6022,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'senses',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('word_contexts', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'words',
         limitUpdateKind: UpdateKind.delete,
       ),
@@ -7019,6 +6970,24 @@ final class $$SensesTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$WordContextsTable, List<WordContextRow>>
+  _wordContextsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.wordContexts,
+    aliasName: 'senses__id__word_contexts__sense_id',
+  );
+
+  $$WordContextsTableProcessedTableManager get wordContextsRefs {
+    final manager = $$WordContextsTableTableManager(
+      $_db,
+      $_db.wordContexts,
+    ).filter((f) => f.senseId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_wordContextsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$SensesTableFilterComposer
@@ -7096,6 +7065,31 @@ class $$SensesTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> wordContextsRefs(
+    Expression<bool> Function($$WordContextsTableFilterComposer f) f,
+  ) {
+    final $$WordContextsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.wordContexts,
+      getReferencedColumn: (t) => t.senseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordContextsTableFilterComposer(
+            $db: $db,
+            $table: $db.wordContexts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -7241,6 +7235,31 @@ class $$SensesTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> wordContextsRefs<T extends Object>(
+    Expression<T> Function($$WordContextsTableAnnotationComposer a) f,
+  ) {
+    final $$WordContextsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.wordContexts,
+      getReferencedColumn: (t) => t.senseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WordContextsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.wordContexts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$SensesTableTableManager
@@ -7256,7 +7275,7 @@ class $$SensesTableTableManager
           $$SensesTableUpdateCompanionBuilder,
           (SenseRow, $$SensesTableReferences),
           SenseRow,
-          PrefetchHooks Function({bool wordId})
+          PrefetchHooks Function({bool wordId, bool wordContextsRefs})
         > {
   $$SensesTableTableManager(_$AppDatabase db, $SensesTable table)
     : super(
@@ -7329,10 +7348,10 @@ class $$SensesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({wordId = false}) {
+          prefetchHooksCallback: ({wordId = false, wordContextsRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [],
+              explicitlyWatchedTables: [if (wordContextsRefs) db.wordContexts],
               addJoins:
                   <
                     T extends TableManagerState<
@@ -7365,7 +7384,27 @@ class $$SensesTableTableManager
                     return state;
                   },
               getPrefetchedDataCallback: (items) async {
-                return [];
+                return [
+                  if (wordContextsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      SenseRow,
+                      $SensesTable,
+                      WordContextRow,
+                      $WordContextsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$SensesTableReferences
+                          ._wordContextsRefsTable(db),
+                      managerFromTypedResult: (p0) => $$SensesTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).wordContextsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'sense_id',
+                      typedResults: items,
+                    ),
+                ];
               },
             );
           },
@@ -7385,7 +7424,7 @@ typedef $$SensesTableProcessedTableManager =
       $$SensesTableUpdateCompanionBuilder,
       (SenseRow, $$SensesTableReferences),
       SenseRow,
-      PrefetchHooks Function({bool wordId})
+      PrefetchHooks Function({bool wordId, bool wordContextsRefs})
     >;
 typedef $$PipelineRunsTableCreateCompanionBuilder =
     PipelineRunsCompanion Function({
@@ -9206,8 +9245,7 @@ typedef $$WordContextsTableCreateCompanionBuilder =
       required String wordId,
       required String contextId,
       required String rangesJson,
-      Value<int?> groupIndex,
-      Value<int?> senseIndex,
+      Value<String?> senseId,
       required bool matched,
       Value<int> rowid,
     });
@@ -9217,8 +9255,7 @@ typedef $$WordContextsTableUpdateCompanionBuilder =
       Value<String> wordId,
       Value<String> contextId,
       Value<String> rangesJson,
-      Value<int?> groupIndex,
-      Value<int?> senseIndex,
+      Value<String?> senseId,
       Value<bool> matched,
       Value<int> rowid,
     });
@@ -9260,6 +9297,23 @@ final class $$WordContextsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static $SensesTable _senseIdTable(_$AppDatabase db) =>
+      db.senses.createAlias('word_contexts__sense_id__senses__id');
+
+  $$SensesTableProcessedTableManager? get senseId {
+    final $_column = $_itemColumn<String>('sense_id');
+    if ($_column == null) return null;
+    final manager = $$SensesTableTableManager(
+      $_db,
+      $_db.senses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_senseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 }
 
 class $$WordContextsTableFilterComposer
@@ -9278,16 +9332,6 @@ class $$WordContextsTableFilterComposer
 
   ColumnFilters<String> get rangesJson => $composableBuilder(
     column: $table.rangesJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get groupIndex => $composableBuilder(
-    column: $table.groupIndex,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get senseIndex => $composableBuilder(
-    column: $table.senseIndex,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9341,6 +9385,29 @@ class $$WordContextsTableFilterComposer
     );
     return composer;
   }
+
+  $$SensesTableFilterComposer get senseId {
+    final $$SensesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.senseId,
+      referencedTable: $db.senses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SensesTableFilterComposer(
+            $db: $db,
+            $table: $db.senses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$WordContextsTableOrderingComposer
@@ -9359,16 +9426,6 @@ class $$WordContextsTableOrderingComposer
 
   ColumnOrderings<String> get rangesJson => $composableBuilder(
     column: $table.rangesJson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get groupIndex => $composableBuilder(
-    column: $table.groupIndex,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get senseIndex => $composableBuilder(
-    column: $table.senseIndex,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -9422,6 +9479,29 @@ class $$WordContextsTableOrderingComposer
     );
     return composer;
   }
+
+  $$SensesTableOrderingComposer get senseId {
+    final $$SensesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.senseId,
+      referencedTable: $db.senses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SensesTableOrderingComposer(
+            $db: $db,
+            $table: $db.senses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$WordContextsTableAnnotationComposer
@@ -9438,16 +9518,6 @@ class $$WordContextsTableAnnotationComposer
 
   GeneratedColumn<String> get rangesJson => $composableBuilder(
     column: $table.rangesJson,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get groupIndex => $composableBuilder(
-    column: $table.groupIndex,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get senseIndex => $composableBuilder(
-    column: $table.senseIndex,
     builder: (column) => column,
   );
 
@@ -9499,6 +9569,29 @@ class $$WordContextsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$SensesTableAnnotationComposer get senseId {
+    final $$SensesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.senseId,
+      referencedTable: $db.senses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SensesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.senses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$WordContextsTableTableManager
@@ -9514,7 +9607,7 @@ class $$WordContextsTableTableManager
           $$WordContextsTableUpdateCompanionBuilder,
           (WordContextRow, $$WordContextsTableReferences),
           WordContextRow,
-          PrefetchHooks Function({bool wordId, bool contextId})
+          PrefetchHooks Function({bool wordId, bool contextId, bool senseId})
         > {
   $$WordContextsTableTableManager(_$AppDatabase db, $WordContextsTable table)
     : super(
@@ -9533,8 +9626,7 @@ class $$WordContextsTableTableManager
                 Value<String> wordId = const Value.absent(),
                 Value<String> contextId = const Value.absent(),
                 Value<String> rangesJson = const Value.absent(),
-                Value<int?> groupIndex = const Value.absent(),
-                Value<int?> senseIndex = const Value.absent(),
+                Value<String?> senseId = const Value.absent(),
                 Value<bool> matched = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WordContextsCompanion(
@@ -9542,8 +9634,7 @@ class $$WordContextsTableTableManager
                 wordId: wordId,
                 contextId: contextId,
                 rangesJson: rangesJson,
-                groupIndex: groupIndex,
-                senseIndex: senseIndex,
+                senseId: senseId,
                 matched: matched,
                 rowid: rowid,
               ),
@@ -9553,8 +9644,7 @@ class $$WordContextsTableTableManager
                 required String wordId,
                 required String contextId,
                 required String rangesJson,
-                Value<int?> groupIndex = const Value.absent(),
-                Value<int?> senseIndex = const Value.absent(),
+                Value<String?> senseId = const Value.absent(),
                 required bool matched,
                 Value<int> rowid = const Value.absent(),
               }) => WordContextsCompanion.insert(
@@ -9562,8 +9652,7 @@ class $$WordContextsTableTableManager
                 wordId: wordId,
                 contextId: contextId,
                 rangesJson: rangesJson,
-                groupIndex: groupIndex,
-                senseIndex: senseIndex,
+                senseId: senseId,
                 matched: matched,
                 rowid: rowid,
               ),
@@ -9575,56 +9664,68 @@ class $$WordContextsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({wordId = false, contextId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (wordId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.wordId,
-                        referencedTable: $$WordContextsTableReferences
-                            ._wordIdTable(db),
-                        referencedColumn: $$WordContextsTableReferences
-                            ._wordIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (contextId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.contextId,
-                        referencedTable: $$WordContextsTableReferences
-                            ._contextIdTable(db),
-                        referencedColumn: $$WordContextsTableReferences
-                            ._contextIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({wordId = false, contextId = false, senseId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (wordId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.wordId,
+                            referencedTable: $$WordContextsTableReferences
+                                ._wordIdTable(db),
+                            referencedColumn: $$WordContextsTableReferences
+                                ._wordIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (contextId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.contextId,
+                            referencedTable: $$WordContextsTableReferences
+                                ._contextIdTable(db),
+                            referencedColumn: $$WordContextsTableReferences
+                                ._contextIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (senseId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.senseId,
+                            referencedTable: $$WordContextsTableReferences
+                                ._senseIdTable(db),
+                            referencedColumn: $$WordContextsTableReferences
+                                ._senseIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -9641,7 +9742,7 @@ typedef $$WordContextsTableProcessedTableManager =
       $$WordContextsTableUpdateCompanionBuilder,
       (WordContextRow, $$WordContextsTableReferences),
       WordContextRow,
-      PrefetchHooks Function({bool wordId, bool contextId})
+      PrefetchHooks Function({bool wordId, bool contextId, bool senseId})
     >;
 typedef $$WordProgressEntriesTableCreateCompanionBuilder =
     WordProgressEntriesCompanion Function({

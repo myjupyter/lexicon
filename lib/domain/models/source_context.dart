@@ -70,8 +70,7 @@ class ContextLink {
     required this.wordId,
     required this.contextId,
     required this.spans,
-    this.groupIndex,
-    this.senseIndex,
+    this.senseId,
     this.matched = false,
   });
 
@@ -79,8 +78,7 @@ class ContextLink {
   final String wordId;
   final String contextId;
   final List<WordSpan> spans;
-  final int? groupIndex;
-  final int? senseIndex;
+  final String? senseId;
   final bool matched;
 
   @override
@@ -90,8 +88,7 @@ class ContextLink {
       other.wordId == wordId &&
       other.contextId == contextId &&
       listEquals(other.spans, spans) &&
-      other.groupIndex == groupIndex &&
-      other.senseIndex == senseIndex &&
+      other.senseId == senseId &&
       other.matched == matched;
 
   @override
@@ -100,8 +97,7 @@ class ContextLink {
     wordId,
     contextId,
     Object.hashAll(spans),
-    groupIndex,
-    senseIndex,
+    senseId,
     matched,
   );
 }

@@ -240,13 +240,12 @@ void main() {
             text: 'I run a shop.',
             createdAt: DateTime(2026),
           ),
-          link: const ContextLink(
+          link: ContextLink(
             id: 'link',
             wordId: 'run-id',
             contextId: 'context',
             spans: [],
-            groupIndex: 0,
-            senseIndex: 1,
+            senseId: manageSense.id,
           ),
         ),
       ],

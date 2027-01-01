@@ -18,14 +18,13 @@ void main() {
   });
 
   test('asks by the sense marked in a saved text', () {
-    final question = cardQuestion(twoSenseRun().word, const [
+    final question = cardQuestion(twoSenseRun().word, [
       ContextLink(
         id: 'link',
         wordId: 'run-id',
         contextId: 'text',
         spans: [],
-        groupIndex: 0,
-        senseIndex: 1,
+        senseId: manageSense.id,
       ),
     ])!;
 

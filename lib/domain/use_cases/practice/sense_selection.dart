@@ -27,13 +27,11 @@ String senseClue(
 }
 
 UsedSense? _markedSense(Word word, List<ContextLink> links) {
-  for (final ContextLink(:groupIndex, :senseIndex) in links) {
-    if (groupIndex == null || senseIndex == null) continue;
-    if (groupIndex >= word.groups.length) continue;
-    final group = word.groups[groupIndex];
-    final senses = group.senses ?? const [];
-    if (senseIndex < senses.length) {
-      return (group: group, sense: senses[senseIndex]);
+  for (final ContextLink(:senseId) in links) {
+    for (final group in word.groups) {
+      for (final sense in group.senses ?? const <WordSense>[]) {
+        if (sense.id == senseId) return (group: group, sense: sense);
+      }
     }
   }
   return null;
