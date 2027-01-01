@@ -74,7 +74,9 @@ class WordRepository {
     final isSaved = await _database
         .update(_database.words)
         .replace(_wordRow(word.copyWith(groups: groups)));
-    if (isSaved) await saveSenses(_database, word.id, groups, now: _now());
+    if (!isSaved) return;
+    await saveSenses(_database, word.id, groups, now: _now());
+    await _indexSenses(word);
   });
 
   Future<void> setLearning(
@@ -121,6 +123,26 @@ class WordRepository {
         if (kept.contains((json as Map<String, dynamic>)['id']))
           WordGroup.fromJson(json),
     ];
+  }
+
+  /// The table may hold senses that [word] no longer lists, so the search key
+  /// is built from the table.
+  Future<void> _indexSenses(Word word) async {
+    final senses = await loadSenses(_database, [word.id]);
+    await (_database.update(
+      _database.words,
+    )..where((words) => words.id.equals(word.id))).write(
+      WordsCompanion(
+        searchKey: Value(
+          searchKey([
+            word.lemma,
+            word.enteredWord,
+            for (final group in senses.values)
+              for (final sense in group) ...sense.translations,
+          ]),
+        ),
+      ),
+    );
   }
 
   Future<void> markFilled(String id) async {

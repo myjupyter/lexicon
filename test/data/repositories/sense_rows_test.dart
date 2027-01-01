@@ -97,6 +97,24 @@ void main() {
     expect(senseIds(word), isNot(contains(senseIds(await saved()).single)));
   });
 
+  test('a sense kept through a rewrite is still found by search', () async {
+    final word = await insertTwoSenses();
+    final [first, _] = senseIds(word);
+    await words.setLearning('run-id', [first], isLearning: true);
+
+    await words.updateWord(withSenses(word, [joggingSense]));
+
+    for (final translation in (await saved()).translations) {
+      expect(
+        await words
+            .watchMatchingCount(language: Language.en, query: translation)
+            .first,
+        1,
+        reason: translation,
+      );
+    }
+  });
+
   test('senses follow their word to its stable id', () async {
     final word = await insertTwoSenses();
 
