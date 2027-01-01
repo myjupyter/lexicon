@@ -93,14 +93,16 @@ void main() {
     ]);
     expect(body['max_completion_tokens'], 8192);
     expect(body.containsKey('temperature'), isFalse);
-    expect(body['response_format']['type'], 'json_schema');
-    expect(body['response_format']['json_schema']['strict'], isTrue);
+    final format = body['response_format'] as Map;
+    expect(format['type'], 'json_schema');
+    expect((format['json_schema'] as Map)['strict'], isTrue);
   });
 
   test('converts the schema to the strict form', () async {
     await generate(model(body: answer('{"word":"run"}')));
 
-    expect(sent()['response_format']['json_schema']['schema'], {
+    final format = sent()['response_format'] as Map;
+    expect((format['json_schema'] as Map)['schema'], {
       'type': 'object',
       'properties': {
         'word': {'type': 'string'},
@@ -287,7 +289,8 @@ void main() {
       expect(body['response_format'], {'type': 'json_object'});
       expect(body['max_tokens'], 8192);
       expect(body['thinking'], {'type': 'disabled'});
-      final instruction = body['messages'][0]['content'] as String;
+      final message = (body['messages'] as List).first as Map;
+      final instruction = message['content'] as String;
       expect(instruction, startsWith('Explain the word.'));
       expect(instruction, contains(jsonEncode(schema.toMap())));
     });

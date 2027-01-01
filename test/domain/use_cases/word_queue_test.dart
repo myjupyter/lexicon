@@ -196,7 +196,7 @@ void main() {
   group('refill', () {
     Map<String, dynamic> meaning(String text) {
       final response = groupResponse();
-      (response['senses'] as List).first['meaning'] = text;
+      ((response['senses'] as List).first as Map)['meaning'] = text;
       return response;
     }
 

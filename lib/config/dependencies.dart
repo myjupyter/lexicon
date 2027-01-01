@@ -82,6 +82,8 @@ LexiconApp buildApp() {
   final translator = TextTranslator(
     ModelRequests(settings: settingsRepository),
   );
+  // Lives as long as the app, so nothing closes it.
+  // ignore: close_sinks
   final duplicates = StreamController<String>.broadcast();
   final textLinks = TextLinks(
     contexts: contextRepository,

@@ -1,3 +1,7 @@
+// The fakes live as long as the test that made them, so nothing closes their
+// controllers.
+// ignore_for_file: close_sinks
+
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
