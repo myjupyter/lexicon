@@ -112,20 +112,22 @@ void main() {
 
   GapSessionCard cardOf(GapSessionState state) => state as GapSessionCard;
 
-  test('leaves out a sense answered in Cards today', () async {
+  test('asks a sense already answered in Cards today', () async {
     final bloc = create(saved: numbered(2));
     final today = practiceDay(DateTime.now());
     repository.progress['word-0-sense'] = SenseProgress(
       senseId: 'word-0-sense',
       score: 2,
       fullStreak: 1,
-      dueDay: today + 2,
+      dueDay: today,
+      dueDays: {ExerciseType.cards: today + 2},
       lastScoredDay: today,
     );
 
-    final state = await send(bloc, const GapSessionRequested());
+    await send(bloc, const GapSessionRequested());
+    final state = await send(bloc, const GapSessionStarted());
 
-    expect((state as GapSessionPreparing).words, ['word1']);
+    expect(cardOf(state).total, 2);
   });
 
   test('lists the words and cannot start while waiting', () async {

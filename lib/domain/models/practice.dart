@@ -45,6 +45,7 @@ class SenseProgress {
     required this.fullStreak,
     required this.dueDay,
     this.confirmations = 0,
+    this.dueDays = const {},
     this.lastScoredDay,
     this.learnedAt,
   });
@@ -54,17 +55,34 @@ class SenseProgress {
   final int fullStreak;
   final int confirmations;
   final int dueDay;
+  final Map<ExerciseType, int> dueDays;
   final int? lastScoredDay;
   final DateTime? learnedAt;
 
   bool get isLearned => learnedAt != null;
 
-  SenseProgress learnedSince(DateTime? learnedAt) => SenseProgress(
+  int dueDayIn(ExerciseType exercise) => dueDays[exercise] ?? dueDay;
+
+  SenseProgress forExercise(ExerciseType exercise) =>
+      _copy(dueDay: dueDayIn(exercise), learnedAt: learnedAt);
+
+  SenseProgress scheduled(ExerciseType exercise, int day) =>
+      _copy(dueDays: {...dueDays, exercise: day}, learnedAt: learnedAt);
+
+  SenseProgress learnedSince(DateTime? learnedAt) =>
+      _copy(learnedAt: learnedAt);
+
+  SenseProgress _copy({
+    int? dueDay,
+    Map<ExerciseType, int>? dueDays,
+    required DateTime? learnedAt,
+  }) => SenseProgress(
     senseId: senseId,
     score: score,
     fullStreak: fullStreak,
     confirmations: confirmations,
-    dueDay: dueDay,
+    dueDay: dueDay ?? this.dueDay,
+    dueDays: dueDays ?? this.dueDays,
     lastScoredDay: lastScoredDay,
     learnedAt: learnedAt,
   );
@@ -81,7 +99,9 @@ class SenseProgress {
 
   @override
   bool operator ==(Object other) =>
-      other is SenseProgress && other._fields == _fields;
+      other is SenseProgress &&
+      other._fields == _fields &&
+      mapEquals(other.dueDays, dueDays);
 
   @override
   int get hashCode => _fields.hashCode;

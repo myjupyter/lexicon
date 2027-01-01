@@ -39,6 +39,7 @@ void main() {
         score: 2,
         fullStreak: 1,
         dueDay: practiceDay(now) + 2,
+        dueDays: {ExerciseType.cards: practiceDay(now) + 2},
         lastScoredDay: practiceDay(now),
       ),
       event: ReviewEvent(
@@ -133,6 +134,9 @@ void main() {
     final candidate = (await practice.words(Language.en)).single;
     expect(candidate.wordId, word.id);
     expect(candidate.marked.single.progress?.score, 2);
+    expect(candidate.marked.single.progress?.dueDays, {
+      ExerciseType.cards: practiceDay(now) + 2,
+    });
     expect(await practice.history(word.id), hasLength(1));
     expect(await practice.watchIsPractised(word.id).first, isTrue);
   });

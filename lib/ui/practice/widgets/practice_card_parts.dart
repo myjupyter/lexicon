@@ -54,6 +54,20 @@ class PartOfSpeechLabel extends StatelessWidget {
   }
 }
 
+class ScoredTodayNote extends StatelessWidget {
+  const ScoredTodayNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'Practice: points are already counted today, a mistake still lowers '
+      'them',
+      textAlign: TextAlign.center,
+      style: Theme.of(context).translationStyle,
+    );
+  }
+}
+
 class AnswerField extends StatelessWidget {
   const AnswerField({
     super.key,

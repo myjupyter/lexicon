@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 import 'package:lexicon/data/repositories/practice_repository.dart';
@@ -21,6 +23,7 @@ class ExerciseStatus {
     required this.canStart,
     required this.canExtra,
     required this.canRepeat,
+    this.daysToNext,
   });
 
   final ExerciseType exercise;
@@ -29,9 +32,10 @@ class ExerciseStatus {
   final bool canStart;
   final bool canExtra;
   final bool canRepeat;
+  final int? daysToNext;
 
   Object get _fields =>
-      (exercise, answered, size, canStart, canExtra, canRepeat);
+      (exercise, answered, size, canStart, canExtra, canRepeat, daysToNext);
 
   @override
   bool operator ==(Object other) =>
@@ -84,6 +88,9 @@ class Practice {
       canStart: today.isNotEmpty,
       canExtra: extra.isNotEmpty,
       canRepeat: repeat.isNotEmpty,
+      daysToNext: today.isEmpty && extra.isEmpty
+          ? await _daysToNext(exercise, language)
+          : null,
     );
   }
 
@@ -243,9 +250,44 @@ class Practice {
     required LearningGoal goal,
     required SessionKind kind,
     required int today,
-  }) => kind == SessionKind.repeat
-      ? marked
-      : takenSenses(marked, exercise: exercise, goal: goal, today: today);
+  }) => [
+    for (final (:id, :progress)
+        in kind == SessionKind.repeat
+            ? marked
+            : takenSenses(marked, exercise: exercise, goal: goal, today: today))
+      (id: id, progress: progress?.forExercise(exercise)),
+  ];
+
+  Future<int?> _daysToNext(ExerciseType exercise, Language language) async {
+    final today = practiceDay(_now());
+    final goal = await _repository.goal(language);
+    final checkLearnedDays = await _repository.checkLearnedDays();
+    int? daysTo(SenseProgress? progress) {
+      if (progress == null) return 1;
+      if (!progress.isLearned) {
+        return max(1, progress.dueDayIn(exercise) - today);
+      }
+      final scored = progress.lastScoredDay;
+      if (checkLearnedDays == null || scored == null) return null;
+      return max(1, scored + checkLearnedDays - today);
+    }
+
+    final days = [
+      for (final word in await _repository.words(language))
+        for (final sense in takenSenses(
+          word.marked,
+          exercise: exercise,
+          goal: goal,
+          today: today + 1,
+        ))
+          ?daysTo(sense.progress),
+    ];
+    return days.isEmpty ? null : days.reduce(min);
+  }
+
+  Future<bool> isScoredToday(String senseId) async =>
+      (await _repository.progressOf(senseId))?.lastScoredDay ==
+      practiceDay(_now());
 
   Future<AnsweredCounts> _answeredToday(
     ExerciseType exercise,

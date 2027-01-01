@@ -165,4 +165,39 @@ void main() {
 
     expect(repository.progress[senseId]!.isLearned, isTrue);
   });
+
+  Future<ExerciseStatus> status(ExerciseType exercise) =>
+      practice.status(exercise, Language.en);
+
+  Future<void> typed(ExerciseType exercise) => practice.answer(
+    senseId,
+    exercise: exercise,
+    result: ReviewResult.typed,
+    mode: PracticeMode.portion,
+  );
+
+  test('a word done in Cards can be done in Fill the gaps once', () async {
+    await typed(ExerciseType.cards);
+    expect(await portion(ExerciseType.cards), isEmpty);
+    expect(await portion(ExerciseType.gaps), [wordId]);
+
+    await typed(ExerciseType.gaps);
+
+    expect(await portion(ExerciseType.gaps), isEmpty);
+    expect(repository.progress[senseId]!.score, 2);
+  });
+
+  test('tells when the next words come', () async {
+    await typed(ExerciseType.cards);
+
+    expect((await status(ExerciseType.cards)).daysToNext, 2);
+    expect((await status(ExerciseType.gaps)).daysToNext, isNull);
+  });
+
+  test('announces nothing for a sense that passed the exercise', () async {
+    have(6, dueIn: 9);
+
+    expect((await status(ExerciseType.cards)).daysToNext, isNull);
+    expect((await status(ExerciseType.gaps)).daysToNext, 9);
+  });
 }

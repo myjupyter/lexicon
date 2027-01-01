@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -319,6 +320,12 @@ class PracticeRepository {
         fullStreak: Value(progress.fullStreak),
         confirmations: Value(progress.confirmations),
         dueDay: Value(progress.dueDay),
+        dueDaysJson: Value(
+          jsonEncode({
+            for (final MapEntry(:key, :value) in progress.dueDays.entries)
+              key.name: value,
+          }),
+        ),
         lastScoredDay: Value(progress.lastScoredDay),
         learnedAt: Value(progress.learnedAt?.millisecondsSinceEpoch),
         updatedAt: Value(now),

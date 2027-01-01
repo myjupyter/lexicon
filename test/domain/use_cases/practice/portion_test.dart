@@ -183,7 +183,7 @@ void main() {
       expect(await repository.progressOf(senseIds[id]!), before);
     });
 
-    test('asks one sense of a word a day', () async {
+    test('asks the same sense of a word in each exercise a day', () async {
       await words.insertWord(twoSenseRun().word);
       final senses = (await words.findWord('run-id'))!.groups.single.senses!;
       await words.setLearning('run-id', [
@@ -197,14 +197,18 @@ void main() {
         mode: PracticeMode.portion,
       );
 
-      expect(
-        await practice.compose(
-          ExerciseType.gaps,
-          Language.en,
-          SessionKind.extra,
-        ),
-        isNot(contains('run-id')),
+      Future<List<String>> extra(ExerciseType exercise) =>
+          practice.compose(exercise, Language.en, SessionKind.extra);
+      final word = (await words.findWord('run-id'))!;
+      final asked = await practice.senseOf(
+        word,
+        ExerciseType.gaps,
+        SessionKind.extra,
       );
+
+      expect(await extra(ExerciseType.cards), isNot(contains('run-id')));
+      expect(await extra(ExerciseType.gaps), contains('run-id'));
+      expect(asked!.sense.id, senses.first.id);
     });
 
     test('forgetting resets every marked sense', () async {

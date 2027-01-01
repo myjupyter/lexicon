@@ -22,6 +22,17 @@ void main() {
     learnedAt: learned ? DateTime(2026) : null,
   );
 
+  SenseProgress onANewDay(SenseProgress progress) => SenseProgress(
+    senseId: progress.senseId,
+    score: progress.score,
+    fullStreak: progress.fullStreak,
+    confirmations: progress.confirmations,
+    dueDay: progress.dueDay,
+    dueDays: progress.dueDays,
+    lastScoredDay: today - 1,
+    learnedAt: progress.learnedAt,
+  );
+
   PracticeUpdate answer(
     SenseProgress? current,
     ReviewResult result, {
@@ -84,7 +95,7 @@ void main() {
     ).progress!;
 
     expect(failed.score, 6);
-    expect(failed.dueDay, today + 1);
+    expect(failed.dueDayIn(ExerciseType.gaps), today + 1);
   });
 
   test('intervals grow with the whole part of the points', () {
@@ -96,13 +107,19 @@ void main() {
 
   test('a word moving from 2 to 2.5 points returns in 4 days', () {
     expect(
-      answer(progress(4), ReviewResult.hinted).progress!.dueDay,
+      answer(
+        progress(4),
+        ReviewResult.hinted,
+      ).progress!.dueDayIn(ExerciseType.cards),
       today + 4,
     );
   });
 
   test('an evening answer is due on a following morning', () {
-    final due = answer(null, ReviewResult.revealed).progress!.dueDay;
+    final due = answer(
+      null,
+      ReviewResult.revealed,
+    ).progress!.dueDayIn(ExerciseType.cards);
 
     expect(due, practiceDay(DateTime(2026, 3, 11, 7)));
   });
@@ -114,7 +131,7 @@ void main() {
       exercise: ExerciseType.gaps,
     ).progress!;
     final second = answer(
-      first,
+      onANewDay(first),
       ReviewResult.typed,
       exercise: ExerciseType.gaps,
     ).progress!;
@@ -127,7 +144,7 @@ void main() {
   test('Cards alone never learns with a goal of 8', () {
     var current = progress(4);
     for (var i = 0; i < 4; i++) {
-      current = answer(current, ReviewResult.typed).progress!;
+      current = onANewDay(answer(current, ReviewResult.typed).progress!);
     }
 
     expect(current.score, 6);
@@ -137,7 +154,9 @@ void main() {
   test('helped answers alone never make a sense learned', () {
     var current = progress(4);
     for (var i = 0; i < 4; i++) {
-      current = answer(current, ReviewResult.hinted, goal: cardsOnly).progress!;
+      current = onANewDay(
+        answer(current, ReviewResult.hinted, goal: cardsOnly).progress!,
+      );
     }
 
     expect(current.score, 6);
@@ -146,9 +165,9 @@ void main() {
 
   test('counts full answers at the ceiling as confirmations', () {
     final reached = answer(progress(4), ReviewResult.typed).progress!;
-    final once = answer(reached, ReviewResult.typed).progress!;
-    final helped = answer(once, ReviewResult.hinted).progress!;
-    final twice = answer(helped, ReviewResult.typed).progress!;
+    final once = answer(onANewDay(reached), ReviewResult.typed).progress!;
+    final helped = answer(onANewDay(once), ReviewResult.hinted).progress!;
+    final twice = answer(onANewDay(helped), ReviewResult.typed).progress!;
 
     expect(reached.confirmations, 0);
     expect(once.confirmations, 1);
@@ -180,6 +199,7 @@ void main() {
     for (var i = 0; i < 3; i++) {
       current = answer(current, ReviewResult.typed, goal: goal).progress!;
       learned.add(current.isLearned);
+      current = onANewDay(current);
     }
 
     expect(learned, [false, false, true]);
@@ -246,5 +266,39 @@ void main() {
     expect(update.progress!.dueDay, today);
     expect(update.event.result, ReviewResult.forgotten);
     expect(update.event.mode, isNull);
+  });
+
+  test('a second right answer of the day changes only the schedule', () {
+    final first = answer(null, ReviewResult.hinted).progress!;
+    final second = answer(
+      first,
+      ReviewResult.typed,
+      exercise: ExerciseType.gaps,
+    ).progress!;
+
+    expect(second.score, 1);
+    expect(second.fullStreak, 0);
+    expect(second.dueDayIn(ExerciseType.cards), today + 1);
+    expect(second.dueDayIn(ExerciseType.gaps), today + 1);
+  });
+
+  test('a failure counts even after a right answer of the day', () {
+    final first = answer(progress(4), ReviewResult.typed).progress!;
+    final failed = answer(
+      first,
+      ReviewResult.revealed,
+      exercise: ExerciseType.gaps,
+    ).progress!;
+
+    expect(failed.score, 4);
+    expect(failed.dueDayIn(ExerciseType.cards), today + 1);
+    expect(failed.dueDayIn(ExerciseType.gaps), today + 1);
+  });
+
+  test('another exercise can ask a sense on the day it was started', () {
+    final first = answer(null, ReviewResult.typed).progress!;
+
+    expect(first.dueDayIn(ExerciseType.cards), today + 2);
+    expect(first.dueDayIn(ExerciseType.gaps), today);
   });
 }

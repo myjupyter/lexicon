@@ -113,6 +113,7 @@ final class GapSessionCard extends GapSessionState {
     required this.number,
     required this.total,
     this.isSecondLook = false,
+    this.isScoredToday = false,
     this.clue,
     this.options,
     this.isWrong = false,
@@ -130,6 +131,7 @@ final class GapSessionCard extends GapSessionState {
   final int number;
   final int total;
   final bool isSecondLook;
+  final bool isScoredToday;
   final String? clue;
   final List<String>? options;
   final bool isWrong;
@@ -155,6 +157,7 @@ final class GapSessionCard extends GapSessionState {
     number: number,
     total: total,
     isSecondLook: isSecondLook,
+    isScoredToday: isScoredToday,
     clue: clue ?? this.clue,
     options: options ?? this.options,
     isWrong: isWrong ?? this.isWrong,
@@ -171,6 +174,7 @@ final class GapSessionCard extends GapSessionState {
     number,
     total,
     isSecondLook,
+    isScoredToday,
     clue,
     options?.join('\n'),
     isWrong,
@@ -445,6 +449,7 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
       _word = word;
       _used = used;
       _runId = await _reviews.open(turn.wordId, _exercise);
+      final isScoredToday = await _practice.isScoredToday(task.senseId);
       emit(
         GapSessionCard(
           task: task,
@@ -455,6 +460,7 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
           number: _session.show(turn),
           total: _session.total,
           isSecondLook: turn.isSecondLook,
+          isScoredToday: isScoredToday,
         ),
       );
       return;

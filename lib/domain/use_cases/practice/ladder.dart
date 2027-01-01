@@ -27,6 +27,6 @@ bool _takes(
 ) =>
     progress == null ||
     progress.isLearned ||
-    progress.lastScoredDay == today ||
+    progress.lastScoredDay == today && progress.dueDayIn(exercise) > today ||
     exercise == goal.lastExercise ||
     !hasPassed(progress, exercise, goal);

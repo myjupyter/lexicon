@@ -80,6 +80,7 @@ final class CardSessionCard extends CardSessionState {
     required this.hintsLeft,
     required this.canChoose,
     this.isSecondLook = false,
+    this.isScoredToday = false,
     this.hint = '',
     this.options,
     this.isWrong = false,
@@ -94,6 +95,7 @@ final class CardSessionCard extends CardSessionState {
   final int hintsLeft;
   final bool canChoose;
   final bool isSecondLook;
+  final bool isScoredToday;
   final String hint;
   final List<String>? options;
   final bool isWrong;
@@ -116,6 +118,7 @@ final class CardSessionCard extends CardSessionState {
     hintsLeft: hintsLeft ?? this.hintsLeft,
     canChoose: canChoose,
     isSecondLook: isSecondLook,
+    isScoredToday: isScoredToday,
     hint: hint ?? this.hint,
     options: options ?? this.options,
     isWrong: isWrong ?? this.isWrong,
@@ -132,6 +135,7 @@ final class CardSessionCard extends CardSessionState {
     hintsLeft,
     canChoose,
     isSecondLook,
+    isScoredToday,
     hint,
     options?.join('\n'),
     isWrong,
@@ -323,6 +327,7 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
       _turn = turn;
       _headwords[turn.wordId] = question.answer;
       _runId = await _reviews.open(turn.wordId, _exercise);
+      final isScoredToday = await _practice.isScoredToday(question.senseId);
       emit(
         CardSessionCard(
           question: question,
@@ -331,6 +336,7 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
           hintsLeft: hintLimit(question.answer),
           canChoose: _optionsFor(question, '') != null,
           isSecondLook: turn.isSecondLook,
+          isScoredToday: isScoredToday,
         ),
       );
       return;

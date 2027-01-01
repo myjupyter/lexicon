@@ -62,6 +62,10 @@ SenseProgress _scored(
       : max(before, min(ceiling, before + result.points));
   final confirmations = current?.confirmations ?? 0;
   final today = practiceDay(now);
+  if (!isFailed && current != null && current.lastScoredDay == today) {
+    return current.scheduled(exercise, today + intervalDays(current.score));
+  }
+  final nextDay = today + (isFailed ? 1 : intervalDays(score));
   final progress = SenseProgress(
     senseId: senseId,
     score: score,
@@ -71,7 +75,13 @@ SenseProgress _scored(
         : isFull && before == ceiling
         ? confirmations + 1
         : confirmations,
-    dueDay: today + (isFailed ? 1 : intervalDays(score)),
+    dueDay: current?.dueDay ?? today,
+    dueDays: {
+      for (final MapEntry(key: other, value: day)
+          in (current?.dueDays ?? const <ExerciseType, int>{}).entries)
+        other: isFailed ? min(day, nextDay) : day,
+      exercise: nextDay,
+    },
     lastScoredDay: today,
   );
   final isConfirmed =

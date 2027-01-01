@@ -135,6 +135,11 @@ class _ExerciseCard extends StatelessWidget {
             ),
             Text('$answered of ${status.size}'),
             LinearProgressIndicator(value: answered / status.size),
+            if (status.daysToNext case final days?)
+              Text(
+                days == 1 ? 'Next words tomorrow' : 'Next words in $days days',
+                textAlign: TextAlign.center,
+              ),
             FilledButton(
               onPressed: status.canStart
                   ? () => _start(context, SessionKind.today)

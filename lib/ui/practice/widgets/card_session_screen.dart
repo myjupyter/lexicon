@@ -109,6 +109,7 @@ class _CardViewState extends State<_CardView> {
           question.partOfSpeech,
           isSecondLook: card.isSecondLook,
         ),
+        if (card.isScoredToday && !card.isSecondLook) const ScoredTodayNote(),
         Text(
           question.prompt,
           textAlign: TextAlign.center,
