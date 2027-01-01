@@ -7,6 +7,7 @@ import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/language_level.dart';
 import 'package:lexicon/domain/models/language_model.dart';
+import 'package:lexicon/domain/models/part_of_speech.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/models/word.dart';
@@ -130,6 +131,18 @@ void main() {
     expect(cardOf(state).total, 2);
   });
 
+  test('names the asked meaning of each listed word', () async {
+    final bloc = await prepared(saved: numbered(1));
+
+    final listed = (bloc.state as GapSessionPreparing).words.single;
+
+    expect(listed, (
+      headword: 'word0',
+      partOfSpeech: PartOfSpeech.verb,
+      meaning: 'бежать, бегать',
+    ));
+  });
+
   test('lists the words and cannot start while waiting', () async {
     model.respond = (_) => Completer<String>().future;
     final bloc = create();
@@ -140,7 +153,10 @@ void main() {
     expect(
       state,
       isA<GapSessionPreparing>()
-          .having((s) => s.words.toSet(), 'words', {'word0', 'word1'})
+          .having((s) => s.words.map((w) => w.headword).toSet(), 'words', {
+            'word0',
+            'word1',
+          })
           .having((s) => s.isReady, 'isReady', isFalse),
     );
   });

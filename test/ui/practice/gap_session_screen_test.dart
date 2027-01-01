@@ -69,6 +69,7 @@ void main() {
     await open(tester);
 
     expect(find.text('word0'), findsOneWidget);
+    expect(find.text('Verb · бежать, бегать'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsWidgets);
     expect(canStart(tester), isFalse);
 

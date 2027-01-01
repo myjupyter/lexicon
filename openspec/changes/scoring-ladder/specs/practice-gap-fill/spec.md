@@ -20,3 +20,18 @@ The user SHALL have three attempts to type the word, SHALL see how many are left
 #### Scenario: Out of attempts
 - **WHEN** the third typed word is wrong
 - **THEN** the word is shown in the sentence and the card scores 0
+
+### Requirement: Preparation before a session
+When a session starts, the system SHALL generate a task for each of its words and show a preparation screen meanwhile. The screen SHALL list, in random order, the words that will be tested, each with the part of speech and the translation of the asked sense, or its meaning when it has no translation. The session SHALL begin when the tasks are ready and the user chooses to start.
+
+#### Scenario: Waiting for the model
+- **WHEN** the user starts a portion of "borrow" and "run"
+- **THEN** both words are listed with their part of speech and translation, a progress indicator is shown, and starting is not yet possible
+
+#### Scenario: Ready
+- **WHEN** the tasks are ready
+- **THEN** the list stays until the user taps "Start"
+
+#### Scenario: Left during preparation
+- **WHEN** the user leaves before the tasks are ready
+- **THEN** nothing is scored and the words stay due

@@ -15,6 +15,7 @@ import 'package:lexicon/ui/core/bottom_safe_padding.dart';
 import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/ui/core/run_state_text.dart';
 import 'package:lexicon/ui/core/theme.dart';
+import 'package:lexicon/ui/core/word_labels.dart';
 import 'package:lexicon/ui/settings/widgets/ai_model_screen.dart';
 import 'package:lexicon/ui/practice/view_models/gap_session_bloc.dart';
 import 'package:lexicon/ui/practice/widgets/practice_card_parts.dart';
@@ -95,7 +96,16 @@ class _PreparationView extends StatelessWidget {
         ),
         Expanded(
           child: ListView(
-            children: [for (final word in words) ListTile(title: Text(word))],
+            children: [
+              for (final (:headword, :partOfSpeech, :meaning) in words)
+                ListTile(
+                  title: Text(headword, style: theme.itemTitleStyle),
+                  subtitle: Text(
+                    '${partOfSpeech.label} · $meaning',
+                    style: theme.translationStyle,
+                  ),
+                ),
+            ],
           ),
         ),
         Padding(

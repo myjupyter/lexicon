@@ -79,6 +79,12 @@ final class GapSessionLoading extends GapSessionState {
   const GapSessionLoading();
 }
 
+typedef PreparedWord = ({
+  String headword,
+  PartOfSpeech partOfSpeech,
+  String meaning,
+});
+
 final class GapSessionPreparing extends GapSessionState {
   const GapSessionPreparing(
     this.words, {
@@ -86,7 +92,7 @@ final class GapSessionPreparing extends GapSessionState {
     this.leftOut = 0,
   });
 
-  final List<String> words;
+  final List<PreparedWord> words;
   final bool isReady;
   final int leftOut;
 
@@ -272,24 +278,30 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
       language,
       _kind,
     );
-    final headwords = <String, String>{};
+    final prepared = <String, PreparedWord>{};
     final asked = <AskedWord>[];
     for (final wordId in wordIds) {
       final word = await _words.findWord(wordId);
       if (word == null) continue;
       final used = await _practice.senseOf(word, _exercise, _kind);
       if (used == null) continue;
-      headwords[wordId] = word.headword;
+      prepared[wordId] = (
+        headword: word.headword,
+        partOfSpeech: used.group.partOfSpeech,
+        meaning: used.sense.translations.isEmpty
+            ? used.sense.meaning
+            : used.sense.translations.join(', '),
+      );
       asked.add((wordId: wordId, senseId: used.sense.id));
     }
     final level = (await _languages.selection()).levels[language];
     if (emit.isDone) return;
-    if (headwords.isEmpty) {
+    if (prepared.isEmpty) {
       emit(const GapSessionSummary());
       return;
     }
-    final listed = headwords.keys.toList()..shuffle(_random);
-    emit(GapSessionPreparing([for (final id in listed) headwords[id]!]));
+    final listed = prepared.keys.toList()..shuffle(_random);
+    emit(GapSessionPreparing([for (final id in listed) prepared[id]!]));
     final preparation = _preparation = _gaps.prepare(
       language,
       asked,
@@ -300,19 +312,22 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
     switch (result) {
       case PreparationReady(:final tasks):
         _tasks.addAll({for (final task in tasks) task.wordId: task});
-        _headwords.addAll(headwords);
+        _headwords.addAll({
+          for (final MapEntry(:key, :value) in prepared.entries)
+            key: value.headword,
+        });
         _session = PracticeSession([
-          for (final wordId in headwords.keys)
+          for (final wordId in prepared.keys)
             if (_tasks.containsKey(wordId)) wordId,
         ], kind: _kind);
         emit(
           GapSessionPreparing(
             [
               for (final id in listed)
-                if (_tasks.containsKey(id)) headwords[id]!,
+                if (_tasks.containsKey(id)) prepared[id]!,
             ],
             isReady: true,
-            leftOut: headwords.length - _session.total,
+            leftOut: prepared.length - _session.total,
           ),
         );
       case PreparationFailed(:final error):
