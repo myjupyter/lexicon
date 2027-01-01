@@ -373,10 +373,17 @@ class _WordCard extends StatelessWidget {
               spacing: 12,
               children: [
                 Expanded(
-                  child: Text(
-                    word.headword,
-                    key: headwordKey,
-                    style: theme.headwordStyle,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 4,
+                    children: [
+                      Text(
+                        word.headword,
+                        key: headwordKey,
+                        style: theme.headwordStyle,
+                      ),
+                      _CardSource(word.filledBy),
+                    ],
                   ),
                 ),
                 if (word.score case final score?)
@@ -439,6 +446,33 @@ class _WordCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CardSource extends StatelessWidget {
+  const _CardSource(this.model);
+
+  final String? model;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      spacing: 6,
+      children: [
+        Icon(
+          model == null ? Icons.edit_outlined : Icons.auto_awesome_outlined,
+          size: 16,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        Flexible(
+          child: Text(
+            model == null ? 'Added manually' : 'AI · $model',
+            style: theme.counterStyle,
+          ),
+        ),
+      ],
     );
   }
 }

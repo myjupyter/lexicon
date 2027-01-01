@@ -65,7 +65,10 @@ PipelineDefinition enrichmentPipeline({
     type: enrichPipeline,
     subjectType: wordSubjectType,
     firstSteps: const [NewStep(classifyStep)],
-    onDone: (run) => words.markReady(run.subject.id),
+    onDone: (run) async {
+      await words.markFilled(run.subject.id);
+      await words.markReady(run.subject.id);
+    },
     handlers: {
       classifyStep: ClassifyHandler(
         requests: requests,

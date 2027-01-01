@@ -114,6 +114,17 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _filledByMeta = const VerificationMeta(
+    'filledBy',
+  );
+  @override
+  late final GeneratedColumn<String> filledBy = GeneratedColumn<String>(
+    'filled_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -186,6 +197,7 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     groupsJson,
     variantsJson,
     modelId,
+    filledBy,
     createdAt,
     updatedAt,
     deletedAt,
@@ -282,6 +294,12 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
     } else if (isInserting) {
       context.missing(_modelIdMeta);
     }
+    if (data.containsKey('filled_by')) {
+      context.handle(
+        _filledByMeta,
+        filledBy.isAcceptableOrUnknown(data['filled_by']!, _filledByMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -369,6 +387,10 @@ class $WordsTable extends Words with TableInfo<$WordsTable, WordRow> {
         DriftSqlType.string,
         data['${effectivePrefix}model_id'],
       )!,
+      filledBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}filled_by'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -409,6 +431,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
   final String? groupsJson;
   final String? variantsJson;
   final String modelId;
+  final String? filledBy;
   final int createdAt;
   final int updatedAt;
   final int? deletedAt;
@@ -427,6 +450,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     this.groupsJson,
     this.variantsJson,
     required this.modelId,
+    this.filledBy,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -454,6 +478,9 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       map['variants_json'] = Variable<String>(variantsJson);
     }
     map['model_id'] = Variable<String>(modelId);
+    if (!nullToAbsent || filledBy != null) {
+      map['filled_by'] = Variable<String>(filledBy);
+    }
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -484,6 +511,9 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           ? const Value.absent()
           : Value(variantsJson),
       modelId: Value(modelId),
+      filledBy: filledBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(filledBy),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -510,6 +540,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       groupsJson: serializer.fromJson<String?>(json['groupsJson']),
       variantsJson: serializer.fromJson<String?>(json['variantsJson']),
       modelId: serializer.fromJson<String>(json['modelId']),
+      filledBy: serializer.fromJson<String?>(json['filledBy']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
@@ -531,6 +562,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
       'groupsJson': serializer.toJson<String?>(groupsJson),
       'variantsJson': serializer.toJson<String?>(variantsJson),
       'modelId': serializer.toJson<String>(modelId),
+      'filledBy': serializer.toJson<String?>(filledBy),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
       'deletedAt': serializer.toJson<int?>(deletedAt),
@@ -550,6 +582,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     Value<String?> groupsJson = const Value.absent(),
     Value<String?> variantsJson = const Value.absent(),
     String? modelId,
+    Value<String?> filledBy = const Value.absent(),
     int? createdAt,
     int? updatedAt,
     Value<int?> deletedAt = const Value.absent(),
@@ -566,6 +599,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     groupsJson: groupsJson.present ? groupsJson.value : this.groupsJson,
     variantsJson: variantsJson.present ? variantsJson.value : this.variantsJson,
     modelId: modelId ?? this.modelId,
+    filledBy: filledBy.present ? filledBy.value : this.filledBy,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -596,6 +630,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           ? data.variantsJson.value
           : this.variantsJson,
       modelId: data.modelId.present ? data.modelId.value : this.modelId,
+      filledBy: data.filledBy.present ? data.filledBy.value : this.filledBy,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -617,6 +652,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           ..write('groupsJson: $groupsJson, ')
           ..write('variantsJson: $variantsJson, ')
           ..write('modelId: $modelId, ')
+          ..write('filledBy: $filledBy, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -638,6 +674,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
     groupsJson,
     variantsJson,
     modelId,
+    filledBy,
     createdAt,
     updatedAt,
     deletedAt,
@@ -658,6 +695,7 @@ class WordRow extends DataClass implements Insertable<WordRow> {
           other.groupsJson == this.groupsJson &&
           other.variantsJson == this.variantsJson &&
           other.modelId == this.modelId &&
+          other.filledBy == this.filledBy &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
@@ -676,6 +714,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
   final Value<String?> groupsJson;
   final Value<String?> variantsJson;
   final Value<String> modelId;
+  final Value<String?> filledBy;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int?> deletedAt;
@@ -693,6 +732,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     this.groupsJson = const Value.absent(),
     this.variantsJson = const Value.absent(),
     this.modelId = const Value.absent(),
+    this.filledBy = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -711,6 +751,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     this.groupsJson = const Value.absent(),
     this.variantsJson = const Value.absent(),
     required String modelId,
+    this.filledBy = const Value.absent(),
     required int createdAt,
     required int updatedAt,
     this.deletedAt = const Value.absent(),
@@ -736,6 +777,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     Expression<String>? groupsJson,
     Expression<String>? variantsJson,
     Expression<String>? modelId,
+    Expression<String>? filledBy,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? deletedAt,
@@ -754,6 +796,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
       if (groupsJson != null) 'groups_json': groupsJson,
       if (variantsJson != null) 'variants_json': variantsJson,
       if (modelId != null) 'model_id': modelId,
+      if (filledBy != null) 'filled_by': filledBy,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -774,6 +817,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     Value<String?>? groupsJson,
     Value<String?>? variantsJson,
     Value<String>? modelId,
+    Value<String?>? filledBy,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int?>? deletedAt,
@@ -792,6 +836,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
       groupsJson: groupsJson ?? this.groupsJson,
       variantsJson: variantsJson ?? this.variantsJson,
       modelId: modelId ?? this.modelId,
+      filledBy: filledBy ?? this.filledBy,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -834,6 +879,9 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
     if (modelId.present) {
       map['model_id'] = Variable<String>(modelId.value);
     }
+    if (filledBy.present) {
+      map['filled_by'] = Variable<String>(filledBy.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -868,6 +916,7 @@ class WordsCompanion extends UpdateCompanion<WordRow> {
           ..write('groupsJson: $groupsJson, ')
           ..write('variantsJson: $variantsJson, ')
           ..write('modelId: $modelId, ')
+          ..write('filledBy: $filledBy, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -5847,6 +5896,7 @@ typedef $$WordsTableCreateCompanionBuilder = WordsCompanion Function({
   Value<String?> groupsJson,
   Value<String?> variantsJson,
   required String modelId,
+  Value<String?> filledBy,
   required int createdAt,
   required int updatedAt,
   Value<int?> deletedAt,
@@ -5865,6 +5915,7 @@ typedef $$WordsTableUpdateCompanionBuilder = WordsCompanion Function({
   Value<String?> groupsJson,
   Value<String?> variantsJson,
   Value<String> modelId,
+  Value<String?> filledBy,
   Value<int> createdAt,
   Value<int> updatedAt,
   Value<int?> deletedAt,
@@ -5988,6 +6039,11 @@ class $$WordsTableFilterComposer extends Composer<_$AppDatabase, $WordsTable> {
 
   ColumnFilters<String> get modelId => $composableBuilder(
     column: $table.modelId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get filledBy => $composableBuilder(
+    column: $table.filledBy,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6151,6 +6207,11 @@ class $$WordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get filledBy => $composableBuilder(
+    column: $table.filledBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -6227,6 +6288,9 @@ class $$WordsTableAnnotationComposer
 
   GeneratedColumn<String> get modelId =>
       $composableBuilder(column: $table.modelId, builder: (column) => column);
+
+  GeneratedColumn<String> get filledBy =>
+      $composableBuilder(column: $table.filledBy, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -6361,6 +6425,7 @@ class $$WordsTableTableManager
                 Value<String?> groupsJson = const Value.absent(),
                 Value<String?> variantsJson = const Value.absent(),
                 Value<String> modelId = const Value.absent(),
+                Value<String?> filledBy = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
@@ -6378,6 +6443,7 @@ class $$WordsTableTableManager
                 groupsJson: groupsJson,
                 variantsJson: variantsJson,
                 modelId: modelId,
+                filledBy: filledBy,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -6397,6 +6463,7 @@ class $$WordsTableTableManager
                 Value<String?> groupsJson = const Value.absent(),
                 Value<String?> variantsJson = const Value.absent(),
                 required String modelId,
+                Value<String?> filledBy = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
                 Value<int?> deletedAt = const Value.absent(),
@@ -6414,6 +6481,7 @@ class $$WordsTableTableManager
                 groupsJson: groupsJson,
                 variantsJson: variantsJson,
                 modelId: modelId,
+                filledBy: filledBy,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,

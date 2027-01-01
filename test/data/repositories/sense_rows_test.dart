@@ -121,6 +121,20 @@ void main() {
     expect(await marks(), [false, true]);
   });
 
+  test('remembers the model that filled the card last', () async {
+    await words.insertWord(twoSenseRun().word);
+    expect((await saved()).filledBy, isNull);
+
+    await words.markFilled('run-id');
+    expect((await saved()).filledBy, 'test-model');
+
+    await words.updateWord((await saved()).copyWith(modelId: 'better-model'));
+    expect((await saved()).filledBy, 'test-model');
+
+    await words.markFilled('run-id');
+    expect((await saved()).filledBy, 'better-model');
+  });
+
   test('deleting a word deletes its senses', () async {
     await insertTwoSenses();
 

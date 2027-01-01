@@ -292,6 +292,25 @@ void main() {
       database.senses,
     )..where((senses) => senses.isLearning)).get();
 
+    test('names the model of the latest fill', () async {
+      final wordId = await addFilled();
+      expect((await wordOf(wordId)).filledBy, isNotNull);
+      await settings.setModelId('better-model');
+
+      await refill(wordId);
+
+      expect((await wordOf(wordId)).filledBy, 'better-model');
+    });
+
+    test('names no model for a word that was not filled', () async {
+      model.respond = (_) => throw const Network();
+
+      final added = await queue.add('run');
+      await queue.wake();
+
+      expect((await wordOf(added.wordId)).filledBy, isNull);
+    });
+
     test('keeps the mark of a reworded sense', () async {
       final wordId = await addFilled();
       final before = (await wordOf(wordId)).groups.single.senses!.single;

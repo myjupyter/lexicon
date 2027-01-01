@@ -928,4 +928,21 @@ void main() {
       expect(find.text('Learning 1 of 2 meanings'), findsOneWidget);
     });
   });
+  testWidgets('names the model that filled the card', (tester) async {
+    final saved = russianRun();
+
+    await openUnfinished(
+      tester,
+      SavedWord(word: saved.word.copyWith(filledBy: 'gpt-4o-mini')),
+    );
+
+    expect(find.text('AI · gpt-4o-mini'), findsOneWidget);
+    expect(find.text('Added manually'), findsNothing);
+  });
+
+  testWidgets('says a card no model filled was added manually', (tester) async {
+    await openUnfinished(tester, russianRun());
+
+    expect(find.text('Added manually'), findsOneWidget);
+  });
 }

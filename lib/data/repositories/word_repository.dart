@@ -123,6 +123,12 @@ class WordRepository {
     ];
   }
 
+  Future<void> markFilled(String id) async {
+    await (_database.update(_database.words)
+          ..where((words) => words.id.equals(id)))
+        .write(WordsCompanion.custom(filledBy: _database.words.modelId));
+  }
+
   /// Gives a word its stable id. To be called when no step of the word is
   /// left: until then its runs and screens rely on the id it was added with.
   Future<void> markReady(String id) => _database.transaction(() async {
@@ -390,6 +396,7 @@ class WordRepository {
         ? null
         : jsonEncode([for (final variant in word.variants) variant.toJson()]),
     modelId: word.modelId,
+    filledBy: word.filledBy,
     createdAt: word.createdAt.millisecondsSinceEpoch,
     searchKey: searchKey([word.lemma, word.enteredWord, ...word.translations]),
   );
@@ -419,6 +426,7 @@ class WordRepository {
         WordVariant.fromJson(variant as Map<String, dynamic>),
     ],
     modelId: row.modelId,
+    filledBy: row.filledBy,
     createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
   );
 }

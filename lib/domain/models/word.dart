@@ -18,6 +18,7 @@ class Word {
     required this.nativeLanguage,
     required this.modelId,
     required this.createdAt,
+    this.filledBy,
     this.lemma,
     this.groups = const [],
     this.variants = const [],
@@ -31,6 +32,7 @@ class Word {
   final List<WordGroup> groups;
   final List<WordVariant> variants;
   final String modelId;
+  final String? filledBy;
   final DateTime createdAt;
 
   String get headword => lemma ?? enteredWord;
@@ -70,6 +72,7 @@ class Word {
     List<WordGroup>? groups,
     List<WordVariant>? variants,
     String? modelId,
+    String? filledBy,
   }) => Word(
     id: id,
     enteredWord: enteredWord ?? this.enteredWord,
@@ -79,6 +82,7 @@ class Word {
     groups: groups ?? this.groups,
     variants: variants ?? this.variants,
     modelId: modelId ?? this.modelId,
+    filledBy: filledBy ?? this.filledBy,
     createdAt: createdAt,
   );
 
@@ -93,6 +97,7 @@ class Word {
       listEquals(other.groups, groups) &&
       listEquals(other.variants, variants) &&
       other.modelId == modelId &&
+      other.filledBy == filledBy &&
       other.createdAt == createdAt;
 
   @override
@@ -105,6 +110,7 @@ class Word {
     Object.hashAll(groups),
     Object.hashAll(variants),
     modelId,
+    filledBy,
     createdAt,
   );
 }
