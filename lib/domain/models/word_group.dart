@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
 
 import 'package:lexicon/domain/models/gender.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
@@ -305,3 +306,8 @@ class WordGroup {
         first.keys.every((key) => listEquals(first[key], second[key]));
   }
 }
+
+List<WordGroup> withGroupIds(List<WordGroup> groups) => [
+  for (final group in groups)
+    group.id.isEmpty ? group.withId(const Uuid().v4()) : group,
+];

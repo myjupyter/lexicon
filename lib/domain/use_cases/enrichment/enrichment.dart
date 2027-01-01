@@ -31,26 +31,24 @@ const refillStep = 'refill';
 List<WordGroup> expectingDetails(Language language, List<WordGroup> groups) {
   final profile = profileFor(language);
   return [
-    for (final group in groups)
+    for (final group in withGroupIds(groups))
       profile.detailsFor(group.partOfSpeech) == null
           ? group
           : group.awaitingDetails(),
   ];
 }
 
-List<NewStep> groupSteps(List<WordGroup> groups, {int from = 0}) => [
-  for (var offset = 0; offset < groups.length; offset++)
-    NewStep(groupStep, argument: '${from + offset}'),
+List<NewStep> groupSteps(List<WordGroup> groups) => [
+  for (final group in groups) NewStep(groupStep, argument: group.id),
 ];
 
 List<NewStep> matchSteps(List<ContextLink> links) => [
   for (final link in links) NewStep(matchStep, argument: link.id),
 ];
 
-List<NewStep> detailsSteps(List<WordGroup> groups, {int from = 0}) => [
-  for (final (offset, group) in groups.indexed)
-    if (group.expectsDetails)
-      NewStep(detailsStep, argument: '${from + offset}'),
+List<NewStep> detailsSteps(List<WordGroup> groups) => [
+  for (final group in groups)
+    if (group.expectsDetails) NewStep(detailsStep, argument: group.id),
 ];
 
 PipelineDefinition enrichmentPipeline({

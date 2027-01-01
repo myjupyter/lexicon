@@ -7,11 +7,6 @@ import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/utils/lookup_key.dart';
 import 'package:lexicon/data/services/local_storage/app_database.dart';
 
-List<WordGroup> withGroupIds(List<WordGroup> groups) => [
-  for (final group in groups)
-    group.id.isEmpty ? group.withId(const Uuid().v4()) : group,
-];
-
 Future<void> saveSenses(
   AppDatabase database,
   String wordId,

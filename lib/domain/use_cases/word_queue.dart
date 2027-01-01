@@ -311,7 +311,7 @@ class WordQueue {
         group.conjugation != null) {
       return;
     }
-    final step = NewStep(conjugateStep, argument: '$groupIndex');
+    final step = NewStep(conjugateStep, argument: group.id);
     final subject = Subject(wordSubjectType, wordId);
     final run = await _pipeline.findRunForSubject(subject, conjugatePipeline);
     final isUnderWay =
@@ -423,10 +423,10 @@ class WordQueue {
     );
     final postponed = await postponeSteps(_pipeline, run, kind: detailsStep);
     await _pipeline.appendSteps(run.id, [
-      ...groupSteps(added, from: word.groups.length),
+      ...groupSteps(added),
       ...await _links.matchStepsFor(wordId),
       ...postponed,
-      ...detailsSteps(added, from: word.groups.length),
+      ...detailsSteps(added),
     ]);
     if (run.status == PipelineStatus.done ||
         run.status == PipelineStatus.failed) {

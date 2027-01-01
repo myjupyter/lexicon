@@ -1152,6 +1152,33 @@ void main() {
     expect((await runOf(id))!.status, PipelineStatus.done);
   });
 
+  test('chooses variants while another request is running', () async {
+    model.respond = answering(lie);
+    final id = await addAndFinish('lie');
+    final gate = Completer<Map<String, dynamic>>();
+    model.respond = (_) => gate.future;
+    final other = await queue.add('run');
+    await pumpEventQueue();
+    model.requests.clear();
+
+    await queue.choose(id, (await wordOf(id)).variants);
+    model.respond = (_) => groupResponse();
+    gate.complete(classifyResponse());
+    await queue.wake();
+
+    for (final wordId in [id, other.wordId]) {
+      final word = await wordOf(wordId);
+      expect(word.groups.map((group) => group.senses), everyElement(isNotNull));
+      expect((await runOf(wordId))!.status, PipelineStatus.done);
+    }
+    final chosen = await wordOf(id);
+    final asked = [
+      for (final step in await pipeline.stepsOf((await runOf(id))!.id))
+        if (step.kind == groupStep) step.argument,
+    ];
+    expect(asked, [for (final group in chosen.groups) group.id]);
+  });
+
   test('adds a variant only once', () async {
     final id = await addWithOnlyLying();
     final other = (await wordOf(id)).variants.single;

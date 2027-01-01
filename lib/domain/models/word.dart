@@ -41,6 +41,16 @@ class Word {
         ...sense.translations,
   ];
 
+  WordGroup? groupById(String id) =>
+      groups.where((group) => group.id == id).firstOrNull;
+
+  Word withGroup(String id, WordGroup Function(WordGroup group) change) =>
+      copyWith(
+        groups: [
+          for (final group in groups) group.id == id ? change(group) : group,
+        ],
+      );
+
   bool get wasEnteredDifferently =>
       enteredWord.toLowerCase() != headword.toLowerCase();
 
