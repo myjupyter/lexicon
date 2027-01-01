@@ -8,7 +8,7 @@ import '../../../testing/sample_words.dart';
 
 void main() {
   final now = DateTime(2026, 3, 10);
-  const key = ('run-id', ExerciseType.cards);
+  const key = 'run-id-sense';
 
   Future<FakePracticeRepository> openWord(
     WidgetTester tester, {
@@ -17,10 +17,9 @@ void main() {
     final words = FakeWordRepository([russianRun()]);
     final repository = FakePracticeRepository(words);
     if (isPractised) {
-      repository.progress[key] = WordProgress(
-        wordId: 'run-id',
-        exercise: ExerciseType.cards,
-        halfPoints: 10,
+      repository.progress[key] = SenseProgress(
+        senseId: key,
+        score: 10,
         fullStreak: 2,
         dueDay: practiceDay(now) + 21,
         learnedAt: now,
@@ -57,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('I forgot this word'));
     await tester.pumpAndSettle();
-    expect(repository.progress[key]!.halfPoints, 10);
+    expect(repository.progress[key]!.score, 10);
     final confirm = find.widgetWithText(FilledButton, 'Start again');
     expect(tester.widget<FilledButton>(confirm).style, isNull);
     await tester.tap(find.text('Start again'));
@@ -65,7 +64,7 @@ void main() {
 
     expect(find.text('“run” will be practised from zero.'), findsOneWidget);
     final progress = repository.progress[key]!;
-    expect(progress.halfPoints, 0);
+    expect(progress.score, 0);
     expect(progress.isLearned, isFalse);
     expect(progress.dueDay, practiceDay(now));
     expect(repository.events.single.result, ReviewResult.forgotten);

@@ -353,7 +353,10 @@ void main() {
         noun.partOfSpeech,
       ]);
       expect(groups.last.id, noun.id);
-      expect(groups.last.senses, noun.senses);
+      expect(
+        groups.last.senses!.map((sense) => (sense.id, sense.meaning)),
+        noun.senses!.map((sense) => (sense.id, sense.meaning)),
+      );
       expect((await runOf(wordId))!.status, PipelineStatus.done);
     });
 

@@ -145,7 +145,7 @@ class ResultTitle extends StatelessWidget {
       },
       textAlign: TextAlign.center,
       style: theme.textTheme.titleMedium?.copyWith(
-        color: result.scoreHalves == 0
+        color: result.points == 0
             ? theme.colorScheme.error
             : theme.colorScheme.accentText,
       ),

@@ -34,7 +34,6 @@ void main() {
       practice: fakePractice(repository),
       reviews: fakeReviews(saved, repository),
       words: saved,
-      contexts: FakeContextRepository(),
       language: Language.en,
       kind: kind,
       random: Random(1),
@@ -99,7 +98,7 @@ void main() {
           .having((s) => s.total, 'total', 1),
     );
     expect(repository.events.last.mode, PracticeMode.secondLook);
-    expect(repository.progress.values.single.halfPoints, 0);
+    expect(repository.progress.values.single.score, 0);
   });
 
   test('scores a choice', () async {

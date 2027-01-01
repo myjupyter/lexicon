@@ -22,7 +22,7 @@ class PracticeSession {
   final SessionKind _kind;
   final int total;
   final Queue<SessionTurn> _turns;
-  final _firstScores = <({String wordId, int scoreHalves})>[];
+  final _firstScores = <({String wordId, int points})>[];
   int _number = 0;
 
   SessionTurn? next() => _turns.isEmpty ? null : _turns.removeFirst();
@@ -40,7 +40,7 @@ class PracticeSession {
 
   void record(SessionTurn turn, ReviewResult result) {
     if (!turn.isSecondLook) {
-      _firstScores.add((wordId: turn.wordId, scoreHalves: result.scoreHalves));
+      _firstScores.add((wordId: turn.wordId, points: result.points));
     }
     if (needsSecondLook(result, modeOf(turn))) {
       _turns.add((wordId: turn.wordId, isSecondLook: true));
@@ -48,9 +48,9 @@ class PracticeSession {
   }
 
   SessionSummary get summary {
-    List<String> scored(int scoreHalves) => [
+    List<String> scored(int points) => [
       for (final score in _firstScores)
-        if (score.scoreHalves == scoreHalves) score.wordId,
+        if (score.points == points) score.wordId,
     ];
     return (full: scored(2), helped: scored(1), failed: scored(0));
   }

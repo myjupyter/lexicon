@@ -7,23 +7,23 @@ final _gaps = RegExp('_{2,}');
 
 List<GapTask> parseGapTasks(
   String responseText, {
-  required List<String> wordIds,
+  required List<AskedWord> asked,
 }) {
   final items = asList(decodeResponse(responseText)['tasks'], 'tasks', min: 0);
   final tasks = <String, GapTask>{};
   for (final item in items) {
     if (item is! Map) continue;
     final index = int.tryParse('${item['id']}');
-    if (index == null || index < 1 || index > wordIds.length) continue;
-    final wordId = wordIds[index - 1];
-    if (_usableTask(wordId, item) case final task?) {
-      tasks.putIfAbsent(wordId, () => task);
+    if (index == null || index < 1 || index > asked.length) continue;
+    final word = asked[index - 1];
+    if (_usableTask(word, item) case final task?) {
+      tasks.putIfAbsent(word.wordId, () => task);
     }
   }
-  return [for (final wordId in wordIds) ?tasks[wordId]];
+  return [for (final (:wordId, senseId: _) in asked) ?tasks[wordId]];
 }
 
-GapTask? _usableTask(String wordId, Map<dynamic, dynamic> item) {
+GapTask? _usableTask(AskedWord word, Map<dynamic, dynamic> item) {
   final sentence = _text(item['sentence']);
   final answer = _text(item['answer']);
   final distractors = item['distractors'];
@@ -37,7 +37,8 @@ GapTask? _usableTask(String wordId, Map<dynamic, dynamic> item) {
     return null;
   }
   return GapTask(
-    wordId: wordId,
+    wordId: word.wordId,
+    senseId: word.senseId,
     sentence: sentence.replaceFirst(_gaps, sentenceGap),
     answer: answer,
     distractors: options,

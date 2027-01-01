@@ -1,36 +1,18 @@
 import 'package:drift/drift.dart';
 
-import 'package:lexicon/data/models/words_table.dart';
-
-@DataClassName('WordProgressRow')
-class WordProgressEntries extends Table {
-  @override
-  String get tableName => 'word_progress';
-
-  TextColumn get wordId =>
-      text().references(Words, #id, onDelete: KeyAction.cascade)();
-  TextColumn get exerciseType => text()();
-  IntColumn get halfPoints => integer()();
-  IntColumn get fullStreak => integer()();
-  IntColumn get dueDay => integer()();
-  IntColumn get lastScoredDay => integer().nullable()();
-  IntColumn get learnedAt => integer().nullable()();
-
-  @override
-  Set<Column> get primaryKey => {wordId, exerciseType};
-}
+import 'package:lexicon/data/models/senses_table.dart';
 
 @DataClassName('ReviewEventRow')
 class ReviewEvents extends Table {
   TextColumn get id => text()();
-  TextColumn get wordId =>
-      text().references(Words, #id, onDelete: KeyAction.cascade)();
-  TextColumn get exerciseType => text()();
+  TextColumn get senseId =>
+      text().references(Senses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get exerciseType => text().nullable()();
   IntColumn get createdAt => integer()();
   TextColumn get result => text()();
-  IntColumn get scoreHalves => integer()();
-  IntColumn get halfPointsBefore => integer()();
-  IntColumn get halfPointsAfter => integer()();
+  IntColumn get points => integer()();
+  IntColumn get scoreBefore => integer()();
+  IntColumn get scoreAfter => integer()();
   TextColumn get mode => text().nullable()();
   BoolColumn get isCheck => boolean()();
 

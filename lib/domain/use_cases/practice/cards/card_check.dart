@@ -15,6 +15,7 @@ class CardInput {
   const CardInput(
     this.action, {
     required this.mode,
+    required this.senseId,
     this.text = '',
     this.isHinted = false,
   });
@@ -24,6 +25,7 @@ class CardInput {
     return CardInput(
       CardAction.values.byName(json['action'] as String),
       mode: PracticeMode.values.byName(json['mode'] as String),
+      senseId: json['senseId'] as String,
       text: json['text'] as String,
       isHinted: json['hinted'] as bool,
     );
@@ -31,12 +33,14 @@ class CardInput {
 
   final CardAction action;
   final PracticeMode mode;
+  final String senseId;
   final String text;
   final bool isHinted;
 
   String encode() => jsonEncode({
     'action': action.name,
     'mode': mode.name,
+    'senseId': senseId,
     'text': text,
     'hinted': isHinted,
   });
@@ -61,7 +65,10 @@ class CardCheckHandler implements StepHandler {
         if (result == null)
           const NewStep(answerStep)
         else
-          NewStep(scoreStep, argument: scoreArgument(result, input.mode)),
+          NewStep(
+            scoreStep,
+            argument: scoreArgument(result, input.mode, senseId: input.senseId),
+          ),
       ],
     );
   }

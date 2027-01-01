@@ -43,12 +43,6 @@ class WordRepository {
     await (_database.delete(
       _database.wordCategories,
     )..where((links) => links.wordId.equals(id))).go();
-    await (_database.delete(
-      _database.wordProgressEntries,
-    )..where((progress) => progress.wordId.equals(id))).go();
-    await (_database.delete(
-      _database.reviewEvents,
-    )..where((events) => events.wordId.equals(id))).go();
     await (_database.delete(_database.words)
           ..where((words) => words.id.equals(id) & words.isReady.equals(false)))
         .go();
@@ -152,12 +146,6 @@ class WordRepository {
     await (_database.update(_database.wordCategories)
           ..where((links) => links.wordId.equals(from)))
         .write(WordCategoriesCompanion(wordId: Value(to.id)));
-    await (_database.update(_database.wordProgressEntries)
-          ..where((progress) => progress.wordId.equals(from)))
-        .write(WordProgressEntriesCompanion(wordId: Value(to.id)));
-    await (_database.update(_database.reviewEvents)
-          ..where((events) => events.wordId.equals(from)))
-        .write(ReviewEventsCompanion(wordId: Value(to.id)));
     await (_database.update(_database.pipelineRuns)..where(
           (runs) =>
               runs.subjectType.equals(wordSubjectType) &

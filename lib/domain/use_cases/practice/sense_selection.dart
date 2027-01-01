@@ -1,4 +1,3 @@
-import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 
@@ -6,8 +5,14 @@ const hiddenWord = '…';
 
 typedef UsedSense = ({WordGroup group, WordSense sense});
 
-UsedSense? usedSense(Word word, List<ContextLink> links) =>
-    _markedSense(word, links) ?? _firstSense(word);
+List<UsedSense> sensesOf(Word word) => [
+  for (final group in word.groups)
+    for (final sense in group.senses ?? const <WordSense>[])
+      (group: group, sense: sense),
+];
+
+UsedSense? senseById(Word word, String senseId) =>
+    sensesOf(word).where((used) => used.sense.id == senseId).firstOrNull;
 
 String senseClue(
   Word word,
@@ -24,26 +29,6 @@ String senseClue(
       ...alsoHidden,
     ],
   );
-}
-
-UsedSense? _markedSense(Word word, List<ContextLink> links) {
-  for (final ContextLink(:senseId) in links) {
-    for (final group in word.groups) {
-      for (final sense in group.senses ?? const <WordSense>[]) {
-        if (sense.id == senseId) return (group: group, sense: sense);
-      }
-    }
-  }
-  return null;
-}
-
-UsedSense? _firstSense(Word word) {
-  for (final group in word.groups) {
-    if (group.senses case [final first, ...]) {
-      return (group: group, sense: first);
-    }
-  }
-  return null;
 }
 
 String _hide(String text, List<String> forms) {

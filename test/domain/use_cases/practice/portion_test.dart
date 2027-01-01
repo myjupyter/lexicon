@@ -21,10 +21,9 @@ void main() {
       PracticeCandidate(
         wordId: id,
         createdAt: DateTime(2026),
-        progress: WordProgress(
-          wordId: id,
-          exercise: ExerciseType.cards,
-          halfPoints: learned ? 10 : 2,
+        progress: SenseProgress(
+          senseId: id,
+          score: learned ? 10 : 2,
           fullStreak: learned ? 2 : 0,
           dueDay: today - overdue,
           lastScoredDay: today - 40 - overdue,
@@ -111,6 +110,8 @@ void main() {
     late Practice practice;
     late PracticeRepository repository;
     var now = DateTime(2026, 3, 10, 20);
+    late Map<String, String> senseIds;
+    late WordRepository words;
 
     setUp(() async {
       now = DateTime(2026, 3, 10, 20);
@@ -118,10 +119,11 @@ void main() {
       addTearDown(database.close);
       repository = PracticeRepository(database, FakePreferences());
       practice = Practice(repository: repository, now: () => now);
-      final words = WordRepository(database);
-      for (var i = 0; i < 25; i++) {
-        await words.insertWord(numberedWord(i));
-      }
+      words = WordRepository(database);
+      senseIds = {
+        for (var i = 0; i < 25; i++)
+          'word-$i': await insertMarked(words, numberedWord(i)),
+      };
     });
 
     Future<List<String>> compose(SessionKind kind) =>
@@ -131,8 +133,9 @@ void main() {
       String id, {
       ReviewResult result = ReviewResult.typed,
       PracticeMode mode = PracticeMode.portion,
+      String? senseId,
     }) => practice.answer(
-      id,
+      senseId ?? senseIds[id]!,
       exercise: ExerciseType.cards,
       result: result,
       mode: mode,
@@ -170,14 +173,58 @@ void main() {
     test('cramming changes neither points nor the next day', () async {
       final id = (await compose(SessionKind.today)).first;
       await answer(id);
-      final before = await repository.progressOf(id, ExerciseType.cards);
+      final before = await repository.progressOf(senseIds[id]!);
 
       for (var i = 0; i < 5; i++) {
         expect(await compose(SessionKind.repeat), [id]);
         await answer(id, mode: PracticeMode.repeat);
       }
 
-      expect(await repository.progressOf(id, ExerciseType.cards), before);
+      expect(await repository.progressOf(senseIds[id]!), before);
+    });
+
+    test('asks one sense of a word a day', () async {
+      await words.insertWord(twoSenseRun().word);
+      final senses = (await words.findWord('run-id'))!.groups.single.senses!;
+      await words.setLearning('run-id', [
+        for (final sense in senses) sense.id,
+      ], isLearning: true);
+
+      await practice.answer(
+        senses.first.id,
+        exercise: ExerciseType.cards,
+        result: ReviewResult.typed,
+        mode: PracticeMode.portion,
+      );
+
+      expect(
+        await practice.compose(
+          ExerciseType.gaps,
+          Language.en,
+          SessionKind.extra,
+        ),
+        isNot(contains('run-id')),
+      );
+    });
+
+    test('forgetting resets every marked sense', () async {
+      await words.insertWord(twoSenseRun().word);
+      final ids = [
+        for (final sense in (await words.findWord(
+          'run-id',
+        ))!.groups.single.senses!)
+          sense.id,
+      ];
+      await words.setLearning('run-id', ids, isLearning: true);
+      await answer('run-id', senseId: ids.first);
+
+      await practice.forget('run-id');
+
+      for (final id in ids) {
+        final progress = await repository.progressOf(id);
+        expect((progress!.score, progress.dueDay), (0, practiceDay(now)));
+      }
+      expect(await repository.history('run-id'), hasLength(3));
     });
 
     test('a forgotten word is back in the next portion', () async {
@@ -187,7 +234,10 @@ void main() {
       await practice.forget(id);
 
       expect((await compose(SessionKind.today)).first, id);
-      expect((await repository.history(id)).last.result.scoreHalves, 0);
+      expect(
+        (await repository.history(id)).last.result,
+        ReviewResult.forgotten,
+      );
     });
   });
 }

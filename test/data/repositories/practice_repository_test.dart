@@ -28,28 +28,26 @@ void main() {
   final now = DateTime(2026, 3, 10, 20);
 
   Future<void> answer(
-    String wordId, {
+    String senseId, {
     PracticeMode mode = PracticeMode.portion,
     bool isCheck = false,
   }) => practice.update(
-    wordId,
-    ExerciseType.cards,
+    senseId,
     (_) => (
-      progress: WordProgress(
-        wordId: wordId,
-        exercise: ExerciseType.cards,
-        halfPoints: 2,
+      progress: SenseProgress(
+        senseId: senseId,
+        score: 2,
         fullStreak: 1,
         dueDay: practiceDay(now) + 2,
         lastScoredDay: practiceDay(now),
       ),
       event: ReviewEvent(
-        wordId: wordId,
+        senseId: senseId,
         exercise: ExerciseType.cards,
         createdAt: now,
         result: ReviewResult.typed,
-        halfPointsBefore: 0,
-        halfPointsAfter: 2,
+        scoreBefore: 0,
+        scoreAfter: 2,
         mode: mode,
         isCheck: isCheck,
       ),
@@ -114,28 +112,31 @@ void main() {
     expect(await practice.checkLearnedDays(), 14);
   });
 
-  test('stores progress and history, and offers finished words', () async {
+  test('stores progress and history, and offers marked senses', () async {
     final word = englishReceive().word;
-    await words.insertWord(word);
+    final senseId = await insertMarked(words, word);
 
-    await answer(word.id);
+    await answer(senseId);
 
-    final candidate = (await practice.candidates(
-      ExerciseType.cards,
-      Language.en,
-    )).single;
-    expect(candidate.progress?.halfPoints, 2);
+    final candidate = (await practice.words(Language.en)).single;
+    expect(candidate.wordId, word.id);
+    expect(candidate.marked.single.progress?.score, 2);
     expect(await practice.history(word.id), hasLength(1));
     expect(await practice.watchIsPractised(word.id).first, isTrue);
   });
 
-  test('counts distinct words answered in the portion of a day', () async {
-    final word = englishReceive().word;
-    await words.insertWord(word);
+  test('offers no word without a marked sense', () async {
+    await words.insertWord(englishReceive().word);
 
-    await answer(word.id, isCheck: true);
-    await answer(word.id);
-    await answer(word.id, mode: PracticeMode.extra);
+    expect(await practice.words(Language.en), isEmpty);
+  });
+
+  test('counts distinct words answered in the portion of a day', () async {
+    final senseId = await insertMarked(words, englishReceive().word);
+
+    await answer(senseId, isCheck: true);
+    await answer(senseId);
+    await answer(senseId, mode: PracticeMode.extra);
 
     Future<AnsweredCounts> countedOn(int day) => practice.answeredInPortion(
       ExerciseType.cards,
@@ -150,18 +151,18 @@ void main() {
 
   test('deleting a word deletes its progress and history', () async {
     final word = englishReceive().word;
-    await words.insertWord(word);
-    await answer(word.id);
+    final senseId = await insertMarked(words, word);
+    await answer(senseId);
 
     await words.delete(word.id);
 
-    expect(await practice.progressOf(word.id, ExerciseType.cards), isNull);
-    expect(await practice.history(word.id), isEmpty);
+    expect(await practice.progressOf(senseId), isNull);
+    expect(await database.select(database.reviewEvents).get(), isEmpty);
   });
 
   test('ignores an answer for a deleted word', () async {
     await answer('gone');
 
-    expect(await practice.history('gone'), isEmpty);
+    expect(await database.select(database.reviewEvents).get(), isEmpty);
   });
 }

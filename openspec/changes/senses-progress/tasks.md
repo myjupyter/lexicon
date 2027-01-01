@@ -13,9 +13,9 @@
 
 ## 3. Progress per sense
 
-- [ ] 3.1 Move progress to `senses` on the 0 to 10 scale and remove `word_progress`; verify scoring and repository tests give the same schedule as before; commit
-- [ ] 3.2 Choose the asked sense in portion composition, one per word a day, and reset marked senses on "Forgot"; verify portion and practice tests; commit
-- [ ] 3.3 Carry `senseId` through review and gap pipelines and history; verify review, card and gap session tests; commit
+- [x] 3.1 Move progress to `senses` on the 0 to 10 scale and remove `word_progress`; verify scoring and repository tests give the same schedule as before; commit
+- [x] 3.2 Choose the asked sense in portion composition, one per word a day, and reset marked senses on "Forgot"; verify portion and practice tests; commit
+- [x] 3.3 Carry `senseId` through review and gap pipelines and history; verify review, card and gap session tests; commit
 
 ## 4. Word screens
 

@@ -2,10 +2,13 @@ import 'package:flutter/foundation.dart';
 
 const sentenceGap = '___';
 
+typedef AskedWord = ({String wordId, String senseId});
+
 @immutable
 class GapTask {
   const GapTask({
     required this.wordId,
+    required this.senseId,
     required this.sentence,
     required this.answer,
     required this.distractors,
@@ -14,6 +17,7 @@ class GapTask {
 
   factory GapTask.fromJson(Map<String, dynamic> json) => GapTask(
     wordId: json['wordId'] as String,
+    senseId: json['senseId'] as String,
     sentence: json['sentence'] as String,
     answer: json['answer'] as String,
     distractors: (json['distractors'] as List).cast<String>(),
@@ -21,6 +25,7 @@ class GapTask {
   );
 
   final String wordId;
+  final String senseId;
   final String sentence;
   final String answer;
   final List<String> distractors;
@@ -30,6 +35,7 @@ class GapTask {
 
   Map<String, dynamic> toJson() => {
     'wordId': wordId,
+    'senseId': senseId,
     'sentence': sentence,
     'answer': answer,
     'distractors': distractors,
@@ -40,6 +46,7 @@ class GapTask {
   bool operator ==(Object other) =>
       other is GapTask &&
       other.wordId == wordId &&
+      other.senseId == senseId &&
       other.sentence == sentence &&
       other.answer == answer &&
       listEquals(other.distractors, distractors) &&
@@ -48,6 +55,7 @@ class GapTask {
   @override
   int get hashCode => Object.hash(
     wordId,
+    senseId,
     sentence,
     answer,
     Object.hashAll(distractors),

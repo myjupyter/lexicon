@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lexicon/domain/models/practice.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/utils/lookup_key.dart';
 import 'package:lexicon/data/services/local_storage/app_database.dart';
@@ -40,10 +41,14 @@ Future<void> saveSenses(
       );
       final updatedAt = Value(now.millisecondsSinceEpoch);
       if (saved == null) {
-        final id = sense.id.isEmpty ? const Uuid().v4() : sense.id;
         await database
             .into(database.senses)
-            .insert(content.copyWith(id: Value(id), updatedAt: updatedAt));
+            .insert(
+              content.copyWith(
+                id: Value(const Uuid().v4()),
+                updatedAt: updatedAt,
+              ),
+            );
       } else if (saved.copyWithCompanion(content) != saved) {
         await _write(
           database,
@@ -116,6 +121,7 @@ Future<Map<String, List<WordSense>>> loadSenses(
         meaning: row.meaning,
         grammar: row.grammar,
         isLearning: row.isLearning,
+        progress: toProgress(row),
         examples: [
           for (final example in jsonDecode(row.examplesJson) as List<dynamic>)
             Example.fromJson(example as Map<String, dynamic>),
@@ -125,6 +131,21 @@ Future<Map<String, List<WordSense>>> loadSenses(
   }
   return senses;
 }
+
+SenseProgress? toProgress(SenseRow row) => switch (row.dueDay) {
+  final dueDay? => SenseProgress(
+    senseId: row.id,
+    score: row.score,
+    fullStreak: row.fullStreak,
+    dueDay: dueDay,
+    lastScoredDay: row.lastScoredDay,
+    learnedAt: switch (row.learnedAt) {
+      final millis? => DateTime.fromMillisecondsSinceEpoch(millis),
+      null => null,
+    },
+  ),
+  null => null,
+};
 
 List<String> _translationsOf(SenseRow row) =>
     (jsonDecode(row.translationsJson) as List<dynamic>).cast<String>();

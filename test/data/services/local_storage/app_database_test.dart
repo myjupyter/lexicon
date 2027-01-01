@@ -224,7 +224,7 @@ void main() {
   });
 
   Future<void> expectEmptyPracticeTables(AppDatabase database) async {
-    expect(await database.select(database.wordProgressEntries).get(), isEmpty);
+    expect(await database.select(database.senses).get(), isEmpty);
     expect(await database.select(database.reviewEvents).get(), isEmpty);
     expect(await database.select(database.practiceSchedules).get(), isEmpty);
   }

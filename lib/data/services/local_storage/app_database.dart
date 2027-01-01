@@ -23,7 +23,6 @@ part 'app_database.g.dart';
     WordCategories,
     Contexts,
     WordContexts,
-    WordProgressEntries,
     ReviewEvents,
     PracticeSchedules,
   ],
@@ -34,7 +33,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onDevice() : super(LazyDatabase(_openFile));
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,7 +45,6 @@ class AppDatabase extends _$AppDatabase {
     final dependentsFirst = <TableInfo<Table, dynamic>>[
       practiceSchedules,
       reviewEvents,
-      wordProgressEntries,
       wordContexts,
       contexts,
       wordCategories,
@@ -56,6 +54,7 @@ class AppDatabase extends _$AppDatabase {
       senses,
       words,
     ];
+    await migrator.deleteTable('word_progress');
     for (final table in dependentsFirst) {
       await migrator.deleteTable(table.actualTableName);
     }

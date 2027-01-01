@@ -15,9 +15,9 @@ enum ReviewResult {
   revealed(0),
   forgotten(0);
 
-  const ReviewResult(this.scoreHalves);
+  const ReviewResult(this.points);
 
-  final int scoreHalves;
+  final int points;
 }
 
 int practiceDay(DateTime time) =>
@@ -25,20 +25,18 @@ int practiceDay(DateTime time) =>
     Duration.millisecondsPerDay;
 
 @immutable
-class WordProgress {
-  const WordProgress({
-    required this.wordId,
-    required this.exercise,
-    required this.halfPoints,
+class SenseProgress {
+  const SenseProgress({
+    required this.senseId,
+    required this.score,
     required this.fullStreak,
     required this.dueDay,
     this.lastScoredDay,
     this.learnedAt,
   });
 
-  final String wordId;
-  final ExerciseType exercise;
-  final int halfPoints;
+  final String senseId;
+  final int score;
   final int fullStreak;
   final int dueDay;
   final int? lastScoredDay;
@@ -46,56 +44,49 @@ class WordProgress {
 
   bool get isLearned => learnedAt != null;
 
-  Object get _fields => (
-    wordId,
-    exercise,
-    halfPoints,
-    fullStreak,
-    dueDay,
-    lastScoredDay,
-    learnedAt,
-  );
+  Object get _fields =>
+      (senseId, score, fullStreak, dueDay, lastScoredDay, learnedAt);
 
   @override
   bool operator ==(Object other) =>
-      other is WordProgress && other._fields == _fields;
+      other is SenseProgress && other._fields == _fields;
 
   @override
   int get hashCode => _fields.hashCode;
 
   @override
-  String toString() => 'WordProgress$_fields';
+  String toString() => 'SenseProgress$_fields';
 }
 
 @immutable
 class ReviewEvent {
   const ReviewEvent({
-    required this.wordId,
-    required this.exercise,
+    required this.senseId,
     required this.createdAt,
     required this.result,
-    required this.halfPointsBefore,
-    required this.halfPointsAfter,
+    required this.scoreBefore,
+    required this.scoreAfter,
+    this.exercise,
     this.mode,
     this.isCheck = false,
   });
 
-  final String wordId;
-  final ExerciseType exercise;
+  final String senseId;
+  final ExerciseType? exercise;
   final DateTime createdAt;
   final ReviewResult result;
-  final int halfPointsBefore;
-  final int halfPointsAfter;
+  final int scoreBefore;
+  final int scoreAfter;
   final PracticeMode? mode;
   final bool isCheck;
 
   Object get _fields => (
-    wordId,
+    senseId,
     exercise,
     createdAt,
     result,
-    halfPointsBefore,
-    halfPointsAfter,
+    scoreBefore,
+    scoreAfter,
     mode,
     isCheck,
   );
@@ -111,7 +102,22 @@ class ReviewEvent {
   String toString() => 'ReviewEvent$_fields';
 }
 
-typedef PracticeUpdate = ({WordProgress? progress, ReviewEvent event});
+typedef PracticeUpdate = ({SenseProgress? progress, ReviewEvent event});
+
+typedef MarkedSense = ({String id, SenseProgress? progress});
+
+@immutable
+class PracticeWord {
+  const PracticeWord({
+    required this.wordId,
+    required this.createdAt,
+    required this.marked,
+  });
+
+  final String wordId;
+  final DateTime createdAt;
+  final List<MarkedSense> marked;
+}
 
 @immutable
 class PracticeSettings {
@@ -153,7 +159,7 @@ class PracticeCandidate {
 
   final String wordId;
   final DateTime createdAt;
-  final WordProgress? progress;
+  final SenseProgress? progress;
 }
 
 @immutable

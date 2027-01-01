@@ -3,6 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'package:lexicon/data/repositories/practice_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/practice.dart';
+import 'package:lexicon/domain/models/word.dart';
+import 'package:lexicon/domain/use_cases/practice/sense_choice.dart';
+import 'package:lexicon/domain/use_cases/practice/sense_selection.dart';
 import 'package:lexicon/domain/use_cases/practice/portion.dart';
 import 'package:lexicon/domain/use_cases/practice/scoring.dart';
 
@@ -79,17 +82,31 @@ class Practice {
     SessionKind kind,
   ) => _compose(exercise, language, kind);
 
+  Future<UsedSense?> senseOf(Word word, SessionKind kind) async {
+    final senses = sensesOf(word);
+    final chosen = askedSense(
+      [
+        for (final (group: _, :sense) in senses)
+          if (sense.isLearning) (id: sense.id, progress: sense.progress),
+      ],
+      today: practiceDay(_now()),
+      checkLearnedDays: await _repository.checkLearnedDays(),
+      practisedOnly: kind == SessionKind.repeat,
+    );
+    return senses.where((used) => used.sense.id == chosen?.id).firstOrNull ??
+        senses.firstOrNull;
+  }
+
   Future<void> answer(
-    String wordId, {
+    String senseId, {
     required ExerciseType exercise,
     required ReviewResult result,
     required PracticeMode mode,
   }) => _repository.update(
-    wordId,
-    exercise,
+    senseId,
     (current) => scoreAnswer(
       current,
-      wordId: wordId,
+      senseId: senseId,
       exercise: exercise,
       result: result,
       mode: mode,
@@ -98,12 +115,10 @@ class Practice {
   );
 
   Future<void> forget(String wordId) async {
-    for (final exercise in ExerciseType.values) {
-      if (await _repository.progressOf(wordId, exercise) == null) continue;
+    for (final sense in await _repository.markedSenses(wordId)) {
       await _repository.update(
-        wordId,
-        exercise,
-        (current) => forgetWord(current!, _now()),
+        sense.id,
+        (current) => forgetSense(current, senseId: sense.id, now: _now()),
       );
     }
   }
@@ -128,15 +143,30 @@ class Practice {
     SessionKind kind,
   ) async {
     final settings = await _repository.settings(exercise, language);
-    final candidates = await _repository.candidates(exercise, language);
-    if (kind == SessionKind.repeat) {
+    final today = practiceDay(_now());
+    final checkLearnedDays = await _repository.checkLearnedDays();
+    final isRepeat = kind == SessionKind.repeat;
+    final candidates = [
+      for (final word in await _repository.words(language))
+        PracticeCandidate(
+          wordId: word.wordId,
+          createdAt: word.createdAt,
+          progress: askedSense(
+            word.marked,
+            today: today,
+            checkLearnedDays: checkLearnedDays,
+            practisedOnly: isRepeat,
+          )?.progress,
+        ),
+    ];
+    if (isRepeat) {
       return composeRepeat(candidates, size: settings.batchSize);
     }
     return composePortion(
       candidates,
       size: settings.batchSize,
-      today: practiceDay(_now()),
-      checkLearnedDays: await _repository.checkLearnedDays(),
+      today: today,
+      checkLearnedDays: checkLearnedDays,
       answered: kind == SessionKind.today
           ? await _answeredToday(exercise, language)
           : const AnsweredCounts(),

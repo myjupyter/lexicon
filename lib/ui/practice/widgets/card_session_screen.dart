@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:lexicon/data/repositories/context_repository.dart';
 import 'package:lexicon/data/repositories/word_repository.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/practice.dart';
@@ -26,7 +25,6 @@ class CardSessionScreen extends StatelessWidget {
         practice: context.read<Practice>(),
         reviews: context.read<Reviews>(),
         words: context.read<WordRepository>(),
-        contexts: context.read<ContextRepository>(),
         language: language,
         kind: kind,
       )..add(const CardSessionRequested()),

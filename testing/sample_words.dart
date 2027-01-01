@@ -6,7 +6,27 @@ import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/domain/models/word_variant.dart';
 
+WordSense identified(WordSense sense, String id) => WordSense(
+  id: id,
+  translations: sense.translations,
+  meaning: sense.meaning,
+  grammar: sense.grammar,
+  examples: sense.examples,
+  isLearning: sense.isLearning,
+  progress: sense.progress,
+);
+
+WordSense learning(WordSense sense) => WordSense(
+  id: sense.id,
+  translations: sense.translations,
+  meaning: sense.meaning,
+  grammar: sense.grammar,
+  examples: sense.examples,
+  isLearning: true,
+);
+
 const runSense = WordSense(
+  id: 'run-sense',
   translations: ['бежать', 'бегать'],
   meaning: 'Быстро двигаться на ногах.',
   grammar: 'run – ran – run',
@@ -33,11 +53,11 @@ SavedWord russianRun({
     lemma: 'run',
     studiedLanguage: Language.en,
     nativeLanguage: Language.ru,
-    groups: const [
+    groups: [
       WordGroup(
         partOfSpeech: PartOfSpeech.verb,
         transcription: '/rʌn/',
-        senses: [runSense],
+        senses: [identified(runSense, '$id-sense')],
       ),
     ],
     modelId: 'test-model',
@@ -60,6 +80,7 @@ const manageSense = WordSense(
 );
 
 const joggingSense = WordSense(
+  id: 'jogging-sense',
   translations: ['пробежка'],
   meaning: 'Бег ради здоровья.',
   grammar: '',
@@ -109,6 +130,7 @@ SavedWord englishReceive() => SavedWord(
         transcription: '/rɪˈsiːv/',
         senses: [
           WordSense(
+            id: 'receive-sense',
             meaning: 'To get something that someone gives you.',
             grammar: '',
             examples: [
@@ -276,11 +298,11 @@ Word numberedWord(int number) => Word(
   lemma: 'word$number',
   studiedLanguage: Language.en,
   nativeLanguage: Language.ru,
-  groups: const [
+  groups: [
     WordGroup(
       partOfSpeech: PartOfSpeech.verb,
       transcription: '/wɜːd/',
-      senses: [runSense],
+      senses: [identified(runSense, 'word-$number-sense')],
     ),
   ],
   modelId: 'test-model',

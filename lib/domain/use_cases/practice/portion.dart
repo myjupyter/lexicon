@@ -6,7 +6,7 @@ import 'package:lexicon/domain/use_cases/practice/scoring.dart';
 int checkLimit(int size) => max(1, size * 3 ~/ 10);
 
 bool needsSecondLook(ReviewResult result, PracticeMode mode) =>
-    result.scoreHalves == 0 && mode != PracticeMode.secondLook;
+    result.points == 0 && mode != PracticeMode.secondLook;
 
 List<String> composePortion(
   List<PracticeCandidate> candidates, {
@@ -65,6 +65,6 @@ int _longestUncheckedFirst(PracticeCandidate a, PracticeCandidate b) {
 }
 
 int _weakestFirst(PracticeCandidate a, PracticeCandidate b) {
-  final byPoints = a.progress!.halfPoints.compareTo(b.progress!.halfPoints);
+  final byPoints = a.progress!.score.compareTo(b.progress!.score);
   return byPoints != 0 ? byPoints : _mostOverdueFirst(a, b);
 }

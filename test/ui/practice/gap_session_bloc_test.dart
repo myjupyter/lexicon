@@ -9,7 +9,6 @@ import 'package:lexicon/domain/models/language_level.dart';
 import 'package:lexicon/domain/models/language_model.dart';
 import 'package:lexicon/domain/models/pipeline.dart';
 import 'package:lexicon/domain/models/practice.dart';
-import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/use_cases/practice/practice.dart';
 import 'package:lexicon/ui/practice/view_models/gap_session_bloc.dart';
@@ -24,13 +23,11 @@ void main() {
   late FakePracticeRepository repository;
   late FakeLanguageModel model;
   late MemoryPipelineStore store;
-  late FakeContextRepository contexts;
   late LanguageRepository languages;
 
   setUp(() {
     model = FakeLanguageModel();
     store = MemoryPipelineStore();
-    contexts = FakeContextRepository();
     languages = fakeLanguages([Language.en, Language.fr]);
   });
 
@@ -57,12 +54,10 @@ void main() {
       gaps: fakePreparation(
         words: words,
         model: model,
-        contexts: contexts,
         store: store,
         apiKey: apiKey,
       ),
       words: words,
-      contexts: contexts,
       languages: languages,
       language: language,
       kind: SessionKind.today,
@@ -117,19 +112,20 @@ void main() {
 
   GapSessionCard cardOf(GapSessionState state) => state as GapSessionCard;
 
-  test('treats a word practised in Cards as new', () async {
-    final bloc = create(saved: numbered(1));
-    repository.progress[('word-0', ExerciseType.cards)] = WordProgress(
-      wordId: 'word-0',
-      exercise: ExerciseType.cards,
-      halfPoints: 8,
+  test('leaves out a sense answered in Cards today', () async {
+    final bloc = create(saved: numbered(2));
+    final today = practiceDay(DateTime.now());
+    repository.progress['word-0-sense'] = SenseProgress(
+      senseId: 'word-0-sense',
+      score: 2,
       fullStreak: 1,
-      dueDay: practiceDay(DateTime.now()) + 20,
+      dueDay: today + 2,
+      lastScoredDay: today,
     );
 
     final state = await send(bloc, const GapSessionRequested());
 
-    expect((state as GapSessionPreparing).words, ['word0']);
+    expect((state as GapSessionPreparing).words, ['word1']);
   });
 
   test('lists the words and cannot start while waiting', () async {
@@ -230,28 +226,23 @@ void main() {
   });
 
   test('asks for the marked sense', () async {
-    contexts = FakeContextRepository({
-      'run-id': [
-        WordContext(
-          context: SourceContext(
-            id: 'context',
-            studiedLanguage: Language.en,
-            nativeLanguage: Language.ru,
-            text: 'I run a shop.',
-            createdAt: DateTime(2026),
-          ),
-          link: ContextLink(
-            id: 'link',
-            wordId: 'run-id',
-            contextId: 'context',
-            spans: [],
-            senseId: manageSense.id,
+    final saved = twoSenseRun();
+    final group = saved.word.groups.single;
+
+    await prepared(
+      saved: [
+        SavedWord(
+          word: saved.word.copyWith(
+            groups: [
+              group.withSenses([
+                group.senses!.first,
+                learning(group.senses!.last),
+              ]),
+            ],
           ),
         ),
       ],
-    });
-
-    await prepared(saved: [twoSenseRun()]);
+    );
 
     expect(model.messages.single, contains(manageSense.meaning));
   });

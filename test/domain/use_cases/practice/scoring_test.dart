@@ -6,15 +6,14 @@ void main() {
   final now = DateTime(2026, 3, 10, 22);
   final today = practiceDay(now);
 
-  WordProgress progress(
-    int halfPoints, {
+  SenseProgress progress(
+    int score, {
     int fullStreak = 0,
     bool learned = false,
     int? lastScoredDay,
-  }) => WordProgress(
-    wordId: 'word',
-    exercise: ExerciseType.cards,
-    halfPoints: halfPoints,
+  }) => SenseProgress(
+    senseId: 'sense',
+    score: score,
     fullStreak: fullStreak,
     dueDay: today,
     lastScoredDay: lastScoredDay,
@@ -22,12 +21,12 @@ void main() {
   );
 
   PracticeUpdate answer(
-    WordProgress? current,
+    SenseProgress? current,
     ReviewResult result, {
     PracticeMode mode = PracticeMode.portion,
   }) => scoreAnswer(
     current,
-    wordId: 'word',
+    senseId: 'sense',
     exercise: ExerciseType.cards,
     result: result,
     mode: mode,
@@ -37,19 +36,19 @@ void main() {
   test('a forgotten word with 4 points has 2 points', () {
     final update = answer(progress(8), ReviewResult.revealed);
 
-    expect(update.progress!.halfPoints, 4);
-    expect(update.event.halfPointsBefore, 8);
-    expect(update.event.halfPointsAfter, 4);
+    expect(update.progress!.score, 4);
+    expect(update.event.scoreBefore, 8);
+    expect(update.event.scoreAfter, 4);
   });
 
   test('points stay between 0 and 5', () {
-    expect(answer(null, ReviewResult.revealed).progress!.halfPoints, 0);
-    expect(answer(progress(10), ReviewResult.typed).progress!.halfPoints, 10);
+    expect(answer(null, ReviewResult.revealed).progress!.score, 0);
+    expect(answer(progress(10), ReviewResult.typed).progress!.score, 10);
   });
 
   test('intervals grow with the whole part of the points', () {
     expect(
-      [for (var halves = 0; halves <= 10; halves++) intervalDays(halves)],
+      [for (var score = 0; score <= 10; score++) intervalDays(score)],
       [1, 1, 2, 2, 4, 4, 9, 9, 21, 21, 21],
     );
   });
@@ -81,7 +80,7 @@ void main() {
       current = answer(current, ReviewResult.chosen).progress!;
     }
 
-    expect(current.halfPoints, 10);
+    expect(current.score, 10);
     expect(current.isLearned, isFalse);
   });
 
@@ -100,7 +99,7 @@ void main() {
 
     expect(answer(learned, ReviewResult.hinted).progress!.isLearned, isFalse);
     final failed = answer(learned, ReviewResult.revealed).progress!;
-    expect(failed.halfPoints, 6);
+    expect(failed.score, 6);
     expect(failed.isLearned, isFalse);
   });
 
@@ -119,8 +118,8 @@ void main() {
     final lost = answer(progress(4), result, mode: PracticeMode.repeat);
 
     expect(kept.progress, isNull);
-    expect(kept.event.halfPointsAfter, 4);
-    expect(lost.progress!.halfPoints, 0);
+    expect(kept.event.scoreAfter, 4);
+    expect(lost.progress!.score, 0);
   });
 
   test('a second look never changes progress', () {
@@ -134,9 +133,13 @@ void main() {
   });
 
   test('forgetting restarts a learned word today', () {
-    final update = forgetWord(progress(10, fullStreak: 2, learned: true), now);
+    final update = forgetSense(
+      progress(10, fullStreak: 2, learned: true),
+      senseId: 'sense',
+      now: now,
+    );
 
-    expect(update.progress!.halfPoints, 0);
+    expect(update.progress!.score, 0);
     expect(update.progress!.isLearned, isFalse);
     expect(update.progress!.dueDay, today);
     expect(update.event.result, ReviewResult.forgotten);

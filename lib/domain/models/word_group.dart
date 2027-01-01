@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lexicon/domain/models/gender.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
+import 'package:lexicon/domain/models/practice.dart';
 
 @immutable
 class Example {
@@ -40,6 +41,7 @@ class WordSense {
     required this.examples,
     this.translations = const [],
     this.isLearning = false,
+    this.progress,
   });
 
   factory WordSense.fromJson(Map<String, dynamic> json) => WordSense(
@@ -58,6 +60,7 @@ class WordSense {
   final String grammar;
   final List<Example> examples;
   final bool isLearning;
+  final SenseProgress? progress;
 
   Map<String, dynamic> toJson() => {
     if (translations.isNotEmpty) 'translations': translations,
@@ -73,7 +76,8 @@ class WordSense {
       other.meaning == meaning &&
       other.grammar == grammar &&
       listEquals(other.examples, examples) &&
-      other.isLearning == isLearning;
+      other.isLearning == isLearning &&
+      other.progress == progress;
 
   @override
   int get hashCode => Object.hash(
@@ -82,6 +86,7 @@ class WordSense {
     grammar,
     Object.hashAll(examples),
     isLearning,
+    progress,
   );
 }
 

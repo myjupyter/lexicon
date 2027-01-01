@@ -1,62 +1,59 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexicon/domain/models/language.dart';
 import 'package:lexicon/domain/models/part_of_speech.dart';
-import 'package:lexicon/domain/models/source_context.dart';
 import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/domain/use_cases/practice/answer_check.dart';
 import 'package:lexicon/domain/use_cases/practice/cards/card_question.dart';
+import 'package:lexicon/domain/use_cases/practice/sense_selection.dart';
 
 import '../../../../../testing/sample_words.dart';
 
 void main() {
   test('asks by the translations of the first sense', () {
-    final question = cardQuestion(twoSenseRun().word, const [])!;
+    final question = cardQuestion(
+      twoSenseRun().word,
+      sensesOf(twoSenseRun().word).first,
+    );
 
     expect(question.prompt, 'бежать, бегать');
     expect(question.answer, 'run');
   });
 
-  test('asks by the sense marked in a saved text', () {
-    final question = cardQuestion(twoSenseRun().word, [
-      ContextLink(
-        id: 'link',
-        wordId: 'run-id',
-        contextId: 'text',
-        spans: [],
-        senseId: manageSense.id,
-      ),
-    ])!;
+  test('asks by the given sense', () {
+    final word = twoSenseRun().word;
+
+    final question = cardQuestion(word, senseById(word, manageSense.id)!);
 
     expect(question.prompt, 'управлять');
+    expect(question.senseId, manageSense.id);
   });
 
   test('shows the meaning with the word hidden without translations', () {
-    final question = cardQuestion(
-      Word(
-        id: 'id',
-        enteredWord: 'ran',
-        lemma: 'run',
-        studiedLanguage: Language.en,
-        nativeLanguage: Language.en,
-        groups: const [
-          WordGroup(
-            partOfSpeech: PartOfSpeech.verb,
-            transcription: '/rʌn/',
-            senses: [
-              WordSense(
-                meaning: 'Run: she ran, never a runner.',
-                grammar: '',
-                examples: [],
-              ),
-            ],
-          ),
-        ],
-        modelId: 'test-model',
-        createdAt: DateTime(2026),
-      ),
-      const [],
-    )!;
+    final word = Word(
+      id: 'id',
+      enteredWord: 'ran',
+      lemma: 'run',
+      studiedLanguage: Language.en,
+      nativeLanguage: Language.en,
+      groups: const [
+        WordGroup(
+          partOfSpeech: PartOfSpeech.verb,
+          transcription: '/rʌn/',
+          senses: [
+            WordSense(
+              meaning: 'Run: she ran, never a runner.',
+              grammar: '',
+              examples: [],
+            ),
+          ],
+        ),
+      ],
+      modelId: 'test-model',
+      createdAt: DateTime(2026),
+    );
+
+    final question = cardQuestion(word, sensesOf(word).single);
 
     expect(question.prompt, '…: she …, never a runner.');
   });

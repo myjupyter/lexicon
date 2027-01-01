@@ -148,7 +148,6 @@ LexiconApp buildApp() {
         gapPipeline(
           requests: ModelRequests(settings: settingsRepository),
           words: wordRepository,
-          contexts: contextRepository,
         ),
       ],
       scope: const RunScope.only({prepareGapsPipeline}),

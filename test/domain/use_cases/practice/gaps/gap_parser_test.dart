@@ -9,13 +9,17 @@ import '../../../../../testing/model_responses.dart';
 void main() {
   List<GapTask> parse(List<Map<String, Object?>> tasks) => parseGapTasks(
     jsonEncode({'tasks': tasks}),
-    wordIds: ['run-id', 'borrow-id'],
+    asked: const [
+      (wordId: 'run-id', senseId: 'run-sense'),
+      (wordId: 'borrow-id', senseId: 'borrow-sense'),
+    ],
   );
 
   test('reads a usable task', () {
     expect(parse([gapItem(1)]), [
       const GapTask(
         wordId: 'run-id',
+        senseId: 'run-sense',
         sentence: 'She ___ to the bus.',
         answer: 'ran',
         distractors: ['sat', 'ate', 'sang'],
@@ -57,6 +61,6 @@ void main() {
   });
 
   test('refuses a response without tasks', () {
-    expect(() => parseGapTasks('{}', wordIds: const []), throwsFormatException);
+    expect(() => parseGapTasks('{}', asked: const []), throwsFormatException);
   });
 }
