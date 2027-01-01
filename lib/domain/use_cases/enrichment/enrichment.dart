@@ -19,6 +19,7 @@ import 'package:lexicon/domain/use_cases/enrichment/choose_handler.dart';
 import 'package:lexicon/domain/use_cases/enrichment/classify_handler.dart';
 import 'package:lexicon/domain/use_cases/enrichment/details_handler.dart';
 import 'package:lexicon/domain/use_cases/enrichment/group_handler.dart';
+import 'package:lexicon/domain/use_cases/enrichment/mark_handler.dart';
 import 'package:lexicon/domain/use_cases/enrichment/refill_handler.dart';
 
 const classifyStep = 'classify';
@@ -27,6 +28,7 @@ const groupStep = 'group';
 const detailsStep = 'details';
 const matchStep = 'match';
 const refillStep = 'refill';
+const markStep = 'mark';
 
 List<WordGroup> expectingDetails(Language language, List<WordGroup> groups) {
   final profile = profileFor(language);
@@ -86,6 +88,7 @@ PipelineDefinition enrichmentPipeline({
         words: words,
         contexts: contexts,
       ),
+      markStep: MarkHandler(words: words, contexts: contexts),
     },
   );
 }

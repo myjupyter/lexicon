@@ -59,7 +59,8 @@ class TextLinks {
     ];
     if (added.isEmpty) return;
     final details = await postponeSteps(_pipeline, run, kind: detailsStep);
-    await _pipeline.appendSteps(run.id, [...added, ...details]);
+    final mark = await postponeSteps(_pipeline, run, kind: markStep);
+    await _pipeline.appendSteps(run.id, [...added, ...details, ...mark]);
     if (run.status == PipelineStatus.done ||
         run.status == PipelineStatus.failed) {
       await requeueRun(_pipeline, run);

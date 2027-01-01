@@ -39,6 +39,7 @@ class WordSense {
     required this.grammar,
     required this.examples,
     this.translations = const [],
+    this.isLearning = false,
   });
 
   factory WordSense.fromJson(Map<String, dynamic> json) => WordSense(
@@ -56,6 +57,7 @@ class WordSense {
   final String meaning;
   final String grammar;
   final List<Example> examples;
+  final bool isLearning;
 
   Map<String, dynamic> toJson() => {
     if (translations.isNotEmpty) 'translations': translations,
@@ -70,7 +72,8 @@ class WordSense {
       listEquals(other.translations, translations) &&
       other.meaning == meaning &&
       other.grammar == grammar &&
-      listEquals(other.examples, examples);
+      listEquals(other.examples, examples) &&
+      other.isLearning == isLearning;
 
   @override
   int get hashCode => Object.hash(
@@ -78,6 +81,7 @@ class WordSense {
     meaning,
     grammar,
     Object.hashAll(examples),
+    isLearning,
   );
 }
 

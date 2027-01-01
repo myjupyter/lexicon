@@ -637,6 +637,44 @@ void main() {
         .where((request) => request.startsWith('Match of'))
         .length;
 
+    Future<List<bool>> marksOf(String wordId) async => [
+      for (final group in (await wordOf(wordId)).groups)
+        for (final sense in group.senses!) sense.isLearning,
+    ];
+
+    test('marks the sense used in the text', () async {
+      model.match = (_) => '2.2';
+
+      final id = await saveAndFinish();
+
+      expect(await marksOf(id), [false, false, false, true]);
+    });
+
+    test('marks the first sense of a typed word', () async {
+      final id = await addAndFinish('run');
+
+      expect(await marksOf(id), [true, false, false, false]);
+    });
+
+    test('marks the first sense when none fits the text', () async {
+      model.match = (_) => 'none';
+
+      final id = await saveAndFinish();
+
+      expect(await marksOf(id), [true, false, false, false]);
+    });
+
+    test('leaves the marks when a later text is saved', () async {
+      final id = await addAndFinish('run');
+      model.match = (_) => '2.2';
+
+      await saveFrom(text, ['runs'], translation: 'Перевод.');
+      await queue.wake();
+
+      expect((await linkOf(id)).senseId, isNotNull);
+      expect(await marksOf(id), [true, false, false, false]);
+    });
+
     test('sends the text, the picked words and the senses', () async {
       final sent = <String>[];
       model.match = (message) {

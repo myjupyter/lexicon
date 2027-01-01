@@ -83,6 +83,23 @@ class WordRepository {
     if (isSaved) await saveSenses(_database, word.id, groups, now: _now());
   });
 
+  Future<void> setLearning(
+    String wordId,
+    Iterable<String> senseIds, {
+    required bool isLearning,
+  }) => _database.transaction(() async {
+    final now = _now().millisecondsSinceEpoch;
+    await (_database.update(_database.senses)..where(
+          (senses) => senses.wordId.equals(wordId) & senses.id.isIn(senseIds),
+        ))
+        .write(
+          SensesCompanion(isLearning: Value(isLearning), updatedAt: Value(now)),
+        );
+    await (_database.update(_database.words)
+          ..where((words) => words.id.equals(wordId)))
+        .write(WordsCompanion(updatedAt: Value(now)));
+  });
+
   Future<List<WordGroup>> _keptGroups(
     String wordId,
     List<WordGroup> changed,

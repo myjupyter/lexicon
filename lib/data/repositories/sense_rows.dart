@@ -115,6 +115,7 @@ Future<Map<String, List<WordSense>>> loadSenses(
         translations: _translationsOf(row),
         meaning: row.meaning,
         grammar: row.grammar,
+        isLearning: row.isLearning,
         examples: [
           for (final example in jsonDecode(row.examplesJson) as List<dynamic>)
             Example.fromJson(example as Map<String, dynamic>),

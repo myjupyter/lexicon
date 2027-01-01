@@ -55,6 +55,7 @@ class RefillHandler implements StepHandler {
             ...groupSteps(groups),
             ...matches,
             ...detailsSteps(groups),
+            const NewStep(markStep),
           ],
         );
       },
