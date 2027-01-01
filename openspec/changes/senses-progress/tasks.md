@@ -26,4 +26,4 @@
 
 ## 5. Integration
 
-- [ ] 5.1 Run `flutter analyze` and `flutter test`, then add a word, change its mark and practise it on the simulator, comparing the screens with the designs
+- [x] 5.1 Run `flutter analyze` and `flutter test`, then add a word, change its mark and practise it on the simulator, comparing the screens with the designs
