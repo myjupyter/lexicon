@@ -94,7 +94,7 @@ class PipelineWorker {
       if (run == null) return _setPause(null);
       final step = await _firstUnfinishedStep(run.id);
       if (step == null) {
-        await _store.updateRun(run.withStatus(PipelineStatus.done));
+        await _store.transaction(() => _finish(run));
         continue;
       }
       final delay = step.nextAttemptAt?.difference(_now());
@@ -191,10 +191,17 @@ class PipelineWorker {
     await _store.appendSteps(run.id, result.newSteps);
     await _store.updateStep(step.withOutcome(PipelineStatus.done));
     final isFinished = await _firstUnfinishedStep(run.id) == null;
-    await _store.updateRun(
-      run.withStatus(isFinished ? PipelineStatus.done : PipelineStatus.pending),
-    );
+    if (isFinished) {
+      await _finish(run);
+    } else {
+      await _store.updateRun(run.withStatus(PipelineStatus.pending));
+    }
     _setPause(null);
+  }
+
+  Future<void> _finish(PipelineRun run) async {
+    await _store.updateRun(run.withStatus(PipelineStatus.done));
+    await _pipelines[run.type]?.onDone?.call(run);
   }
 
   Future<bool> _recordFailure(

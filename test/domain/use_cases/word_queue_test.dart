@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lexicon/utils/stable_id.dart';
 import 'package:lexicon/data/repositories/context_repository.dart';
 import 'package:lexicon/data/repositories/language_repository.dart';
 import 'package:lexicon/data/repositories/pipeline_repository.dart';
@@ -155,15 +156,16 @@ void main() {
   Future<String> addAndFinish(String input) async {
     final added = await queue.add(input);
     await queue.wake();
-    return added.wordId;
+    return words.currentId(added.wordId);
   }
 
   Future<PipelineRun?> runOf(String wordId) => pipeline.findRunForSubject(
-    Subject(wordSubjectType, wordId),
+    Subject(wordSubjectType, words.currentId(wordId)),
     enrichPipeline,
   );
 
-  Future<Word> wordOf(String wordId) async => (await words.findWord(wordId))!;
+  Future<Word> wordOf(String wordId) async =>
+      (await words.findWord(words.currentId(wordId)))!;
 
   SelectedExpression selected(String text, String word) {
     final token = tokenize(text).firstWhere((each) => each.text == word);
@@ -518,7 +520,7 @@ void main() {
       await queue.wake();
 
       expect((await wordOf(ran.id)).lemma, 'second');
-      expect(await contexts.findByWord(ran.id), hasLength(1));
+      expect(await contexts.findByWord(words.currentId(ran.id)), hasLength(1));
       expect(await contexts.findByWord(await idOf('first')), isEmpty);
     });
 
@@ -633,7 +635,7 @@ void main() {
       await queue.choose(word.id, [word.variants.first]);
       await queue.wake();
 
-      expect((await linkOf(word.id)).matched, isTrue);
+      expect((await linkOf(words.currentId(word.id))).matched, isTrue);
     });
 
     test('matches again after a variant is added', () async {
@@ -1107,7 +1109,7 @@ void main() {
     final id = await addAndFinish('lie');
     await choose(id, [0]);
     model.requests.clear();
-    return id;
+    return words.currentId(id);
   }
 
   test('adds another variant and fills only its groups', () async {
@@ -1397,5 +1399,22 @@ void main() {
       expect(await words.findWord(verbId), isNull);
       expect(await conjugationRunOf(verbId), isNull);
     });
+  });
+  test('keeps the id of a word until its whole run is done', () async {
+    model.describe = (_, _) => throw const Blocked();
+    final added = await queue.add('run');
+    await queue.wake();
+
+    expect((await runOf(added.wordId))!.status, PipelineStatus.failed);
+    expect(words.currentId(added.wordId), added.wordId);
+    expect((await words.findWord(added.wordId))!.lemma, 'run');
+
+    model.describe = (_, schema) => detailsResponse(schema);
+    await queue.retry(added.wordId);
+    await queue.wake();
+
+    final id = stableId('word', 'run', 'en');
+    expect(words.currentId(added.wordId), id);
+    expect((await runOf(id))!.status, PipelineStatus.done);
   });
 }

@@ -281,7 +281,7 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
     WordsFilterApplied event,
     Emitter<WordsState> emit,
   ) async {
-    final applied = event.categoryIds.intersection({
+    final applied = _renamed(event.categoryIds).intersection({
       for (final category in _allCategories ?? const <Category>[]) category.id,
     });
     if (setEquals(applied, _tagIds)) return;
@@ -346,12 +346,16 @@ class WordsBloc extends Bloc<WordsEvent, WordsState> {
 
   void _dropDeletedFilters(List<Category> categories) {
     final existing = {for (final category in categories) category.id};
-    _tagIds = _tagIds.intersection(existing);
-    final remaining = _filterIds.intersection(existing);
-    if (remaining.length == _filterIds.length) return;
+    _tagIds = _renamed(_tagIds).intersection(existing);
+    final remaining = _renamed(_filterIds).intersection(existing);
+    if (setEquals(remaining, _filterIds)) return;
     _filterIds = remaining;
     unawaited(_loadFirstPage());
   }
+
+  Set<String> _renamed(Set<String> ids) => {
+    for (final id in ids) _categories.currentId(id),
+  };
 
   Future<void> _loadFirstPage() {
     _generation++;

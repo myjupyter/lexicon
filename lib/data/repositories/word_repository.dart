@@ -9,15 +9,23 @@ import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/domain/models/word_variant.dart';
 import 'package:lexicon/utils/lookup_key.dart';
 import 'package:lexicon/utils/search_key.dart';
+import 'package:lexicon/utils/stable_id.dart';
 import 'package:lexicon/data/services/local_storage/app_database.dart';
 import 'package:lexicon/data/repositories/orphan_contexts.dart';
 import 'package:lexicon/data/repositories/run_rows.dart';
 
 class WordRepository {
-  const WordRepository(this._database);
+  WordRepository(this._database, {this._now = DateTime.now});
 
   final AppDatabase _database;
+  final DateTime Function() _now;
+  final _newIds = <String, String>{};
 
+  /// The id of a word that got its stable id after [id] was handed out.
+  String currentId(String id) => _newIds[id] ?? id;
+
+  /// A ready word stays as a mark of the deletion. A word without a lemma
+  /// is known to this device only, so it is removed.
   Future<void> delete(String id) => _database.transaction(() async {
     await (_database.delete(_database.pipelineRuns)..where(
           (runs) =>
@@ -26,8 +34,31 @@ class WordRepository {
         ))
         .go();
     await (_database.delete(
+      _database.wordContexts,
+    )..where((links) => links.wordId.equals(id))).go();
+    await (_database.delete(
+      _database.wordCategories,
+    )..where((links) => links.wordId.equals(id))).go();
+    await (_database.delete(
+      _database.wordProgressEntries,
+    )..where((progress) => progress.wordId.equals(id))).go();
+    await (_database.delete(
+      _database.reviewEvents,
+    )..where((events) => events.wordId.equals(id))).go();
+    await (_database.delete(_database.words)
+          ..where((words) => words.id.equals(id) & words.isReady.equals(false)))
+        .go();
+    final now = _now().millisecondsSinceEpoch;
+    await (_database.update(
       _database.words,
-    )..where((words) => words.id.equals(id))).go();
+    )..where((words) => words.id.equals(id) & words.deletedAt.isNull())).write(
+      // Without the key the mark does not keep the lemma taken.
+      WordsCompanion(
+        lemmaKey: const Value(null),
+        deletedAt: Value(now),
+        updatedAt: Value(now),
+      ),
+    );
     await deleteOrphanContexts(_database);
   });
 
@@ -37,16 +68,70 @@ class WordRepository {
   Future<void> updateWord(Word word) =>
       _database.update(_database.words).replace(_wordRow(word));
 
+  /// Gives a word its stable id. To be called when no step of the word is
+  /// left: until then its runs and screens rely on the id it was added with.
+  Future<void> markReady(String id) => _database.transaction(() async {
+    final query = _database.select(_database.words)
+      ..where((words) => words.id.equals(id) & words.deletedAt.isNull());
+    final row = await query.getSingleOrNull();
+    final lemma = row?.lemma;
+    if (row == null || lemma == null || row.isReady) return;
+    final ready = row.copyWith(
+      id: stableId('word', lemma, row.studiedLang),
+      isReady: true,
+      updatedAt: _now().millisecondsSinceEpoch,
+    );
+    await _changeId(from: id, to: ready);
+  });
+
+  Future<void> _forgetDeletion(String id) => (_database.delete(
+    _database.words,
+  )..where((words) => words.id.equals(id) & words.deletedAt.isNotNull())).go();
+
+  Future<void> _changeId({required String from, required WordRow to}) async {
+    await _forgetDeletion(to.id);
+    // The old row would hold the lemma key, which is unique.
+    await (_database.update(_database.words)
+          ..where((words) => words.id.equals(from)))
+        .write(const WordsCompanion(lemmaKey: Value(null)));
+    await _database.into(_database.words).insert(to);
+    await (_database.update(_database.wordContexts)
+          ..where((links) => links.wordId.equals(from)))
+        .write(WordContextsCompanion(wordId: Value(to.id)));
+    await (_database.update(_database.wordCategories)
+          ..where((links) => links.wordId.equals(from)))
+        .write(WordCategoriesCompanion(wordId: Value(to.id)));
+    await (_database.update(_database.wordProgressEntries)
+          ..where((progress) => progress.wordId.equals(from)))
+        .write(WordProgressEntriesCompanion(wordId: Value(to.id)));
+    await (_database.update(_database.reviewEvents)
+          ..where((events) => events.wordId.equals(from)))
+        .write(ReviewEventsCompanion(wordId: Value(to.id)));
+    await (_database.update(_database.pipelineRuns)..where(
+          (runs) =>
+              runs.subjectType.equals(wordSubjectType) &
+              runs.subjectId.equals(from),
+        ))
+        .write(PipelineRunsCompanion(subjectId: Value(to.id)));
+    await (_database.delete(
+      _database.words,
+    )..where((words) => words.id.equals(from))).go();
+    _newIds[from] = to.id;
+  }
+
   Future<Word?> findWord(String id) async {
     final query = _database.select(_database.words)
-      ..where((words) => words.id.equals(id));
+      ..where((words) => words.id.equals(id) & words.deletedAt.isNull());
     final row = await query.getSingleOrNull();
     return row == null ? null : _toWord(row);
   }
 
   Future<List<Word>> findByLanguage(Language language) async {
     final query = _database.select(_database.words)
-      ..where((words) => words.studiedLang.equals(language.code));
+      ..where(
+        (words) =>
+            words.studiedLang.equals(language.code) & words.deletedAt.isNull(),
+      );
     return (await query.get()).map(_toWord).toList();
   }
 
@@ -60,6 +145,7 @@ class WordRepository {
       ..where(
         (words) =>
             words.studiedLang.equals(language.code) &
+            words.deletedAt.isNull() &
             (words.lemmaKey.equals(key) | words.enteredKey.equals(key)) &
             words.id.equals(excludingId ?? '').not(),
       )
@@ -77,6 +163,7 @@ class WordRepository {
       ..where(
         (words) =>
             words.studiedLang.equals(language.code) &
+            words.deletedAt.isNull() &
             words.lemmaKey.equals(lookupKey(lemma)) &
             words.id.equals(excludingId).not(),
       );
@@ -151,6 +238,7 @@ class WordRepository {
     final text = foldForSearch(query.trim());
     return Expression.and([
       _isIn(language),
+      _database.words.deletedAt.isNull(),
       if (categoryIds.isNotEmpty)
         matchEvery ? _isInEvery(categoryIds) : _isInAny(categoryIds),
       if (text.isNotEmpty) _contains(text),
@@ -186,7 +274,10 @@ class WordRepository {
   }
 
   Stream<SavedWord?> watchWord(String id, {String pipeline = enrichPipeline}) {
-    final query = _savedWords(pipeline)..where(_database.words.id.equals(id));
+    final query = _savedWords(pipeline)
+      ..where(
+        _database.words.id.equals(id) & _database.words.deletedAt.isNull(),
+      );
     return query.watchSingleOrNull().map(
       (row) => row == null ? null : _toSavedWord(row),
     );
@@ -213,6 +304,12 @@ class WordRepository {
 
   WordRow _wordRow(Word word) => WordRow(
     id: word.id,
+    isReady: switch (word.lemma) {
+      final lemma? =>
+        word.id == stableId('word', lemma, word.studiedLanguage.code),
+      null => false,
+    },
+    updatedAt: _now().millisecondsSinceEpoch,
     enteredWord: word.enteredWord,
     lemma: word.lemma,
     lemmaKey: word.lemma == null ? null : lookupKey(word.lemma!),
