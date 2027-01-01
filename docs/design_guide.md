@@ -44,6 +44,7 @@ Named styles are `ThemeData` extensions in `theme.dart`: `Theme.of(context).item
 | `captionStyle`       | small accent heading inside a card               |
 | `badgeStyle`         | text of a small label badge                      |
 | `counterStyle`       | muted counter above a list                       |
+| `scoreStyle`         | number inside a small score ring                 |
 | `tableHeaderStyle`   | header row of a table                            |
 | `highlightSpanStyle` | a highlighted word inside a text                 |
 | `answerSpanStyle`    | the answer inside a sentence                     |
@@ -79,6 +80,7 @@ All are in `lib/ui/core`.
 | `EmptyState`                          | an empty list or failed screen; `fitsContent` inside a window |
 | `FlatCard`                            | a card; pass `color` on a window background or for a chosen card, `isOutlined` for a marked one |
 | `LearnButton`                         | marks a meaning to learn                        |
+| `ScoreRing`                           | score from 0 to 10 of a word or a meaning       |
 | `SearchField`                         | a search input                                  |
 | `SectionTitle`                        | heading of a settings group                     |
 | `PageColumn`                          | page content with a limited width               |

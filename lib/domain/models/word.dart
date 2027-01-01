@@ -41,6 +41,16 @@ class Word {
         ...sense.translations,
   ];
 
+  int? get score {
+    final marked = [
+      for (final group in groups)
+        for (final sense in group.senses ?? const <WordSense>[])
+          if (sense.isLearning) sense.progress?.score ?? 0,
+    ];
+    if (marked.isEmpty) return null;
+    return marked.reduce((total, score) => total + score) ~/ marked.length;
+  }
+
   WordGroup? groupById(String id) =>
       groups.where((group) => group.id == id).firstOrNull;
 

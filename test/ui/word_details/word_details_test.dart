@@ -10,6 +10,7 @@ import 'package:lexicon/domain/models/word.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/domain/use_cases/word_queue.dart';
 import 'package:lexicon/ui/core/empty_state.dart';
+import 'package:lexicon/ui/core/score_ring.dart';
 import 'package:lexicon/ui/lexicon_app.dart';
 import 'package:lexicon/ui/word_details/view_models/word_details_bloc.dart';
 import 'package:lexicon/ui/word_details/widgets/details_block.dart';
@@ -889,6 +890,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Learning 0 of 1 meaning'), findsOneWidget);
+    });
+
+    testWidgets('shows a ring on the word and its marked meaning', (
+      tester,
+    ) async {
+      await openUnfinished(tester, oneOfThreeMarked());
+
+      expect(find.byType(ScoreRing), findsNWidgets(2));
+    });
+
+    testWidgets('shows no ring without marked meanings', (tester) async {
+      await openUnfinished(tester, verbAndNounRun());
+
+      expect(find.byType(ScoreRing), findsNothing);
     });
 
     testWidgets('marks and unmarks a meaning', (tester) async {

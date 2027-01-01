@@ -16,6 +16,7 @@ import 'package:lexicon/ui/core/confirmation_dialog.dart';
 import 'package:lexicon/ui/core/empty_state.dart';
 import 'package:lexicon/ui/core/page_column.dart';
 import 'package:lexicon/ui/core/run_state_text.dart';
+import 'package:lexicon/ui/core/score_ring.dart';
 import 'package:lexicon/ui/core/theme.dart';
 import 'package:lexicon/ui/settings/widgets/ai_model_screen.dart';
 import 'package:lexicon/ui/word_details/view_models/word_categories_bloc.dart';
@@ -368,7 +369,20 @@ class _WordCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            Text(word.headword, key: headwordKey, style: theme.headwordStyle),
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: Text(
+                    word.headword,
+                    key: headwordKey,
+                    style: theme.headwordStyle,
+                  ),
+                ),
+                if (word.score case final score?)
+                  ScoreRing(score, size: ScoreRingSize.large),
+              ],
+            ),
             if (word.wasEnteredDifferently)
               Text('Entered as “${word.enteredWord}”', style: secondaryText),
             const WordCategoriesRow(),

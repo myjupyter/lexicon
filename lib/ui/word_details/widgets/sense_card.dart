@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lexicon/domain/models/word_group.dart';
 import 'package:lexicon/ui/core/flat_card.dart';
 import 'package:lexicon/ui/core/learn_button.dart';
+import 'package:lexicon/ui/core/score_ring.dart';
 import 'package:lexicon/ui/core/theme.dart';
 import 'package:lexicon/ui/word_details/widgets/example_text.dart';
 
@@ -70,9 +71,15 @@ class SenseCard extends StatelessWidget {
                   for (final example in sense.examples.skip(1))
                     ExampleText(example),
                 ],
-                LearnButton(
-                  isLearning: sense.isLearning,
-                  onPressed: onToggleLearning,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    LearnButton(
+                      isLearning: sense.isLearning,
+                      onPressed: onToggleLearning,
+                    ),
+                    if (sense.isLearning) ScoreRing(sense.progress?.score ?? 0),
+                  ],
                 ),
               ],
             ),

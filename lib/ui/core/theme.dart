@@ -46,6 +46,24 @@ extension MarkedWord on ColorScheme {
       : BrandColors.navy;
 }
 
+extension ScoreColors on ColorScheme {
+  Color get scoreLow => brightness == Brightness.dark
+      ? const Color(0xFFFF8A80)
+      : const Color(0xFFD32F2F);
+
+  Color get scoreMiddle => brightness == Brightness.dark
+      ? const Color(0xFFFFCA45)
+      : const Color(0xFFE0A100);
+
+  Color get scoreHigh => brightness == Brightness.dark
+      ? const Color(0xFF8BD66A)
+      : const Color(0xFF5BAE36);
+
+  Color get scoreFull => brightness == Brightness.dark
+      ? const Color(0xFF2E7D32)
+      : const Color(0xFF1B6B2F);
+}
+
 extension SearchHighlight on ColorScheme {
   Color get searchHighlight => brightness == Brightness.dark
       ? DarkBrandColors.searchHighlight
@@ -107,6 +125,9 @@ extension HeadwordStyle on ThemeData {
     color: colorScheme.onSurfaceVariant,
     fontWeight: FontWeight.w800,
   );
+
+  TextStyle? get scoreStyle =>
+      textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800);
 
   TextStyle? get badgeStyle => textTheme.labelSmall?.copyWith(
     color: colorScheme.onSurfaceVariant,
