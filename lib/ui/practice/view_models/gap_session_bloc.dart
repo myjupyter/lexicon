@@ -449,7 +449,9 @@ class GapSessionBloc extends Bloc<GapSessionEvent, GapSessionState> {
       _word = word;
       _used = used;
       _runId = await _reviews.open(turn.wordId, _exercise);
-      final isScoredToday = await _practice.isScoredToday(task.senseId);
+      final isScoredToday =
+          _kind != SessionKind.repeat &&
+          await _practice.isScoredToday(task.senseId);
       emit(
         GapSessionCard(
           task: task,

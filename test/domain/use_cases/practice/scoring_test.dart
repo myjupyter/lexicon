@@ -233,15 +233,13 @@ void main() {
     expect(isCheckDue(learned, checkLearnedDays: null, today: today), isFalse);
   });
 
-  test('a repeat changes progress only with a score of 0', () {
-    ReviewResult result = ReviewResult.typed;
-    final kept = answer(progress(4), result, mode: PracticeMode.repeat);
-    result = ReviewResult.wrongChoice;
-    final lost = answer(progress(4), result, mode: PracticeMode.repeat);
+  test('a repeat never changes progress', () {
+    for (final result in [ReviewResult.typed, ReviewResult.revealed]) {
+      final update = answer(progress(4), result, mode: PracticeMode.repeat);
 
-    expect(kept.progress, isNull);
-    expect(kept.event.scoreAfter, 4);
-    expect(lost.progress!.score, 0);
+      expect(update.progress, isNull);
+      expect(update.event.scoreAfter, 4);
+    }
   });
 
   test('a second look never changes progress', () {

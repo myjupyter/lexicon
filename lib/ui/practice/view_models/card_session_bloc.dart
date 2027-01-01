@@ -327,7 +327,9 @@ class CardSessionBloc extends Bloc<CardSessionEvent, CardSessionState> {
       _turn = turn;
       _headwords[turn.wordId] = question.answer;
       _runId = await _reviews.open(turn.wordId, _exercise);
-      final isScoredToday = await _practice.isScoredToday(question.senseId);
+      final isScoredToday =
+          _kind != SessionKind.repeat &&
+          await _practice.isScoredToday(question.senseId);
       emit(
         CardSessionCard(
           question: question,

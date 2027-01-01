@@ -8,10 +8,9 @@ const _intervalDays = [1, 2, 4, 9, 21, 21];
 
 int intervalDays(int score) => _intervalDays[score ~/ 2];
 
-bool changesProgress(PracticeMode mode, ReviewResult result) => switch (mode) {
+bool changesProgress(PracticeMode mode) => switch (mode) {
   PracticeMode.portion || PracticeMode.extra => true,
-  PracticeMode.repeat => result.points == 0,
-  PracticeMode.secondLook => false,
+  PracticeMode.repeat || PracticeMode.secondLook => false,
 };
 
 PracticeUpdate scoreAnswer(
@@ -24,7 +23,7 @@ PracticeUpdate scoreAnswer(
   required DateTime now,
 }) {
   final before = current?.score ?? 0;
-  final progress = changesProgress(mode, result)
+  final progress = changesProgress(mode)
       ? _scored(current, senseId, exercise, result, goal, now)
       : null;
   return (

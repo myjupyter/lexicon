@@ -62,7 +62,7 @@ The system SHALL keep the next practice day of a sense separately for each exerc
 - **THEN** Fill the gaps can ask it the same day and Cards cannot
 
 ### Requirement: One rise a day
-A right answer SHALL change the score, the full answers in a row and the extra repetitions only when it is the first scored answer of the sense that day. A later right answer SHALL only set the practice day, and the card SHALL say beforehand that the points are already counted. A score of 0 SHALL always count.
+A right answer SHALL change the score, the full answers in a row and the extra repetitions only when it is the first scored answer of the sense that day. A later right answer SHALL only set the practice day, and the card SHALL say beforehand that the points are already counted. A score of 0 in a portion SHALL count even then.
 
 #### Scenario: Second exercise
 - **WHEN** a new sense is typed right in Cards and then in Fill the gaps the same day
@@ -143,3 +143,14 @@ The system SHALL have one control check setting for all exercise types and langu
 #### Scenario: Failed check
 - **WHEN** a learned sense with 8 is scored 0 in a check in Cards
 - **THEN** it has 4 and returns as a sense being learned
+
+### Requirement: Extra practice
+The system SHALL let the user at any time take another portion of due and new words, scored as usual, or repeat words already practised, picked at random. A repeat SHALL NOT change progress or practice days, whatever the score.
+
+#### Scenario: Cramming
+- **WHEN** the user types a word correctly five times in repeats
+- **THEN** its points and next practice day are unchanged
+
+#### Scenario: Forgotten in a repeat
+- **WHEN** a word is scored 0 in a repeat
+- **THEN** its points and next practice day are unchanged
