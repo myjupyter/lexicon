@@ -22,7 +22,7 @@
 - [x] 4.1 Add the "Learn" / "Learning" button and the counter per part of speech, keeping at least one sense of the word marked; verify widget tests; commit
 - [x] 4.2 Add the score ring to senses, the word header and the word list in both themes; verify widget tests for each colour band, rounding and no ring; commit
 - [x] 4.3 Store `filledBy` and show the source line; verify repository and widget tests for a filled, refilled and unfilled word; commit
-- [ ] 4.4 Update `docs/arch/`; verify the diagrams match the tables and pipeline steps; commit
+- [x] 4.4 Update `docs/arch/`; verify the diagrams match the tables and pipeline steps; commit
 
 ## 5. Integration
 

@@ -35,7 +35,7 @@ flowchart LR
         classify -->|ambiguous| choose
         classify --> group
         choose -->|user picks| group
-        group --> match --> details
+        group --> match --> details --> mark
         refill --> group
     end
     subgraph conjugate
@@ -53,6 +53,11 @@ flowchart LR
 ```
 
 `group` and `details` run once per word group, `match` once per linked text, `generate` once per 10 words.
+
+- Steps name a group by its id (`group`, `details`, `conjugate`) and a text link by its id (`match`).
+- `mark` is a local step: when no sense is marked, it marks the senses met in saved texts, otherwise the first one. Every path that queues enrichment steps ends with it.
+- When an `enrich` run is done, the word records the model that filled it and gets its stable id.
+- The sense to ask is chosen when the question is built. It travels in the step arguments of `review_*` and in each gap task, up to `score`.
 
 ## Run status
 

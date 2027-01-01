@@ -69,7 +69,7 @@ flowchart LR
     add --> Translator & Settings
     details --> Queue & Word & Category & Context & Practice
     practice --> Practice & Reminders
-    practice --> Word & Context & Language
+    practice --> Word & Language
     categories --> Category
     languages --> Language & Word
     settings --> Settings
