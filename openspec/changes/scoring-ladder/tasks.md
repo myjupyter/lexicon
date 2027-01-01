@@ -1,0 +1,34 @@
+# Tasks
+
+## 1. Storage
+
+- [x] 1.1 Add `senses.confirmations`, bump the schema version to 17 and regenerate the database code
+- [x] 1.2 Store the chosen exercises and extra repetitions per language in `PracticeRepository`
+- [x] 1.3 Run `flutter analyze` and `flutter test`, commit
+
+## 2. Scoring
+
+- [ ] 2.1 Give `ExerciseType` a ceiling and a penalty, add the ceiling of a chosen answer, and apply them in `scoreAnswer`
+- [ ] 2.2 Count confirmations, decide learned by the goal, and make a failed sense due the next day
+- [ ] 2.3 Update `scoring_test.dart`, run `flutter analyze` and `flutter test`, commit
+
+## 3. Portions and goal
+
+- [ ] 3.1 Filter marked senses by exercise before `askedSense` in `Practice`, for composing and for `senseOf`, keeping senses answered today
+- [ ] 3.2 Recompute `learnedAt` when the goal changes and count the senses that would return
+- [ ] 3.3 Test new, passed, fallen back, checked and goal change cases, run `flutter analyze` and `flutter test`, commit
+
+## 4. Attempts
+
+- [ ] 4.1 Add `ReviewResult.missed` and the attempt number to `CardInput` and `GapInput`
+- [ ] 4.2 Decide attempts in both check handlers and move the wrong form check into the gap check
+- [ ] 4.3 Count attempts in both session blocs and test them
+- [ ] 4.4 Run `flutter analyze` and `flutter test`, commit
+
+## 5. Screens
+
+- [ ] 5.1 Following `docs/design_guide.md`, add the learning goal sheet with the extra repetitions and the returning senses confirmation
+- [ ] 5.2 Offer only chosen exercises on the practice screen
+- [ ] 5.3 Fill rings towards the goal and show the check mark when learned
+- [ ] 5.4 Show the attempts left on both cards and the answer after the third failure
+- [ ] 5.5 Update the screen tests, run `flutter analyze` and `flutter test`, commit

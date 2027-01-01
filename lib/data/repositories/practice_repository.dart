@@ -17,6 +17,8 @@ class PracticeRepository {
   static const _unusedWeekdays = 127;
   static const _checkLearnedEntry = 'practice_check_learned_days';
   static const _checkOff = 0;
+  static const _exercisesEntry = 'practice_exercises_';
+  static const _extraRepetitionsEntry = 'practice_extra_repetitions_';
 
   final AppDatabase _database;
   final SharedPreferencesAsync _preferences;
@@ -74,6 +76,33 @@ class PracticeRepository {
           reminderCount: 1,
         ),
       );
+
+  Future<LearningGoal> goal(Language language) async {
+    final names = await _preferences.getStringList(
+      '$_exercisesEntry${language.code}',
+    );
+    final extraRepetitions = await _preferences.getInt(
+      '$_extraRepetitionsEntry${language.code}',
+    );
+    const fallback = LearningGoal();
+    return fallback.copyWith(
+      exercises: names == null
+          ? null
+          : {for (final name in names) ExerciseType.values.byName(name)},
+      extraRepetitions: extraRepetitions,
+    );
+  }
+
+  Future<void> saveGoal(Language language, LearningGoal goal) async {
+    await _preferences.setStringList('$_exercisesEntry${language.code}', [
+      for (final exercise in goal.exercises) exercise.name,
+    ]);
+    await _preferences.setInt(
+      '$_extraRepetitionsEntry${language.code}',
+      goal.extraRepetitions,
+    );
+    _preferenceChanges.add(null);
+  }
 
   Future<int?> checkLearnedDays() async {
     final saved = await _preferences.getInt(_checkLearnedEntry);
@@ -244,6 +273,7 @@ class PracticeRepository {
       SensesCompanion(
         score: Value(progress.score),
         fullStreak: Value(progress.fullStreak),
+        confirmations: Value(progress.confirmations),
         dueDay: Value(progress.dueDay),
         lastScoredDay: Value(progress.lastScoredDay),
         learnedAt: Value(progress.learnedAt?.millisecondsSinceEpoch),

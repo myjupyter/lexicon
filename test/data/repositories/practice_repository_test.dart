@@ -75,6 +75,18 @@ void main() {
     expect(english.batchSize, 10);
   });
 
+  test('keeps the learning goal per language', () async {
+    const french = LearningGoal(
+      exercises: {ExerciseType.cards},
+      extraRepetitions: 2,
+    );
+
+    await practice.saveGoal(Language.fr, french);
+
+    expect(await practice.goal(Language.fr), french);
+    expect(await practice.goal(Language.en), const LearningGoal());
+  });
+
   Future<void> earlierCheck(Language language, int? days) => database
       .into(database.practiceSchedules)
       .insert(

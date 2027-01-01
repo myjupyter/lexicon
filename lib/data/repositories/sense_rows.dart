@@ -137,6 +137,7 @@ SenseProgress? toProgress(SenseRow row) => switch (row.dueDay) {
     senseId: row.id,
     score: row.score,
     fullStreak: row.fullStreak,
+    confirmations: row.confirmations,
     dueDay: dueDay,
     lastScoredDay: row.lastScoredDay,
     learnedAt: switch (row.learnedAt) {

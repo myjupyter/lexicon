@@ -4,6 +4,8 @@ import 'package:lexicon/domain/models/language.dart';
 
 enum ExerciseType { cards, gaps }
 
+const maxExtraRepetitions = 3;
+
 enum PracticeMode { portion, extra, repeat, secondLook }
 
 enum ReviewResult {
@@ -31,6 +33,7 @@ class SenseProgress {
     required this.score,
     required this.fullStreak,
     required this.dueDay,
+    this.confirmations = 0,
     this.lastScoredDay,
     this.learnedAt,
   });
@@ -38,14 +41,22 @@ class SenseProgress {
   final String senseId;
   final int score;
   final int fullStreak;
+  final int confirmations;
   final int dueDay;
   final int? lastScoredDay;
   final DateTime? learnedAt;
 
   bool get isLearned => learnedAt != null;
 
-  Object get _fields =>
-      (senseId, score, fullStreak, dueDay, lastScoredDay, learnedAt);
+  Object get _fields => (
+    senseId,
+    score,
+    fullStreak,
+    confirmations,
+    dueDay,
+    lastScoredDay,
+    learnedAt,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -117,6 +128,38 @@ class PracticeWord {
   final String wordId;
   final DateTime createdAt;
   final List<MarkedSense> marked;
+}
+
+@immutable
+class LearningGoal {
+  const LearningGoal({
+    this.exercises = const {ExerciseType.cards, ExerciseType.gaps},
+    this.extraRepetitions = 0,
+  });
+
+  final Set<ExerciseType> exercises;
+  final int extraRepetitions;
+
+  LearningGoal copyWith({
+    Set<ExerciseType>? exercises,
+    int? extraRepetitions,
+  }) => LearningGoal(
+    exercises: exercises ?? this.exercises,
+    extraRepetitions: extraRepetitions ?? this.extraRepetitions,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is LearningGoal &&
+      setEquals(other.exercises, exercises) &&
+      other.extraRepetitions == extraRepetitions;
+
+  @override
+  int get hashCode =>
+      Object.hash(Object.hashAllUnordered(exercises), extraRepetitions);
+
+  @override
+  String toString() => 'LearningGoal($exercises, $extraRepetitions)';
 }
 
 @immutable

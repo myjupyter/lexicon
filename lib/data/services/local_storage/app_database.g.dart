@@ -1068,6 +1068,18 @@ class $SensesTable extends Senses with TableInfo<$SensesTable, SenseRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _confirmationsMeta = const VerificationMeta(
+    'confirmations',
+  );
+  @override
+  late final GeneratedColumn<int> confirmations = GeneratedColumn<int>(
+    'confirmations',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _dueDayMeta = const VerificationMeta('dueDay');
   @override
   late final GeneratedColumn<int> dueDay = GeneratedColumn<int>(
@@ -1124,6 +1136,7 @@ class $SensesTable extends Senses with TableInfo<$SensesTable, SenseRow> {
     isLearning,
     score,
     fullStreak,
+    confirmations,
     dueDay,
     lastScoredDay,
     learnedAt,
@@ -1237,6 +1250,15 @@ class $SensesTable extends Senses with TableInfo<$SensesTable, SenseRow> {
         fullStreak.isAcceptableOrUnknown(data['full_streak']!, _fullStreakMeta),
       );
     }
+    if (data.containsKey('confirmations')) {
+      context.handle(
+        _confirmationsMeta,
+        confirmations.isAcceptableOrUnknown(
+          data['confirmations']!,
+          _confirmationsMeta,
+        ),
+      );
+    }
     if (data.containsKey('due_day')) {
       context.handle(
         _dueDayMeta,
@@ -1323,6 +1345,10 @@ class $SensesTable extends Senses with TableInfo<$SensesTable, SenseRow> {
         DriftSqlType.int,
         data['${effectivePrefix}full_streak'],
       )!,
+      confirmations: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}confirmations'],
+      )!,
       dueDay: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}due_day'],
@@ -1361,6 +1387,7 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
   final bool isLearning;
   final int score;
   final int fullStreak;
+  final int confirmations;
   final int? dueDay;
   final int? lastScoredDay;
   final int? learnedAt;
@@ -1378,6 +1405,7 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
     required this.isLearning,
     required this.score,
     required this.fullStreak,
+    required this.confirmations,
     this.dueDay,
     this.lastScoredDay,
     this.learnedAt,
@@ -1398,6 +1426,7 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
     map['is_learning'] = Variable<bool>(isLearning);
     map['score'] = Variable<int>(score);
     map['full_streak'] = Variable<int>(fullStreak);
+    map['confirmations'] = Variable<int>(confirmations);
     if (!nullToAbsent || dueDay != null) {
       map['due_day'] = Variable<int>(dueDay);
     }
@@ -1425,6 +1454,7 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
       isLearning: Value(isLearning),
       score: Value(score),
       fullStreak: Value(fullStreak),
+      confirmations: Value(confirmations),
       dueDay: dueDay == null && nullToAbsent
           ? const Value.absent()
           : Value(dueDay),
@@ -1456,6 +1486,7 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
       isLearning: serializer.fromJson<bool>(json['isLearning']),
       score: serializer.fromJson<int>(json['score']),
       fullStreak: serializer.fromJson<int>(json['fullStreak']),
+      confirmations: serializer.fromJson<int>(json['confirmations']),
       dueDay: serializer.fromJson<int?>(json['dueDay']),
       lastScoredDay: serializer.fromJson<int?>(json['lastScoredDay']),
       learnedAt: serializer.fromJson<int?>(json['learnedAt']),
@@ -1478,6 +1509,7 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
       'isLearning': serializer.toJson<bool>(isLearning),
       'score': serializer.toJson<int>(score),
       'fullStreak': serializer.toJson<int>(fullStreak),
+      'confirmations': serializer.toJson<int>(confirmations),
       'dueDay': serializer.toJson<int?>(dueDay),
       'lastScoredDay': serializer.toJson<int?>(lastScoredDay),
       'learnedAt': serializer.toJson<int?>(learnedAt),
@@ -1498,6 +1530,7 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
     bool? isLearning,
     int? score,
     int? fullStreak,
+    int? confirmations,
     Value<int?> dueDay = const Value.absent(),
     Value<int?> lastScoredDay = const Value.absent(),
     Value<int?> learnedAt = const Value.absent(),
@@ -1515,6 +1548,7 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
     isLearning: isLearning ?? this.isLearning,
     score: score ?? this.score,
     fullStreak: fullStreak ?? this.fullStreak,
+    confirmations: confirmations ?? this.confirmations,
     dueDay: dueDay.present ? dueDay.value : this.dueDay,
     lastScoredDay: lastScoredDay.present
         ? lastScoredDay.value
@@ -1546,6 +1580,9 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
       fullStreak: data.fullStreak.present
           ? data.fullStreak.value
           : this.fullStreak,
+      confirmations: data.confirmations.present
+          ? data.confirmations.value
+          : this.confirmations,
       dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
       lastScoredDay: data.lastScoredDay.present
           ? data.lastScoredDay.value
@@ -1570,6 +1607,7 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
           ..write('isLearning: $isLearning, ')
           ..write('score: $score, ')
           ..write('fullStreak: $fullStreak, ')
+          ..write('confirmations: $confirmations, ')
           ..write('dueDay: $dueDay, ')
           ..write('lastScoredDay: $lastScoredDay, ')
           ..write('learnedAt: $learnedAt, ')
@@ -1592,6 +1630,7 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
     isLearning,
     score,
     fullStreak,
+    confirmations,
     dueDay,
     lastScoredDay,
     learnedAt,
@@ -1613,6 +1652,7 @@ class SenseRow extends DataClass implements Insertable<SenseRow> {
           other.isLearning == this.isLearning &&
           other.score == this.score &&
           other.fullStreak == this.fullStreak &&
+          other.confirmations == this.confirmations &&
           other.dueDay == this.dueDay &&
           other.lastScoredDay == this.lastScoredDay &&
           other.learnedAt == this.learnedAt &&
@@ -1632,6 +1672,7 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
   final Value<bool> isLearning;
   final Value<int> score;
   final Value<int> fullStreak;
+  final Value<int> confirmations;
   final Value<int?> dueDay;
   final Value<int?> lastScoredDay;
   final Value<int?> learnedAt;
@@ -1650,6 +1691,7 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
     this.isLearning = const Value.absent(),
     this.score = const Value.absent(),
     this.fullStreak = const Value.absent(),
+    this.confirmations = const Value.absent(),
     this.dueDay = const Value.absent(),
     this.lastScoredDay = const Value.absent(),
     this.learnedAt = const Value.absent(),
@@ -1669,6 +1711,7 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
     this.isLearning = const Value.absent(),
     this.score = const Value.absent(),
     this.fullStreak = const Value.absent(),
+    this.confirmations = const Value.absent(),
     this.dueDay = const Value.absent(),
     this.lastScoredDay = const Value.absent(),
     this.learnedAt = const Value.absent(),
@@ -1697,6 +1740,7 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
     Expression<bool>? isLearning,
     Expression<int>? score,
     Expression<int>? fullStreak,
+    Expression<int>? confirmations,
     Expression<int>? dueDay,
     Expression<int>? lastScoredDay,
     Expression<int>? learnedAt,
@@ -1716,6 +1760,7 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
       if (isLearning != null) 'is_learning': isLearning,
       if (score != null) 'score': score,
       if (fullStreak != null) 'full_streak': fullStreak,
+      if (confirmations != null) 'confirmations': confirmations,
       if (dueDay != null) 'due_day': dueDay,
       if (lastScoredDay != null) 'last_scored_day': lastScoredDay,
       if (learnedAt != null) 'learned_at': learnedAt,
@@ -1737,6 +1782,7 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
     Value<bool>? isLearning,
     Value<int>? score,
     Value<int>? fullStreak,
+    Value<int>? confirmations,
     Value<int?>? dueDay,
     Value<int?>? lastScoredDay,
     Value<int?>? learnedAt,
@@ -1756,6 +1802,7 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
       isLearning: isLearning ?? this.isLearning,
       score: score ?? this.score,
       fullStreak: fullStreak ?? this.fullStreak,
+      confirmations: confirmations ?? this.confirmations,
       dueDay: dueDay ?? this.dueDay,
       lastScoredDay: lastScoredDay ?? this.lastScoredDay,
       learnedAt: learnedAt ?? this.learnedAt,
@@ -1803,6 +1850,9 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
     if (fullStreak.present) {
       map['full_streak'] = Variable<int>(fullStreak.value);
     }
+    if (confirmations.present) {
+      map['confirmations'] = Variable<int>(confirmations.value);
+    }
     if (dueDay.present) {
       map['due_day'] = Variable<int>(dueDay.value);
     }
@@ -1836,6 +1886,7 @@ class SensesCompanion extends UpdateCompanion<SenseRow> {
           ..write('isLearning: $isLearning, ')
           ..write('score: $score, ')
           ..write('fullStreak: $fullStreak, ')
+          ..write('confirmations: $confirmations, ')
           ..write('dueDay: $dueDay, ')
           ..write('lastScoredDay: $lastScoredDay, ')
           ..write('learnedAt: $learnedAt, ')
@@ -6608,6 +6659,7 @@ typedef $$SensesTableCreateCompanionBuilder = SensesCompanion Function({
   Value<bool> isLearning,
   Value<int> score,
   Value<int> fullStreak,
+  Value<int> confirmations,
   Value<int?> dueDay,
   Value<int?> lastScoredDay,
   Value<int?> learnedAt,
@@ -6627,6 +6679,7 @@ typedef $$SensesTableUpdateCompanionBuilder = SensesCompanion Function({
   Value<bool> isLearning,
   Value<int> score,
   Value<int> fullStreak,
+  Value<int> confirmations,
   Value<int?> dueDay,
   Value<int?> lastScoredDay,
   Value<int?> learnedAt,
@@ -6753,6 +6806,11 @@ class $$SensesTableFilterComposer
 
   ColumnFilters<int> get fullStreak => $composableBuilder(
     column: $table.fullStreak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get confirmations => $composableBuilder(
+    column: $table.confirmations,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6914,6 +6972,11 @@ class $$SensesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get confirmations => $composableBuilder(
+    column: $table.confirmations,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get dueDay => $composableBuilder(
     column: $table.dueDay,
     builder: (column) => ColumnOrderings(column),
@@ -7007,6 +7070,11 @@ class $$SensesTableAnnotationComposer
 
   GeneratedColumn<int> get fullStreak => $composableBuilder(
     column: $table.fullStreak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get confirmations => $composableBuilder(
+    column: $table.confirmations,
     builder: (column) => column,
   );
 
@@ -7142,6 +7210,7 @@ class $$SensesTableTableManager
                 Value<bool> isLearning = const Value.absent(),
                 Value<int> score = const Value.absent(),
                 Value<int> fullStreak = const Value.absent(),
+                Value<int> confirmations = const Value.absent(),
                 Value<int?> dueDay = const Value.absent(),
                 Value<int?> lastScoredDay = const Value.absent(),
                 Value<int?> learnedAt = const Value.absent(),
@@ -7160,6 +7229,7 @@ class $$SensesTableTableManager
                 isLearning: isLearning,
                 score: score,
                 fullStreak: fullStreak,
+                confirmations: confirmations,
                 dueDay: dueDay,
                 lastScoredDay: lastScoredDay,
                 learnedAt: learnedAt,
@@ -7180,6 +7250,7 @@ class $$SensesTableTableManager
                 Value<bool> isLearning = const Value.absent(),
                 Value<int> score = const Value.absent(),
                 Value<int> fullStreak = const Value.absent(),
+                Value<int> confirmations = const Value.absent(),
                 Value<int?> dueDay = const Value.absent(),
                 Value<int?> lastScoredDay = const Value.absent(),
                 Value<int?> learnedAt = const Value.absent(),
@@ -7198,6 +7269,7 @@ class $$SensesTableTableManager
                 isLearning: isLearning,
                 score: score,
                 fullStreak: fullStreak,
+                confirmations: confirmations,
                 dueDay: dueDay,
                 lastScoredDay: lastScoredDay,
                 learnedAt: learnedAt,

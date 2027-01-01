@@ -665,6 +665,7 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
   final events = <ReviewEvent>[];
   final savedSettings = <(ExerciseType, Language), PracticeSettings>{};
   int? savedCheckLearnedDays;
+  final savedGoals = <Language, LearningGoal>{};
   final _changes = StreamController<void>.broadcast();
 
   @override
@@ -681,6 +682,16 @@ class FakePracticeRepository extends Fake implements PracticeRepository {
   @override
   Future<void> saveSettings(PracticeSettings settings) async {
     savedSettings[(settings.exercise, settings.language)] = settings;
+    _changes.add(null);
+  }
+
+  @override
+  Future<LearningGoal> goal(Language language) async =>
+      savedGoals[language] ?? const LearningGoal();
+
+  @override
+  Future<void> saveGoal(Language language, LearningGoal goal) async {
+    savedGoals[language] = goal;
     _changes.add(null);
   }
 
